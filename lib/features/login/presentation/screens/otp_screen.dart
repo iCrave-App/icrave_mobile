@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:icrave_mobile/features/login/presentation/widgets/onboarding_app_bar.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/widgets/otp_modal.dart';
+
+class OtpScreen extends StatefulWidget {
+  const OtpScreen({super.key});
+
+  @override
+  State<OtpScreen> createState() => _OtpState();
+}
+
+class _OtpState extends State<OtpScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const OnboardingAppBar(
+        hasBackButton: true,
+        headerText: "6-Digit Code",
+        subText: "Code sent to +234  8098 637 635. Please enter it below",
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(25.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OtpModal(
+              controller: TextEditingController(),
+              pinlength: 6,
+              errorMessage: "",
+              onChanged: (text) {},
+              onSubmit: (text) {},
+            ),
+            SizedBox(height: 18.h,),
+            Text(
+              "No Code Received?",
+              style: CraveTextStyles.body2(context).copyWith(
+                color: Colors.red,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,41 +1,67 @@
 import 'package:flutter/material.dart';
-import 'package:icrave_mobile/core/constants/app_colors.dart';
-import 'package:icrave_mobile/core/constants/app_constants.dart';
+import 'package:flutter/services.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 
-class SplashScreen2 extends StatelessWidget {
+class SplashScreen2 extends StatefulWidget {
+  static const String path="/splashScreen2";
+
   const SplashScreen2({super.key});
+
+  @override
+  State<SplashScreen2> createState() => _SplashScreen2State();
+}
+
+class _SplashScreen2State extends State<SplashScreen2> {
+  @override
+  void initState() {
+  super.initState();
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-
-        decoration: BoxDecoration(
-          image: const DecorationImage(
-            image: AssetImage('${AppAssets.baseImg}/icrave_bg_img.jpeg'), // Path to your image
-            fit: BoxFit.cover, // Makes the image cover the entire container
+      body:
+      Stack(
+        children: [
+          // Container for the background image
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('${CraveConstants.baseImg}/icrave_bg_img.jpeg'),
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.reddish_orange.withOpacity(0.95), // #E26310F2 at 95% opacity
-              AppColors.dark_red.withOpacity(0.95), // #990000F2 at 95% opacity
-            ],
+          // Container for the gradient overlay
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  CraveColors.reddish_orange.withOpacity(0.96),
+                  CraveColors.dark_red.withOpacity(0.96),
+                ],
+              ),
+            ),
           ),
-
-        ),
-        child: Center(
+          // Child widget on top of everything
+          Center(
             child: Container(
-              width: 171.w,
+              width: 200.w,
               height: 64.h,
               child: Image.asset(
-                        "${AppAssets.baseImg}/app_icon_white.png",
-                        fit: BoxFit.cover,
-                      ),
-            )),
-      ),
+                "${CraveConstants.baseImg}/app_icon_white.png",
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ],
+      )
     );
   }
 }

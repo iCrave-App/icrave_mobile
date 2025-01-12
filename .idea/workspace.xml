@@ -4,33 +4,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04d42100-1fa3-400b-88fb-a7c64f6de5a8" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/constants/api_endpoints.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/constants/api_endpoints.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/constants/app_colors.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/constants/app_colors.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/constants/app_constants.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/constants/app_constants.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/controllers/connectivity_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/controllers/connectivity_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/controllers/language_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/controllers/language_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/controllers/theme_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/controllers/theme_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/backend/api_error_handler.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/backend/api_error_handler.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/backend/api_response_model.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/backend/api_response_model.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/backend/api_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/backend/api_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/biometric_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/biometric_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/encryption_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/encryption_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/local_storage/secure_storage_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/local_storage/secure_storage_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/local_storage/storage_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/local_storage/storage_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/navigation_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/navigation_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/services/payload_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/services/payload_utils.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/utilities/screen_size_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/utilities/screen_size_utils.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" afterDir="false" />
-    </list>
+    <list default="true" id="04d42100-1fa3-400b-88fb-a7c64f6de5a8" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -39,6 +13,7 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="CMakeLists.txt" />
         <option value="Dart File" />
       </list>
     </option>
@@ -69,6 +44,7 @@
   "keyToString": {
     "RunOnceActivity.cidr.known.project.marker": "true",
     "cidr.known.project.marker": "true",
+    "com.google.services.firebase.aqiPopupShown": "true",
     "dart.analysis.tool.window.visible": "false",
     "last_opened_file_path": "/Users/fbndigitallab/Desktop/icrave/icrave_mobile/assets/svgs",
     "settings.editor.selected.configurable": "preferences.lookFeel",
