@@ -2,91 +2,109 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:icrave_mobile/core/constants/app_colors.dart';
-import 'package:icrave_mobile/core/constants/app_constants.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/login/presentation/widgets/login_option_button.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 
-class SplashScreen2 extends StatefulWidget {
-  const SplashScreen2({super.key});
+class MainLogin extends StatefulWidget {
+  static const String path = "/mainlogin";
+
+  const MainLogin({super.key});
 
   @override
-  State<SplashScreen2> createState() => _SplashScreen2State();
+  State<MainLogin> createState() => _SplashScreen2State();
 }
 
-class _SplashScreen2State extends State<SplashScreen2> {
+class _SplashScreen2State extends State<MainLogin> {
   // List of images to alternate
   final List<String> _images = [
-    'assets/image1.jpg',
-    'assets/image2.jpg',
-    'assets/image3.jpg',
+    '${CraveConstants.baseImg}/bg_1.png',
+    '${CraveConstants.baseImg}/bg_2.png',
+    '${CraveConstants.baseImg}/bg_3.png',
   ];
-  int _currentIndex = 0;
+  RxInt _currentIndex = 0.obs;
   late Timer _timer;
-
 
   @override
   void initState() {
-    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      setState(() {
-        _currentIndex = (_currentIndex + 1) % _images.length;
-      });
+    _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
+        _currentIndex.value = (_currentIndex.value + 1) % _images.length;
     });
     super.initState();
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          image:  DecorationImage(
-            image: AssetImage(
-        _images[_currentIndex], // Path to your image
-             // Makes the image cover the entire container
-          ),fit: BoxFit.cover),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.vivid_red_orange
-                  .withOpacity(0.1),
-              AppColors.vivid_red_orange.withOpacity(0.7),
-              AppColors.deep_maroon,
-              AppColors.dark_red2,
-              AppColors.black,
-            ],
+      body: Stack(
+        children: [
+          // Image Background with AnimatedSwitcher for smooth transition
+          Obx(() {
+            return AnimatedSwitcher(
+              duration: const Duration(seconds: 2), // Animation duration
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(opacity: animation, child: child);
+              },
+              child: Container(
+                key: ValueKey<int>(_currentIndex.value), // Ensure that each image has a unique key
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage(
+                      _images[_currentIndex.value], // Reactive image path
+                    ),
+                    fit: BoxFit.fitHeight,
+                  ),
+                ),
+              ),
+            );
+          }),
+
+          // Gradient Overlay
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.2, 0.4, 0.7, 0.96, 1.0],
+                colors: [
+                  CraveColors.vivid_red_orange.withOpacity(0.1),
+                  CraveColors.vivid_red_orange.withOpacity(0.3),
+                  CraveColors.deep_maroon.withOpacity(0.5),
+                  CraveColors.dark_red2.withOpacity(0.9),
+                  CraveColors.black.withOpacity(1),
+                  CraveColors.black.withOpacity(1),
+                ],
+              ),
+            ),
           ),
-        ),
-        child: Center(
+
+          // Centered content
+          Align(
+            alignment: Alignment.bottomCenter,
             child: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Container(
-                            width: 171.w,
-                            height: 64.h,
-                            child: Image.asset(
-                  "${AppAssets.baseImg}/app_icon_white.png",
-                  fit: BoxFit.cover,
-                            ),
-                          ),
                   SizedBox(
-                    height: 100.h,
+                    width: 200.w,
+                    height: 64.h,
+                    child: Image.asset(
+                      "${CraveConstants.baseImg}/app_icon_white.png",
+                      fit: BoxFit.cover,
+                    ),
                   ),
+                  SizedBox(height: 110.h),
                   setUpLoginOptions(),
-                  SizedBox(
-                    height: 30.h,
-                  ),
-                  terms_conditions(),
-                  SizedBox(
-                    height: 20.h,
-                  ),
+                  SizedBox(height: 50.h),
+                  termsConditions(),
                 ],
               ),
-            )),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -97,30 +115,42 @@ class _SplashScreen2State extends State<SplashScreen2> {
     super.dispose();
   }
 
-  setUpLoginOptions(){
+  setUpLoginOptions() {
     return Column(
       children: [
-        LoginOptionButton(name: "Sign in with Google", assetName: "${AppAssets.baseSvg}/google_ic.svg", action: (){}),
-        SizedBox(height: 12.h,),
-        LoginOptionButton(name: "Sign in with Facebook", assetName: "${AppAssets.baseSvg}/facebook_ic.svg", action: (){}),
-        SizedBox(height: 12.h,),
-        LoginOptionButton(name: "Sign in with Mobile Number", assetName: "${AppAssets.baseSvg}/phone_ic.svg", action: (){})
+        LoginOptionButton(
+            name: "Sign in with Google",
+            assetName: "${CraveConstants.baseSvg}/google_ic.svg",
+            action: () {}),
+        SizedBox(
+          height: 12.h,
+        ),
+        LoginOptionButton(
+            name: "Sign in with Facebook",
+            assetName: "${CraveConstants.baseSvg}/facebook_ic.svg",
+            action: () {}),
+        SizedBox(
+          height: 12.h,
+        ),
+        LoginOptionButton(
+            name: "Sign in with Mobile Number",
+            assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
+            action: () {})
       ],
     );
   }
 
-  terms_conditions(){
-
+  termsConditions() {
     return RichText(
-      textAlign: TextAlign.center,
+      textAlign: TextAlign.start,
       text: TextSpan(
         text: 'Your privacy matters. Before signing in, please review our ',
-        style: const TextStyle(color: AppColors.white, fontSize: 14),
+        style: const TextStyle(color: CraveColors.white, fontSize: 12),
         children: [
           TextSpan(
             text: 'Terms and Conditions',
             style: const TextStyle(
-              color:AppColors.white,
+              color: CraveColors.white,
               decoration: TextDecoration.underline,
             ),
             recognizer: TapGestureRecognizer()
@@ -133,7 +163,7 @@ class _SplashScreen2State extends State<SplashScreen2> {
           TextSpan(
             text: 'Privacy Policy',
             style: const TextStyle(
-              color: AppColors.white,
+              color: CraveColors.white,
               decoration: TextDecoration.underline,
             ),
             recognizer: TapGestureRecognizer()
@@ -146,7 +176,7 @@ class _SplashScreen2State extends State<SplashScreen2> {
           TextSpan(
             text: 'Cookies Policy',
             style: const TextStyle(
-              color: AppColors.white,
+              color: CraveColors.white,
               decoration: TextDecoration.underline,
             ),
             recognizer: TapGestureRecognizer()
@@ -161,12 +191,5 @@ class _SplashScreen2State extends State<SplashScreen2> {
         ],
       ),
     );
-
-
-
-
   }
 }
-
-
-

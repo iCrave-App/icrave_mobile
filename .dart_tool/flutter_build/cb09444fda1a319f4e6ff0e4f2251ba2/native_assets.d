@@ -1,0 +1,1 @@
+ /Users/fbndigitallab/Desktop/icrave/icrave_mobile/.dart_tool/flutter_build/cb09444fda1a319f4e6ff0e4f2251ba2/native_assets.yaml: 
