@@ -1,5 +1,18 @@
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/login/presentation/screens/main_login.dart';
+import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/birthday.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/education_bg.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/email_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/first_name.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/gender.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
+import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
+import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/name_setup.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding_questions.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
@@ -18,8 +31,64 @@ class CravePages{
        name: MainLogin.path,
        page:() => const MainLogin()
    ),
+   /////////
+   GetPage(
+       name: GetStarted.path,
+       page:() => const GetStarted()
+   ),
+   GetPage(
+       name: OtpScreen.path,
+       page:() => const OtpScreen()
+   ),
+   GetPage(
+       name: EmailScreen.path,
+       page:() => const EmailScreen()
+   ),
+   GetPage(
+       name: GenderScreen.path,
+       page:() =>  GenderScreen()
+   ),
+   GetPage(
+       name: FirstNameScreen.path,
+       page:() => const FirstNameScreen()
+   ),
+   GetPage(
+       name: InterestType.path,
+       page:() => const InterestType()
+   ),GetPage(
+       name: EducationBgScreen.path,
+       page:() => const EducationBgScreen()
+   ),
+   GetPage(
+       name: BirthdayScreen.path,
+       page:() => const BirthdayScreen()
+   ),
+   GetPage(
+       name: MainLogin.path,
+       page:() => const MainLogin()
+   ),
+   GetPage(
+       name: PreferencesScreen.path,
+       page:() => const PreferencesScreen()
+   ),
+   GetPage(
+       name: OnboardingScreenQuestions.path,
+       page:() => const OnboardingScreenQuestions()
+   ),
+   GetPage(
+       name: NameSetup.path,
+       page:() => const NameSetup()
+   ),
 
+   GetPage(
+       name: PreferredDistanceScreen.path,
+       page:() =>  PreferredDistanceScreen()
+   ),
 
+   GetPage(
+       name: PictureUpload.path,
+       page:() =>  PictureUpload()
+   ),
 
   ];
 }

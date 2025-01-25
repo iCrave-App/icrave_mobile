@@ -29,7 +29,6 @@ class Api {
   }
 
   void initializeDio() {
-    //
     _dio.options = BaseOptions(
       baseUrl: CraveEndpoints.baseurl,
       connectTimeout: const Duration(milliseconds: CraveConstants.connectionTimeOut),
@@ -39,7 +38,6 @@ class Api {
         "content-Type": "application/json",
       },
     );
-
 
     _dio.interceptors.add(
       InterceptorsWrapper(
@@ -74,9 +72,12 @@ class Api {
   onRequestInterceptors(RequestOptions options, RequestInterceptorHandler requestInterceptorHandler) async {
     await setToken(options);
 
+    /*
       if (options.method.toLowerCase() == 'post' || options.method.toLowerCase() == 'put') {
-        options.queryParameters = convertFromNestedPayload(options.data);
+        options.data = convertFromNestedPayload(options.data);
       }
+
+     */
 
 
     return requestInterceptorHandler.next(options); //continue
@@ -110,8 +111,6 @@ class Api {
   Response? handleError(DioException? e) {
     return ApiErrorHandler().formatToAppropriateErrorResponse(e);
   }
-
-
 
   Future<Response<dynamic>> runCall(Future<Response> data) async {
     FocusManager.instance.primaryFocus?.unfocus();
