@@ -1,41 +1,45 @@
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 
-enum GenderEnum { male, female, other }
+enum GenderEnum { MAN, WOMAN,
+ // other
+}
 
 extension GenderExtensions on GenderEnum {
   int getGender() {
     switch (this) {
-      case GenderEnum.male:
+      case GenderEnum.MAN:
         return 1;
-      case GenderEnum.female:
+      case GenderEnum.WOMAN:
         return 2;
+
+        /*
       case GenderEnum.other:
         return 3;
+         */
     }
   }
 
   String getAsset() {
     switch (this) {
-      case GenderEnum.male:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
-      case GenderEnum.female:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
-      case GenderEnum.other:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+      case GenderEnum.MAN:
+        return "${CraveConstants.baseSvg}/GenderMale.svg";
+      case GenderEnum.WOMAN:
+        return "${CraveConstants.baseSvg}/GenderFemale.svg";
+      //case GenderEnum.other: return "${CraveConstants.baseSvg}/google_ic.svg";
     }
   }
 }
 
-enum InterestEnum { ltp, ltps, stp, stpl, nf, fs }
+enum InterestEnum { ltc, ltps, ffc, stpl, nf, fs }
 
 extension InterestExtensions on InterestEnum {
   int getInterest() {
     switch (this) {
-      case InterestEnum.ltp:
+      case InterestEnum.ltc:
         return 1;
       case InterestEnum.ltps:
         return 2;
-      case InterestEnum.stp:
+      case InterestEnum.ffc:
         return 4;
       case InterestEnum.stpl:
         return 5;
@@ -48,30 +52,30 @@ extension InterestExtensions on InterestEnum {
 
   String getAsset() {
     switch (this) {
-      case InterestEnum.ltp:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+      case InterestEnum.ltc:
+        return "${CraveConstants.baseImg}/hrt.png";
       case InterestEnum.ltps:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
-      case InterestEnum.stp:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+        return "${CraveConstants.baseImg}/love.png";
+      case InterestEnum.ffc:
+        return "${CraveConstants.baseImg}/celebrate.png";
       case InterestEnum.stpl:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+        return "${CraveConstants.baseImg}/hand_shake.png";
       case InterestEnum.nf:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+        return "${CraveConstants.baseImg}/two_hands.png";
       case InterestEnum.fs:
-        return "${CraveConstants.baseSvg}/google_ic.svg";
+        return "${CraveConstants.baseImg}/search_love.png";
 
     }
   }
 
   String getName() {
     switch (this) {
-      case InterestEnum.ltp:
-        return "Long-term Partner";
+      case InterestEnum.ltc:
+        return "Long lasting craving";
       case InterestEnum.ltps:
         return "Long-term but still open to short";
-      case InterestEnum.stp:
-        return "Short-term Partner";
+      case InterestEnum.ffc:
+        return "Fun fling ";
       case InterestEnum.stpl:
         return "Short-term but still open to Long";
       case InterestEnum.nf:

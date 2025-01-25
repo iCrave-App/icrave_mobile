@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class AppButton extends StatelessWidget {
+class CraveButton extends StatelessWidget {
 
   VoidCallback onPressed;
 
   String text;
 
 
-  AppButton({required this.onPressed, required this.text});
+  CraveButton({required this.onPressed, required this.text});
 
   @override
   Widget build(BuildContext context) {

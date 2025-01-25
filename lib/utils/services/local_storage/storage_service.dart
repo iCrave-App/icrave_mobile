@@ -107,13 +107,6 @@ class StorageService
     return await _secureStorageService.getStringValue('userId');
   }
 
-  Future savePassword(String value) async {
-    await _secureStorageService.setStringValue('password', value);
-  }
-
-  Future<String?> getPassword() async {
-    return await _secureStorageService.getStringValue('password');
-  }
 
   Future saveBiometricEnabled(bool value) async {
     _secureStorageService.setBooleanValue('bioEnabled', value);
@@ -142,17 +135,14 @@ class StorageService
         0;
   }
 
-  Future<String> getUserAccounts() async {
-    String val = await _secureStorageService.getStringValue('userAccounts');
+  Future<String> getUser() async {
+    String val = await _secureStorageService.getStringValue('user');
     if (val.isEmpty) {
       val = "{}";
     }
     return val;
   }
 
-  Future<void> updateUserAccounts(String accounts) async {
-    await _secureStorageService.setStringValue('userAccounts', accounts);
-  }
 
   Future<String?> getToken() async {
     return await _secureStorageService.getStringValue('@token');

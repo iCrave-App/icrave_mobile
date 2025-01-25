@@ -8,9 +8,11 @@ import 'package:icrave_mobile/utils/widgets/crave_textfield.dart';
 
 class PhoneField extends StatelessWidget {
   TextEditingController controller;
+  String errorMessage;
+  Function(String) onChanged;
 
 
-  PhoneField({super.key, required this.controller});
+  PhoneField({super.key, required this.controller, required  this.errorMessage, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +24,8 @@ class PhoneField extends StatelessWidget {
           child: CraveTextField(
             maxLength: 11,
             controller: controller,
+            onChanged: onChanged,
+            errorMessage: errorMessage,
             keyboardType: TextInputType.phone,
             labelText: "Enter Mobile Number",
             autoValidateMode: AutovalidateMode.onUserInteraction,

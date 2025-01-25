@@ -1,0 +1,305 @@
+import 'dart:async';
+
+import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/email_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/first_name.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
+import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+
+import 'package:flutter/material.dart';
+
+class AuthController extends GetxController {
+  final AuthService _apiService = Get.find<AuthService>();
+
+  final phoneController = TextEditingController();
+  final otpController = TextEditingController();
+
+  // Define controllers
+  final emailController = TextEditingController();
+
+  // Reactive slider value
+  RxDouble sliderValue = 90.0.obs;
+
+  RxString phoneError = "".obs;
+  RxString emailError = "".obs;
+  RxString otpError = "".obs;
+  String? _verificationKey;
+
+  clearEmailError(_) => emailError.value = "";
+  clearPhoneError(_) => phoneError.value = "";
+  clearOtpError(_) => otpError.value = "";
+
+  @override
+  void onClose() {
+    // Dispose controllers
+    emailController.dispose();
+    phoneController.dispose();
+    otpController.dispose();
+
+    super.onClose();
+  }
+
+  // Validate inputs
+  String? validateEmail(String email) {
+    if (!GetUtils.isEmail(email)) {
+      return "Enter a valid email address";
+    }
+    return null;
+  }
+
+  String? validatePhone(String phone) {
+    if (phone.isEmpty || !GetUtils.isPhoneNumber(phone)) {
+      return "Enter a valid phone number";
+    }
+    return null;
+  }
+
+  String? validateNotEmpty(String value, String fieldName) {
+    if (value.isEmpty) {
+      return "$fieldName cannot be empty";
+    }
+    return null;
+  }
+
+  phoneValidation() {
+    String? phoneError1 =
+        validateNotEmpty(phoneController.text, "Phone number");
+    String? phoneError2 = validatePhone(phoneController.text);
+
+    if (phoneError1 != null) {
+      phoneError.value = phoneError1;
+      return;
+    } else if (phoneError2 != null) {
+      phoneError.value = phoneError2;
+      return;
+    } else {
+      phoneError.value = "";
+      phoneLogin();
+    }
+  }
+
+  emailValidation() {
+    String? emailError1 = validateNotEmpty(emailController.text, "Email");
+    String? emailError2 = validateEmail(emailController.text);
+
+    if (emailError1 != null) {
+      emailError.value = emailError1;
+      return;
+    } else if (emailError2 != null) {
+      emailError.value = emailError2;
+      return;
+    } else {
+      emailError.value = "";
+      resendEmailVerification();
+    }
+  }
+
+  otpValidation() {
+
+    String? otpError1 = validateNotEmpty(otpController.text, "OTP") ;
+
+
+    if (otpError1 == null) {
+      otpError.value = "";
+      verifyPhone();
+    } else {
+      otpError.value = otpError1;
+      return;
+    }
+  }
+
+  // API Methods
+  Future<void> phoneLogin() async {
+    showLoading();
+    Timer(Duration(seconds: 2), (){
+      NavigationService().pop();
+      NavigationService().push(page: OtpScreen.path);
+      showSuccess("OTP sent");
+    });
+
+
+    /*
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.phoneLogin(_phoneLoginPayload());
+      NavigationService().pop();
+      if (response.isSuccess) {
+        _verificationKey = response.data["verificationKey"];
+
+        NavigationService().push(page: OtpScreen.path);
+      } else {
+        showError(response.message ?? "Login failed");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+
+     */
+  }
+
+  Future<void> verifyPhone() async {
+
+    showLoading();
+    Timer(Duration(seconds: 2), (){
+      NavigationService().pop();
+      NavigationService().push(page: EmailScreen.path);
+      showSuccess("OTP sent");
+    });
+
+
+    /*
+    showLoading();
+
+    try {
+
+      ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
+      NavigationService().pop();
+      if (response.isSuccess) {
+        UserData userData = UserData.fromJson(response.data["user"]);
+
+        if (userData.hasCompletedProfile) {
+          NavigationService().push(page: DashboardScreen.path);
+        } else {
+          NavigationService().push(page: EmailScreen.path);
+        }
+
+        showSuccess("Phone verified successfully");
+      } else {
+        showError(response.message ?? "Verification failed");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+    */
+
+
+  }
+
+  Future<void> logOut() async {
+
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.logOut(logOutPayload());
+      NavigationService().pop();
+      if (response.isSuccess) {
+        showSuccess("Logged out successfully");
+      } else {
+        showError(response.message ?? "Logout failed");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+
+
+  }
+
+  Future<void> googleAuth() async {
+    showLoading();
+    try {
+      ApiResponse response =
+          await _apiService.googleAuth(await googleAuthPayload());
+      NavigationService().pop();
+      if (response.isSuccess) {
+        showSuccess("Google authentication successful");
+      } else {
+        showError(response.message ?? "Google authentication failed");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+  }
+
+  Future<String?> initializeGoogleAuth() async {
+    final GoogleSignIn googleSignIn = GoogleSignIn(
+      scopes: ['email', 'profile'],
+      serverClientId: 'YOUR_SERVER_CLIENT_ID.apps.googleusercontent.com',
+    );
+
+    final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+    if (googleUser == null) {
+      return null;
+    }
+
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser.authentication;
+
+    return googleAuth.serverAuthCode;
+  }
+
+  Future<void> resendEmailVerification() async {
+
+    showLoading();
+
+    Timer(Duration(seconds: 2), (){
+      NavigationService().pop();
+      NavigationService().push(page: FirstNameScreen.path);
+      showSuccess("Verification email sent");
+    });
+
+
+
+    /*
+
+    try {
+      ApiResponse response =
+          await _apiService.resendEmailVerification(resendEmailVerificationPayload());
+      NavigationService().pop();
+      if (response.isSuccess) {
+        NavigationService().push(page: FirstNameScreen.path);
+        showSuccess("Verification email sent");
+      } else {
+        showError(response.message ?? "Failed to resend verification email");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+
+     */
+  }
+
+  // Payload Builders
+  Map<String, dynamic> _phoneLoginPayload() {
+    return {
+      "countryCode": "234",
+      "phoneNumber": phoneController.text.trim(),
+    };
+  }
+
+  Map<String, dynamic> resendEmailVerificationPayload() {
+    return {
+      "email": emailController.text.trim(),
+    };
+  }
+
+  Future<Map<String, dynamic>> googleAuthPayload() async {
+    return {
+      "serverAuthCode": await initializeGoogleAuth(),
+    };
+  }
+
+  Map<String, dynamic> logOutPayload() {
+    return {};
+  }
+
+  Map<String, dynamic> verifyPhonePayload() {
+    return {
+      "verificationKey": _verificationKey ?? "",
+      "otp": otpController.text.trim(),
+    };
+  }
+}

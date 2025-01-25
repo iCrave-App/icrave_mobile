@@ -72,16 +72,16 @@ class ApiErrorHandler {
         (e.error.toString().contains("404") ||
             e.error.toString().contains("400"))) {
       return _createResponse(
-        e.response?.data["description"] ??
-            e.response?.data["Description"] ??
+        e.response?.data["message"] ??
+            e.response?.data["message"] ??
             "Oops! Something went wrong. Try again!",
         errorCode: e.error.toString().contains("404") ? '404' : '400',
       );
     } else {
       return _createResponse(
         e.response?.data?.isNotEmpty == true
-            ? e.response?.data["description"] ??
-                e.response?.data["Description"] ??
+            ? e.response?.data["message"] ??
+                e.response?.data["message"] ??
                 e.response?.data['response']['description']
             : "Oops! Something went wrong. Try again!",
         errorCode: e.response?.data?.isNotEmpty == true

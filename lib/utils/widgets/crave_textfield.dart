@@ -112,7 +112,7 @@ class _CraveTextFieldState extends State<CraveTextField> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 45.h,
+      height: 50.h,
       child: TextFormField(
         inputFormatters: widget.inputFormatters,
         autovalidateMode: widget.autoValidateMode,
@@ -150,6 +150,11 @@ class _CraveTextFieldState extends State<CraveTextField> {
               widget.errorMessage != null && widget.errorMessage!.isEmpty
                   ? null
                   : widget.errorMessage,
+
+              errorStyle: CraveTextStyles.body2(context).copyWith(
+                  fontSize: 8,
+                  color: Colors.red,
+                  fontWeight: FontWeight.w400),
               contentPadding: widget.contentPadding,
               hintStyle: CraveTextStyles.body2(context).copyWith(
                   fontSize: 14,
