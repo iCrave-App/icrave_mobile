@@ -53,17 +53,17 @@
     "cidr.known.project.marker": "true",
     "com.google.services.firebase.aqiPopupShown": "true",
     "dart.analysis.tool.window.visible": "false",
-    "last_opened_file_path": "/Users/fbndigitallab/Desktop/icrave/icrave_mobile/lib/features",
+    "last_opened_file_path": "/Users/fbndigitallab/Desktop/icrave/icrave_mobile/assets/svgs",
     "settings.editor.selected.configurable": "preferences.lookFeel",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/lib/features" />
       <recent name="$PROJECT_DIR$/assets/svgs" />
-      <recent name="$PROJECT_DIR$/lib/features/dashboard/presentation" />
       <recent name="$PROJECT_DIR$/assets/images" />
+      <recent name="$PROJECT_DIR$/lib/features" />
+      <recent name="$PROJECT_DIR$/lib/features/dashboard/presentation" />
       <recent name="$PROJECT_DIR$/lib/features/onboarding/domain" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
