@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onbaording_option.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onboarding_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
@@ -48,7 +49,7 @@ class _GenderScreenState extends State<GenderScreen> {
                             OnboardingOption(
                     name: genderEnum.name.capitalize!,
                       type: genderEnum,
-                      widget: genderIconContainer(genderEnum.getAsset()),
+                      widget: GenderIconContainer(genderEnum.getAsset()),
                       isSelected: authCtrl.genderString.value == genderEnum.name,
                       onSelect: (genderEnum) {
                         if (authCtrl.genderString.value != genderEnum.name) {
@@ -68,18 +69,5 @@ class _GenderScreenState extends State<GenderScreen> {
 
 
 
-  genderIconContainer(String asset){
-    return Container(
-      padding: EdgeInsets.all(6.0),
-      width: 32.w,
-      height: 32.h,
-      decoration: BoxDecoration(
-        color: CraveColors.reddish_orange.withOpacity(0.1),
-          shape: BoxShape.circle
-      ),
-        child: CircularImg(isSvg: isSvg(asset), assetName: asset, width: 20,height: 20,)
-    );
-
-  }
 
 }

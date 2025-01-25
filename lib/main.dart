@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/controllers/splash_screen_controller.dart';
@@ -60,7 +61,7 @@ class App extends StatelessWidget {
         darkTheme: darkTheme(context),
         getPages: CravePages.cravePages,
         navigatorKey: NavigationService().navigatorKey,
-       home:   SplashScreen1(),
+       home:   DashboardScreen(),
       ),
     );
 

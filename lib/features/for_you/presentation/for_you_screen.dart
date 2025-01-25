@@ -10,6 +10,8 @@ class ForYouScreen extends StatefulWidget {
 class _ForYouScreenState extends State<ForYouScreen> {
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      body:    Center(child: Text("For you"),),
+    );
   }
 }
