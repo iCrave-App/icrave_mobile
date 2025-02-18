@@ -9,7 +9,7 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/otp_modal.dart';
 
 class OtpScreen extends StatefulWidget {
-  static const String path="/otpscreen";
+  static const String path = "/otpscreen";
 
   const OtpScreen({super.key});
 
@@ -18,20 +18,16 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpState extends State<OtpScreen> {
-
-
-
   @override
   Widget build(BuildContext context) {
-
-    AuthController authCtrl= Get.find<AuthController>();
-
+    AuthController authCtrl = Get.find<AuthController>();
 
     return Scaffold(
-      appBar:  OnboardingAppBar(
+      appBar: OnboardingAppBar(
         hasBackButton: true,
         headerText: "6-Digit Code",
-        subText: "Code sent to +234 ${authCtrl.phoneController.text}. Please enter it below",
+        subText:
+            "Code sent to +234 ${authCtrl.phoneController.text}. Please enter it below",
       ),
       body: Padding(
         padding: const EdgeInsets.all(25.0),
@@ -43,7 +39,7 @@ class _OtpState extends State<OtpScreen> {
               pinlength: 6,
               errorMessage: authCtrl.otpError.value,
               onChanged: (text) {
-                if(text.length==6){
+                if (text.length == 6) {
                   authCtrl.otpValidation();
                 }
               },
@@ -53,7 +49,9 @@ class _OtpState extends State<OtpScreen> {
               },
                */
             ),
-            SizedBox(height: 18.h,),
+            SizedBox(
+              height: 18.h,
+            ),
             Text(
               "No Code Received?",
               style: CraveTextStyles.body2(context).copyWith(

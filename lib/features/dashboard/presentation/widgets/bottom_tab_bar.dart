@@ -24,63 +24,93 @@ class _BottomTabBarState extends State<BottomTabBar> {
 
   @override
   Widget build(BuildContext context) {
-    return TabBar(
-      physics: const NeverScrollableScrollPhysics(), // Prevent swiping
-      indicatorColor: Colors.transparent, // No indicator
-      indicatorSize: TabBarIndicatorSize.label, // Indicator size by label
-      controller: dashCtrl.dashBoardTabController, // Tab controller
-      tabs: _buildTabs(context), // Build the tabs
-    );
+    return Container(
+        height: 70.h,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.9), // Background color of the bar
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(20), // Rounded corners on top
+            topRight: Radius.circular(20),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1), // Subtle shadow
+              blurRadius: 10,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+        child: Obx(() {
+          return TabBar(
+            indicator: BoxDecoration(
+              color: CraveColors.reddish_orange.withOpacity(0.2),
+              border: const Border(
+                top: BorderSide(
+                  color: CraveColors.dark_red, // Top border color
+                  width: 2.0, // Top border width
+                ),
+              ),
+              borderRadius: BorderRadius.only(
+                topLeft: dashCtrl.tabIndex.value == 0
+                    ? Radius.circular(20)
+                    : Radius.circular(0), // Rounded corners on top
+                topRight: dashCtrl.tabIndex.value ==
+                        (dashCtrl.getBottomTabs().length - 1)
+                    ? Radius.circular(20)
+                    : Radius.circular(0),
+              ),
+            ),
+            physics: const NeverScrollableScrollPhysics(), // Prevent swiping
+            indicatorColor: CraveColors.dark_red, // No indicator
+            indicatorSize: TabBarIndicatorSize.tab, // Indicator size by label
+            controller: dashCtrl.dashBoardTabController, // Tab controller
+            tabs: _buildTabs(context),
+            onTap: (index) {
+              dashCtrl.tabIndex.value = index; // Reactive state update
+              dashCtrl.dashBoardTabController.animateTo(index);
+            }, // Build the tabs
+          );
+        }));
   }
 
   List<Widget> _buildTabs(BuildContext context) {
-    return dashCtrl.getBottomTabs().asMap().map((index, value) {
-      return MapEntry(
-        index,
-        GestureDetector(
-          onTap: () {
-            dashCtrl.tabIndex.value = index; // Update the active tab index
-            dashCtrl.dashBoardTabController.animateTo(index);
-         },
-          child: Obx(() {
-            bool isOn = dashCtrl.tabIndex.value == index; // Check if the tab is active
+    return dashCtrl
+        .getBottomTabs()
+        .asMap()
+        .map((index, value) {
+          return MapEntry(
+            index,
+            Obx(() {
+              // Check if this tab is active
+              bool isOn = dashCtrl.tabIndex.value == index;
 
-            return SizedBox.expand(
-              child: Container(
-               padding: const EdgeInsets.all(5.0), // Adjust padding
-                decoration: BoxDecoration(
-                  color: isOn
-                      ? CraveColors.reddish_orange.withOpacity(0.2)
-                      : Colors.transparent, // Add rounded corners
+              return Tab(
+                height: 70.h, // Tab height
+                icon: SvgPicture.asset(
+                  "${CraveConstants.baseSvg}${isOn ? value['svgPath_on'] : value['svgPath_off']}",
+                  height: 24.h, // Icon height
+                  width: 24.w, // Icon width
+                  fit: BoxFit.contain, // Ensure the icon scales properly
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      "${CraveConstants.baseSvg}${isOn ? value['svgPath_on'] : value['svgPath_off']}",
-                      height: 24.h, // Adjusted icon size
-                      width: 24.w,
+                child: Padding(
+                  padding:
+                      EdgeInsets.only(top: 5.h), // Space between icon and text
+                  child: Text(
+                    "${value['title']}",
+                    style: CraveTextStyles.caption1(context).copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 10.sp,
+                      color: isOn
+                          ? CraveColors.reddish_orange
+                          : Colors.grey, // Text color based on state
                     ),
-                    const SizedBox(height: 6), // Adjusted spacing
-                    Text(
-                      "${value['title']}",
-                      style: CraveTextStyles.caption1(context).copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 10.sp,
-                        color: isOn
-                            ? CraveColors.reddish_orange
-                            : Colors.grey, // Adjust text color
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          }),
-        ),
-      );
-    }).values.toList();
+              );
+            }),
+          );
+        })
+        .values
+        .toList();
   }
 }
-

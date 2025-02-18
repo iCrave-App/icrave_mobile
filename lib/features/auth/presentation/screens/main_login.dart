@@ -43,92 +43,95 @@ class _SplashScreen2State extends State<MainLogin> {
 
 
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          // Image Background with AnimatedSwitcher for smooth transition
-          Obx(() {
-            return AnimatedSwitcher(
-              duration: const Duration(seconds: 1), // Animation duration
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                // Custom slide transition
-                final offsetAnimation = Tween<Offset>(
-                  begin: const Offset(1.0, 0.0), // Start from right
-                  end: Offset.zero, // End at original position
-                ).animate(animation);
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            // Image Background with AnimatedSwitcher for smooth transition
+            Obx(() {
+              return AnimatedSwitcher(
+                duration: const Duration(seconds: 1), // Animation duration
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  // Custom slide transition
+                  final offsetAnimation = Tween<Offset>(
+                    begin: const Offset(1.0, 0.0), // Start from right
+                    end: Offset.zero, // End at original position
+                  ).animate(animation);
 
-                return FadeTransition(
-                  //position: offsetAnimation,
-                  opacity: animation,
-                  child: child,
-                );
-              },
-              child: Container(
-                key: ValueKey<int>(_currentIndex.value), // Unique key for each image
-                decoration: BoxDecoration(// Add rounded corners
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.3), // Subtle shadow
-                      blurRadius: 10,
-                      offset: Offset(0, 4), // Downward shadow
-                    ),
-                  ],
-                  image: DecorationImage(
-                    image: AssetImage(
-                      _images[_currentIndex.value], // Reactive image path
-                    ),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-            );
-          }),
-
-
-          // Gradient Overlay
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.2, 0.4, 0.7, 0.96, 1.0],
-                colors: [
-                  CraveColors.vivid_red_orange.withOpacity(0.1),
-                  CraveColors.vivid_red_orange.withOpacity(0.3),
-                  CraveColors.deep_maroon.withOpacity(0.5),
-                  CraveColors.dark_red2.withOpacity(0.9),
-                  CraveColors.black.withOpacity(1),
-                  CraveColors.black.withOpacity(1),
-                ],
-              ),
-            ),
-          ),
-
-          // Centered content
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SizedBox(
-                    width: 200.w,
-                    height: 64.h,
-                    child: Image.asset(
-                      "${CraveConstants.baseImg}/app_icon_white.png",
+                  return FadeTransition(
+                    //position: offsetAnimation,
+                    opacity: animation,
+                    child: child,
+                  );
+                },
+                child: Container(
+                  key: ValueKey<int>(_currentIndex.value), // Unique key for each image
+                  decoration: BoxDecoration(// Add rounded corners
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.3), // Subtle shadow
+                        blurRadius: 10,
+                        offset: Offset(0, 4), // Downward shadow
+                      ),
+                    ],
+                    image: DecorationImage(
+                      image: AssetImage(
+                        _images[_currentIndex.value], // Reactive image path
+                      ),
                       fit: BoxFit.cover,
                     ),
                   ),
-                  SizedBox(height: 110.h),
-                  setUpLoginOptions(),
-                  SizedBox(height: 50.h),
-                  termsConditions(),
-                ],
+                ),
+              );
+            }),
+
+
+            // Gradient Overlay
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.2, 0.4, 0.7, 0.96, 1.0],
+                  colors: [
+                    CraveColors.vivid_red_orange.withOpacity(0.1),
+                    CraveColors.vivid_red_orange.withOpacity(0.3),
+                    CraveColors.deep_maroon.withOpacity(0.5),
+                    CraveColors.dark_red2.withOpacity(0.9),
+                    CraveColors.black.withOpacity(1),
+                    CraveColors.black.withOpacity(1),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+
+            // Centered content
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      width: 200.w,
+                      height: 64.h,
+                      child: Image.asset(
+                        "${CraveConstants.baseImg}/app_icon_white.png",
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    SizedBox(height: 110.h),
+                    setUpLoginOptions(),
+                    SizedBox(height: 50.h),
+                    termsConditions(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

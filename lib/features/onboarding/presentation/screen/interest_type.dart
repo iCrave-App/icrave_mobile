@@ -24,7 +24,7 @@ class InterestType extends StatelessWidget {
         hasBackButton: true,
         headerText: "What are you looking for?",
         subText:
-            "To verify your identity, we'll send a confirmation code to your mobile number. Enter it below.",
+            "There's something for every cravings",
       ),
       body: Padding(
           padding: const EdgeInsets.all(25.0),
@@ -37,28 +37,27 @@ class InterestType extends StatelessWidget {
                   return Obx(
                     () {
                       String asset= interestEnum.getAsset();
+                      String name = interestEnum.getName();
 
                     return  OnboardingOption(
                         name: interestEnum.getName(),
                         type: interestEnum,
                         widget: CircularImg(isSvg: isSvg(asset), assetName: asset,),
                         isSelected:
-                            authCtrl.interestString.value == interestEnum.name,
+                            authCtrl.interestString.value == interestEnum.getName(),
                         onSelect: (interestEnum) {
                           if (authCtrl.interestString.value !=
-                              interestEnum.name) {
-                            authCtrl.interestString.value = interestEnum.name;
+                              name) {
+                            authCtrl.interestString.value = name;
                           }
+                          authCtrl.goToPreferredDistance();
+
                         });
     }
                   );
                 }).toList(),
               ),
-              CraveButton(
-                  onPressed: () {
-                    authCtrl.goToPreferredDistance();
-                  },
-                  text: "Next"),
+
             ],
           )),
     );

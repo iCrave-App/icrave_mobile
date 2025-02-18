@@ -16,6 +16,13 @@ class CraveColors{
   static Color cont_bg_grey=Colors.grey.withOpacity(0.2);
 
 
+  static const orange=Color(0xF2E26310);
+  static const green=Color(0xF2009963);
+
+
+
+
+
 
 
 // Example color

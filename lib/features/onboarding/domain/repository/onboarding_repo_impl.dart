@@ -15,7 +15,7 @@ class OnboardingRepoImpl implements OnboardingRepo {
 
 
   @override
-  completeUserProfile(Map<String, dynamic> payload) async{
+  completeUserProfile(FormData payload) async{
     try {
       return await api.dio!.post(CraveEndpoints.completeProfileSetup, data: payload);
     } on DioError catch (e) {

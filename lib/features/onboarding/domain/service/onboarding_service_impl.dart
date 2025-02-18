@@ -3,6 +3,7 @@ import 'package:icrave_mobile/features/auth/data/token_data.dart';
 import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_repo.dart';
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 
 class OnboardingServiceImpl implements OnboardingService {
@@ -11,7 +12,7 @@ class OnboardingServiceImpl implements OnboardingService {
   OnboardingServiceImpl(this.onboardingRepo);
 
   @override
-  completeUserProfile(Map<String, dynamic> payload) async {
+  completeUserProfile(FormData payload) async {
     Response response = await onboardingRepo.completeUserProfile(payload);
 
     int statusCode = response.statusCode ?? 000;

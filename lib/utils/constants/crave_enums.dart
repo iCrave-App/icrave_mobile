@@ -1,15 +1,15 @@
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 
-enum GenderEnum { MAN, WOMAN,
+enum GenderEnum { male, female,
  // other
 }
 
 extension GenderExtensions on GenderEnum {
   int getGender() {
     switch (this) {
-      case GenderEnum.MAN:
+      case GenderEnum.male:
         return 1;
-      case GenderEnum.WOMAN:
+      case GenderEnum.female:
         return 2;
 
         /*
@@ -21,9 +21,9 @@ extension GenderExtensions on GenderEnum {
 
   String getAsset() {
     switch (this) {
-      case GenderEnum.MAN:
+      case GenderEnum.male:
         return "${CraveConstants.baseSvg}/GenderMale.svg";
-      case GenderEnum.WOMAN:
+      case GenderEnum.female:
         return "${CraveConstants.baseSvg}/GenderFemale.svg";
       //case GenderEnum.other: return "${CraveConstants.baseSvg}/google_ic.svg";
     }

@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
+
 abstract class OnboardingRepo {
 
   getInterest();
 
   getOnboardingQuestions();
 
-  completeUserProfile(Map<String, dynamic> payload);
+  completeUserProfile(FormData payload);
 
 }

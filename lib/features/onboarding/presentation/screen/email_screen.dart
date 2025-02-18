@@ -21,34 +21,37 @@ class _EmailScreenState extends State<EmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const OnboardingAppBar(
-        hasBackButton: true,
-        headerText: "Email",
-        subText:
-            "Enter your Email Address. Dont lose access to your account. Verify your email",
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(25.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Obx(() => Expanded(
-                  child: CraveTextField(
-                    controller: authCtrl.emailController,
-                    errorMessage: authCtrl.emailError.value,
-                    onChanged: authCtrl.clearEmailError,
-                    keyboardType: TextInputType.emailAddress,
-                    labelText: "Enter your email Address",
-                    autoValidateMode: AutovalidateMode.onUserInteraction,
-                  ),
-                )),
-            CraveButton(
-                onPressed: () {
-                  authCtrl.resendEmailVerification();
-                },
-                text: "Verify"),
-          ],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: const OnboardingAppBar(
+          hasBackButton: false,
+          headerText: "Email",
+          subText:
+              "Enter your Email Address. Dont lose access to your account. Verify your email",
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(25.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Obx(() => Expanded(
+                    child: CraveTextField(
+                      controller: authCtrl.emailController,
+                      errorMessage: authCtrl.emailError.value,
+                      onChanged: authCtrl.clearEmailError,
+                      keyboardType: TextInputType.emailAddress,
+                      labelText: "Enter your email Address",
+                      autoValidateMode: AutovalidateMode.onUserInteraction,
+                    ),
+                  )),
+              CraveButton(
+                  onPressed: () {
+                    authCtrl.emailValidation();
+                  },
+                  text: "Verify"),
+            ],
+          ),
         ),
       ),
     );

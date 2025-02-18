@@ -8,7 +8,7 @@ void showLoading() {
   showDialog(
     barrierDismissible: false,
     context: Get.context!,
-    builder: (ctx) => Center(child: Loader1()),
+    builder: (ctx) => Center(child: HeartBeatAnimation()),
   );
 }
 

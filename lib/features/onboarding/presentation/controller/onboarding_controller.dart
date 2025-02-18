@@ -1,7 +1,10 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:dio/dio.dart' as DIO;
+import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
@@ -12,6 +15,7 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/education_
 import 'package:icrave_mobile/features/onboarding/presentation/screen/first_name.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/gender.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/my_location.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/name_setup.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding_questions.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
@@ -24,6 +28,7 @@ import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 
 class OnboardingController extends GetxController {
+
   final OnboardingService _apiService = Get.find<OnboardingService>();
 
   RxString interestString = RxString("");
@@ -32,316 +37,36 @@ class OnboardingController extends GetxController {
   final firstnameController = TextEditingController();
   final educationController = TextEditingController();
 
-  InterestList interestList = InterestList(interests: [
-    Interest(
-      id: "1",
-      name: "SoundCloud",
-      isActive: true,
-      userCount: 50,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "2",
-      name: "House Parties",
-      isActive: true,
-      userCount: 30,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "3",
-      name: "Spa",
-      isActive: false,
-      userCount: 20,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "4",
-      name: "Travel",
-      isActive: true,
-      userCount: 100,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "5",
-      name: "Harry Potter",
-      isActive: true,
-      userCount: 70,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "6",
-      name: "Photography",
-      isActive: true,
-      userCount: 45,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "7",
-      name: "Baking",
-      isActive: false,
-      userCount: 25,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "8",
-      name: "Yoga",
-      isActive: true,
-      userCount: 60,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "9",
-      name: "Gaming",
-      isActive: true,
-      userCount: 120,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "10",
-      name: "Volunteering",
-      isActive: true,
-      userCount: 35,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "11",
-      name: "Hiking",
-      isActive: true,
-      userCount: 80,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "12",
-      name: "Music Festivals",
-      isActive: false,
-      userCount: 40,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "13",
-      name: "Cycling",
-      isActive: true,
-      userCount: 55,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-    Interest(
-      id: "14",
-      name: "Art Galleries",
-      isActive: true,
-      userCount: 90,
-      createdAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:15:31.941Z"),
-    ),
-  ]);
-  //InterestList(interests: []);
+  AuthController authCtrl= Get.find<AuthController>();
+
+  InterestList interestList = InterestList(interests: []);
 
   RxList<Interest> selectedList = <Interest>[].obs;
 
-  RxList<Question> questionsList = [
-    Question(
-      id: "1",
-      question: "What’s your favorite type of music?",
-      options: ["Pop", "Rock", "Jazz", "Classical", "Other"],
-      category: "preferences",
-      weightage: 5,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "2",
-      question: "How do you usually spend your weekends?",
-      options: ["Relaxing", "Hanging out with friends", "Exploring", "Other"],
-      category: "lifestyle",
-      weightage: 6,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "3",
-      question: "What’s your favorite type of cuisine?",
-      options: ["Italian", "Chinese", "Mexican", "Indian", "Other"],
-      category: "preferences",
-      weightage: 7,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "4",
-      question: "How do you prefer to communicate?",
-      options: ["Texting", "Calling", "Video Chat", "In-person"],
-      category: "preferences",
-      weightage: 4,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "5",
-      question: "What’s your workout routine?",
-      options: ["Never", "Occasionally", "Weekly", "Daily"],
-      category: "lifestyle",
-      weightage: 6,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "6",
-      question: "What’s your dream travel destination?",
-      options: ["Beach", "Mountains", "City Tour", "Adventure"],
-      category: "preferences",
-      weightage: 8,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "7",
-      question: "What’s your favorite hobby?",
-      options: ["Reading", "Gaming", "Cooking", "Painting", "Other"],
-      category: "lifestyle",
-      weightage: 5,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "8",
-      question: "How do you relax after a long day?",
-      options: ["Watching TV", "Exercising", "Meditating", "Family time"],
-      category: "lifestyle",
-      weightage: 7,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "9",
-      question: "What’s your ideal vacation?",
-      options: ["Cruise", "Road trip", "Resort", "Backpacking"],
-      category: "preferences",
-      weightage: 9,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "10",
-      question: "What’s your education level?",
-      options: [
-        "High School",
-        "Bachelor's Degree",
-        "Master's Degree",
-        "PhD",
-        "Other"
-      ],
-      category: "lifestyle",
-      weightage: 5,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "11",
-      question: "What’s your favorite way to spend time outdoors?",
-      options: ["Hiking", "Camping", "Fishing", "Biking"],
-      category: "preferences",
-      weightage: 4,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "12",
-      question: "How do you express love?",
-      options: [
-        "Words of affirmation",
-        "Acts of service",
-        "Gifts",
-        "Quality time",
-        "Physical touch"
-      ],
-      category: "preferences",
-      weightage: 8,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "13",
-      question: "What’s your approach to handling conflict?",
-      options: ["Calm discussion", "Avoidance", "Seeking help", "Compromising"],
-      category: "preferences",
-      weightage: 7,
-      isMandatory: true,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-    Question(
-      id: "14",
-      question: "What’s your favorite movie genre?",
-      options: ["Action", "Comedy", "Romance", "Horror", "Drama"],
-      category: "preferences",
-      weightage: 6,
-      isMandatory: false,
-      isActive: true,
-      createdAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-      updatedAt: DateTime.parse("2025-01-19T11:11:54.360Z"),
-    ),
-  ].obs;
+  RxList<Question> questionsList = <Question>[].obs;
+  RxList<Question> answeredQuestionsList = <Question>[].obs;
 
-  final RxList<XFile?> images =
-      RxList.generate(6, (index) => null); // 6 placeholders
+  final RxList<XFile?> images = RxList.generate(6, (index) => null); // 6 placeholders
 
   Future<void> selectImage(int index) async {
-    XFile? selectedImage =
-        await ImagePicker().pickImage(source: ImageSource.gallery);
+    XFile? selectedImage = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     // Mock example: Assume file is selected
     // File selectedImage = File('path/to/image.jpg');
-if(selectedImage!=null) {
-  images[index] = selectedImage!;
-}
+    if (selectedImage != null) {
+      images[index] = selectedImage!;
+    }
   }
 
   void removeImage(int index) {
     images[index] = null;
   }
 
-
-
-
   // Reactive slider value
   RxDouble sliderValue = 90.0.obs;
+  String lat="";
+  String lon="";
+  String addr="";
 
   RxString interestError = "".obs;
   RxString genderError = "".obs;
@@ -375,8 +100,8 @@ if(selectedImage!=null) {
   onQuestionAnswerSelected(Question question, String answer) {
     final index = questionsList.indexWhere((q) => q.id == question.id);
     if (index != -1) {
-      questionsList[index] =
-          questionsList[index].copyWith(answer: answer); // Immutable update
+      questionsList[index] = questionsList[index].copyWith(answer: answer); // Immutable update
+      answeredQuestionsList.add(questionsList[index]);
     }
   }
 
@@ -408,16 +133,16 @@ if(selectedImage!=null) {
   // API Methods
   Future<void> completeUserProfile() async {
     showLoading();
-    try {
-      ApiResponse response =
-          await _apiService.completeUserProfile(_completeUserProfile());
+   try {
+      ApiResponse response = await _apiService.completeUserProfile(await _completeUserProfileData());
       NavigationService().pop();
       if (response.isSuccess) {
-       goToDashboard();
+        goToDashboard();
       } else {
         showError(response.message ?? "Profile set-up failed");
       }
     } catch (e) {
+      NavigationService().pop();
       showError("An error occurred: $e");
     }
   }
@@ -429,13 +154,14 @@ if(selectedImage!=null) {
       ApiResponse response = await _apiService.getOnboardingQuestions();
       NavigationService().pop();
       if (response.isSuccess) {
-        questionsList =
-            response.data['data'].map((q) => Question.fromJson(q)).toList();
+        questionsList.value = response.data.map<Question>((q) => Question.fromJson(q)).toList();
         NavigationService().push(page: OnboardingScreenQuestions.path);
       } else {
         showError(response.message ?? "Failed to get Questions");
       }
+
     } catch (e) {
+      NavigationService().pop();
       showError("An error occurred: $e");
     }
   }
@@ -452,6 +178,7 @@ if(selectedImage!=null) {
         showError(response.message ?? "Failed to get Interests");
       }
     } catch (e) {
+      NavigationService().pop();
       showError("An error occurred: $e");
     }
   }
@@ -503,8 +230,7 @@ if(selectedImage!=null) {
   }
 
   void goToPreferredDistance() {
-    String? validatingInterest =
-        validateNotEmpty(interestString.value, "Interest");
+    String? validatingInterest = validateNotEmpty(interestString.value, "Interest");
     if (validatingInterest == null) {
       NavigationService().push(page: PreferredDistanceScreen.path);
     } else {
@@ -512,19 +238,85 @@ if(selectedImage!=null) {
     }
   }
 
+
+
+  
   void goToEducationBg() {
-    NavigationService().push(page: EducationBgScreen.path);
+    if(lat.isNotEmpty || lon.isNotEmpty || addr.isNotEmpty) {
+      NavigationService().push(page: EducationBgScreen.path);
+    }else{
+      showError("Invalid Location");
+    }
   }
 
-  Map<String, dynamic> _completeUserProfile() {
-    return {};
+  Future<List<DIO.MultipartFile>> convertImagesToMultipart()async {
+
+    final List<DIO.MultipartFile> imageFiles = await Future.wait(
+      images.nonNulls.map((f) async {
+        return DIO.MultipartFile.fromFile(
+          f!.path,
+          filename: f!.name,
+        );
+      }),
+    );
+
+    return imageFiles;
   }
+
+  Future<DIO.FormData> _completeUserProfileData() async{
+
+
+
+    List<DIO.MultipartFile> multiPartImages= await convertImagesToMultipart();
+
+    Map<String, dynamic> data= {
+      "firstName": firstnameController.text,
+      "lastName": "Paul",
+      "email": authCtrl.emailController.text,
+      "objective": interestString.value,
+      "preferredDistance": sliderValue.value,
+      "gender": genderString.value,
+      "dob": birthdayController.text,
+      "longitude":lon,
+      "latitude": lat,
+      "address": addr,
+      ...distillInterests(selectedList),
+      ...distillOnboardingQuestions(answeredQuestionsList)
+    };
+
+    DIO.FormData formData = DIO.FormData.fromMap(data);
+    formData.files.addAll(
+      multiPartImages.map((file) => MapEntry('images', file)).toList(),
+    );
+
+    return formData;
+  }
+
+ Map<String, String> distillInterests(List<Interest> interestList){
+ return
+   interestList.asMap().map(
+          (index, value) => MapEntry("interests[$index]", value.id!),
+    );
+  }
+
+  Map<String, String> distillOnboardingQuestions(List<Question> questionsList){
+    Map<String,String> questions={};
+
+    for(int i=0; i < questionsList.length; i++){
+      questions["answers[$i][questionId]"]= questionsList[i].id;
+      questions["answers[$i][answer]"]= questionsList[i].answer;
+    }
+
+
+    return questions;
+  }
+
 
   void goToOnboardingScreenQuestions() {
-    if (selectedList.isNotEmpty) {
-      NavigationService().push(page: OnboardingScreenQuestions.path);
+    if (selectedList.length < 5) {
+      showError("Please Select at least five Interests");
     } else {
-      showError("Please Select an Interest");
+      getOnboardingQuestions();
     }
   }
 
@@ -535,4 +327,75 @@ if(selectedImage!=null) {
   void goToDashboard() {
     NavigationService().push(page: DashboardScreen.path);
   }
+
+  void goToPreferences() async {
+    getInterests();
+  }
+
+
+  Future<Position> _determinePosition() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Check if location services are enabled.
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Location services are disabled.');
+    }
+
+    // Check for permissions.
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Location permissions are denied.');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error(
+          'Location permissions are permanently denied, we cannot request permissions.');
+    }
+
+    // When permissions are granted, get the current position.
+    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+  }
+
+  Future<String?> _getAddressFromLatLng(Position position) async {
+    try {
+      List<Placemark> placemarks =
+      await placemarkFromCoordinates(position.latitude, position.longitude);
+
+      Placemark place = placemarks.first;
+      return '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
+    } catch (e) {
+      showError("'No address available'");
+    }
+  }
+
+  Future<void> getLocation() async {
+    try {
+      showLoading();
+      Position position = await _determinePosition();
+      String address = await _getAddressFromLatLng(position) ?? "";
+
+      lat= position.latitude.toString();
+      lon= position.longitude.toString();
+      addr= address;
+
+      NavigationService().pop();
+
+      goToEducationBg();
+
+    } catch (e) {
+      NavigationService().pop();
+      showError("Error:  ${e.toString()} ");
+    }
+  }
+
+  void goToMyLocation() {
+    NavigationService().push(page: MyLocation.path);
+  }
+
+
 }

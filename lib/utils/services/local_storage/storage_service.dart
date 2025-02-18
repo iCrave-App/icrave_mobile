@@ -145,7 +145,7 @@ class StorageService
 
 
   Future<String?> getToken() async {
-    return await _secureStorageService.getStringValue('@token');
+    return await _secureStorageService.getStringValue(CraveConstants.accessToken);
   }
 
 

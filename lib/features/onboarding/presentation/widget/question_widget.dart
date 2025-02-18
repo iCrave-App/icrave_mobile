@@ -27,8 +27,27 @@ class _QuestionWidgetState extends State<QuestionWidget> {
      const String quest_svg = "${CraveConstants.baseSvg}/onboard_question.svg";
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            CircularImg(isSvg: isSvg(quest_svg), assetName: quest_svg, height: 15.h, width: 15.w,),
+            SizedBox(
+              width: 10.w,
+            ),
+            Expanded(
+              child: Text(
+                softWrap: true,
+                widget.question.question,
+                style: CraveTextStyles.body2(context),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8.h,),
         Container(
+          width: MediaQuery.of(context).size.width ,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
               color: Colors.white,
@@ -42,26 +61,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
               ],
               borderRadius: const BorderRadius.all(Radius.circular(10))),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  CircularImg(isSvg: isSvg(quest_svg), assetName: quest_svg, height: 15.h, width: 15.w,),
-                  SizedBox(
-                    width: 10.w,
-                  ),
-                  Expanded(
-                    child: Text(
-                      softWrap: true,
-                      widget.question.question,
-                      style: CraveTextStyles.body2(context),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 20.h,
-              ),
               displayOptions(),
               SizedBox(
                 height: 20.h,
@@ -70,7 +71,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
           ),
         ),
         SizedBox(height: 20.h,),
-        Divider(color: CraveColors.red, height: 1,),
+      const   Divider(color: CraveColors.red, height: 1,),
         SizedBox(height: 20.h,),
       ],
     );

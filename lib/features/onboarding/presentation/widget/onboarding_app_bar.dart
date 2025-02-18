@@ -42,7 +42,7 @@ class OnboardingAppBar extends StatelessWidget implements PreferredSizeWidget {
           : null,
       backgroundColor: Colors.transparent, // If you want a transparent background
       elevation: 0, // Removes shadow
-      bottom: PreferredSize(
+     bottom: PreferredSize(
         preferredSize: preferredSize,
         child: Padding(
           padding: const EdgeInsets.only(left: 26.0,bottom: 26.0,right: 79,),

@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,11 +30,8 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Stack(
       children: [
         CardSwiper(
-
           padding: EdgeInsets.zero,
-
           numberOfCardsDisplayed: 2,
-
           cardsCount: dashCtrl.profiles.length,
           cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
             final profile = dashCtrl.profiles[index];
@@ -42,7 +44,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ) {
             String action =
                 direction == CardSwiperDirection.right ? 'Liked' : 'Nope';
+
+            if (direction == CardSwiperDirection.right &&
+                dashCtrl.profiles[currentIndex!]['like']) {
+              NavigationService().push(page: MatchedScreen.path);
+            }
+
+            if (direction == CardSwiperDirection.top) {
+              NavigationService().push(page: ProfileInfoScreen.path);
+            }
+
             print("$action: ${dashCtrl.profiles[currentIndex!]['name']}");
+
             return true;
           },
           onEnd: () {
@@ -61,29 +74,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 72.w,
                 height: 38.h,
               ),
-           const   Row(
+               Row(
                 children: [
-                  Icon(Icons.settings, color: CraveColors.deep_maroon),
+                  SvgPicture.asset("${CraveConstants.baseSvg}/slide.svg"),
                   SizedBox(width: 16),
-                  Icon(Icons.notifications, color: CraveColors.deep_maroon),
+                  SvgPicture.asset("${CraveConstants.baseSvg}/noti.svg"),
                 ],
               ),
             ],
           ),
         ),
-        Positioned(
-          bottom: 200,
-          right: 14,
-          child: options()
-        ),
+        Positioned(bottom: 200, right: 14, child: options()),
       ],
     )
         // Bottom Actions
-
         );
   }
 
-  Widget _buildProfileCard(Map<String, String> profile) {
+  Widget _buildProfileCard(Map<String, dynamic> profile) {
     return Container(
       height: double.infinity,
       decoration: BoxDecoration(),
@@ -98,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           // Gradient Overlay
+
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -120,61 +129,43 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "${profile['name']}, ${profile['age']}",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                RichText(
+                  text: TextSpan(
+                    text: "Charlie, ",
+                    style: CraveTextStyles.body1(context).copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        color: Colors.white),
+                    children: [
+                      TextSpan(
+                        text: "20",
+                        style: CraveTextStyles.body1(context).copyWith(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 20,
+                            color: Colors.white),
+                      ),
+                    ],
                   ),
                 ),
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8.0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: Colors.grey.withOpacity(0.3),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.location_pin, color: Colors.white, size: 16),
-                          SizedBox(width: 4),
-                          Text(profile['distance']!, style: CraveTextStyles.caption1(context).copyWith(
-                            color: Colors.white,
-                            fontSize: 10.sp
-                          ),
-                          ),
-                        ],
-                      ),
+                    BioContainer(
+                      text: profile['distance']!,
+                      asset: "${CraveConstants.baseSvg}/map.svg",
                     ),
-
                     SizedBox(width: 16),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8.0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: Colors.grey.withOpacity(0.3),
-                      ),  child:   Row(children: [
-                      Icon(Icons.home, color: Colors.white, size: 16),
-                      SizedBox(width: 4),
-                      Text(profile['location']!, style: CraveTextStyles.caption1(context).copyWith(
-                            color: Colors.white,
-                            fontSize: 10.sp
-                          )),
-                    ],),
-                    )
-
+                    BioContainer(
+                      text: profile['location'],
+                      asset: "${CraveConstants.baseSvg}/house.svg",
+                    ),
                   ],
                 ),
                 SizedBox(height: 8),
                 Text(
                   profile['bio']!,
-                   style: CraveTextStyles.caption1(context).copyWith(
-                    color: Colors.white,
-                    fontSize: 10.sp
-                ),
+                  style: CraveTextStyles.caption1(context)
+                      .copyWith(color: Colors.white, fontSize: 10.sp),
                 ),
               ],
             ),
@@ -184,18 +175,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget options(){
+  Widget options() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         HomeOptionsContainer("${CraveConstants.baseSvg}/paperplanetilt.svg"),
-        SizedBox(height: 3.h,),
+        SizedBox(
+          height: 3.h,
+        ),
         HomeOptionsContainer("${CraveConstants.baseSvg}/x.svg"),
-        SizedBox(height: 3.h,),
+        SizedBox(
+          height: 3.h,
+        ),
         HomeOptionsContainer("${CraveConstants.baseSvg}/huge_fire.svg"),
-        SizedBox(height: 3.h,),
+        SizedBox(
+          height: 3.h,
+        ),
         HomeOptionsContainer("${CraveConstants.baseSvg}/heartsrt.svg"),
-    ],);
+      ],
+    );
   }
 }

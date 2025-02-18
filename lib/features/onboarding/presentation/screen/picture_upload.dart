@@ -53,7 +53,7 @@ class _PictureUploadState extends State<PictureUpload> {
               alignment: Alignment.bottomCenter,
               child: CraveButton(
                   onPressed: () {
-                  onboardingCtrl.goToDashboard();
+                  onboardingCtrl.completeUserProfile();
                   },
                   text: "Done"),
             ),

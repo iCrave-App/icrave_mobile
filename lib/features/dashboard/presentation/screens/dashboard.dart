@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/chat/presentation/chat_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab_bar.dart';
@@ -23,34 +23,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: Container(
-          height: 70.h, // Height of the bottom bar
-          decoration: BoxDecoration(
-            color: Colors.white, // Background color of the bar
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20), // Rounded corners on top
-              topRight: Radius.circular(20),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1), // Subtle shadow
-                blurRadius: 10,
-                offset: Offset(0, -2),
-              ),
-            ],
-          ),
-          child: const BottomTabBar()),
-      body: TabBarView(
-        physics: NeverScrollableScrollPhysics(),
-        controller: dashboardCtrl.dashBoardTabController,
-        children: <Widget>[
-          HomeScreen(),
-          ExploreScreen(),
-          //ForYouScreen(),
-          ChatScreen(),
-          ProfileScreen()
-        ],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        bottomNavigationBar: const BottomTabBar(),
+        body: TabBarView(
+          physics: NeverScrollableScrollPhysics(),
+          controller: dashboardCtrl.dashBoardTabController,
+          children: <Widget>[
+            HomeScreen(),
+            ExploreScreen(),
+            //ForYouScreen(),
+            ChatScreen(),
+            ProfileScreen()
+          ],
+        ),
       ),
     );
   }

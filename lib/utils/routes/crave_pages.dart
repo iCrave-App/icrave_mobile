@@ -1,5 +1,11 @@
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
+import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/birthday.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/education_bg.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/email_screen.dart';
@@ -8,6 +14,7 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/gender.dar
 import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/my_location.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/name_setup.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding_questions.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
@@ -89,6 +96,38 @@ class CravePages{
        name: PictureUpload.path,
        page:() =>  PictureUpload()
    ),
+
+   GetPage(
+       name: DashboardScreen.path,
+       page:() =>  DashboardScreen()
+   ),
+
+   GetPage(
+       name: ProfileInfoScreen.path,
+       page:() =>  ProfileInfoScreen()
+   ),
+
+   GetPage(
+       name: ChatScreen.path,
+       page:() =>  ChatScreen()
+   ),
+
+   GetPage(
+       name: MatchedScreen.path,
+       page:() =>  MatchedScreen()
+   ),
+   GetPage(
+       name: ConversationScreen.path,
+       page:() =>  ConversationScreen()
+   ),
+   GetPage(
+       name: MyLocation.path,
+       page:() =>  MyLocation()
+   ),
+
+
+
+
 
   ];
 }

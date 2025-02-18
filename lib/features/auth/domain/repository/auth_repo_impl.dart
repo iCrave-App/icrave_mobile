@@ -22,7 +22,10 @@ class AuthRepoImpl implements AuthRepo {
 
     prefs.setStringValue(CraveConstants.accessToken, authenticationToken!);
     prefs.setStringValue(CraveConstants.refreshToken, refreshToken!);
+
+
     api.setExtraHeaders({"Authorization": "Bearer $authenticationToken"});
+
   }
 
   @override
