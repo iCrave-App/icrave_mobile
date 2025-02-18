@@ -35,7 +35,7 @@ class _PreferredDistanceScreenState extends State<PreferredDistanceScreen> {
           children: [
           distanceSlider(context),
           CraveButton(onPressed: (){
-            authCtrl.goToEducationBg();
+            authCtrl.goToMyLocation();
           }, text: "Next")
         ],),
       ),

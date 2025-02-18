@@ -33,10 +33,12 @@ class Api {
       baseUrl: CraveEndpoints.baseurl,
       connectTimeout: const Duration(milliseconds: CraveConstants.connectionTimeOut),
       receiveTimeout: const Duration(milliseconds: CraveConstants.responseTimeOut),
-      // set request headers
+      /*
       headers: {
         "content-Type": "application/json",
       },
+
+       */
     );
 
     _dio.interceptors.add(
@@ -121,30 +123,7 @@ class Api {
     }
   }
 
-  Future<Response> uploadFormData(
-      String endpoint, {
-        required String method,
-        dynamic data,
-        Map<String, dynamic> customHeaders = const {},
-        int? timeout,
-      }) async {
 
-    Dio dio = Dio();
-
-    String? token = await StorageService().getToken();
-
-    token != null ? dio.options.headers = {"Authorization": "Bearer $token"} : null;
-
-    if (timeout != null) {
-      dio.options.connectTimeout = Duration(milliseconds: timeout);
-    }
-
-    var res = await dio.post(
-      (CraveEndpoints.baseurl) + endpoint,
-      data: data,
-    );
-    return res;
-  }
 
 
 

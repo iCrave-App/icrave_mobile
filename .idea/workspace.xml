@@ -9,7 +9,67 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04d42100-1fa3-400b-88fb-a7c64f6de5a8" name="Changes" comment="" />
+    <list default="true" id="04d42100-1fa3-400b-88fb-a7c64f6de5a8" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" afterPath="$PROJECT_DIR$/android/gradle/wrapper/gradle-wrapper.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/settings.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/settings.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flutter_01.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/data/user_data.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/data/user_data.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/domain/repository/auth_repo_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/domain/repository/auth_repo_impl.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/domain/service/auth_service_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/domain/service/auth_service_impl.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/presentation/controllers/auth_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/presentation/controllers/auth_controller.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/presentation/screens/main_login.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/presentation/screens/main_login.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/auth/presentation/screens/otp_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/presentation/screens/otp_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/chat/presentation/chat_screen.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/presentation/controllers/dashboard_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/presentation/controllers/dashboard_controller.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/presentation/screens/dashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/presentation/screens/dashboard.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/presentation/screens/home_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/presentation/screens/home_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/presentation/widgets/bottom_tab_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/presentation/widgets/bottom_tab_bar.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/presentation/widgets/home_options_container.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/presentation/widgets/home_options_container.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/explore/presentation/screens/explore_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/explore/presentation/screens/explore_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/domain/repository/onboarding_repo.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/domain/repository/onboarding_repo.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/domain/repository/onboarding_repo_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/domain/repository/onboarding_repo_impl.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/domain/service/onboarding_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/domain/service/onboarding_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/domain/service/onboarding_service_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/domain/service/onboarding_service_impl.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/controller/onboarding_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/controller/onboarding_controller.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/birthday.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/birthday.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/education_bg.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/education_bg.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/email_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/email_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/gender.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/gender.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/interest_type.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/interest_type.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/picture_upload.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/picture_upload.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/preferences.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/preferences.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/preferred_distance.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/screen/preferred_distance.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/widget/onboarding_app_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/widget/onboarding_app_bar.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/onboarding/presentation/widget/question_widget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/onboarding/presentation/widget/question_widget.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/profile/presentation/profile_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/profile/presentation/profile_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/splashscreen/presentation/controllers/splash_screen_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/splashscreen/presentation/controllers/splash_screen_controller.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/splashscreen/presentation/screens/splash_screen1.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/splashscreen/presentation/screens/splash_screen1.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/splashscreen/presentation/screens/splash_screen2.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/splashscreen/presentation/screens/splash_screen2.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/constants/crave_colors.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/constants/crave_colors.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/constants/crave_constants.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/constants/crave_constants.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/constants/crave_enums.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/constants/crave_enums.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/controllers/crave_connect_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/controllers/crave_connect_controller.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/routes/crave_pages.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/routes/crave_pages.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/services/backend/api.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/services/backend/api.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/services/local_storage/storage_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/services/local_storage/storage_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/widgets/Loader1.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/widgets/Loader1.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/widgets/app_button.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/widgets/app_button.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/widgets/dialogs.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/widgets/dialogs.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils/widgets/text_button.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils/widgets/text_button.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/linux/flutter/generated_plugins.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/windows/flutter/generated_plugins.cmake" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -45,33 +105,34 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "cidr.known.project.marker": "true",
-    "com.google.services.firebase.aqiPopupShown": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "last_opened_file_path": "/Users/fbndigitallab/Desktop/icrave/icrave_mobile/assets/svgs",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "show.migrate.to.gradle.popup": "false"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;com.google.services.firebase.aqiPopupShown&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;io.flutter.reload.alreadyRun&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/fbndigitallab/Desktop/icrave/icrave_mobile/assets/images&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/assets/svgs" />
       <recent name="$PROJECT_DIR$/assets/images" />
-      <recent name="$PROJECT_DIR$/lib/features" />
-      <recent name="$PROJECT_DIR$/lib/features/dashboard/presentation" />
-      <recent name="$PROJECT_DIR$/lib/features/onboarding/domain" />
+      <recent name="$PROJECT_DIR$/lib/features/chat/domain/repository/impl" />
+      <recent name="$PROJECT_DIR$/lib/features/chat/domain/repository" />
+      <recent name="$PROJECT_DIR$/assets/svgs" />
+      <recent name="$PROJECT_DIR$/lib/features/chat/presentation/widgets" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/lib/features/chat/domain/db" />
+      <recent name="$PROJECT_DIR$/lib/features/chat/presentation/screens" />
       <recent name="$PROJECT_DIR$/lib/features/dashboard/presentation/screens" />
       <recent name="$PROJECT_DIR$/lib/features/onboarding/presentation/screen" />
       <recent name="$PROJECT_DIR$/lib/features/onboarding/presentation/widget" />
-      <recent name="$PROJECT_DIR$/lib/features/onboarding/presentation" />
-      <recent name="$PROJECT_DIR$/lib/features/splashscreen/presentation/screens" />
     </key>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />

@@ -26,11 +26,10 @@ class _EducationBgScreenState extends State<EducationBgScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:  OnboardingAppBar(
+      appBar:  const OnboardingAppBar(
         hasBackButton: true,
-        headerText: "Your Education Background     ",
-        subText: "Enter your Education Information",
-        height: 130.h,
+        headerText: "School and Studies?.....",
+        subText: "Are you Book Smart, Street Smart, or Heart Smart?",
 
       ),
       body: Padding(
@@ -60,9 +59,7 @@ class _EducationBgScreenState extends State<EducationBgScreen> {
                   ),
                 )),
             CraveButton(
-                onPressed: () {
-                  NavigationService().push(page: PreferencesScreen.path);
-                },
+                onPressed: authCtrl.goToPreferences,
                 text: "Next"),
           ],
         ),

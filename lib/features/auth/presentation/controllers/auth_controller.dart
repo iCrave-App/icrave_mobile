@@ -99,14 +99,12 @@ class AuthController extends GetxController {
       return;
     } else {
       emailError.value = "";
-      resendEmailVerification();
+      goToFirstNameScreen();
     }
   }
 
   otpValidation() {
-
-    String? otpError1 = validateNotEmpty(otpController.text, "OTP") ;
-
+    String? otpError1 = validateNotEmpty(otpController.text, "OTP");
 
     if (otpError1 == null) {
       otpError.value = "";
@@ -119,15 +117,14 @@ class AuthController extends GetxController {
 
   // API Methods
   Future<void> phoneLogin() async {
+    /*
     showLoading();
     Timer(Duration(seconds: 2), (){
       NavigationService().pop();
       NavigationService().push(page: OtpScreen.path);
       showSuccess("OTP sent");
     });
-
-
-    /*
+    */
     showLoading();
     try {
       ApiResponse response = await _apiService.phoneLogin(_phoneLoginPayload());
@@ -143,27 +140,24 @@ class AuthController extends GetxController {
       NavigationService().pop();
       showError("An error occurred: $e");
     }
-
-     */
   }
 
   Future<void> verifyPhone() async {
-
+/*
     showLoading();
     Timer(Duration(seconds: 2), (){
       NavigationService().pop();
       NavigationService().push(page: EmailScreen.path);
-      showSuccess("OTP sent");
+      showSuccess("verification Successful");
     });
+*/
 
-
-    /*
     showLoading();
 
     try {
-
       ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
       NavigationService().pop();
+      otpController.clear();
       if (response.isSuccess) {
         UserData userData = UserData.fromJson(response.data["user"]);
 
@@ -181,13 +175,9 @@ class AuthController extends GetxController {
       NavigationService().pop();
       showError("An error occurred: $e");
     }
-    */
-
-
   }
 
   Future<void> logOut() async {
-
     showLoading();
     try {
       ApiResponse response = await _apiService.logOut(logOutPayload());
@@ -201,8 +191,6 @@ class AuthController extends GetxController {
       NavigationService().pop();
       showError("An error occurred: $e");
     }
-
-
   }
 
   Future<void> googleAuth() async {
@@ -240,37 +228,15 @@ class AuthController extends GetxController {
     return googleAuth.serverAuthCode;
   }
 
-  Future<void> resendEmailVerification() async {
+  void goToFirstNameScreen() {
+    emailValidation();
+    NavigationService().push(page: FirstNameScreen.path);
 
-    showLoading();
-
-    Timer(Duration(seconds: 2), (){
-      NavigationService().pop();
-      NavigationService().push(page: FirstNameScreen.path);
-      showSuccess("Verification email sent");
-    });
-
-
-
-    /*
-
-    try {
-      ApiResponse response =
-          await _apiService.resendEmailVerification(resendEmailVerificationPayload());
-      NavigationService().pop();
-      if (response.isSuccess) {
-        NavigationService().push(page: FirstNameScreen.path);
-        showSuccess("Verification email sent");
-      } else {
-        showError(response.message ?? "Failed to resend verification email");
-      }
-    } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
-    }
-
-     */
   }
+
+
+
+
 
   // Payload Builders
   Map<String, dynamic> _phoneLoginPayload() {
@@ -302,4 +268,7 @@ class AuthController extends GetxController {
       "otp": otpController.text.trim(),
     };
   }
+
+
+
 }

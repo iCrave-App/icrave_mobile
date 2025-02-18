@@ -20,7 +20,8 @@ class CraveConnectController extends GetxController {
             message: "Your network is unstable", withCountdown: false, withCTA: false);
          */
       }
-    });
+    }
+    );
   }
 
   @override

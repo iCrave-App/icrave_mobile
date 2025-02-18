@@ -3,6 +3,25 @@ import 'package:get/get.dart';
 
 class DashboardController extends GetxController with GetSingleTickerProviderStateMixin{
 
+  RxBool isLoadingMatches= true.obs;
+
+
+  @override
+  void onInit(){
+    super.onInit();
+
+
+
+  }
+
+  loadMatches(){
+    try{
+
+
+    }catch(e)
+
+  }
+
 
   List<Map<String, dynamic>> getBottomTabs() {
     return [
@@ -18,9 +37,7 @@ class DashboardController extends GetxController with GetSingleTickerProviderSta
   RxInt tabIndex = 0.obs;
 
 
-
-
-  final List<Map<String, String>> profiles = [
+  final List<Map<String, dynamic>> profiles = [
     {
       "name": "Charlie",
       "age": "20",
@@ -28,7 +45,8 @@ class DashboardController extends GetxController with GetSingleTickerProviderSta
       "location": "Lives in Lagos",
       "bio":
       "Sunshine seeker, coffee snob, and dog mom. When I’m not working, you can find me trying out new restaurants or planning my next adventure.",
-      "image": "/profile1.jpeg"
+      "image": "/profile1.jpeg",
+      "like": true
     },
     {
       "name": "Sophia",
@@ -36,7 +54,8 @@ class DashboardController extends GetxController with GetSingleTickerProviderSta
       "distance": "8 km away",
       "location": "Lives in Abuja",
       "bio": "Artist and foodie. Let’s create art together!",
-      "image": "/profile2.jpeg"
+      "image": "/profile2.jpeg",
+      "like": false
     },
     {
       "name": "James",
@@ -44,7 +63,8 @@ class DashboardController extends GetxController with GetSingleTickerProviderSta
       "distance": "10 km away",
       "location": "Lives in Ikeja",
       "bio": "Entrepreneur, adventurer, and coffee enthusiast.",
-      "image": "/profile3.jpeg"
+      "image": "/profile3.jpeg",
+      "like": false
     },
   ];
 

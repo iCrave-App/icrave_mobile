@@ -12,6 +12,7 @@ class CraveConstants{
   static const hasLoggedIn="HAS_LOGGED_IN";
   static const accessToken="ACCESS_TOKEN";
   static const refreshToken="REFRESH_TOKEN";
+  static const userData="USER_DATA";
   static const accessTokenExpiry="ACCESS_TOKEN_EXPIRY";
   static const refreshTokenExpiry="REFRESH_TOKEN_EXPIRY";
 

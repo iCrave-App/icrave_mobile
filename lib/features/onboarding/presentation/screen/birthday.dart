@@ -30,7 +30,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       appBar: const OnboardingAppBar(
         hasBackButton: true,
         headerText: "Your Birthday",
-        subText: "Your Profile shows your age, not your date of birth",
+        subText: "Your age is visible on your profile, but your birthdate remains confidential",
       ),
       body: Padding(
         padding: const EdgeInsets.all(25.0),

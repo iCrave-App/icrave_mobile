@@ -32,10 +32,10 @@ class _GenderScreenState extends State<GenderScreen> {
 
     return Scaffold(
       appBar:
-      const OnboardingAppBar(
+       const OnboardingAppBar(
         hasBackButton: true,
-        headerText: "Your Gender",
-        subText: "To verify your identity, we'll send a confirmation code to your mobile number. Enter it below.",
+        headerText: "What is your Gender?",
+        subText: "So we can tailor your experience",
       ),
       body: Padding(
           padding: const EdgeInsets.all(25.0),
@@ -55,12 +55,10 @@ class _GenderScreenState extends State<GenderScreen> {
                         if (authCtrl.genderString.value != genderEnum.name) {
                           authCtrl.genderString.value = genderEnum.name;
                         }
+                     authCtrl.goToInterestType();
                       }),);
                 }).toList(),
               ),
-              CraveButton(onPressed: () {
-                authCtrl.goToInterestType();
-              }, text: "Next"),
             ],
           )),
     );

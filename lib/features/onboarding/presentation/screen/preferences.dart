@@ -29,31 +29,22 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         subText: "Let everyone see what makes you",
         height: 137.h,
       ),
-      body:  Stack(
-          children: [
+      body:
             SingleChildScrollView(
               padding: const EdgeInsets.all(25.0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  preferencesWidget(), // Scrollable content
-                  const SizedBox(height: 100),
-                ],
-              ),
+                preferencesWidget(),
+                SizedBox(height: 10.h,),
+                CraveButton(
+                  onPressed: () {
+                    onboardingCtrl.goToOnboardingScreenQuestions();
+                  },
+                  text: "Next",
+                ),
+              ],)
             ),
-            Positioned(
-              bottom: 20, // Distance from the bottom
-              left: 25,
-              right: 25,
-              child: CraveButton(
-                onPressed: () {
-                  onboardingCtrl.goToOnboardingScreenQuestions();
-                },
-                text: "Next",
-              ),
-            ),
-          ],
-        ),
     );
   }
 

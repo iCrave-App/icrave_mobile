@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:icrave_mobile/features/auth/data/token_data.dart';
 import 'package:icrave_mobile/features/auth/domain/repository/auth_repo.dart';
@@ -39,6 +41,8 @@ class AuthServiceImpl implements AuthService {
       authRepo.setAuthenticationToken(tokens.accessToken, tokens.refreshToken);
 
       secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
+
+      secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(apiResponse.data["user"]));
     }
     return apiResponse;
   }
@@ -112,9 +116,7 @@ class AuthServiceImpl implements AuthService {
     return loginSetup(response);
   }
 
-  void setLoginStatusPref() {
-    secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
-  }
+
 
   void clearAccessTokenPreferences() async {
     await secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
