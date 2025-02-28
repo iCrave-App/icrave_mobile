@@ -13,6 +13,10 @@ import 'package:icrave_mobile/features/chat/domain/repository/message_repository
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service_impl.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_repo.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_repo_impl.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service_impl.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_repo.dart';
 import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_repo_impl.dart';
@@ -22,13 +26,15 @@ import 'package:icrave_mobile/features/onboarding/presentation/controller/onboar
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
+import 'package:icrave_mobile/utils/services/jwt_decoder.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
+import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 
 class SplashScreenController extends GetxController {
-
- late final SecureStorageService secureStorageService;
+  late final SecureStorageService secureStorageService;
 
   @override
   void onInit() {
@@ -37,13 +43,13 @@ class SplashScreenController extends GetxController {
   }
 
   registerApi() {
-     secureStorageService = SecureStorageService();
+    secureStorageService = SecureStorageService();
 
     Get.put<Api>(Api(Dio()));
 
     // auth repos
 
-    Get.put<AuthRepo>(AuthRepoImpl(Get.find<Api>(), secureStorageService));
+    Get.put<AuthRepo>(AuthRepoImpl(Get.find<Api>()));
 
     Get.put<AuthService>(
         AuthServiceImpl(Get.find<AuthRepo>(), secureStorageService));
@@ -57,9 +63,12 @@ class SplashScreenController extends GetxController {
 
     Get.put(OnboardingController());
 
-    Get.put(AgoraChatService());
-    Get.put<MessageRepository>(MessageRepositoryImpl());
-    Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
+    Get.put<MatchesRepo>(MatchesRepoImpl(Get.find<Api>()));
+    Get.put<MatchesService>(MatchesServiceImpl(Get.find<MatchesRepo>()));
+
+    //Get.put(AgoraChatService());
+    //Get.put<MessageRepository>(MessageRepositoryImpl());
+    // Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
   }
 
   void loadSecondSplash() {
@@ -68,25 +77,29 @@ class SplashScreenController extends GetxController {
     });
   }
 
+  goToNextScreen() async {
+    await setUpTokens(secureStorageService);
 
-  goToNextScreen() async{
+    bool hasLoggedIn = await secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
 
-  bool hasLoggedIn= await  secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
-  String authToken= await secureStorageService.getStringValue(CraveConstants.accessToken);
-  String refreshToken= await secureStorageService.getStringValue(CraveConstants.refreshToken);
-  String userData= await secureStorageService.getStringValue(CraveConstants.userData);
+    String userData =
+        await secureStorageService.getStringValue(CraveConstants.userData);
 
-
-
+    bool refreshTokenExpired = isExpired(CraveConstants.refreshTokenExpiryData);
 
     Timer(const Duration(seconds: 3), () {
-
-      if(!hasLoggedIn || authToken.isEmpty || refreshToken.isEmpty || userData.isEmpty ){
-        NavigationService().push(page: MainLogin.path);
-      }else{
+      if (
+      !hasLoggedIn ||
+              CraveConstants.accessTokenData.isEmpty ||
+              CraveConstants.refreshTokenData.isEmpty ||
+              refreshTokenExpired
+          //|| userData.isEmpty
+          ) {
+        clearAccessTokenPreferences(secureStorageService);
+     NavigationService().push(page: MainLogin.path);
+      } else {
         NavigationService().push(page: DashboardScreen.path);
       }
-
     });
   }
 }

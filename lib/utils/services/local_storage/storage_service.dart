@@ -29,101 +29,28 @@ class StorageService
   }
 
   Future saveToken(String token) async {
-    await _secureStorageService.setStringValue('@token', token);
+    await _secureStorageService.setStringValue(CraveConstants.accessToken, token);
   }
 
   Future saveRefreshToken(String token) async {
-    await _secureStorageService.setStringValue('@refresh', token);
-  }
-
-  Future saveUserOnboardingStatus(bool value) async {
-    await _secureStorageService.setBooleanValue('@completedOnboarding', value);
-
-
-
-    Future<void> clearOldData() async {
-      final prefs = await SharedPreferences.getInstance();
-
-      if (prefs.getBool('first_run') ?? true) {
-        const storage = FlutterSecureStorage();
-
-        await storage.deleteAll();
-
-        prefs.setBool('first_run', false);
-      }
-    }
-  }
-
-  Future saveUserPassword(String value) async {
-    await _secureStorageService.setStringValue('@password', value);
-  }
-
-  Future getUserPassword() async {
-    return _secureStorageService.getStringValue('@password');
-  }
-
-  Future saveUserPersona(int value) async {
-    await _secureStorageService.setIntValue('@userPersona',
-        0); // turns it to defualt classic for all users , since there are no longer any other personal that should be on the application for lit app
-  }
-
-  Future<int?> getUserPersona() async {
-    return await _secureStorageService.getIntValue('@userPersona');
+    await _secureStorageService.setStringValue(CraveConstants.refreshToken, token);
   }
 
 
-
-  Future<bool?> getFirstLogin() async {
-    return await _secureStorageService.getBooleanValue('@isFirstLogin');
-  }
-
-  Future setFirstLogin(bool val) async {
-    return await _secureStorageService.setBooleanValue('@isFirstLogin', val);
-  }
 
   Future<String?> getRefreshToken() async {
-    return await _secureStorageService.getStringValue('@refresh');
+    return await _secureStorageService.getStringValue(CraveConstants.refreshToken);
   }
 
 
   Future removeToken() async {
-    await _secureStorageService.removeValue('@token');
-  }
-
-
-  Future saveBioAuth(bool val) async {
-    await _secureStorageService.setBooleanValue('@bioAuth', val);
-  }
-
-  Future<bool?> getBioAuth() async {
-    return await _secureStorageService.getBooleanValue('@bioAuth');
-  }
-
-  Future saveUserId(String value) async {
-    await _secureStorageService.setStringValue('userId', value);
+    await _secureStorageService.removeValue(CraveConstants.accessToken);
   }
 
   Future<String?> getUserId() async {
     return await _secureStorageService.getStringValue('userId');
   }
 
-
-  Future saveBiometricEnabled(bool value) async {
-    _secureStorageService.setBooleanValue('bioEnabled', value);
-  }
-
-  Future<bool> getBiometricEnabled() async {
-    return await _secureStorageService.getBooleanValue('bioEnabled');
-  }
-
-
-  Future saveBiometricOn(bool val) async {
-    _secureStorageService.setBooleanValue('@userHasBiometric', val);
-  }
-
-  Future<bool> getBiometricOn() async {
-    return await _secureStorageService.getBooleanValue('@userHasBiometric');
-  }
 
   Future setColorPalette(int color) async {
     await _secureStorageService.setIntValue(CraveConstants.kColorPalette, color);

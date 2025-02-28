@@ -34,6 +34,8 @@ class AuthController extends GetxController {
   RxString otpError = "".obs;
   String? _verificationKey;
 
+  RxString countryCode="".obs;
+
   clearEmailError(_) => emailError.value = "";
   clearPhoneError(_) => phoneError.value = "";
   clearOtpError(_) => otpError.value = "";
@@ -127,11 +129,11 @@ class AuthController extends GetxController {
     */
     showLoading();
     try {
+      print("Calling api.....");
       ApiResponse response = await _apiService.phoneLogin(_phoneLoginPayload());
       NavigationService().pop();
       if (response.isSuccess) {
         _verificationKey = response.data["verificationKey"];
-
         NavigationService().push(page: OtpScreen.path);
       } else {
         showError(response.message ?? "Login failed");
@@ -154,7 +156,7 @@ class AuthController extends GetxController {
 
     showLoading();
 
-    try {
+   // try {
       ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
       NavigationService().pop();
       otpController.clear();
@@ -171,10 +173,10 @@ class AuthController extends GetxController {
       } else {
         showError(response.message ?? "Verification failed");
       }
-    } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
-    }
+  //  } catch (e) {
+   //   NavigationService().pop();
+   //   showError("An error occurred: $e");
+   // }
   }
 
   Future<void> logOut() async {
@@ -241,7 +243,7 @@ class AuthController extends GetxController {
   // Payload Builders
   Map<String, dynamic> _phoneLoginPayload() {
     return {
-      "countryCode": "234",
+      "countryCode": countryCode,
       "phoneNumber": phoneController.text.trim(),
     };
   }

@@ -31,3 +31,31 @@ Widget dateStyle(BuildContext context, Widget? child) {
     child: child ?? Container(),
   );
 }
+
+
+DateTime stringToDateUtc(String dateString){
+
+  // Replace the space with 'T' to match ISO 8601 format and append 'Z' for UTC
+  String isoFormattedString = '${dateString.replaceFirst(' ', 'T')}Z';
+
+  // Parse the string into a DateTime object (automatically in UTC)
+  DateTime utcDate = DateTime.parse(isoFormattedString);
+
+  print("UTC DateTime: $utcDate");
+
+  return utcDate;
+}
+
+bool isExpired(String date){
+
+
+  bool check= date.isEmpty
+      ? true
+      : stringToDateUtc(date).isAfter(DateTime.now());
+
+  print("TO BE CHECKED ${date}");
+  print("CHECK ${check}");
+
+
+  return check;
+}

@@ -20,6 +20,8 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
@@ -103,11 +105,6 @@ class CravePages{
    ),
 
    GetPage(
-       name: ProfileInfoScreen.path,
-       page:() =>  ProfileInfoScreen()
-   ),
-
-   GetPage(
        name: ChatScreen.path,
        page:() =>  ChatScreen()
    ),
@@ -124,6 +121,19 @@ class CravePages{
        name: MyLocation.path,
        page:() =>  MyLocation()
    ),
+   GetPage(
+       name: RoomScreen.path,
+       page:() =>  RoomScreen()
+   ),
+
+   GetPage(
+       name: CreateRoom.path,
+       page:() =>  CreateRoom()
+   ),
+
+
+
+
 
 
 

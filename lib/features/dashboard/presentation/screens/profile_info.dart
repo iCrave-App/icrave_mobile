@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/non_lib_carousel.dart';
@@ -14,7 +15,9 @@ import 'package:icrave_mobile/utils/widgets/text_button.dart';
 class ProfileInfoScreen extends StatefulWidget {
   static const String path = "/profileinfoscreen";
 
-  ProfileInfoScreen({super.key});
+  PotentialMatch potentialMatch;
+
+  ProfileInfoScreen({super.key, required this.potentialMatch});
 
   @override
   State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();

@@ -9,6 +9,7 @@ import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_sc
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/controllers/splash_screen_controller.dart';
 
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
@@ -47,6 +48,7 @@ class App extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       child: GetMaterialApp(
+
         builder: (context, child){
           final mediaQueryData = MediaQuery.of(context);
           final scale = mediaQueryData.textScaler

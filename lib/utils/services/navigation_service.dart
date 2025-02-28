@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:icrave_mobile/utils/widgets/swipe_up_page_route.dart';
 
 class NavigationService {
   NavigationService._privateConstructor();
@@ -20,6 +22,15 @@ class NavigationService {
       page,
       arguments: arguments,
     );
+  }
+
+  Future<void> pushWithAnimUp<T>({
+    required Widget page,
+  }) async {
+    navigatorKey.currentState?.push(
+      SwipeUpPageRoute(page: page),
+    );
+
   }
 
   Future<void> pushReplacement<T>({

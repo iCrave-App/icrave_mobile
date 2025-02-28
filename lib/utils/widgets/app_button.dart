@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
 class CraveButton extends StatelessWidget {
 
@@ -9,9 +10,10 @@ class CraveButton extends StatelessWidget {
 
   String text;
   String? asset;
+  TextStyle? textStyle;
 
 
-  CraveButton({required this.onPressed, required this.text});
+  CraveButton({required this.onPressed, required this.text, this.textStyle});
 
 
   CraveButton.withIcon({required this.onPressed, required this.text, required this.asset, super.key});
@@ -26,7 +28,7 @@ class CraveButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         gradient: LinearGradient(
           colors: [
-           CraveColors.reddish_orange,
+           Colors.red.shade700,
             CraveColors.dark_red,
           ],
           begin: Alignment.centerLeft,
@@ -47,7 +49,7 @@ class CraveButton extends StatelessWidget {
           children: [
             Text(
               text,
-              style: TextStyle(
+              style: textStyle ?? CraveTextStyles.body2(context).copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: Colors.white, // Text color white to contrast with gradient
@@ -62,6 +64,8 @@ class CraveButton extends StatelessWidget {
       ),
     );
   }
+
+
 
 
 }

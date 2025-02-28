@@ -3,20 +3,24 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/widgets.dart';
+import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api_error_handler.dart';
+import 'package:icrave_mobile/utils/services/backend/auth_Interceptor.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/payload_utils.dart';
+import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class Api {
   final Dio _dio;
 
-  Api(this._dio,) {
+  Api(this._dio) {
     initializeDio();
   }
-
 
   Dio get dio => _dio;
 
@@ -24,15 +28,18 @@ class Api {
 
   void setExtraHeaders(Map<String, dynamic> newHeaders) {
     Map<String, dynamic> existingHeaders = _dio.options.headers;
-    newHeaders.forEach((key, value) => existingHeaders.update(key, (_) => value, ifAbsent: () => value));
+    newHeaders.forEach((key, value) =>
+        existingHeaders.update(key, (_) => value, ifAbsent: () => value));
     _dio.options.headers = existingHeaders;
   }
 
   void initializeDio() {
     _dio.options = BaseOptions(
-      baseUrl: CraveEndpoints.baseurl,
-      connectTimeout: const Duration(milliseconds: CraveConstants.connectionTimeOut),
-      receiveTimeout: const Duration(milliseconds: CraveConstants.responseTimeOut),
+      baseUrl: CraveEndpoints.baseUrl,
+      connectTimeout:
+          const Duration(milliseconds: CraveConstants.connectionTimeOut),
+      receiveTimeout:
+          const Duration(milliseconds: CraveConstants.responseTimeOut),
       /*
       headers: {
         "content-Type": "application/json",
@@ -45,11 +52,10 @@ class Api {
       InterceptorsWrapper(
           onRequest: onRequestInterceptors,
           onResponse: onResponseInterceptors,
-          onError: onErrorInterceptorHandler
-      ),
+          onError: onErrorInterceptorHandler),
     );
-    _dio.interceptors.add(
-        PrettyDioLogger(
+    _dio.interceptors.add(AuthInterceptor());
+    _dio.interceptors.add(PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
         responseBody: true,
@@ -59,40 +65,36 @@ class Api {
         maxWidth: 90));
   }
 
-  Future<void> setToken(RequestOptions option) async {
+  Future<void> setAuthToken(RequestOptions option) async {
+
+
+
     String? token = await StorageService().getToken();
+
+    print("TOKEN FROM SETAUTHTOKEN  $token");
+
     token != null && token != ""
-        ?
-    option.headers = {
-      "Authorization": "Bearer $token",
-      "content-type": "application/json"
-    }
-        :
-    option.headers = {"content-type": "application/json"};
+        ? option.headers = {
+            "Authorization": "Bearer $token",
+            "content-type": "application/json"
+          }
+        : option.headers = {"content-type": "application/json"};
   }
 
-  onRequestInterceptors(RequestOptions options, RequestInterceptorHandler requestInterceptorHandler) async {
-    await setToken(options);
-
-    /*
-      if (options.method.toLowerCase() == 'post' || options.method.toLowerCase() == 'put') {
-        options.data = convertFromNestedPayload(options.data);
-      }
-
-     */
-
+  onRequestInterceptors(RequestOptions options,
+      RequestInterceptorHandler requestInterceptorHandler) async {
+    await setAuthToken(options);
 
     return requestInterceptorHandler.next(options); //continue
   }
 
-  onResponseInterceptors(Response<dynamic> response, ResponseInterceptorHandler handler) {
-
-      if (response.data is String) {
-        if (response.data.toString().isNotEmpty) {
-          response.data = json.decode(response.data);
-        }
+  onResponseInterceptors(
+      Response<dynamic> response, ResponseInterceptorHandler handler) {
+    if (response.data is String) {
+      if (response.data.toString().isNotEmpty) {
+        response.data = json.decode(response.data);
       }
-
+    }
 
     return handler.next(response);
   }
@@ -122,12 +124,4 @@ class Api {
       return Future.value(handleError(e));
     }
   }
-
-
-
-
-
-
 }
-
-

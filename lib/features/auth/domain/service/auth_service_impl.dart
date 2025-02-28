@@ -7,6 +7,7 @@ import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
+import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 
 class AuthServiceImpl implements AuthService {
 
@@ -17,6 +18,7 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<ApiResponse> googleAuth(Map<String, dynamic> payload) async {
+
     Response response = await authRepo.googleAuth(payload);
 
   return loginSetup(response);
@@ -38,11 +40,13 @@ class AuthServiceImpl implements AuthService {
     if(apiResponse.isSuccess) {
       TokenData tokens = TokenData.fromJson(apiResponse.data["tokens"]);
 
-      authRepo.setAuthenticationToken(tokens.accessToken, tokens.refreshToken);
+      setAuthenticationToken(secureStorageService,tokens.accessToken, tokens.refreshToken);
 
       secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
 
       secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(apiResponse.data["user"]));
+
+
     }
     return apiResponse;
   }
@@ -61,7 +65,8 @@ class AuthServiceImpl implements AuthService {
         message: response.data["message"],
         data: responseBody["data"]);
 
-    clearAccessTokenPreferences();
+    clearAccessTokenPreferences(secureStorageService);
+
     secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
 
 
@@ -118,12 +123,6 @@ class AuthServiceImpl implements AuthService {
 
 
 
-  void clearAccessTokenPreferences() async {
-    await secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
-    await secureStorageService.removeValue(CraveConstants.accessToken);
-    await secureStorageService.removeValue(CraveConstants.refreshToken);
-    await secureStorageService.removeValue(CraveConstants.accessTokenExpiry);
-    await secureStorageService.removeValue(CraveConstants.refreshTokenExpiry);
-  }
+
 
 }
