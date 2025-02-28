@@ -32,12 +32,14 @@ class OnboardingAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Padding(
                     padding: EdgeInsets.only(top: 24.h, left: 8.w),
                     // const EdgeInsets.symmetric(horizontal: 18.0), // Padding for the icon
-                    child: SvgPicture.asset(
+                    child:
+                    SvgPicture.asset(
             "${CraveConstants.baseSvg}/arrow_left.svg",
             width: 40.w,
             height: 40.h,
                     ),
                   ),
+
           )
           : null,
       backgroundColor: Colors.transparent, // If you want a transparent background

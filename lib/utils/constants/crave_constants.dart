@@ -16,12 +16,21 @@ class CraveConstants{
   static const accessTokenExpiry="ACCESS_TOKEN_EXPIRY";
   static const refreshTokenExpiry="REFRESH_TOKEN_EXPIRY";
 
+  static String accessTokenData="";
+  static String refreshTokenData="";
+  static String accessTokenExpiryData="";
+  static String refreshTokenExpiryData="";
+
 
   //int
   static const int splashAnimationDuration = 1500; // Animation duration [milliseconds]
   static const int responseTimeOut = 60000; // api response timeout
   static const int connectionTimeOut = 60000; // api connection timeout
   static const int otpMaxLength = 6;
+
+  static String matchDistance= "MATCH_DISTANCE";
+  static String minAge="MIN_AGE";
+  static String maxAge="MAX_AGE";
 
 
 

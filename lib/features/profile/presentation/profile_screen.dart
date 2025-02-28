@@ -1,24 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-
-// Placeholder Colors & Constants (Replace with your actual CraveColors & CraveTextStyles)
-class CraveColors {
-  static const Color white = Colors.white;
-  static const Color dark_red = Colors.red;
-  static const Color reddish_orange = Colors.orangeAccent;
-}
-
-class CraveTextStyles {
-  static TextStyle title1(BuildContext context) {
-    return TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold);
-  }
-
-  static TextStyle body1(BuildContext context) {
-    return TextStyle(fontSize: 16.sp);
-  }
-}
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -140,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    "Level up every action you take on Tinder",
+                    "Level up every action you take on ICRAVE",
                     style: CraveTextStyles.body1(context),
                   ),
                   SizedBox(height: 20.h),

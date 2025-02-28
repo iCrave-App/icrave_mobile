@@ -5,9 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
 import 'package:icrave_mobile/features/explore/data/explore.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 
@@ -119,7 +121,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   SizedBox(
                       width: 90.w,
                       height: 30.h,
-                      child: CraveButton(onPressed: () {}, text: "Join"))
+                      child: CraveButton(onPressed: () {
+                        NavigationService().push(page: RoomScreen.path);
+                      }, text: "Join"))
                 ],
               ),
             ),

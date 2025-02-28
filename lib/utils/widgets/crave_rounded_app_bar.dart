@@ -9,8 +9,9 @@ class CraveRoundedAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   String headerText;
   String? subText;
+  Widget? appBarWidget;
 
-  CraveRoundedAppBar(this.headerText, {this.subText});
+  CraveRoundedAppBar(this.headerText, {this.subText, this.appBarWidget});
 
   @override
   Size get preferredSize =>  Size.fromHeight(130.h);
@@ -46,8 +47,6 @@ class CraveRoundedAppBar extends StatelessWidget
                 color: CraveColors.dark_red.withOpacity(0.9),
               ),
             ),
-
-
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24),
@@ -87,6 +86,21 @@ class CraveRoundedAppBar extends StatelessWidget
                 ],
               ),
             ),
+            if(appBarWidget!=null)
+            Positioned(
+              left: 200,
+              right: 0, // Changed from 20 to 0 to take full width
+              top: 50,
+              bottom: 0,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 17.w), // Match existing padding
+                child: Align(
+                  alignment: Alignment.topCenter, // Or your desired alignment
+                  child: appBarWidget!,
+                ),
+              ),
+            ),
+
           ],
         ),
       ),

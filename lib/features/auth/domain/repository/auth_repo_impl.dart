@@ -5,28 +5,13 @@ import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart';
+import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 
 class AuthRepoImpl implements AuthRepo {
   final Api api;
-  late SecureStorageService prefs;
 
-  AuthRepoImpl(this.api, this.prefs);
+  AuthRepoImpl(this.api);
 
-
-  @override
-  setAuthenticationToken(String? authenticationToken, String? refreshToken) {
-
-    if(authenticationToken==null || refreshToken ==null) {
-      throw Exception("Auth Token Exception");
-    }
-
-    prefs.setStringValue(CraveConstants.accessToken, authenticationToken!);
-    prefs.setStringValue(CraveConstants.refreshToken, refreshToken!);
-
-
-    api.setExtraHeaders({"Authorization": "Bearer $authenticationToken"});
-
-  }
 
   @override
   googleAuth(Map<String, dynamic> payload) async {

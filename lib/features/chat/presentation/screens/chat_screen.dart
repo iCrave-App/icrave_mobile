@@ -6,11 +6,13 @@ import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dar
 import 'package:icrave_mobile/features/chat/data/new_message.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/profile_item.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/white_button.dart';
 
 class ChatScreen extends StatefulWidget {
   static String path = "/chatscreen";
@@ -76,6 +78,10 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: CraveRoundedAppBar(
         "Let’s Talk",
         subText: "Get real, get connected, and find your perfect crave",
+        appBarWidget: SizedBox(width:125.w, height: 30.h,
+            child: CraveWhiteButton(onPressed: (){
+              NavigationService().push(page: RoomScreen.path);
+            }, text: "Join Room")),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -139,7 +145,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return Column(
       children: [
         SizedBox(
-          height: 10.h,
+          height: 20.h,
         ),
         Row(
           children: [
@@ -155,7 +161,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         SizedBox(
-          height: 24.h,
+          height: 10.h,
         ),
         SizedBox(
           height: 250.h,

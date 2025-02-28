@@ -29,8 +29,8 @@ class _BottomTabBarState extends State<BottomTabBar> {
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.9), // Background color of the bar
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20), // Rounded corners on top
-            topRight: Radius.circular(20),
+            topLeft: Radius.circular(15), // Rounded corners on top
+            topRight: Radius.circular(15),
           ),
           boxShadow: [
             BoxShadow(
@@ -42,6 +42,7 @@ class _BottomTabBarState extends State<BottomTabBar> {
         ),
         child: Obx(() {
           return TabBar(
+            overlayColor: WidgetStateProperty.all(Colors.transparent),
             indicator: BoxDecoration(
               color: CraveColors.reddish_orange.withOpacity(0.2),
               border: const Border(
@@ -93,8 +94,7 @@ class _BottomTabBarState extends State<BottomTabBar> {
                   fit: BoxFit.contain, // Ensure the icon scales properly
                 ),
                 child: Padding(
-                  padding:
-                      EdgeInsets.only(top: 5.h), // Space between icon and text
+                  padding: EdgeInsets.only(top: 5.h), // Space between icon and text
                   child: Text(
                     "${value['title']}",
                     style: CraveTextStyles.caption1(context).copyWith(

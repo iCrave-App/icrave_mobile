@@ -12,7 +12,7 @@ ThemeData lightTheme(BuildContext context){
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
   return ThemeData(
-
+    fontFamily: "Barlow",
       textTheme: TextTheme(
         bodyLarge: TextStyle(color: black),
         bodyMedium: TextStyle(color: black),
@@ -214,6 +214,8 @@ ThemeData darkTheme(BuildContext context){
 
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-  return ThemeData();
+  return ThemeData(
+    fontFamily: "Barlow"
+  );
 
 }

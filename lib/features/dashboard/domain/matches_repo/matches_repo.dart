@@ -1,0 +1,9 @@
+import 'package:dio/dio.dart';
+
+abstract class MatchesRepo {
+
+  getMatchPotentials(Map<String, dynamic> queryParameters);
+
+  interactWithMatch(Map<String, dynamic> payload );
+
+}

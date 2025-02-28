@@ -1,9 +1,11 @@
+import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onboarding_app_bar.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/phone_field.dart';
@@ -33,13 +35,17 @@ class _GetStartedState extends State<GetStarted> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+
             Obx(
               () => PhoneField(
+
                 onChanged: authCtrl.clearPhoneError,
                 controller: authCtrl.phoneController,
                 errorMessage: authCtrl.phoneError.value,
               ),
             ),
+
+
             CraveButton(
                 onPressed: () {
                   authCtrl.phoneValidation();
@@ -50,4 +56,7 @@ class _GetStartedState extends State<GetStarted> {
       ),
     );
   }
+
+
+
 }

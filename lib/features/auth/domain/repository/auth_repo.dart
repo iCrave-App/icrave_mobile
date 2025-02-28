@@ -1,6 +1,5 @@
 abstract class AuthRepo {
 
-  setAuthenticationToken(String? authenticationToken, String? refreshToken);
 
   phoneLogin(Map<String, dynamic> payload);
 
