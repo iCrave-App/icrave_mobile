@@ -47,14 +47,15 @@ class CraveTextStyles{
   );
 
   static TextStyle body1(BuildContext context) => TextStyle(
-  fontSize: 16.sp,
+  fontSize: 18.sp,
   height: (20 / 16).h,
   color: craveTheme(context).textColor!,
   fontWeight: FontWeight.w500,
+
   );
 
   static TextStyle body2(BuildContext context) => TextStyle(
-  fontSize: 14.sp,
+  fontSize: 16.sp,
   height: (16 / 14).h,
   color: craveTheme(context).textColor!,
   fontWeight: FontWeight.w500,

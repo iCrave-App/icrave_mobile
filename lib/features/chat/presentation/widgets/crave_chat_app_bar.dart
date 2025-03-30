@@ -1,6 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -8,14 +12,13 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String asset;
-  final String name;
+
+  final PotentialMatch userData;
   final bool isOnline;
 
   CraveChatAppBar({
     Key? key,
-    required this.asset,
-    required this.name,
+    required this.userData,
     required this.isOnline,
   }) : super(key: key);
 
@@ -60,7 +63,6 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       IconButton(
                         onPressed: () {
                           NavigationService().pop();
-
                         },
                         icon: SvgPicture.asset(
                           "${CraveConstants.baseSvg}/ArrowLeft.svg",
@@ -72,8 +74,8 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         radius: 19.r,
                         backgroundColor: Colors.white,
                         child: ClipOval(
-                          child: Image.asset(
-                            asset,
+                          child: CachedNetworkImage(
+                           imageUrl:  userData.profile.pictures.first.url,
                             fit: BoxFit.cover,
                             width: 38.w,
                             height: 38.h,
@@ -88,7 +90,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              name,
+                              userData.profile.firstName,
                               style: CraveTextStyles.body1(context).copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white,
@@ -111,12 +113,27 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         trailingIcons( () {}, PhosphorIcons.videoCamera),
-        trailingIcons( () {}, PhosphorIcons.phoneCall),
+        trailingIcons( () {
+          /*
+          NavigationService().push(page:
+          VoiceOngoingScreen.path,
+            arguments: {
+              'userData': userData,
+              'channelName': _channelName(userData),
+              'isInitiator': true,
+            },
+          );
+           */
+
+
+          }, PhosphorIcons.phoneCall),
         trailingIcons( () {}, PhosphorIcons.dotsThreeVertical),
 
       ],
     );
   }
+
+
 
   Widget online(BuildContext context) {
     return Row(
@@ -165,7 +182,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: PhosphorIcon(
           icon(PhosphorIconsStyle.light),
           color: CraveColors.white,
-          size: 20,
+          size: 28,
         ),
       ),
     );

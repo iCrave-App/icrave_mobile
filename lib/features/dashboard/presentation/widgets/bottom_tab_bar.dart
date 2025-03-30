@@ -29,8 +29,8 @@ class _BottomTabBarState extends State<BottomTabBar> {
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.9), // Background color of the bar
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(15), // Rounded corners on top
-            topRight: Radius.circular(15),
+            topLeft: Radius.circular(10), // Rounded corners on top
+            topRight: Radius.circular(10),
           ),
           boxShadow: [
             BoxShadow(
@@ -53,11 +53,11 @@ class _BottomTabBarState extends State<BottomTabBar> {
               ),
               borderRadius: BorderRadius.only(
                 topLeft: dashCtrl.tabIndex.value == 0
-                    ? Radius.circular(20)
+                    ? Radius.circular(10)
                     : Radius.circular(0), // Rounded corners on top
                 topRight: dashCtrl.tabIndex.value ==
                         (dashCtrl.getBottomTabs().length - 1)
-                    ? Radius.circular(20)
+                    ? Radius.circular(10)
                     : Radius.circular(0),
               ),
             ),
@@ -93,19 +93,19 @@ class _BottomTabBarState extends State<BottomTabBar> {
                   width: 24.w, // Icon width
                   fit: BoxFit.contain, // Ensure the icon scales properly
                 ),
-                child: Padding(
+                child: isOn ? Padding(
                   padding: EdgeInsets.only(top: 5.h), // Space between icon and text
                   child: Text(
                     "${value['title']}",
                     style: CraveTextStyles.caption1(context).copyWith(
                       fontWeight: FontWeight.w500,
-                      fontSize: 10.sp,
+                      fontSize: 9.sp,
                       color: isOn
                           ? CraveColors.reddish_orange
                           : Colors.grey, // Text color based on state
                     ),
                   ),
-                ),
+                ) : Container(),
               );
             }),
           );

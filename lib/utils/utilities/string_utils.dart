@@ -1,3 +1,4 @@
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/jwt_decoder.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
@@ -16,7 +17,6 @@ bool isSvg(String assetName) {
 
 
 Map<String, dynamic>? decodeToken(String token) {
-  String token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NzkxZWY4MzQ5NDQ2NzMzZDcxODEyOGEiLCJpYXQiOjE3MzkxMDc5MDUsImV4cCI6MTczOTExMTUwNX0.vj1245kft7AiJDszcM4Y2fygy-ejwxntWy-F1LN5T0M";
   try {
     Map<String, dynamic> decodedToken = decodeJwt(token);
 
@@ -82,4 +82,9 @@ void clearAccessTokenPreferences(secureStorageService) async {
   await secureStorageService.removeValue(CraveConstants.refreshToken);
   await secureStorageService.removeValue(CraveConstants.accessTokenExpiry);
   await secureStorageService.removeValue(CraveConstants.refreshTokenExpiry);
+}
+
+String channel(String id) {
+  final millis = DateTime.now().millisecondsSinceEpoch;
+  return "${CraveConstants.user!.id}_${id}_$millis";
 }

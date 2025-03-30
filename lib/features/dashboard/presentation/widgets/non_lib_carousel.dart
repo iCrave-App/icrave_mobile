@@ -1,6 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProfileCarouselSlider extends StatefulWidget {
   double? borderRadius;
@@ -8,13 +11,16 @@ class ProfileCarouselSlider extends StatefulWidget {
   bool? infiniteScroll;
   double? carouselHeight;
   double? imgWidth;
-  RxList<String> imageUrls;
+  List<Picture> imageUrls;
 
-  ProfileCarouselSlider({this.borderRadius, this.boxFit,
+  ProfileCarouselSlider({
+    this.borderRadius,
+    this.boxFit,
     this.imgWidth,
     this.infiniteScroll,
     this.carouselHeight,
-    required this.imageUrls});
+    required this.imageUrls
+  });
 
 
   @override
@@ -22,6 +28,7 @@ class ProfileCarouselSlider extends StatefulWidget {
 }
 
 class _ProfileCarouselSliderState extends State<ProfileCarouselSlider> {
+
   int _currentPage = 0;
   final PageController _pageController = PageController();
 
@@ -37,7 +44,6 @@ class _ProfileCarouselSliderState extends State<ProfileCarouselSlider> {
       children: [
         // The carousel itself using a PageView
         Container(
-
           height: widget.carouselHeight, // Adjust as needed (or use ScreenUtil for .h if applicable)
           child: PageView.builder(
             controller: _pageController,
@@ -51,11 +57,28 @@ class _ProfileCarouselSliderState extends State<ProfileCarouselSlider> {
               return
                 ClipRRect(
                   borderRadius: BorderRadius.circular(widget.borderRadius ?? 16),
-                  child: Image.asset(
-                    widget.imageUrls[index],
+                  child:
+
+                  /*CachedNetworkImage(
+                 imageUrl:    widget.imageUrls[index].url,
                     fit: widget.boxFit ?? BoxFit.cover,
                     width: widget.imgWidth ?? double.infinity,
                   ),
+
+                   */
+
+                  widget.imageUrls[index].url.isNotEmpty && widget.imageUrls[index].url != null
+                      ? CachedNetworkImage(
+                    imageUrl: widget.imageUrls[index].url,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Icon(
+                        PhosphorIcons.person(PhosphorIconsStyle.light)),
+                    errorWidget: (context, url, error) => Icon(
+                        PhosphorIcons.plugsConnected(
+                            PhosphorIconsStyle.light)),
+                  )
+                      : Icon(PhosphorIcons.person(PhosphorIconsStyle.light)),
+
                 );
 
               /*Image.network(

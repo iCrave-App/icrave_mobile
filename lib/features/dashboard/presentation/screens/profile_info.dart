@@ -11,8 +11,9 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/text_button.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class ProfileInfoScreen extends StatefulWidget {
+class ProfileInfoScreen extends StatelessWidget {
   static const String path = "/profileinfoscreen";
 
   PotentialMatch potentialMatch;
@@ -20,116 +21,110 @@ class ProfileInfoScreen extends StatefulWidget {
   ProfileInfoScreen({super.key, required this.potentialMatch});
 
   @override
-  State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
-}
-
-class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
-  @override
   Widget build(BuildContext context) {
+    String name = potentialMatch.profile.firstName;
+
     return Scaffold(
-      appBar: CraveAppBar(
-          hasBackButton: true,
-          title:
-              // "Meet ${user.name}"
-              "Meet Sophia"),
+      appBar: CraveAppBar(hasBackButton: true, title: "Meet ${name}"),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(18.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Carousel Section
-              ProfileCarouselSlider(
-                carouselHeight: 400.h,
-                imageUrls: <String>[
-                  "${CraveConstants.baseImg}/profile1.jpeg",
-                  "${CraveConstants.baseImg}/profile2.jpeg",
-                  "${CraveConstants.baseImg}/profile3.jpeg"
-                ].obs,
-              ),
-              SizedBox(height: 6.h),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Carousel Section
+            ProfileCarouselSlider(
+              carouselHeight: 400.h,
+              imageUrls: potentialMatch.profile.pictures,
+            ),
+            SizedBox(height: 6.h),
 
-              options(),
+            options(),
 
-              SizedBox(height: 18.h),
+            SizedBox(height: 18.h),
 
-              // User Information
+            // User Information
 
-              RichText(
-                text: TextSpan(
-                  text: "Charlie, ",
-                  style: CraveTextStyles.body1(context).copyWith(
-                    fontWeight: FontWeight.w600,
+            RichText(
+              text: TextSpan(
+                text: "${name}, ",
+                style: CraveTextStyles.body1(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                children: [
+                  TextSpan(
+                    text: "${potentialMatch.profile.age}",
+                    style: CraveTextStyles.body1(context).copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 10.h),
+            Text(
+              // "${user.bio}",
+              "Sunshine seeker, coffee snob, and dog mom. When I'm not working, "
+              "you can find me trying out new restaurants or planning my next adventure. "
+              "Looking for someone to share laughs and make memories with.",
+              style: CraveTextStyles.caption1(context)
+                  .copyWith(fontWeight: FontWeight.w400),
+            ),
+            SizedBox(height: 20.h),
+
+            // Chips Row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                BioContainer(
+                  text: "${potentialMatch.distance} km away",
+                  asset: "${CraveConstants.baseSvg}/map.svg",
+                  color: CraveColors.dark_red,
+                  textColor: CraveColors.dark_red,
+                  opacity: 0.05,
+                ),
+                SizedBox(
+                  width: 8.w,
+                ),
+                BioContainer(
+                  text: potentialMatch.profile.address,
+                  asset: "${CraveConstants.baseSvg}/house.svg",
+                  color: CraveColors.dark_red,
+                  textColor: CraveColors.dark_red,
+                  opacity: 0.05,
+                ),
+              ],
+            ),
+
+            SizedBox(height: 40.h),
+
+            Row(
+              children: [
+                Expanded(
+                    child: Column(
                   children: [
-                    TextSpan(
-                      text: "20",
-                      style: CraveTextStyles.body1(context).copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
+                    CraveButton.withIcon(
+                      onPressed: () {},
+                      text: "Share ${name} Profile ",
+                      asset: "${CraveConstants.baseSvg}/sharefat.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {},
+                      text: "Block ${name}",
+                      asset: "${CraveConstants.baseSvg}/prohibiticon.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {},
+                      text: "Report ${name}",
+                      asset: "${CraveConstants.baseSvg}/flagicon.svg",
                     ),
                   ],
-                ),
-              ),
-
-              SizedBox(height: 10.h),
-              Text(
-                // "${user.bio}",
-                "Sunshine seeker, coffee snob, and dog mom. When I'm not working, "
-                "you can find me trying out new restaurants or planning my next adventure. "
-                "Looking for someone to share laughs and make memories with.",
-                style: CraveTextStyles.caption1(context)
-                    .copyWith(fontWeight: FontWeight.w400),
-              ),
-              SizedBox(height: 20.h),
-
-              // Chips Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  BioContainer(
-                    text: "14 km away",
-                    asset: "${CraveConstants.baseSvg}/map.svg",
-                    color: CraveColors.dark_red,
-                    textColor: CraveColors.dark_red,
-                    opacity: 0.05,
-                  ),
-                  SizedBox(
-                    width: 8.w,
-                  ),
-                  BioContainer(
-                    text: "Lives in Lagos",
-                    asset: "${CraveConstants.baseSvg}/house.svg",
-                    color: CraveColors.dark_red,
-                    textColor: CraveColors.dark_red,
-                    opacity: 0.05,
-                  ),
-                ],
-              ),
-
-               SizedBox(height: 40.h),
-
-              Row(
-                children: [
-                  Expanded(
-                    child:
-                        Column(
-                          children: [
-                            CraveButton.withIcon(onPressed: (){}, text: "Share Charlie's Profile ", asset: "${CraveConstants.baseSvg}/sharefat.svg",),
-                            SizedBox(height: 12.h),
-                            CraveTextButton.withIcon(onPressed: (){}, text: "Block Charlie", asset: "${CraveConstants.baseSvg}/prohibiticon.svg",),
-                            SizedBox(height: 12.h),
-                            CraveTextButton.withIcon(onPressed: (){}, text: "Report Charlie", asset: "${CraveConstants.baseSvg}/flagicon.svg",),
-
-                          ],
-                        )
-                  ),
-                ],
-              ),
-
-
-          ]
-          ),
+                )),
+              ],
+            ),
+          ]),
         ),
       ),
     );
@@ -141,7 +136,10 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         HomeOptionsContainer(
-          "${CraveConstants.baseSvg}/paperplanetilt.svg",
+          Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
           opacity: 0.05,
           color: CraveColors.dark_red,
         ),
@@ -149,20 +147,33 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
           width: 9.w,
         ),
         HomeOptionsContainer(
-          "${CraveConstants.baseSvg}/x.svg",
+          Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
           opacity: 0.05,
           color: CraveColors.dark_red,
         ),
         SizedBox(
           width: 9.w,
         ),
-        HomeOptionsContainer("${CraveConstants.baseSvg}/huge_fire.svg",
-            opacity: 0.05, color: CraveColors.dark_red),
+        HomeOptionsContainer(
+            Icon(
+              PhosphorIcons.fire(PhosphorIconsStyle.light),
+              color: CraveColors.dark_red,
+            ),
+            opacity: 0.05,
+            color: CraveColors.dark_red),
         SizedBox(
           width: 9.w,
         ),
-        HomeOptionsContainer("${CraveConstants.baseSvg}/heartsrt.svg",
-            opacity: 0.05, color: CraveColors.dark_red),
+        HomeOptionsContainer(
+            Icon(
+              PhosphorIcons.heart(PhosphorIconsStyle.light),
+              color: CraveColors.dark_red,
+            ),
+            opacity: 0.05,
+            color: CraveColors.dark_red),
       ],
     );
   }

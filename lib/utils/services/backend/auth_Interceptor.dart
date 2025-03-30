@@ -18,7 +18,7 @@ class AuthInterceptor extends Interceptor {
   final List<Completer<void>> _pendingRequests = [];
   final SecureStorageService _prefs = SecureStorageService();
 
-  Future<void> _refreshToken() async {
+  Future<void> _refreshToken() async  {
     print("Attempting to refresh token...");
     try {
       final response = await _refreshDio.get(
@@ -31,7 +31,7 @@ class AuthInterceptor extends Interceptor {
 
       print("Token refresh successful: ${response.data}");
 
-   await   setAuthenticationToken(_prefs, response.data['accessToken'], response.data['refreshToken']);
+   await   setAuthenticationToken(_prefs, response.data['data']['accessToken'], response.data['data']['refreshToken']);
 
   await    setUpTokens(_prefs);
 
@@ -71,8 +71,7 @@ class AuthInterceptor extends Interceptor {
 
     print("isLoggedIn ${isLoggedIn}");
 
-    print(
-        "Access token expired: $authExpired, Refresh token expired: $refreshExpired");
+    print("Access token expired: $authExpired, Refresh token expired: $refreshExpired");
 
     if (authExpired && !refreshExpired) {
       if (_isRefreshing) {
@@ -89,8 +88,7 @@ class AuthInterceptor extends Interceptor {
 
         await _refreshToken();
 
-        options.headers['Authorization'] =
-            'Bearer ${CraveConstants.accessTokenData}';
+        options.headers['Authorization'] = 'Bearer ${CraveConstants.accessTokenData}';
 
         for (var c in _pendingRequests) {
           c.complete();
@@ -105,7 +103,6 @@ class AuthInterceptor extends Interceptor {
       print("Both tokens expired, redirecting to login...");
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-
         clearAccessTokenPreferences(_prefs);
         GETT.Get.offAll(const MainLogin());
       });
@@ -134,3 +131,6 @@ class AuthInterceptor extends Interceptor {
     return handler.next(response);
   }
 }
+
+
+

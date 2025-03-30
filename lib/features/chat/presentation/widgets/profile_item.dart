@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -51,13 +52,13 @@ class ProfileItem extends StatelessWidget {
                           color: CraveColors.dark_red)),
                   child: CircleAvatar(
                     radius: 32.r,
-                    backgroundImage: AssetImage(imagePath),
+                    backgroundImage: CachedNetworkImageProvider(imagePath),
                   ),
                 ),
                 SizedBox(height: 8.h),
                 Text(name,
                     style: CraveTextStyles.body2(context).copyWith(
-                        fontSize: 10.sp, color: CraveColors.dark_red)),
+                        fontSize: 12.sp, color: CraveColors.dark_red)),
               ],
             ),
     );

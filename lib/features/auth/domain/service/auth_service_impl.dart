@@ -44,12 +44,12 @@ class AuthServiceImpl implements AuthService {
 
       secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
 
-      secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(apiResponse.data["user"]));
-
 
     }
     return apiResponse;
   }
+
+
 
   @override
   Future<ApiResponse> logOut(Map<String, dynamic> payload) async{

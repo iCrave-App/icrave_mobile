@@ -3,14 +3,12 @@ import 'dart:convert';
 class UserData {
   final String id;
   final String firstName;
-  final String lastName;
   final String? googleId;
   final String email;
   final bool isEmailVerified;
   final bool isPhoneVerified;
   final String accountType;
   final String accountStatus;
-  final String? profilePic;
   final String? country;
   final bool hasCompletedProfile;
   final DateTime createdAt;
@@ -22,27 +20,27 @@ class UserData {
   final String partPhoneNumber;
   final bool deleted;
   final List<String> interests;
-  final Location location;
   final String objective;
   final double preferredDistance;
   final List<Picture> pictures;
   final List<OnboardingResponse> onboardingResponses;
   final String address;
   final String? agoraUsername;
-  final DateTime dob;
+   String? rtmToken;
+   String? rtcToken;
   final String gender;
 
-  UserData({
+  UserData( {
+    required this.rtmToken,
+    required this.rtcToken,
     required this.id,
     required this.firstName,
-    required this.lastName,
     this.googleId,
     required this.email,
     required this.isEmailVerified,
     required this.isPhoneVerified,
     required this.accountType,
     required this.accountStatus,
-    this.profilePic,
     this.country,
     required this.hasCompletedProfile,
     required this.createdAt,
@@ -54,14 +52,12 @@ class UserData {
     required this.partPhoneNumber,
     required this.deleted,
     required this.interests,
-    required this.location,
     required this.objective,
     required this.preferredDistance,
     required this.pictures,
     required this.onboardingResponses,
     required this.address,
     this.agoraUsername,
-    required this.dob,
     required this.gender,
   });
 
@@ -69,14 +65,12 @@ class UserData {
     return UserData(
       id: json['_id'],
       firstName: json['firstName'] ?? '',
-      lastName: json['lastName'] ?? '',
       googleId: json['googleId'],
       email: json['email'] ?? '',
       isEmailVerified: json['isEmailVerified'] ?? false,
       isPhoneVerified: json['isPhoneVerified'] ?? false,
       accountType: json['accountType'] ?? 'user',
       accountStatus: json['accountStatus'] ?? 'active',
-      profilePic: json['profilePic'],
       country: json['country'],
       hasCompletedProfile: json['hasCompletedProfile'] ?? false,
       createdAt: DateTime.parse(json['createdAt']),
@@ -88,7 +82,6 @@ class UserData {
       partPhoneNumber: json['partPhoneNumber'] ?? '',
       deleted: json['deleted'] ?? false,
       interests: List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
-      location: Location.fromJson(json['location']),
       objective: json['objective'] ?? '',
       preferredDistance: (json['preferredDistance'] as num?)?.toDouble() ?? 0.0,
       pictures: List<Picture>.from(json['pictures']?.map((x) => Picture.fromJson(x)) ?? []),
@@ -96,22 +89,21 @@ class UserData {
           json['onboardingResponses']?.map((x) => OnboardingResponse.fromJson(x)) ?? []),
       address: json['address'] ?? '',
       agoraUsername: json['agoraUsername'],
-      dob: DateTime.parse(json['dob']),
       gender: json['gender'] ?? '',
+      rtmToken: json['rtmToken'] ?? '',
+      rtcToken: json['rtcToken'] ?? '',
     );
   }
 
   Map<String, dynamic> toJson() => {
     '_id': id,
     'firstName': firstName,
-    'lastName': lastName,
     'googleId': googleId,
     'email': email,
     'isEmailVerified': isEmailVerified,
     'isPhoneVerified': isPhoneVerified,
     'accountType': accountType,
     'accountStatus': accountStatus,
-    'profilePic': profilePic,
     'country': country,
     'hasCompletedProfile': hasCompletedProfile,
     'createdAt': createdAt.toIso8601String(),
@@ -123,18 +115,19 @@ class UserData {
     'partPhoneNumber': partPhoneNumber,
     'deleted': deleted,
     'interests': interests,
-    'location': location.toJson(),
     'objective': objective,
+    'rtmToken' : rtmToken,
+    'rtcToken' : rtcToken,
     'preferredDistance': preferredDistance,
     'pictures': List<dynamic>.from(pictures.map((x) => x.toJson())),
     'onboardingResponses': List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
     'address': address,
     'agoraUsername': agoraUsername,
-    'dob': dob.toIso8601String(),
     'gender': gender,
   };
 }
 
+/*
 class Location {
   final String type;
   final List<double> coordinates;
@@ -154,6 +147,7 @@ class Location {
     'coordinates': coordinates,
   };
 }
+ */
 
 class Picture {
   final String url;

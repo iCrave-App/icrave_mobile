@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
@@ -130,10 +131,12 @@ class CravePages{
        name: CreateRoom.path,
        page:() =>  CreateRoom()
    ),
-
-
-
-
+/*
+ GetPage(
+ name: VoiceOngoingScreen.path,
+ page:() =>  VoiceOngoingScreen()
+ ),
+ */
 
 
 

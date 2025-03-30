@@ -1,3 +1,5 @@
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+
 class CraveConstants{
   static const String kThemeMode = 'theme_mode';
   static const String kColorPalette = 'color_palette';
@@ -32,9 +34,10 @@ class CraveConstants{
   static String minAge="MIN_AGE";
   static String maxAge="MAX_AGE";
 
+  static UserData? user;
 
-
-
+  static const String agoraAppId="3b7ea90f3a82434da4eaddcd9f9bed46";
+  static const String appKey = "71421982#1498198";
 
 
 }

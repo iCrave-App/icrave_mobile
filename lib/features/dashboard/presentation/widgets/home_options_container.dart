@@ -6,10 +6,10 @@ import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 import 'package:icrave_mobile/utils/widgets/circular_img.dart';
 
 class HomeOptionsContainer extends StatelessWidget {
-  String asset;
+  Icon icon;
   double? opacity;
   Color? color;
-   HomeOptionsContainer(this.asset, {this.opacity, this.color});
+   HomeOptionsContainer(this.icon, {this.opacity, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +17,13 @@ class HomeOptionsContainer extends StatelessWidget {
     Color  contColor= color ?? Colors.white;
 
     return Container(
-    padding: EdgeInsets.all(10.0),
-    width: 38.w,
-    height: 38.h,
+    width: 40.w,
+    height: 40.h,
     decoration: BoxDecoration(
-    color: contColor.withOpacity(opacity ?? 0.3),
+    color: contColor.withOpacity(opacity ?? 0.5),
     shape: BoxShape.circle
     ),
-    child: SvgPicture.asset(asset, fit: BoxFit.contain,)
+    child: Center(child: icon)
     );
     }
     }

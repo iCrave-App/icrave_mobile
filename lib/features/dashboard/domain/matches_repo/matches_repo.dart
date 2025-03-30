@@ -6,4 +6,6 @@ abstract class MatchesRepo {
 
   interactWithMatch(Map<String, dynamic> payload );
 
+  loadNewMatches() {}
+
 }
