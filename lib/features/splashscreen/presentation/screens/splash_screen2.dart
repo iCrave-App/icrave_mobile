@@ -1,15 +1,10 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/controllers/splash_screen_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
-import 'package:icrave_mobile/utils/services/navigation_service.dart';
 
 class SplashScreen2 extends StatefulWidget {
   static const String path = "/splashScreen2";
@@ -20,12 +15,30 @@ class SplashScreen2 extends StatefulWidget {
   State<SplashScreen2> createState() => _SplashScreen2State();
 }
 
-class _SplashScreen2State extends State<SplashScreen2> {
+class _SplashScreen2State extends State<SplashScreen2> with SingleTickerProviderStateMixin{
   SplashScreenController splashScreenCtrl= Get.find<SplashScreenController>();
+
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+
 
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 1000),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.fastOutSlowIn,
+      ),
+    );
+
+    _animationController.forward();
     splashScreenCtrl.goToNextScreen();
   }
 
@@ -60,15 +73,23 @@ class _SplashScreen2State extends State<SplashScreen2> {
             ),
           ),
           // Child widget on top of everything
-          Center(
-            child: Container(
-              width: 200.w,
-              height: 64.h,
-              child: Image.asset(
-                "${CraveConstants.baseImg}/app_icon_white.png",
-                fit: BoxFit.cover,
-              ),
-            ),
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (context, child){
+              return Opacity(
+                opacity: _fadeAnimation.value,
+                child: Center(
+                  child: Container(
+                    width: 200.w,
+                    height: 64.h,
+                    child: Image.asset(
+                      "${CraveConstants.baseImg}/app_icon_white.png",
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       )),

@@ -57,12 +57,25 @@ class CraveRoundedAppBar extends StatelessWidget
                   //Spacer(),
                  Spacer(),
                   // Logo
-                  Image.asset(
-                    "${CraveConstants.baseImg}/app_icon_white.png",
-                    width: 57.w,
-                    height: 22.h,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset(
+                        "${CraveConstants.baseImg}/app_icon_white.png",
+                        width: 57.w,
+                        height: 22.h,
+                      ),
+                      if(appBarWidget!=null)
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 17.w), // Match existing padding
+                        child: Align(
+                          alignment: Alignment.topCenter, // Or your desired alignment
+                          child: appBarWidget!,
+                        ),
+                      ),
+                    ],
                   ),
-                //  SizedBox(height: 16.h),
+                 //SizedBox(height: 16.h),
                   Spacer(),
                   // Title
                   Text(
@@ -86,6 +99,8 @@ class CraveRoundedAppBar extends StatelessWidget
                 ],
               ),
             ),
+
+            /*
             if(appBarWidget!=null)
             Positioned(
               left: 200,
@@ -100,6 +115,8 @@ class CraveRoundedAppBar extends StatelessWidget
                 ),
               ),
             ),
+
+               */
 
           ],
         ),

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
@@ -10,7 +12,9 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/first_name
 import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
@@ -19,6 +23,8 @@ import 'package:flutter/material.dart';
 
 class AuthController extends GetxController {
   final AuthService _apiService = Get.find<AuthService>();
+  final MessageService _messageService = Get.find<MessageService>();
+  SecureStorageService _secureStorageService = Get.find<SecureStorageService>();
 
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
@@ -93,10 +99,13 @@ class AuthController extends GetxController {
     String? emailError1 = validateNotEmpty(emailController.text, "Email");
     String? emailError2 = validateEmail(emailController.text);
 
+    print("Email Error ${emailError2}");
+
     if (emailError1 != null) {
       emailError.value = emailError1;
       return;
     } else if (emailError2 != null) {
+      print("email error2");
       emailError.value = emailError2;
       return;
     } else {
@@ -157,14 +166,22 @@ class AuthController extends GetxController {
     showLoading();
 
    // try {
-      ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
+
+    ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
+
       NavigationService().pop();
+
       otpController.clear();
+
       if (response.isSuccess) {
+
         UserData userData = UserData.fromJson(response.data["user"]);
 
+
         if (userData.hasCompletedProfile) {
-          NavigationService().push(page: DashboardScreen.path);
+
+          await fetchRTMToken(userData);
+
         } else {
           NavigationService().push(page: EmailScreen.path);
         }
@@ -230,10 +247,42 @@ class AuthController extends GetxController {
     return googleAuth.serverAuthCode;
   }
 
-  void goToFirstNameScreen() {
-    emailValidation();
-    NavigationService().push(page: FirstNameScreen.path);
 
+
+  fetchRTMToken( UserData user) async {
+    showLoading();
+
+    try {
+
+      ApiResponse response = await _messageService.fetchRtmToken(user.id);
+
+      NavigationService().pop();
+
+      if (response.isSuccess) {
+
+        user.rtmToken= response.data['data'];
+
+        _secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(user.toJson()));
+
+        NavigationService().push(page: DashboardScreen.path);
+
+      }
+      else {
+
+        showError(response.message ?? "Error Occurred");
+
+      }
+    } catch (e) {
+
+      NavigationService().pop();
+
+      showError("An error occurred: $e");
+
+    }
+  }
+
+  void goToFirstNameScreen() {
+    NavigationService().push(page: FirstNameScreen.path);
   }
 
 
@@ -243,7 +292,7 @@ class AuthController extends GetxController {
   // Payload Builders
   Map<String, dynamic> _phoneLoginPayload() {
     return {
-      "countryCode": countryCode,
+      "countryCode": countryCode.value,
       "phoneNumber": phoneController.text.trim(),
     };
   }

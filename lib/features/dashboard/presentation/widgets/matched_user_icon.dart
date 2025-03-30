@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
@@ -29,7 +30,7 @@ class MatchedUserIcon extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               image: DecorationImage(
-                image: AssetImage("${CraveConstants.baseImg}$imgUrl"),
+                image: CachedNetworkImageProvider(imgUrl),
                 fit: BoxFit.cover, // Ensures the image fills the circle
               ),
               border: Border.all(width: 2, color: Colors.white),

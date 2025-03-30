@@ -28,6 +28,7 @@ class BioContainer extends StatelessWidget {
           SvgPicture.asset(asset, width: 16.w, height: 16.h,   colorFilter: ColorFilter.mode(textColor ?? Colors.white, BlendMode.srcIn),),
           SizedBox(width: 4.w),
           Text(text,
+              softWrap: true,
               style: CraveTextStyles.caption1(context).copyWith(
                   color: textColor ?? Colors.white, fontSize: 10.sp)),
         ],

@@ -33,7 +33,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: <Widget>[
             HomeScreen(),
             ExploreScreen(),
-            //ForYouScreen(),
+            ForYouScreen(),
             ChatScreen(),
             ProfileScreen()
           ],

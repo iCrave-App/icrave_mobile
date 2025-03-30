@@ -38,7 +38,6 @@ class _GetStartedState extends State<GetStarted> {
 
             Obx(
               () => PhoneField(
-
                 onChanged: authCtrl.clearPhoneError,
                 controller: authCtrl.phoneController,
                 errorMessage: authCtrl.phoneError.value,

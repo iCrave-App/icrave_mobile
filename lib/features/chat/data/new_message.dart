@@ -1,4 +1,5 @@
 class NewMessage {
+
   final String profileImage; // Path or URL for the profile image
   final String name;         // Name of the sender
   final String text;         // Message content

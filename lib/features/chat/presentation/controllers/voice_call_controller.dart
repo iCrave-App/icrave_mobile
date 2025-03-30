@@ -1,0 +1,220 @@
+import 'dart:async';
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+
+class VoiceCallController extends GetxController {
+  final String channelName;
+  final String token;
+  final bool isInitiator;
+
+  late RtcEngine _agoraEngine;
+  final _users = <int>[].obs;
+  final Rx<Duration> elapsedTime = Duration.zero.obs;
+  final RxBool isMuted = false.obs;
+  final RxBool isSpeaker = false.obs;
+  final RxString callState = "Connecting...".obs;
+  final RxBool hasConnected = false.obs;
+
+  //retry variables
+  late int _retryCount = 0;
+  Timer? _reconnectTimer;
+  final int _maxRetries = 3;
+  final int _reconnectInterval = 5; // seconds
+
+  void _handleConnectionLost() {
+    callState.value = "Reconnecting...";
+    _retryCount = 0;
+
+    if (_reconnectTimer?.isActive ?? false) {
+      _reconnectTimer?.cancel();
+    }
+
+    _reconnectTimer = Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
+      if (_retryCount >= _maxRetries) {
+        _handleReconnectFailure();
+        timer.cancel();
+        return;
+      }
+
+      _retryCount++;
+      debugPrint('Reconnection attempt $_retryCount');
+
+      if (await _checkNetworkConnection()) {
+        await _rejoinChannel();
+        timer.cancel();
+      } else {
+        callState.value = "Reconnecting... (Attempt $_retryCount/$_maxRetries)";
+      }
+    });
+  }
+
+  Future<bool> _checkNetworkConnection() async {
+    // Implement proper network checking
+    final connectivityResult = await Connectivity().checkConnectivity();
+    return connectivityResult != ConnectivityResult.none;
+  }
+
+  Future<void> _rejoinChannel() async {
+    try {
+      await _agoraEngine.leaveChannel();
+      await _joinChannel(token);
+      callState.value = "Reconnected!";
+    } catch (e) {
+      debugPrint('Reconnect failed: $e');
+      _handleReconnectFailure();
+    }
+  }
+
+  void _handleReconnectFailure() {
+    callState.value = "Connection failed. Ending call...";
+    Future.delayed(const Duration(seconds: 2), endCall);
+  }
+
+
+
+  Timer? _timer;
+  int? _remoteUid;
+
+  VoiceCallController({required this.token, required this.channelName, required this.isInitiator});
+
+  @override
+  void onInit() {
+    super.onInit();
+    _initAgora();
+  }
+
+  Future<void> _initAgora() async {
+    try {
+      _agoraEngine = createAgoraRtcEngine();
+      await _agoraEngine.initialize(RtcEngineContext(
+        appId: CraveConstants.agoraAppId,
+      ));
+      _registerHandlers();
+      await _agoraEngine.enableAudio();
+      await _agoraEngine.setClientRole(role: ClientRoleType.clientRoleBroadcaster);
+      await _joinChannel(token);
+    } catch (e) {
+      callState.value = "Failed to initialize call: ${e.toString()}";
+      endCall();
+    }
+  }
+
+  void _registerHandlers() {
+    _agoraEngine.registerEventHandler(
+      RtcEngineEventHandler(
+        onJoinChannelSuccess: (_, __) {
+          callState.value = "Waiting for participant...";
+          hasConnected.value = true;
+          if (!isInitiator) _startTimer();
+        },
+        onUserJoined: (_, uid, __) {
+          _users.add(uid);
+          _remoteUid = uid;
+          if (isInitiator) _startTimer();
+          callState.value = "Connected";
+        },
+        onUserOffline: (_, uid, __) {
+          _users.remove(uid);
+          endCall();
+        },
+        onError: (err, msg) {
+          callState.value = "Error: $msg";
+          endCall();
+        },
+        onLeaveChannel: (_, __) {
+          hasConnected.value = false;
+          _users.clear();
+        },
+        onConnectionStateChanged: (connection, state, reason) {
+          if (state == ConnectionStateType.connectionStateReconnecting) {
+            _handleConnectionLost();
+          }
+          if (state == ConnectionStateType.connectionStateConnected) {
+            _reconnectTimer?.cancel();
+            callState.value = "Connected";
+          }
+        },
+      ),
+    );
+  }
+
+  Future<void> _joinChannel(String token) async {
+    try {
+      await _agoraEngine.joinChannel(
+        token: token,
+        channelId: channelName,
+        uid: 0,
+        options: const ChannelMediaOptions(),
+      );
+    } catch (e) {
+      callState.value = "Failed to join channel: ${e.toString()}";
+      endCall();
+    }
+  }
+
+  void _startTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      elapsedTime.value += const Duration(seconds: 1);
+    });
+  }
+
+  void toggleMute() {
+    isMuted.toggle();
+    _agoraEngine.muteLocalAudioStream(isMuted.value);
+  }
+
+  void toggleSpeaker() {
+    isSpeaker.toggle();
+    _agoraEngine.setEnableSpeakerphone(isSpeaker.value);
+  }
+
+  void endCall() {
+    _timer?.cancel();
+    _agoraEngine.leaveChannel();
+    Get.back();
+  }
+
+  @override
+  void onClose() {
+    _reconnectTimer?.cancel();
+    _timer?.cancel();
+    _agoraEngine.release();
+    super.onClose();
+  }
+
+  // Start a call
+  void startVoiceCall(UserData user, String token) {
+    NavigationService().push(page:
+    VoiceOngoingScreen.path,
+      arguments: {
+        'token': token,
+        'userData': user,
+        'channelName': _channelName(user),
+        'isInitiator': true,
+      },
+    );
+  }
+
+// Join a call
+  void joinVoiceCall(UserData user, String channelName, String token) {
+    NavigationService().push(page:
+    VoiceOngoingScreen.path,
+      arguments: {
+      'token': token,
+        'userData': user,
+        'channelName': _channelName(user),
+        'isInitiator': true,
+      },
+    );
+  }
+
+  _channelName(UserData user){
+    return  'call_${user.id}_${DateTime.now().millisecondsSinceEpoch}';
+  }
+}

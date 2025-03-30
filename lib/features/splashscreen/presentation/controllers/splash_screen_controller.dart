@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/auth/domain/repository/auth_repo.dart';
 import 'package:icrave_mobile/features/auth/domain/repository/auth_repo_impl.dart';
 import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
@@ -54,6 +56,10 @@ class SplashScreenController extends GetxController {
     Get.put<AuthService>(
         AuthServiceImpl(Get.find<AuthRepo>(), secureStorageService));
 
+    Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
+
+    Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
+
     Get.put(AuthController());
 
     Get.put<OnboardingRepo>(OnboardingRepoImpl(Get.find<Api>()));
@@ -65,10 +71,7 @@ class SplashScreenController extends GetxController {
 
     Get.put<MatchesRepo>(MatchesRepoImpl(Get.find<Api>()));
     Get.put<MatchesService>(MatchesServiceImpl(Get.find<MatchesRepo>()));
-
-    //Get.put(AgoraChatService());
-    //Get.put<MessageRepository>(MessageRepositoryImpl());
-    // Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
+    Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
   }
 
   void loadSecondSplash() {
@@ -78,28 +81,31 @@ class SplashScreenController extends GetxController {
   }
 
   goToNextScreen() async {
+
     await setUpTokens(secureStorageService);
 
     bool hasLoggedIn = await secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
 
-    String userData =
-        await secureStorageService.getStringValue(CraveConstants.userData);
+    String userData = await secureStorageService.getStringValue(CraveConstants.userData);
 
-    bool refreshTokenExpired = isExpired(CraveConstants.refreshTokenExpiryData);
+  CraveConstants.user= userData.isNotEmpty ? UserData.fromJson(jsonDecode(userData)) : null;
+
+    bool refreshTokenExpired =  isExpired(CraveConstants.refreshTokenExpiryData);
+
 
     Timer(const Duration(seconds: 3), () {
-      if (
-      !hasLoggedIn ||
+      if (!hasLoggedIn ||
               CraveConstants.accessTokenData.isEmpty ||
               CraveConstants.refreshTokenData.isEmpty ||
-              refreshTokenExpired
-          //|| userData.isEmpty
-          ) {
+              refreshTokenExpired ||
+          CraveConstants.user ==null || !CraveConstants.user!.hasCompletedProfile
+           ) {
         clearAccessTokenPreferences(secureStorageService);
      NavigationService().push(page: MainLogin.path);
       } else {
         NavigationService().push(page: DashboardScreen.path);
       }
     });
+
   }
 }

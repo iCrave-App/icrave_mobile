@@ -4,5 +4,7 @@ abstract class MatchesService {
 
   interactWithMatch(Map<String, dynamic> payload );
 
+  loadNewMatches() {}
+
 
 }

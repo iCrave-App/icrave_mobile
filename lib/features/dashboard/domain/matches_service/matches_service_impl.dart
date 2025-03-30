@@ -39,6 +39,21 @@ class MatchesServiceImpl implements MatchesService {
         data: responseBody["data"]);
   }
 
+  @override
+  loadNewMatches() async{
+    Response response = await matchesRepo.loadNewMatches();
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
 
 
 

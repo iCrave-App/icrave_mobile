@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class OnboardingAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String headerText;
@@ -33,10 +35,9 @@ class OnboardingAppBar extends StatelessWidget implements PreferredSizeWidget {
                     padding: EdgeInsets.only(top: 24.h, left: 8.w),
                     // const EdgeInsets.symmetric(horizontal: 18.0), // Padding for the icon
                     child:
-                    SvgPicture.asset(
-            "${CraveConstants.baseSvg}/arrow_left.svg",
-            width: 40.w,
-            height: 40.h,
+                    PhosphorIcon(
+                      PhosphorIcons.arrowLeft(PhosphorIconsStyle.light),
+                      color: CraveColors.dark_red,
                     ),
                   ),
 

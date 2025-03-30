@@ -5,7 +5,7 @@ class PotentialMatch {
   final String matchUserId;
   final int interestOverlap;
   final double matchScore;
-  final int questionCompatibility;
+  final num questionCompatibility;
   final int distance;
   final Profile profile;
 
@@ -51,7 +51,7 @@ class PotentialMatch {
     String? matchUserId,
     int? interestOverlap,
     double? matchScore,
-    int? questionCompatibility,
+    num? questionCompatibility,
     int? distance,
     Profile? profile,
   }) {
@@ -76,7 +76,7 @@ class PotentialMatch {
 class Profile {
   final String id;
   final String firstName;
-  final String lastName;
+
   final String address;
   final List<Picture> pictures;
   final int age;
@@ -84,7 +84,6 @@ class Profile {
   Profile({
     required this.id,
     required this.firstName,
-    required this.lastName,
     required this.address,
     required this.pictures,
     required this.age,
@@ -95,7 +94,6 @@ class Profile {
     return Profile(
       id: json["_id"],
       firstName: json["firstName"],
-      lastName: json["lastName"],
       address: json["address"],
       pictures: (json["pictures"] as List)
           .map((item) => Picture.fromJson(item))
@@ -109,7 +107,6 @@ class Profile {
     return {
       "_id": id,
       "firstName": firstName,
-      "lastName": lastName,
       "address": address,
       "pictures": pictures.map((item) => item.toJson()).toList(),
       "age": age,
@@ -127,7 +124,6 @@ class Profile {
     return Profile(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
-      lastName: lastName ?? this.lastName,
       address: address ?? this.address,
       pictures: pictures ?? this.pictures,
       age: age ?? this.age,

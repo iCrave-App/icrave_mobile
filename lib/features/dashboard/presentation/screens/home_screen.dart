@@ -79,13 +79,13 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ],
             );
-         }
+          }
 
           if (!dashCtrl.isValidresponse.value) {
             return Stack(
               children: [
                 _buildAppHeader(),
-               const Align(
+                const Align(
                   alignment: Alignment.center,
                   child: ICraveErrorState(message: "An Error Occurred"),
                 ),
@@ -104,7 +104,6 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             );
           }
-
 
           return Stack(
             children: [
@@ -189,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen>
     CardSwiperDirection direction,
   ) async {
     try {
+      if (mounted) { // Critical mounted check
       final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
       final action = _getActionFromDirection(direction);
 
@@ -198,11 +198,15 @@ class _HomeScreenState extends State<HomeScreen>
       if (matchResponse?.isMatch == true &&
           (direction == CardSwiperDirection.right ||
               direction == CardSwiperDirection.top)) {
-        NavigationService().push(page: MatchedScreen.path, arguments: profile);
+        NavigationService().push(page: MatchedScreen.path, arguments: {
+        "profile":  profile
+        });
       }
 
       // Haptic feedback
       HapticFeedback.selectionClick();
+
+      }
     } catch (e) {
       showError('Failed to process swipe: ${e.toString()}');
       return false;
@@ -210,7 +214,9 @@ class _HomeScreenState extends State<HomeScreen>
     return true;
   }
 
-  String _getActionFromDirection(CardSwiperDirection direction,) {
+  String _getActionFromDirection(
+    CardSwiperDirection direction,
+  ) {
     return switch (direction) {
       CardSwiperDirection.right => 'like',
       CardSwiperDirection.left => 'dislike',
@@ -219,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen>
     };
   }
 
-  Widget _buildProfileCard(PotentialMatch profile,int swipeOffset) {
+  Widget _buildProfileCard(PotentialMatch profile, int swipeOffset) {
     return RepaintBoundary(
       child: Container(
         height: double.infinity,
@@ -278,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen>
                   Row(
                     children: [
                       BioContainer(
-                        text: "${profile.distance.toString()!} km away",
+                        text: "${profile.distance.toString()} km away",
                         asset: "${CraveConstants.baseSvg}/map.svg",
                       ),
                       SizedBox(width: 16.w),
@@ -309,12 +315,16 @@ class _HomeScreenState extends State<HomeScreen>
                     AnimatedOpacity(
                       opacity: swipeOffset > 0 ? 1 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child:  Image.asset("${CraveConstants.baseImg}/dislike.png", ),
+                      child: Image.asset(
+                        "${CraveConstants.baseImg}/like.png",
+                      ),
                     ),
                     AnimatedOpacity(
-                      opacity: swipeOffset< 0 ? 1 : 0,
+                      opacity: swipeOffset < 0 ? 1 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child:  Image.asset("${CraveConstants.baseImg}/like.png", ),
+                      child: Image.asset(
+                        "${CraveConstants.baseImg}/dislike.png",
+                      ),
                     ),
                   ],
                 ),
@@ -331,19 +341,39 @@ class _HomeScreenState extends State<HomeScreen>
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        HomeOptionsContainer("${CraveConstants.baseSvg}/paperplanetilt.svg"),
+        HomeOptionsContainer(
+          Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+        ),
         SizedBox(
           height: 3.h,
         ),
-        HomeOptionsContainer("${CraveConstants.baseSvg}/x.svg"),
+        HomeOptionsContainer(
+          Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+        ),
         SizedBox(
           height: 3.h,
         ),
-        HomeOptionsContainer("${CraveConstants.baseSvg}/huge_fire.svg"),
+        HomeOptionsContainer(
+          Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+        ),
         SizedBox(
           height: 3.h,
         ),
-        HomeOptionsContainer("${CraveConstants.baseSvg}/heartsrt.svg"),
+        HomeOptionsContainer(
+          Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+        ),
       ],
     );
   }
@@ -355,4 +385,6 @@ class _HomeScreenState extends State<HomeScreen>
       splashColor: CraveColors.dark_red,
     );
   }
+
+
 }

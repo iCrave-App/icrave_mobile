@@ -3,8 +3,11 @@ import 'dart:ffi';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
 import 'package:icrave_mobile/features/explore/data/explore.dart';
+import 'package:icrave_mobile/features/explore/presentation/screens/explore_matches_screen.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
@@ -46,14 +49,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
               Text(
                 "Goal-Driven Dating",
                 style: CraveTextStyles.body2(context)
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                    .copyWith(fontWeight: FontWeight.w600,
+                    //fontSize: 14.sp
+                ),
               ),
               SizedBox(
-                height: 6.h,
+                height: 4.h,
               ),
               Text("Find People with similar Relationship goals",
                   style: CraveTextStyles.caption2(context)
-                      .copyWith(fontWeight: FontWeight.w400, fontSize: 10.sp)),
+                      .copyWith(fontWeight: FontWeight.w400, fontSize: 12.sp)),
               SizedBox(
                 height: 24.h,
               ),
@@ -113,7 +118,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     softWrap: true,
                     textAlign: TextAlign.right,
                     style: CraveTextStyles.caption1(context)
-                        .copyWith(fontWeight: FontWeight.w400, fontSize: 12),
+                        .copyWith(fontWeight: FontWeight.w400, fontSize: 14),
                   ),
                   SizedBox(
                     height: 23.h,
@@ -149,7 +154,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'Short Term Partner',
           cravers: 10,
           asset: '${CraveConstants.baseImg}/hands_clapping.png',
-          onTap: () {},
+          onTap: () {
+            Get.to(ExploreMatchesScreen(goal: "st",));
+          },
           width: 150.w,
           height: 150.h,
         ),
@@ -157,7 +164,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'Long Term Partner',
           cravers: 20,
           asset: '${CraveConstants.baseImg}/hands_with_heart.png',
-          onTap: () {},
+          onTap: () {
+            Get.to(ExploreMatchesScreen(goal: "lt",));
+          },
           width: 200.w,
           height: 150.h,
         ),
@@ -165,7 +174,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'New Friends',
           cravers: 10,
           asset: '${CraveConstants.baseImg}/handshake.png',
-          onTap: () {},
+          onTap: () {
+            Get.to(ExploreMatchesScreen(goal: "Nw",));
+          },
           width: 200.w,
           height: 150.h,
         ),
@@ -175,7 +186,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'Free Tonight',
           cravers: 30,
           asset: '${CraveConstants.baseImg}/moon.png',
-          onTap: () {},
+          onTap: () {
+            Get.to(ExploreMatchesScreen(goal: "Ft",));
+          },
         ),
       ],
     );
@@ -209,7 +222,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Text(
                     "Blind Date",
                     style: CraveTextStyles.caption1(context)
-                        .copyWith(fontWeight: FontWeight.w600, fontSize: 12.sp),
+                        .copyWith(fontWeight: FontWeight.w600, fontSize: 14.sp),
                   ),
                   SizedBox(
                     height: 6.h,
@@ -227,6 +240,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Text(
                         "$cravers Cravers",
                         style: CraveTextStyles.caption1(context).copyWith(
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
                         ),
                       ),

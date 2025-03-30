@@ -1,3 +1,4 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
@@ -26,9 +27,9 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class OnboardingController extends GetxController {
-
   final OnboardingService _apiService = Get.find<OnboardingService>();
 
   RxString interestString = RxString("");
@@ -37,7 +38,7 @@ class OnboardingController extends GetxController {
   final firstnameController = TextEditingController();
   final educationController = TextEditingController();
 
-  AuthController authCtrl= Get.find<AuthController>();
+  AuthController authCtrl = Get.find<AuthController>();
 
   InterestList interestList = InterestList(interests: []);
 
@@ -46,16 +47,51 @@ class OnboardingController extends GetxController {
   RxList<Question> questionsList = <Question>[].obs;
   RxList<Question> answeredQuestionsList = <Question>[].obs;
 
-  final RxList<XFile?> images = RxList.generate(6, (index) => null); // 6 placeholders
+  // Change this value for different size limits
+  final double _maxSizeMB = 20.0;
+
+  final RxList<XFile?> images =
+      RxList.generate(6, (index) => null); // 6 placeholders
+
+  final ImagePicker _picker = ImagePicker();
 
   Future<void> selectImage(int index) async {
-    XFile? selectedImage = await ImagePicker().pickImage(source: ImageSource.gallery);
+    // XFile? selectedImage =
+    //     await ImagePicker().pickImage(source: ImageSource.gallery);
+    //
+    // if (selectedImage != null) {
+    //   images[index] = selectedImage!;
+    // }
 
-    // Mock example: Assume file is selected
-    // File selectedImage = File('path/to/image.jpg');
-    if (selectedImage != null) {
-      images[index] = selectedImage!;
+
+
+    try {
+      // Pick an image from the gallery
+      final XFile? pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+      );
+
+      if (pickedFile == null) return; // User canceled
+
+      double fileSizeInMB = await checkImageSize(pickedFile);
+
+      if (fileSizeInMB > _maxSizeMB) {
+        showError('Image size exceeds 20MB');
+        return;
+      }
+
+      images[index] = pickedFile!;
+    } catch (e) {
+      showError('Error selecting image: $e');
     }
+  }
+
+  Future<double> checkImageSize(XFile? selectedFile) async {
+    // Convert to File and check its size
+
+    File imageFile = File(selectedFile!.path);
+    int fileSizeInBytes = await imageFile.length();
+    return fileSizeInBytes / (1024 * 1024);
   }
 
   void removeImage(int index) {
@@ -64,9 +100,9 @@ class OnboardingController extends GetxController {
 
   // Reactive slider value
   RxDouble sliderValue = 90.0.obs;
-  String lat="";
-  String lon="";
-  String addr="";
+  String lat = "";
+  String lon = "";
+  String addr = "";
 
   RxString interestError = "".obs;
   RxString genderError = "".obs;
@@ -82,11 +118,12 @@ class OnboardingController extends GetxController {
   clearEducationError(_) => educationError.value = "";
 
   onSelect(Interest interest) {
-    if (selectedList.length <= 5) {
-      if (selectedList.any((item) => item.id == interest.id)) {
-        selectedList.removeWhere((item) => item.id == interest.id);
-        print('Removed: ${interest.name}');
-      } else {
+    //
+    if (selectedList.any((item) => item.id == interest.id)) {
+      selectedList.removeWhere((item) => item.id == interest.id);
+      print('Removed: ${interest.name}');
+    } else {
+      if (selectedList.length <= 4) {
         selectedList.add(interest);
         print('Added: ${interest.name}');
       }
@@ -100,8 +137,20 @@ class OnboardingController extends GetxController {
   onQuestionAnswerSelected(Question question, String answer) {
     final index = questionsList.indexWhere((q) => q.id == question.id);
     if (index != -1) {
-      questionsList[index] = questionsList[index].copyWith(answer: answer); // Immutable update
-      answeredQuestionsList.add(questionsList[index]);
+      questionsList[index] =
+          questionsList[index].copyWith(answer: answer); // Immutable update
+
+      int answerIndex = answeredQuestionsList.indexWhere((p) {
+        return p.id == questionsList[index].id;
+      });
+
+      if (answerIndex == -1) {
+        answeredQuestionsList.add(questionsList[index]);
+      } else {
+        print("index $answerIndex");
+        answeredQuestionsList.removeAt(answerIndex);
+        answeredQuestionsList.insert(answerIndex, questionsList[index]);
+      }
     }
   }
 
@@ -133,8 +182,9 @@ class OnboardingController extends GetxController {
   // API Methods
   Future<void> completeUserProfile() async {
     showLoading();
-   try {
-      ApiResponse response = await _apiService.completeUserProfile(await _completeUserProfileData());
+    try {
+      ApiResponse response = await _apiService
+          .completeUserProfile(await _completeUserProfileData());
       NavigationService().pop();
       if (response.isSuccess) {
         goToDashboard();
@@ -154,12 +204,12 @@ class OnboardingController extends GetxController {
       ApiResponse response = await _apiService.getOnboardingQuestions();
       NavigationService().pop();
       if (response.isSuccess) {
-        questionsList.value = response.data.map<Question>((q) => Question.fromJson(q)).toList();
+        questionsList.value =
+            response.data.map<Question>((q) => Question.fromJson(q)).toList();
         NavigationService().push(page: OnboardingScreenQuestions.path);
       } else {
         showError(response.message ?? "Failed to get Questions");
       }
-
     } catch (e) {
       NavigationService().pop();
       showError("An error occurred: $e");
@@ -230,7 +280,8 @@ class OnboardingController extends GetxController {
   }
 
   void goToPreferredDistance() {
-    String? validatingInterest = validateNotEmpty(interestString.value, "Interest");
+    String? validatingInterest =
+        validateNotEmpty(interestString.value, "Interest");
     if (validatingInterest == null) {
       NavigationService().push(page: PreferredDistanceScreen.path);
     } else {
@@ -238,19 +289,15 @@ class OnboardingController extends GetxController {
     }
   }
 
-
-
-  
   void goToEducationBg() {
-    if(lat.isNotEmpty || lon.isNotEmpty || addr.isNotEmpty) {
+    if (lat.isNotEmpty || lon.isNotEmpty || addr.isNotEmpty) {
       NavigationService().push(page: EducationBgScreen.path);
-    }else{
+    } else {
       showError("Invalid Location");
     }
   }
 
-  Future<List<DIO.MultipartFile>> convertImagesToMultipart()async {
-
+  Future<List<DIO.MultipartFile>> convertImagesToMultipart() async {
     final List<DIO.MultipartFile> imageFiles = await Future.wait(
       images.nonNulls.map((f) async {
         return DIO.MultipartFile.fromFile(
@@ -263,21 +310,17 @@ class OnboardingController extends GetxController {
     return imageFiles;
   }
 
-  Future<DIO.FormData> _completeUserProfileData() async{
+  Future<DIO.FormData> _completeUserProfileData() async {
+    List<DIO.MultipartFile> multiPartImages = await convertImagesToMultipart();
 
-
-
-    List<DIO.MultipartFile> multiPartImages= await convertImagesToMultipart();
-
-    Map<String, dynamic> data= {
+    Map<String, dynamic> data = {
       "firstName": firstnameController.text,
-      "lastName": "Paul",
       "email": authCtrl.emailController.text,
       "objective": interestString.value,
       "preferredDistance": sliderValue.value,
       "gender": genderString.value,
       "dob": birthdayController.text,
-      "longitude":lon,
+      "longitude": lon,
       "latitude": lat,
       "address": addr,
       ...distillInterests(selectedList),
@@ -292,25 +335,22 @@ class OnboardingController extends GetxController {
     return formData;
   }
 
- Map<String, String> distillInterests(List<Interest> interestList){
- return
-   interestList.asMap().map(
+  Map<String, String> distillInterests(List<Interest> interestList) {
+    return interestList.asMap().map(
           (index, value) => MapEntry("interests[$index]", value.id!),
-    );
+        );
   }
 
-  Map<String, String> distillOnboardingQuestions(List<Question> questionsList){
-    Map<String,String> questions={};
+  Map<String, String> distillOnboardingQuestions(List<Question> questionsList) {
+    Map<String, String> questions = {};
 
-    for(int i=0; i < questionsList.length; i++){
-      questions["answers[$i][questionId]"]= questionsList[i].id;
-      questions["answers[$i][answer]"]= questionsList[i].answer;
+    for (int i = 0; i < questionsList.length; i++) {
+      questions["answers[$i][questionId]"] = questionsList[i].id;
+      questions["answers[$i][answer]"] = questionsList[i].answer;
     }
-
 
     return questions;
   }
-
 
   void goToOnboardingScreenQuestions() {
     if (selectedList.length < 5) {
@@ -331,7 +371,6 @@ class OnboardingController extends GetxController {
   void goToPreferences() async {
     getInterests();
   }
-
 
   Future<Position> _determinePosition() async {
     bool serviceEnabled;
@@ -358,13 +397,14 @@ class OnboardingController extends GetxController {
     }
 
     // When permissions are granted, get the current position.
-    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    return await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
   }
 
   Future<String?> _getAddressFromLatLng(Position position) async {
     try {
       List<Placemark> placemarks =
-      await placemarkFromCoordinates(position.latitude, position.longitude);
+          await placemarkFromCoordinates(position.latitude, position.longitude);
 
       Placemark place = placemarks.first;
       return '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
@@ -379,14 +419,13 @@ class OnboardingController extends GetxController {
       Position position = await _determinePosition();
       String address = await _getAddressFromLatLng(position) ?? "";
 
-      lat= position.latitude.toString();
-      lon= position.longitude.toString();
-      addr= address;
+      lat = position.latitude.toString();
+      lon = position.longitude.toString();
+      addr = address;
 
       NavigationService().pop();
 
       goToEducationBg();
-
     } catch (e) {
       NavigationService().pop();
       showError("Error:  ${e.toString()} ");
@@ -396,6 +435,4 @@ class OnboardingController extends GetxController {
   void goToMyLocation() {
     NavigationService().push(page: MyLocation.path);
   }
-
-
 }

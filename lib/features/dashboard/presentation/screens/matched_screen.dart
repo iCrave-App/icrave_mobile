@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_chat_field.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_user_icon.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
-
 class MatchedScreen extends StatefulWidget {
   static String path = "/matchedscreen";
+
+  PotentialMatch profile = Get.arguments['profile']!;
 
   @override
   _MatchedScreenState createState() => _MatchedScreenState();
@@ -24,18 +27,23 @@ class _MatchedScreenState extends State<MatchedScreen>
   void initState() {
     super.initState();
 
+    print("profile pic ${CraveConstants.user!.pictures.first.url!}");
+
+    // Initialize the animation controller
     _controller = AnimationController(
-      duration: const Duration(seconds: 2),
       vsync: this,
+      duration: Duration(milliseconds: 1200),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    // Define the scale animation
+    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.1).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.elasticOut,
+        curve: Curves.easeInExpo,
       ),
     );
 
+    // Define the fade animation
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -43,6 +51,7 @@ class _MatchedScreenState extends State<MatchedScreen>
       ),
     );
 
+    // Start the animation
     _controller.forward();
   }
 
@@ -55,113 +64,147 @@ class _MatchedScreenState extends State<MatchedScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body:
-      Stack(
-
+      body: Stack(
         children: [
-
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.orange.withOpacity(0.95),
                   Colors.green.withOpacity(0.95),
+                  Colors.black.withOpacity(0.95),
                 ],
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              height: 460.h,
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Image.asset(
-                      "${CraveConstants.baseImg}/bg_flame.png", // Replace with actual asset path
-                      width: 207.w,
-                      height: 296.h,
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    child: Image.asset(
-                      "${CraveConstants.baseImg}/bg_hrt.png", // Replace with actual asset path
-                      width: 330,
-                      height: 330,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 240.h,
-                  height: 180.h,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Left Circle Image
-                      Positioned(
-                        left: 0, // Adjust the horizontal position
-                        child: MatchedUserIcon(
-                            imgUrl: "/profile1.jpeg", userName: "You"),
-                      ),
-                      // Right Circle Image
-                      Positioned(
-                        right: 0, // Adjust the horizontal position
-                        child: MatchedUserIcon(
-                            imgUrl: "/profile2.jpeg", userName: "Charlie"),
-                      ),
-                    ],
-                  ),
-                ),
-                // Match Text
-                Text("It's a Match!!",
-                    style: CraveTextStyles.headLine1(context).copyWith(
-                        fontSize: 24.sp,
-                        color: CraveColors.dark_red2,
-                        fontWeight: FontWeight.w700)
-                ),
-                SizedBox(height: 8),
-                Text(
-                  "You've found a match! Get to know Charlie.",
-                  textAlign: TextAlign.center,
-                  style: CraveTextStyles.caption1(context).copyWith(
-                    fontSize: 10.sp,
-                  ),
-                ),
+          flameBg(),
+          matchInfo(),
+          chatWidget()
+        ],
+      ),
+    );
+  }
 
-              ],
+  flameBg() {
+    return Align(
+      alignment: Alignment.center,
+      child: Container(
+        height: 460.h,
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Image.asset(
+                "${CraveConstants.baseImg}/bg_flame.png", // Replace with actual asset path
+                width: 207.w,
+                height: 296.h,
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Image.asset(
+                "${CraveConstants.baseImg}/bg_hrt.png", // Replace with actual asset path
+                width: 330,
+                height: 330,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  chatWidget() {
+    return Align(
+      alignment: Alignment.center,
+      child: Column(
+        children: [
+          Expanded(
+              flex: 5,
+              child: SizedBox(
+                height: 0.h,
+              )),
+          Expanded(
+            flex: 1,
+            child: MatchedChatField(
+              userName: widget.profile.profile.firstName,
+              chat: (message) {
+                print("Message sent: $message");
+              },
             ),
           ),
-          Align(
-            alignment: Alignment.center,
-            child: Column(
-              children: [
-                Expanded(
-                  flex:5,
-                    child: SizedBox(height: 0.h,)),
-                Expanded(
-                  flex: 1,
-                  child: MatchedChatField(
-                    userName: "Charlie",
-                    chat: (message) {
-                      print("Message sent: $message");
-                    },
+        ],
+      ),
+    );
+  }
+
+  matchInfo() {
+    return Align(
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Opacity(
+                    opacity: _fadeAnimation.value,
+                    child: Container(
+                      width: 240.h,
+                      height: 180.h,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Left Circle Image
+                          Positioned(
+                            left: 0, // Adjust the horizontal position
+                            child: MatchedUserIcon(
+                                imgUrl: CraveConstants.user!.pictures.first.url!, userName: "You"),
+                          ),
+                          // Right Circle Image
+                          Positioned(
+                            right: 0, // Adjust the horizontal position
+                            child: MatchedUserIcon(
+                                imgUrl:
+                                    widget.profile.profile.pictures.first.url,
+                                userName: widget.profile.profile.firstName),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                );
+              }),
+          AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Opacity(
+                    opacity: _fadeAnimation.value,
+                    child: Text(
+                      "It's a Match!!",
+                      style: CraveTextStyles.headLine1(context).copyWith(
+                          fontSize: 24.sp,
+                          color: CraveColors.dark_red2,
+                          fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                );
+              }),
+          SizedBox(height: 8.h),
+          Text(
+            "You've found a match! Get to know ${widget.profile.profile.firstName}.",
+            textAlign: TextAlign.center,
+            style: CraveTextStyles.caption1(context).copyWith(
+              fontSize: 10.sp,
             ),
           ),
         ],
@@ -169,6 +212,3 @@ class _MatchedScreenState extends State<MatchedScreen>
     );
   }
 }
-
-
-

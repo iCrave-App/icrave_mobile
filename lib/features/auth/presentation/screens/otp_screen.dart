@@ -27,7 +27,7 @@ class _OtpState extends State<OtpScreen> {
         hasBackButton: true,
         headerText: "6-Digit Code",
         subText:
-            "Code sent to +234 ${authCtrl.phoneController.text}. Please enter it below",
+            "Code sent to +234${authCtrl.phoneController.text}. Please enter it below",
       ),
       body: Padding(
         padding: const EdgeInsets.all(25.0),

@@ -13,7 +13,7 @@ class MatchResponse {
   factory MatchResponse.fromJson(Map<String, dynamic> json) {
     return MatchResponse(
       isMatch: json["isMatch"],
-      token: json["token"],
+      token: json["token"] ?? "",
     );
   }
 

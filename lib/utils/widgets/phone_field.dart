@@ -55,6 +55,9 @@ class PhoneField extends StatelessWidget {
           print("Dial Code ${code.dialCode!.substring(1)}");
          authCtrl.countryCode.value= code.dialCode!.substring(1);
         },
+        onInit: (code){
+          authCtrl.countryCode.value= code!.dialCode!.substring(1);
+        },
         initialSelection: 'NG',
         favorite: ['+234','NG'],
         showCountryOnly: false,

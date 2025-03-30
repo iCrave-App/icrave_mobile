@@ -34,6 +34,9 @@ class CraveEndpoints{
 
   static String interactWithMatch="$baseUrl/match/interact";
 
+  static String fetchRTMToken="$baseUrl/users/token/rtc";
+
+
 
 
 

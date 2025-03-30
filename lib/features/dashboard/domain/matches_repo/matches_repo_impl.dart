@@ -11,25 +11,33 @@ import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart'
 class MatchesRepoImpl implements MatchesRepo {
   final Api api;
 
-
   MatchesRepoImpl(this.api);
 
-
   @override
-  getMatchPotentials(Map<String, dynamic> queryParameters) async{
-
+  getMatchPotentials(Map<String, dynamic> queryParameters) async {
     try {
-      return await api.dio!.get(CraveEndpoints.getMatchPotentials, queryParameters:  queryParameters);
+      return await api.dio!.get(CraveEndpoints.getMatchPotentials,
+          queryParameters: queryParameters);
     } on DioError catch (e) {
       return api.handleError(e);
     }
-
   }
 
   @override
   interactWithMatch(Map<String, dynamic> payload) async {
     try {
-      return await api.dio!.post(CraveEndpoints.interactWithMatch, data: payload);
+      return await api.dio!
+          .post(CraveEndpoints.interactWithMatch, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  loadNewMatches() async {
+    try {
+      return await api.dio!.get(CraveEndpoints.getMatchPotentials,
+          queryParameters: {"matchType": "like"});
     } on DioError catch (e) {
       return api.handleError(e);
     }

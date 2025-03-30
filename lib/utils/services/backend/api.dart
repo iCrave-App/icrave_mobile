@@ -54,7 +54,7 @@ class Api {
           onResponse: onResponseInterceptors,
           onError: onErrorInterceptorHandler),
     );
-    _dio.interceptors.add(AuthInterceptor());
+   _dio.interceptors.add(AuthInterceptor());
     _dio.interceptors.add(PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
@@ -66,8 +66,6 @@ class Api {
   }
 
   Future<void> setAuthToken(RequestOptions option) async {
-
-
 
     String? token = await StorageService().getToken();
 
@@ -85,12 +83,14 @@ class Api {
       RequestInterceptorHandler requestInterceptorHandler) async {
     await setAuthToken(options);
 
+    print("ENDPOINT ${options.baseUrl}");
     return requestInterceptorHandler.next(options); //continue
   }
 
   onResponseInterceptors(
       Response<dynamic> response, ResponseInterceptorHandler handler) {
     if (response.data is String) {
+      print("status code ${response.statusCode}");
       if (response.data.toString().isNotEmpty) {
         response.data = json.decode(response.data);
       }
@@ -100,6 +100,7 @@ class Api {
   }
 
   onErrorInterceptorHandler(DioException e, handler) {
+    print("EXCEPTION EEE ${e.error}");
     return handler.next(e);
   }
 

@@ -53,7 +53,7 @@ class ExploreCard extends StatelessWidget {
               Text(
                 title,
                 style: CraveTextStyles.caption1(context)
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 12.sp),
+                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14.sp),
               ),
               SizedBox(
                 height: 6.h,

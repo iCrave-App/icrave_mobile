@@ -13,6 +13,7 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.da
 import 'package:icrave_mobile/features/splashscreen/presentation/controllers/splash_screen_controller.dart';
 
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
+import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
 import 'package:icrave_mobile/utils/controllers/crave_connect_controller.dart';
 import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';

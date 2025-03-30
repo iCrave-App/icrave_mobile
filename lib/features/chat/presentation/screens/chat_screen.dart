@@ -1,16 +1,25 @@
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
+import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/features/chat/data/new_message.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/profile_item.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/string_utils.dart';
+import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/white_button.dart';
 
@@ -24,51 +33,7 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final List<Map<String, String>> profiles = [
-    {'name': 'My Likes', 'image': '${CraveConstants.baseImg}/sampleImg.png'},
-    {'name': 'Debby Roy', 'image': '${CraveConstants.baseImg}/sampleImg.png'},
-    {'name': 'Debby Roy', 'image': '${CraveConstants.baseImg}/sampleImg.png'},
-    {'name': 'Debby Roy', 'image': '${CraveConstants.baseImg}/sampleImg.png'},
-    {'name': 'Search', 'image': '', 'icon': 'search'},
-  ];
-
-  List<NewMessage> messages = [
-    NewMessage(
-      profileImage: '${CraveConstants.baseImg}/sampleImg.png',
-      name: 'Debby Roy',
-      text: 'How about vacation???',
-      timestamp: '01-01-2025',
-      isRead: true,
-    ),
-    NewMessage(
-      profileImage: '${CraveConstants.baseImg}/sampleImg.png',
-      name: 'John Doe',
-      text: 'Let\'s catch up tomorrow!',
-      timestamp: '02-01-2025',
-      isRead: false,
-    ),
-    NewMessage(
-      profileImage: '${CraveConstants.baseImg}/sampleImg.png',
-      name: 'Alice Johnson',
-      text: 'Can we schedule a meeting?',
-      timestamp: '03-01-2025',
-      isRead: true,
-    ),
-    NewMessage(
-      profileImage: '${CraveConstants.baseImg}/sampleImg.png',
-      name: 'Bob Smith',
-      text: 'I sent you the documents.',
-      timestamp: '04-01-2025',
-      isRead: false,
-    ),
-    NewMessage(
-      profileImage: '${CraveConstants.baseImg}/sampleImg.png',
-      name: 'Clara Williams',
-      text: 'Happy New Year!',
-      timestamp: '01-01-2025',
-      isRead: true,
-    ),
-  ];
+  ChatController ctrl = Get.put(ChatController());
 
   @override
   Widget build(BuildContext context) {
@@ -78,24 +43,33 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: CraveRoundedAppBar(
         "Let’s Talk",
         subText: "Get real, get connected, and find your perfect crave",
-        appBarWidget: SizedBox(width:125.w, height: 30.h,
-            child: CraveWhiteButton(onPressed: (){
-              NavigationService().push(page: RoomScreen.path);
-            }, text: "Join Room")),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 20.h,
-            ),
-            showSearch.value ? Container() : newCraves(),
-            allMessages(),
-          ],
+        appBarWidget: SizedBox(
+          width: 125.w,
+          height: 30.h,
+          child: CraveWhiteButton(
+              onPressed: () {
+                NavigationService().push(page: RoomScreen.path);
+              },
+              text: "Join Room"),
         ),
       ),
+      body: Obx(() {
+        return ctrl.isLoading.value
+            ? Center(child: HeartBeatAnimation())
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 20.h,
+                    ),
+                    showSearch.value ? Container() : newCraves(),
+                    allMessages(),
+                  ],
+                ),
+              );
+      }),
     );
   }
 
@@ -114,26 +88,33 @@ class _ChatScreenState extends State<ChatScreen> {
           SizedBox(
             height: 11.h,
           ),
-          SizedBox(
-            height: 90.h,
-            child: ListView.builder(
-              itemBuilder: (context, index) {
-                Map<String, String> profile = profiles[index];
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 6.0),
-                  child: Obx(() => ProfileItem(
-                      onTap: () {
-                        selectedIndex.value = index;
-                        print("selected value index ${selectedIndex.value}");
-                      },
-                      name: profile['name']!,
-                      imagePath: profile['image']!,
-                      isSearch: profile.containsKey('icon'),
-                      isSelected: selectedIndex.value == index)),
-                );
-              },
-              itemCount: profiles.length,
-              scrollDirection: Axis.horizontal,
+          Obx(
+            () => SizedBox(
+              height: 90.h,
+              child: ListView.builder(
+                itemBuilder: (context, index) {
+                  PotentialMatch profile = ctrl.potentialMatches[index];
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 6.0),
+                    child: Obx(() => ProfileItem(
+                        onTap: () {
+                          selectedIndex.value = index;
+                          NavigationService().push(
+                            page: ConversationScreen.path,
+                            arguments: {
+                              'channel': channel(profile.id),
+                              'userData': profile,
+                            },
+                          );
+                        },
+                        name: profile.profile.firstName!,
+                        imagePath: profile.profile.pictures.first.url!,
+                        isSelected: selectedIndex.value == index)),
+                  );
+                },
+                itemCount: ctrl.potentialMatches.length,
+                scrollDirection: Axis.horizontal,
+              ),
             ),
           ),
         ],
@@ -163,35 +144,57 @@ class _ChatScreenState extends State<ChatScreen> {
         SizedBox(
           height: 10.h,
         ),
-        SizedBox(
-          height: 250.h,
-          child: ListView.builder(
-              itemCount: messages.length,
-              itemBuilder: (context, index) {
-                NewMessage messg = messages[index];
-                return messageWidget(messg.profileImage, messg.isRead,
-                    messg.timestamp, messg.name, messg.text);
-              }),
-        ),
+        Obx(
+          () => SizedBox(
+            height: 250.h,
+            child: ListView.builder(
+                itemCount: ctrl.chatThreads.length,
+                itemBuilder: (context, index) {
+                  Map<String, dynamic> threadData = ctrl.chatThreads[index];
+
+                  return messageWidget(
+                    conv: threadData["conversation"],
+                    pm: threadData['pm'],
+                    isRead: threadData['isRead'],
+                    timestamp: threadData['timestamp'],
+                    name: threadData['name'],
+                    message: threadData['message'],
+                  );
+                }),
+          ),
+        )
       ],
     );
   }
 
-  messageWidget(String asset, bool isRead, String timestamp, String name,
-      String message) {
+  messageWidget(
+      {required ChatConversation conv,
+      required PotentialMatch pm,
+      required bool isRead,
+      required String timestamp,
+      required String name,
+      required String message}) {
     return InkWell(
       splashColor: CraveColors.reddish_orange,
       onTap: () {
-        NavigationService().push(page: ConversationScreen.path);
+        NavigationService().push(
+          page: ConversationScreen.path,
+          arguments: {
+            'channel': conv.id,
+            'userData': pm,
+          },
+        );
       },
       child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
         margin: const EdgeInsets.symmetric(vertical: 10.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
               radius: 16.r,
-              backgroundImage: AssetImage(asset),
+              backgroundImage:
+                  CachedNetworkImageProvider(pm.profile.pictures.first.url),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -202,9 +205,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        name,
+                        pm.profile.firstName,
                         style: CraveTextStyles.body1(context).copyWith(
-                          fontSize: 12.sp,
+                          fontSize: 14.sp,
                           fontWeight:
                               isRead ? FontWeight.normal : FontWeight.bold,
                         ),
@@ -212,7 +215,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Text(
                         timestamp,
                         style: CraveTextStyles.body2(context).copyWith(
-                          fontSize: 10.sp,
+                          fontSize: 12.sp,
                           color: Colors.grey,
                         ),
                       ),
@@ -225,7 +228,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Text(
                         message,
                         style: CraveTextStyles.body1(context).copyWith(
-                          fontSize: 10.sp,
+                          fontSize: 12.sp,
                           color: Colors.grey[600],
                           fontWeight:
                               isRead ? FontWeight.normal : FontWeight.bold,

@@ -33,12 +33,11 @@ class AuthRepoImpl implements AuthRepo {
 
   @override
   phoneLogin(Map<String, dynamic> payload) async {
-    try {
-      print("inside phone login");
+   try {
       return await api.dio!.post(CraveEndpoints.phoneLogin, data: payload);
-    } on DioError catch (e) {
-      return api.handleError(e);
-    }
+   } on DioError catch (e) {
+     return api.handleError(e);
+   }
   }
 
   @override
