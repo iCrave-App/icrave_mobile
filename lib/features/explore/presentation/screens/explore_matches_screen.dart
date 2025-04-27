@@ -116,11 +116,14 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
             children: [
               _buildCardStack(),
               _buildAppHeader(),
+              /*
               Positioned(
                 bottom: MediaQuery.of(context).size.height * 0.2,
                 right: 14,
                 child: _buildActionOptions(),
               ),
+
+               */
             ],
           );
         }),
@@ -187,12 +190,15 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
     );
   }
 
+  /*
   Widget _buildActionOptions() {
     return ScaleTransition(
       scale: _optionsScaleAnimation,
       child: options(),
     );
   }
+
+   */
 
   Future<bool> _handleSwipe(
       int? previousIndex,
@@ -337,27 +343,6 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
     );
   }
 
-  Widget options() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        HomeOptionsContainer(Icon(PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),color: CraveColors.dark_red,),),
-        SizedBox(
-          height: 3.h,
-        ),
-        HomeOptionsContainer(Icon(PhosphorIcons.x(PhosphorIconsStyle.light),color: CraveColors.dark_red,),),
-        SizedBox(
-          height: 3.h,
-        ),
-        HomeOptionsContainer(Icon(PhosphorIcons.fire(PhosphorIconsStyle.light),color: CraveColors.dark_red,),),
-        SizedBox(
-          height: 3.h,
-        ),
-        HomeOptionsContainer(Icon(PhosphorIcons.heart(PhosphorIconsStyle.light),color: CraveColors.dark_red,),),
-      ],
-    );
-  }
 
   _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
     return IconButton(

@@ -1,5 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
@@ -13,13 +16,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final List<String> profileImages = [
-    'assets/images/profile1.jpg',
-    'assets/images/profile2.jpg',
-    'assets/images/profile3.jpg',
-  ];
 
-  int currentIndex = 0;
+
+  UserData userData= Get.find<UserData>();
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CircleAvatar(
                             radius: 90.r,
                             backgroundColor: Colors.white,
-                            backgroundImage: AssetImage("assets/images/sampleImg.png"),
+                            backgroundImage: CachedNetworkImageProvider(userData.pictures.first.url,),
                           ),
 
                           // Completion Percentage Bar
@@ -90,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                       // Name & Age
                       Text(
-                        "Debby Roy, 23",
+                        "${userData.firstName},",
                         style: CraveTextStyles.title1(context),
                       ),
 

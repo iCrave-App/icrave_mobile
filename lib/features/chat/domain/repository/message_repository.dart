@@ -6,6 +6,6 @@ abstract class MessageRepository {
   Future<void> cacheMessages(List<Message> messages);
   Future<List<Message>?> getLocalMessages(String channelId);
 
-   fetchRtmToken(String userId);
+   fetchRtmToken();
 
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
@@ -20,6 +21,12 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   DashboardController dashboardCtrl = Get.put(DashboardController());
+
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {

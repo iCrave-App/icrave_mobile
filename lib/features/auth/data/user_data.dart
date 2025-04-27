@@ -118,11 +118,11 @@ class UserData {
     'objective': objective,
     'rtmToken' : rtmToken,
     'rtcToken' : rtcToken,
+    'agoraUsername': agoraUsername,
     'preferredDistance': preferredDistance,
     'pictures': List<dynamic>.from(pictures.map((x) => x.toJson())),
     'onboardingResponses': List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
     'address': address,
-    'agoraUsername': agoraUsername,
     'gender': gender,
   };
 }

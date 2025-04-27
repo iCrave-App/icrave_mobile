@@ -33,7 +33,7 @@ class OnboardingOption extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 15),
         decoration: BoxDecoration(
           color: isSelected
-              ? CraveColors.reddish_orange
+              ? CraveColors.dark_red
               : CraveColors.cont_bg_grey,
           borderRadius: const BorderRadius.all(Radius.circular(5)),
         ),

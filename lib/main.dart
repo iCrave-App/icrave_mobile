@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
@@ -34,7 +36,6 @@ class App extends StatelessWidget {
 
 
 
-
   final connectivityCtrl = Get.put(CraveConnectController(), permanent: true);
   final controller = Get.put(CraveThemeController(), permanent: true);
    final splashCtrl= Get.put(SplashScreenController(), permanent: true);
@@ -61,13 +62,14 @@ class App extends StatelessWidget {
           );
         },
         debugShowCheckedModeBanner: false,
+
         title: 'ICRAVE',
         themeMode: controller.themeMode.value,
         theme:  lightTheme(context),
         darkTheme: darkTheme(context),
         getPages: CravePages.cravePages,
         navigatorKey: NavigationService().navigatorKey,
-       home:   SplashScreen1(),
+       home: BlindDateScreen(),
       ),
     );
 

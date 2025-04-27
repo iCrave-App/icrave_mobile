@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
+import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 //import 'package:flutter_sound/flutter_sound.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/crave_chat_app_bar.dart';
@@ -19,16 +20,17 @@ import 'package:image_picker/image_picker.dart';
 class ConversationScreen extends StatelessWidget {
   static const String path = "/conversationscreen";
   final PotentialMatch userData = Get.arguments['userData'];
-  final  String channel= Get.arguments['channel'];
-
 
   ConversationScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final ConversationController ctrl = Get.put(ConversationController(
-        channelId: channel
-    ));
+    if (!Get.isRegistered<ConversationController>()) {
+      Get.delete<ConversationController>();
+    }
+
+    final ConversationController ctrl = Get.put(
+        ConversationController(channelId: userData.profile.agoraUsername));
 
     return Scaffold(
       appBar: CraveChatAppBar(
@@ -37,6 +39,16 @@ class ConversationScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
+          NotificationListener<ScrollNotification>(
+            onNotification: (scrollNotification) {
+              if (scrollNotification is ScrollUpdateNotification &&
+                  scrollNotification.metrics.pixels <= 100) {
+                ctrl.loadMoreMessages();
+              }
+              return false;
+            },
+            child: Container(),
+          ),
           Expanded(
             child: Obx(() {
               return ListView.builder(
@@ -60,6 +72,4 @@ class ConversationScreen extends StatelessWidget {
       ),
     );
   }
-
-
 }

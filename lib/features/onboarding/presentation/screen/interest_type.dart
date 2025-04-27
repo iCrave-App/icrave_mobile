@@ -23,8 +23,7 @@ class InterestType extends StatelessWidget {
       appBar: const OnboardingAppBar(
         hasBackButton: true,
         headerText: "What are you looking for?",
-        subText:
-            "There's something for every cravings",
+        subText: "There's something for every cravings",
       ),
       body: Padding(
           padding: const EdgeInsets.all(25.0),
@@ -33,31 +32,31 @@ class InterestType extends StatelessWidget {
             children: [
               Column(
                 children: InterestEnum.values.map((interestEnum) {
+                  return Obx(()
+                  {
 
-                  return Obx(
-                    () {
-                      String asset= interestEnum.getAsset();
-                      String name = interestEnum.getName();
+                    String asset = interestEnum.getAsset();
+                    String name = interestEnum.getName();
 
-                    return  OnboardingOption(
+                    return OnboardingOption(
                         name: interestEnum.getName(),
                         type: interestEnum,
-                        widget: CircularImg(isSvg: isSvg(asset), assetName: asset,),
-                        isSelected:
-                            authCtrl.interestString.value == interestEnum.getName(),
+                        widget: CircularImg(
+                          isSvg: isSvg(asset),
+                          assetName: asset,
+                        ),
+                        isSelected: authCtrl.interestString.value ==
+                            interestEnum.getName(),
                         onSelect: (interestEnum) {
-                          if (authCtrl.interestString.value !=
-                              name) {
+                          if (authCtrl.interestString.value != name) {
                             authCtrl.interestString.value = name;
                           }
                           authCtrl.goToPreferredDistance();
-
                         });
-    }
-                  );
+
+                  });
                 }).toList(),
               ),
-
             ],
           )),
     );

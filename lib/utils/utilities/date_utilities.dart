@@ -40,7 +40,7 @@ DateTime? stringToDateUtc(String dateString) {
 
     print("iso formatted $isoFormattedString");
 
-    DateTime utcDate = DateTime.parse(isoFormattedString).toUtc();
+    DateTime utcDate = DateTime.parse(isoFormattedString);
 
     print("UTC DateTime: $utcDate");
 
@@ -65,12 +65,12 @@ bool isExpired(String date) {
     return true;
   }
 
-  DateTime nowUtc = DateTime.now().toUtc();
+  DateTime nowUtc = DateTime.now();
   print("Parsed Date: $parsedDate");
   print("Current UTC DateTime: $nowUtc");
 
   // Using isAfter means the function will return true if parsedDate is in the future.
-  bool isExpired = parsedDate.toUtc().isBefore(nowUtc);
+  bool isExpired = parsedDate.isBefore(nowUtc);
   print("isExpired (using isAfter): $isExpired");
 
   return isExpired;

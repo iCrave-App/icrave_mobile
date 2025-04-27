@@ -51,7 +51,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   preferencesWidget() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration:
+      BoxDecoration(
           color: Colors.white,
         boxShadow: [
           BoxShadow(
@@ -63,17 +64,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         ],
           borderRadius: const BorderRadius.all(Radius.circular(10))
       ),
-
       child: displayPreferences(),
     );
   }
 
   displayPreferences() {
-
     return Obx(
-      () => Wrap(
-        spacing: 10, // Horizontal space between tags
-        runSpacing: 10, // Vertical space between rows
+          () =>
+              Wrap(
+        spacing: 10,
+        runSpacing: 10,
         children: onboardingCtrl.interestList.interests.map((Interest item) {
           return PrefItem<Interest>(
             name: item.name!,
@@ -81,8 +81,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             isSelected: onboardingCtrl.checkSelected(item),
             onSelect: onboardingCtrl.onSelect,
           );
-        }).toList(),
+        }
+        ).toList(),
       ),
-    );
+            );
   }
 }

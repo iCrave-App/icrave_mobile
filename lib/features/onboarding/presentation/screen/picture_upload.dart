@@ -29,42 +29,41 @@ class _PictureUploadState extends State<PictureUpload> {
             "Start with 2 photos, then upload 4 or more to make your profile shine",
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Stack(
-          children: [
-            Obx(()=>  GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-              ),
-              itemCount: onboardingCtrl.images.length,
-              itemBuilder: (context, index) {
-                XFile? image = onboardingCtrl.images[index];
-                return GestureDetector(
-                    onTap: image == null
-                        ? () => onboardingCtrl.selectImage(index)
-                        : () => onboardingCtrl.removeImage(index),
-                    child: imageContainer(image,index)
-                );
-              },
-            ),),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: CraveButton(
-                  onPressed: () {
-                  onboardingCtrl.completeUserProfile();
+          padding: const EdgeInsets.all(16.0),
+          child: Stack(
+            children: [
+              Obx(
+                () => GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+                  itemCount: onboardingCtrl.images.length,
+                  itemBuilder: (context, index) {
+                    XFile? image = onboardingCtrl.images[index];
+                    return GestureDetector(
+                        onTap: image == null
+                            ? () => onboardingCtrl.selectImage(index)
+                            : () => onboardingCtrl.removeImage(index),
+                        child: imageContainer(image, index));
                   },
-                  text: "Done"),
-            ),
-          ],
-        )
-
-      ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: CraveButton(
+                    onPressed: () {
+                      onboardingCtrl.completeUserProfile();
+                    },
+                    text: "Done"),
+              ),
+            ],
+          )),
     );
   }
 
-  imageContainer(XFile? image, index){
+  imageContainer(XFile? image, index) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -85,20 +84,25 @@ class _PictureUploadState extends State<PictureUpload> {
             color: Colors.grey[200],
             image: image != null
                 ? DecorationImage(
-              image: FileImage(File(image.path)),
-              fit: BoxFit.cover,
-            )
+                    image: FileImage(File(image.path)),
+                    fit: BoxFit.cover,
+                  )
                 : null,
           ),
         ),
         if (image == null)
-           Align(
+          Align(
             alignment: Alignment.bottomRight,
             child: Container(
-              decoration: const BoxDecoration(    color: Colors.red,shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                  color: Colors.red, shape: BoxShape.circle),
               width: 27.w,
               height: 27.h,
-              child: const Icon(Icons.add, color: Colors.white, size: 14,),
+              child: const Icon(
+                Icons.add,
+                color: Colors.white,
+                size: 14,
+              ),
             ),
           ),
         if (image != null)
@@ -107,14 +111,17 @@ class _PictureUploadState extends State<PictureUpload> {
             child: Container(
               width: 27.w,
               height: 27.h,
-
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.black.withOpacity(0.5),
               ),
               child: IconButton(
                 padding: EdgeInsets.only(right: 1.0),
-                icon: const Icon(Icons.close, color: Colors.white, size: 14,),
+                icon: const Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 14,
+                ),
                 onPressed: () => onboardingCtrl.removeImage(index),
               ),
             ),
@@ -122,7 +129,4 @@ class _PictureUploadState extends State<PictureUpload> {
       ],
     );
   }
-
-
-
 }

@@ -10,9 +10,13 @@ import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
 import 'package:icrave_mobile/features/auth/domain/service/auth_service_impl.dart';
 import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
+import 'package:icrave_mobile/features/chat/domain/repository/chat_repository.dart';
+import 'package:icrave_mobile/features/chat/domain/repository/impl/chat_repository_impl.dart';
 import 'package:icrave_mobile/features/chat/domain/repository/impl/message_repository_impl.dart';
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service_impl.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service_impl.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_repo.dart';
@@ -40,6 +44,7 @@ class SplashScreenController extends GetxController {
 
   @override
   void onInit() {
+    print("##########  calling SplashScreen controller");
     registerApi();
     super.onInit();
   }
@@ -56,9 +61,13 @@ class SplashScreenController extends GetxController {
     Get.put<AuthService>(
         AuthServiceImpl(Get.find<AuthRepo>(), secureStorageService));
 
-    Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
+    Get.put<ChatRepository>(ChatRepositoryImpl(api: Get.find<Api>(),),);
+    Get.put<ChatService>(ChatServiceImpl(Get.find<ChatRepository>(),),);
 
+    Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
     Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
+
+
 
     Get.put(AuthController());
 
@@ -71,7 +80,7 @@ class SplashScreenController extends GetxController {
 
     Get.put<MatchesRepo>(MatchesRepoImpl(Get.find<Api>()));
     Get.put<MatchesService>(MatchesServiceImpl(Get.find<MatchesRepo>()));
-    Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
+
   }
 
   void loadSecondSplash() {
@@ -81,31 +90,133 @@ class SplashScreenController extends GetxController {
   }
 
   goToNextScreen() async {
-
     await setUpTokens(secureStorageService);
 
-    bool hasLoggedIn = await secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
+    bool hasLoggedIn =
+    await secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
 
-    String userData = await secureStorageService.getStringValue(CraveConstants.userData);
+    String userData =
+        await secureStorageService.getStringValue(CraveConstants.userData);
 
-  CraveConstants.user= userData.isNotEmpty ? UserData.fromJson(jsonDecode(userData)) : null;
+/*
+    print("##########  registering UserData ctrl");
+    UserData? user= userData.isNotEmpty ? Get.put(UserData.fromJson(jsonDecode(userData)), permanent: true) : null;
 
-    bool refreshTokenExpired =  isExpired(CraveConstants.refreshTokenExpiryData);
 
+    print("User ${user!.toJson()}");
 
-    Timer(const Duration(seconds: 3), () {
+ */
+
+    if (userData.isEmpty) {
+      clearAccessTokenPreferences(secureStorageService);
+      NavigationService().push(page: MainLogin.path);
+      return;
+    }
+
+    // Attempt to parse and register UserData
+    UserData user;
+
+    try {
+      user = UserData.fromJson(jsonDecode(userData));
+      if (Get.isRegistered<UserData>()) {
+        Get.delete<UserData>();
+      }
+      Get.put<UserData>(user);
+    } catch (e) {
+      // If parsing fails, clear tokens and navigate to login.
+      print("Error parsing user data: $e");
+      clearAccessTokenPreferences(secureStorageService);
+      NavigationService().push(page: MainLogin.path);
+      return;
+    }
+
+    bool refreshTokenExpired = isExpired(CraveConstants.refreshTokenExpiryData);
+
+    print("User ${user!.toJson()}");
+
+    Timer(const Duration(seconds: 3), () async {
       if (!hasLoggedIn ||
-              CraveConstants.accessTokenData.isEmpty ||
-              CraveConstants.refreshTokenData.isEmpty ||
-              refreshTokenExpired ||
-          CraveConstants.user ==null || !CraveConstants.user!.hasCompletedProfile
-           ) {
+          CraveConstants.accessTokenData.isEmpty ||
+          CraveConstants.refreshTokenData.isEmpty ||
+          refreshTokenExpired ||
+          user == null ||
+          user.rtmToken == "" ||
+          !user.hasCompletedProfile) {
         clearAccessTokenPreferences(secureStorageService);
-     NavigationService().push(page: MainLogin.path);
+        NavigationService().push(page: MainLogin.path);
       } else {
+        // Get.put(UserData.fromJson(jsonDecode(userData)),permanent: true);
         NavigationService().push(page: DashboardScreen.path);
       }
     });
-
   }
+
+  /*
+
+  Future<void> goToNextScreen() async {
+    try {
+      // Set up tokens first
+      await setUpTokens(secureStorageService);
+
+      // Retrieve stored flags and user data
+      bool hasLoggedIn =
+      await secureStorageService.getBooleanValue(CraveConstants.hasLoggedIn);
+      String userData = await secureStorageService.getStringValue(CraveConstants.userData);
+
+      // If no user data is available, go to login immediately.
+      if (userData.isEmpty) {
+        clearAccessTokenPreferences(secureStorageService);
+        NavigationService().push(page: MainLogin.path);
+        return;
+      }
+
+      // Attempt to parse and register UserData
+      UserData user;
+      try {
+        user = UserData.fromJson(jsonDecode(userData));
+        // Register only if not already registered.
+        if (!Get.isRegistered<UserData>()) {
+          Get.put<UserData>(user, permanent: true);
+        }
+      } catch (e) {
+        // If parsing fails, clear tokens and navigate to login.
+        print("Error parsing user data: $e");
+        clearAccessTokenPreferences(secureStorageService);
+        NavigationService().push(page: MainLogin.path);
+        return;
+      }
+
+      print("User ${user.toJson()}");
+
+      // Check if the refresh token is expired.
+      bool refreshTokenExpired = isExpired(CraveConstants.refreshTokenExpiryData);
+
+      // Delay navigation for 3 seconds before checking further conditions.
+      Timer(const Duration(seconds: 3), () async {
+        // If any condition fails, clear tokens and navigate to login.
+        if (!hasLoggedIn ||
+            CraveConstants.accessTokenData.isEmpty ||
+            CraveConstants.refreshTokenData.isEmpty ||
+            refreshTokenExpired ||
+            user.rtmToken!.isEmpty ||
+            !user.hasCompletedProfile) {
+          clearAccessTokenPreferences(secureStorageService);
+          NavigationService().push(page: MainLogin.path);
+        } else {
+          // Otherwise, proceed to the dashboard.
+          NavigationService().push(page: DashboardScreen.path);
+        }
+      });
+    } catch (e, stackTrace) {
+      print("Error in goToNextScreen: $e");
+      print(stackTrace);
+      // In case of any unexpected error, clear tokens and navigate to login.
+      clearAccessTokenPreferences(secureStorageService);
+      NavigationService().push(page: MainLogin.path);
+    }
+  }
+
+   */
 }
+
+

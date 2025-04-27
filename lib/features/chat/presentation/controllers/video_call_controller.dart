@@ -3,11 +3,18 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class VideoCallController extends GetxController {
-  final String channelName;
-  final String token;
+  final ChatService _chatService = Get.find<ChatService>();
+
+  late final String channelName;
+  late final String token;
   late RtcEngine agoraEngine;
   final remoteUids = <int>[].obs;
   final Rx<Duration> elapsedTime = Duration.zero.obs;
@@ -17,16 +24,13 @@ class VideoCallController extends GetxController {
   final RxString callState = "Connecting...".obs;
   final RxBool hasConnected = false.obs;
   Timer? _timer;
-
   late int _retryCount = 0;
   Timer? _reconnectTimer;
   final int _maxRetries = 3;
   final int _reconnectInterval = 5; // seconds
+  final PotentialMatch userData;
 
-  VideoCallController({
-    required this.channelName,
-    required this.token
-  });
+  VideoCallController({required this.userData});
 
   @override
   void onInit() {
@@ -34,13 +38,36 @@ class VideoCallController extends GetxController {
     _initAgora();
   }
 
+  fetchVideoRtcToken(String receiverId) async {
+    showLoading();
+
+    try {
+      ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+
+      if (response.isSuccess) {
+        token = response.data["token"];
+        channelName = response.data["channel"];
+      } else {
+        showError(response.message ?? "Error Occurred");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
+  }
+
   Future<void> _initAgora() async {
     try {
-      agoraEngine = createAgoraRtcEngine();
-      await agoraEngine.initialize(RtcEngineContext(
-        appId: CraveConstants.agoraAppId,
-      ));
+      await fetchVideoRtcToken(userData.id);
 
+      agoraEngine = createAgoraRtcEngine();
+
+      await agoraEngine.initialize(
+        const RtcEngineContext(
+          appId: CraveConstants.agoraAppId,
+        ),
+      );
       await agoraEngine.enableVideo();
       await agoraEngine.enableAudio();
       _setupVideoConfig();
@@ -53,11 +80,12 @@ class VideoCallController extends GetxController {
   }
 
   void _setupVideoConfig() {
-    agoraEngine.setChannelProfile(ChannelProfileType.channelProfileCommunication);
+    agoraEngine
+        .setChannelProfile(ChannelProfileType.channelProfileCommunication);
     agoraEngine.setClientRole(role: ClientRoleType.clientRoleBroadcaster);
     agoraEngine.setVideoEncoderConfiguration(const VideoEncoderConfiguration(
       dimensions: VideoDimensions(width: 640, height: 480),
-       frameRate: 15,
+      frameRate: 15,
       orientationMode: OrientationMode.orientationModeAdaptive,
     ));
   }
@@ -92,7 +120,6 @@ class VideoCallController extends GetxController {
           }
         },
         onLeaveChannel: (_, __) => _cleanup(),
-
       ),
     );
   }
@@ -163,7 +190,8 @@ class VideoCallController extends GetxController {
       _reconnectTimer?.cancel();
     }
 
-    _reconnectTimer = Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
+    _reconnectTimer =
+        Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
       if (_retryCount >= _maxRetries) {
         _handleReconnectFailure();
         timer.cancel();
@@ -203,7 +231,4 @@ class VideoCallController extends GetxController {
     callState.value = "Connection failed. Ending call...";
     Future.delayed(const Duration(seconds: 2), endCall);
   }
-
-
-
 }

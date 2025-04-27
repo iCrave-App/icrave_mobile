@@ -24,6 +24,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
 
   @override
   Widget build(BuildContext context) {
+
      const String quest_svg = "${CraveConstants.baseSvg}/onboard_question.svg";
 
     return Column(

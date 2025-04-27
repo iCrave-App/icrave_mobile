@@ -23,9 +23,9 @@ class CraveButton extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: 50,
+      height: 48.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10.r),
         gradient: LinearGradient(
           colors: [
            Colors.red.shade700,
@@ -40,7 +40,7 @@ class CraveButton extends StatelessWidget {
           backgroundColor: Colors.transparent, // Make the button transparent
           shadowColor: Colors.transparent, // Remove shadow
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(8.r),
           ),
         ),
         onPressed: onPressed,

@@ -1,7 +1,11 @@
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_form.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
@@ -131,12 +135,38 @@ class CravePages{
        name: CreateRoom.path,
        page:() =>  CreateRoom()
    ),
+   GetPage(
+       name: GroupConversationScreen.path,
+       page:() =>  GroupConversationScreen()
+   ),
+
 /*
  GetPage(
  name: VoiceOngoingScreen.path,
  page:() =>  VoiceOngoingScreen()
  ),
  */
+
+   GetPage(
+       name: VideoOngoingScreen.path,
+       page:() =>  VideoOngoingScreen()
+   ),
+
+   GetPage(
+       name: BlindDateScreen.path,
+       page:() =>  BlindDateScreen()
+   ),
+
+   GetPage(
+       name: BlindDateForm.path,
+       page:() =>  BlindDateForm()
+   ),
+
+
+
+
+
+
 
 
 

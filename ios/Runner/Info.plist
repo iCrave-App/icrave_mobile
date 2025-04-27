@@ -49,5 +49,11 @@
     <string>Need photo library access to select images</string>
     <key>NSCameraUsageDescription</key>
     <string>Need camera access to take photos</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app needs access to your location to provide accurate services.</string>
+
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>This app needs access to your location even when the app is in the background.</string>
+
 </dict>
 </plist>

@@ -136,44 +136,50 @@ class ProfileInfoScreen extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
+          onTap: () {},
         ),
         SizedBox(
           width: 9.w,
         ),
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.x(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
+          onTap: () {},
         ),
         SizedBox(
           width: 9.w,
         ),
         HomeOptionsContainer(
-            Icon(
-              PhosphorIcons.fire(PhosphorIconsStyle.light),
-              color: CraveColors.dark_red,
-            ),
-            opacity: 0.05,
-            color: CraveColors.dark_red),
+          icon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {},
+        ),
         SizedBox(
           width: 9.w,
         ),
         HomeOptionsContainer(
-            Icon(
-              PhosphorIcons.heart(PhosphorIconsStyle.light),
-              color: CraveColors.dark_red,
-            ),
-            opacity: 0.05,
-            color: CraveColors.dark_red),
+          icon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {},
+        ),
       ],
     );
   }

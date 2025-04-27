@@ -37,9 +37,13 @@ class CraveColors{
   static const Color warm_yellow = Color(0xFFF7B500); // Replacing sun_12
   static const Color btnLabelColor = Color(0xFFDDDDDD);
   static const Color btnLabelColorDark = Color(0xFF222222);
+  static const Color pinkColor = Color(0xFFEBA2A2);
 
   // Accent color
-  static const Color accentColor = Color(0xFFFB7F00); // Example color
+  static const Color accentColor = Color(0xFFFB7F00);
+
+
+
 
   // Colors for progress and snackbar
   static const Color progressFilled = Color(0xFF4CAF50); // Green

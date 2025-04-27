@@ -55,21 +55,21 @@ class Api {
           onError: onErrorInterceptorHandler),
     );
    _dio.interceptors.add(AuthInterceptor());
-    _dio.interceptors.add(PrettyDioLogger(
+    _dio.interceptors.add(
+        PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
         responseBody: true,
         responseHeader: false,
         error: true,
         compact: true,
-        maxWidth: 90));
+        maxWidth: 90),
+    );
   }
 
   Future<void> setAuthToken(RequestOptions option) async {
 
     String? token = await StorageService().getToken();
-
-    print("TOKEN FROM SETAUTHTOKEN  $token");
 
     token != null && token != ""
         ? option.headers = {

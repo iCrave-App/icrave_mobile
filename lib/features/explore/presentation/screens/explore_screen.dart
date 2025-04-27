@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
 import 'package:icrave_mobile/features/explore/data/explore.dart';
@@ -196,7 +197,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   blindDateOptions(int cravers) {
      return GestureDetector(
-      onTap: (){},
+      onTap: (){
+        NavigationService().push(page: BlindDateScreen.path);
+      },
       child: Container(
         width: double.infinity,
         height: 136.h,

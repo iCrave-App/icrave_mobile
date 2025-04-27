@@ -6,7 +6,7 @@ class TooltipPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
-      ..color = CraveColors.reddish_orange
+      ..color = CraveColors.dark_red
       ..style = PaintingStyle.fill;
 
     // Define the path for the tooltip tail

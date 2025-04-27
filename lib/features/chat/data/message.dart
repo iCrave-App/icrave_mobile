@@ -1,6 +1,6 @@
 import 'dart:io';
 
-enum MessageType { TXT, IMAGE, FILE, VOICE, CMD, LOCATION, CUSTOM, COMBINE }
+enum MessageType { TXT, IMAGE, FILE, VOICE, CMD, LOCATION, CUSTOM, COMBINE, VIDEO }
 enum MessageStatus { CREATE, PROGRESS, SUCCESS, FAIL }
 enum ChatType { Chat, GroupChat, ChatRoom }
 enum MessageDirection { SEND, RECEIVE }
@@ -38,16 +38,7 @@ class Message {
   bool onlineState;
   bool deliverOnlineOnly;
   bool isContentReplaced;
-  Map<String, dynamic> attributes;
-  List<String>? receiverList;
-
-  // Media metadata
-  final String? displayName;
-  final int? fileSize;
-  final double? width;
-  final double? height;
-  final String? thumbnailPath;
-  final int? duration;
+  Map<String, dynamic> body;
 
   // Translation support
   final Map<String, String>? translations;
@@ -73,14 +64,7 @@ class Message {
     this.onlineState = true,
     this.deliverOnlineOnly = false,
     this.isContentReplaced = false,
-    this.attributes = const {},
-    this.receiverList,
-    this.displayName,
-    this.fileSize,
-    this.width,
-    this.height,
-    this.thumbnailPath,
-    this.duration,
+    this.body = const {},
     this.translations,
     this.targetLanguages,
     DateTime? timestamp,
@@ -109,14 +93,7 @@ class Message {
       onlineState: json['onlineState'] as bool? ?? true,
       deliverOnlineOnly: json['deliverOnlineOnly'] as bool? ?? false,
       isContentReplaced: json['isContentReplaced'] as bool? ?? false,
-      attributes: Map<String, dynamic>.from(json['attributes'] ?? {}),
-      receiverList: (json['receiverList'] as List<dynamic>?)?.cast<String>(),
-      displayName: json['displayName'] as String?,
-      fileSize: json['fileSize'] as int?,
-      width: (json['width'] as num?)?.toDouble(),
-      height: (json['height'] as num?)?.toDouble(),
-      thumbnailPath: json['thumbnailPath'] as String?,
-      duration: json['duration'] as int?,
+      body: Map<String, dynamic>.from(json['body'] ?? {}),
       translations: (json['translations'] as Map<String, dynamic>?)?.cast<String, String>(),
       targetLanguages: (json['targetLanguages'] as List<dynamic>?)?.cast<String>(),
       timestamp: DateTime.parse(json['timestamp'] as String),
@@ -144,20 +121,14 @@ class Message {
       'onlineState': onlineState,
       'deliverOnlineOnly': deliverOnlineOnly,
       'isContentReplaced': isContentReplaced,
-      'attributes': attributes,
-      'receiverList': receiverList,
-      'displayName': displayName,
-      'fileSize': fileSize,
-      'width': width,
-      'height': height,
-      'thumbnailPath': thumbnailPath,
-      'duration': duration,
+      'attributes': body,
       'translations': translations,
       'targetLanguages': targetLanguages,
       'timestamp': timestamp.toIso8601String(),
     };
   }
 
+  /*
   Map<String, dynamic> toEmJson() {
     final bodyContent = _buildBodyContent();
 
@@ -220,6 +191,18 @@ class Message {
           'fileSize': fileSize,
         };
 
+      case MessageType.VIDEO:
+        return {
+          'type': 'video',
+          'localPath': file?.path,
+          'duration': duration ?? 0,
+          'fileSize': fileSize,
+          'thumbnailLocalPath': thumbnailPath,
+          'displayName': displayName ?? 'video_${timestamp.millisecondsSinceEpoch}',
+        };
+
+
+
       case MessageType.LOCATION:
         return {
           'type': 'loc',
@@ -239,6 +222,8 @@ class Message {
         return {'type': 'txt', 'content': 'Unsupported message type'};
     }
   }
+
+ */
 
   // Conversion helpers
   static MessageType _messageTypeFromString(String value) {
@@ -330,14 +315,7 @@ class Message {
       onlineState: onlineState ?? this.onlineState,
       deliverOnlineOnly: deliverOnlineOnly ?? this.deliverOnlineOnly,
       isContentReplaced: isContentReplaced ?? this.isContentReplaced,
-      attributes: attributes ?? this.attributes,
-      receiverList: receiverList ?? this.receiverList,
-      displayName: displayName ?? this.displayName,
-      fileSize: fileSize ?? this.fileSize,
-      width: width ?? this.width,
-      height: height ?? this.height,
-      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
-      duration: duration ?? this.duration,
+      body: attributes ?? this.body,
       translations: translations ?? this.translations,
       targetLanguages: targetLanguages ?? this.targetLanguages,
       timestamp: timestamp ?? this.timestamp,

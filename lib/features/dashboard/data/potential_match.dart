@@ -9,6 +9,8 @@ class PotentialMatch {
   final int distance;
   final Profile profile;
 
+
+
   PotentialMatch({
     required this.id,
     required this.matchUserId,
@@ -76,7 +78,7 @@ class PotentialMatch {
 class Profile {
   final String id;
   final String firstName;
-
+ final String agoraUsername;
   final String address;
   final List<Picture> pictures;
   final int age;
@@ -86,6 +88,7 @@ class Profile {
     required this.firstName,
     required this.address,
     required this.pictures,
+    required this.agoraUsername,
     required this.age,
   });
 
@@ -95,6 +98,7 @@ class Profile {
       id: json["_id"],
       firstName: json["firstName"],
       address: json["address"],
+      agoraUsername: json["agoraUsername"],
       pictures: (json["pictures"] as List)
           .map((item) => Picture.fromJson(item))
           .toList(),
@@ -110,6 +114,7 @@ class Profile {
       "address": address,
       "pictures": pictures.map((item) => item.toJson()).toList(),
       "age": age,
+      "agoraUsername": agoraUsername
     };
   }
 
@@ -118,12 +123,14 @@ class Profile {
     String? firstName,
     String? lastName,
     String? address,
+    String? agoraUsername,
     List<Picture>? pictures,
     int? age,
   }) {
     return Profile(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
+      agoraUsername: agoraUsername ?? this.agoraUsername,
       address: address ?? this.address,
       pictures: pictures ?? this.pictures,
       age: age ?? this.age,

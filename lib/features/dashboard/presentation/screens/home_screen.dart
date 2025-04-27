@@ -5,6 +5,7 @@ import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
@@ -37,6 +38,9 @@ class _HomeScreenState extends State<HomeScreen>
 
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
+
+  int _currentMatchIndex = 0;
+
 
   @override
   void initState() {
@@ -97,9 +101,14 @@ class _HomeScreenState extends State<HomeScreen>
             return Stack(
               children: [
                 _buildAppHeader(),
-                const Align(
+                Align(
                   alignment: Alignment.center,
-                  child: ICraveEmptyState(message: "No matches Found"),
+                  child: ICraveEmptyState(
+                    height: 240.h,
+                    width: 240.w,
+                    message: "No matches Found",
+                    showButton: true,
+                  ),
                 ),
               ],
             );
@@ -127,7 +136,11 @@ class _HomeScreenState extends State<HomeScreen>
           numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
           cardsCount: dashCtrl.potentialMatches!.length,
           cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
-            return _buildProfileCard(dashCtrl.potentialMatches![index], percentThresholdX);
+
+            return _buildProfileCard(
+                dashCtrl.potentialMatches![index],
+                percentThresholdX
+            );
           },
           onSwipe: _handleSwipe,
           onEnd: dashCtrl.loadMoreMatches,
@@ -188,24 +201,23 @@ class _HomeScreenState extends State<HomeScreen>
     CardSwiperDirection direction,
   ) async {
     try {
-      if (mounted) { // Critical mounted check
-      final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
-      final action = _getActionFromDirection(direction);
+      if (mounted) {
+        _currentMatchIndex = currentIndex ?? 0;
+        final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
+        final action = _getActionFromDirection(direction);
 
-      final matchResponse =
-          await dashCtrl.interactMatch(profile.profile.id, action);
+        final matchResponse =
+            await dashCtrl.interactMatch(profile.profile.id, action);
 
-      if (matchResponse?.isMatch == true &&
-          (direction == CardSwiperDirection.right ||
-              direction == CardSwiperDirection.top)) {
-        NavigationService().push(page: MatchedScreen.path, arguments: {
-        "profile":  profile
-        });
-      }
+        if (matchResponse?.isMatch == true &&
+            (direction == CardSwiperDirection.right ||
+                direction == CardSwiperDirection.top)) {
+          NavigationService()
+              .push(page: MatchedScreen.path, arguments: {"profile": profile});
+        }
 
-      // Haptic feedback
-      HapticFeedback.selectionClick();
-
+        // Haptic feedback
+        HapticFeedback.selectionClick();
       }
     } catch (e) {
       showError('Failed to process swipe: ${e.toString()}');
@@ -342,37 +354,48 @@ class _HomeScreenState extends State<HomeScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
+          onTap: () {
+            NavigationService().push(
+              page: ConversationScreen.path,
+              arguments: {
+                'userData': dashCtrl.potentialMatches![_currentMatchIndex],
+              },
+            );
+          },
         ),
         SizedBox(
           height: 3.h,
         ),
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.x(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
+          onTap: () {},
         ),
         SizedBox(
           height: 3.h,
         ),
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.fire(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
+          onTap: () {},
         ),
         SizedBox(
           height: 3.h,
         ),
         HomeOptionsContainer(
-          Icon(
+          icon: Icon(
             PhosphorIcons.heart(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
+          onTap: () {},
         ),
       ],
     );
@@ -385,6 +408,4 @@ class _HomeScreenState extends State<HomeScreen>
       splashColor: CraveColors.dark_red,
     );
   }
-
-
 }

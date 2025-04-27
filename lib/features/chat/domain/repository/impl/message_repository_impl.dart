@@ -37,9 +37,10 @@ class MessageRepositoryImpl implements MessageRepository {
   }
 
   @override
-  fetchRtmToken(String userId) async{
+   fetchRtmToken() async{
     try {
-      return await api.dio!.get(CraveEndpoints.fetchRTMToken, queryParameters: {'receiverId': userId});
+      return await api.dio!.get(CraveEndpoints.userRtmToken,);
+
     } on DioError catch (e) {
       return api.handleError(e);
     }
