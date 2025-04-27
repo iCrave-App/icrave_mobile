@@ -27,67 +27,64 @@ class RoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 166.h,
-        padding: const EdgeInsets.only(top: 18.0, left: 18.0, right: 18.0),
-        decoration: BoxDecoration(
-          color: CraveColors.dark_red.withOpacity(0.1),
-          borderRadius: const BorderRadius.all(Radius.circular(10.0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: CraveTextStyles.caption1(context)
-                      .copyWith(fontWeight: FontWeight.w600, fontSize: 12.sp),
+    return Container(
+      height: 166.h,
+      padding: const EdgeInsets.only(top: 18.0, left: 18.0, right: 18.0),
+      decoration: BoxDecoration(
+        color: CraveColors.dark_red.withOpacity(0.1),
+        borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: CraveTextStyles.caption1(context)
+                    .copyWith(fontWeight: FontWeight.w600, fontSize: 12.sp),
+              ),
+              asset
+            ],
+          ),
+          SizedBox(
+            height: 6.h,
+          ),
+          Row(
+            children: [
+              SvgPicture.asset(
+                "${CraveConstants.baseSvg}/users.svg",
+                width: 16.w,
+                height: 16.h,
+              ),
+              SizedBox(
+                width: 4.w,
+              ),
+              Text(
+                "$cravers Cravers",
+                style: CraveTextStyles.caption1(context).copyWith(
+                  fontWeight: FontWeight.w400,
                 ),
-                asset
-              ],
-            ),
-            SizedBox(
-              height: 6.h,
-            ),
-            Row(
-              children: [
-                SvgPicture.asset(
-                  "${CraveConstants.baseSvg}/users.svg",
-                  width: 16.w,
-                  height: 16.h,
+              ),
+            ],
+          ),
+          SizedBox(
+            height: 26.h,
+          ),
+          SizedBox(
+              height: 20.h,
+              width: 110.w,
+              child: CraveButton(
+                onPressed:  onTap,
+                text: "Join Room",
+                textStyle: CraveTextStyles.caption1(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Colors
+                      .white, // Text color white to contrast with gradient
                 ),
-                SizedBox(
-                  width: 4.w,
-                ),
-                Text(
-                  "$cravers Cravers",
-                  style: CraveTextStyles.caption1(context).copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(
-              height: 26.h,
-            ),
-            SizedBox(
-                height: 20.h,
-                width: 110.w,
-                child: CraveButton(
-                  onPressed: () {},
-                  text: "Join Room",
-                  textStyle: CraveTextStyles.caption1(context).copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: Colors
-                        .white, // Text color white to contrast with gradient
-                  ),
-                ))
-          ],
-        ),
+              ))
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
@@ -23,8 +24,8 @@ import 'package:flutter/material.dart';
 
 class AuthController extends GetxController {
   final AuthService _apiService = Get.find<AuthService>();
-  final MessageService _messageService = Get.find<MessageService>();
-  SecureStorageService _secureStorageService = Get.find<SecureStorageService>();
+  final ChatService _chatService = Get.find<ChatService>();
+  SecureStorageService _secureStorageService = SecureStorageService();
 
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
@@ -250,21 +251,37 @@ class AuthController extends GetxController {
 
 
   fetchRTMToken( UserData user) async {
+
     showLoading();
 
-    try {
+   try {
 
-      ApiResponse response = await _messageService.fetchRtmToken(user.id);
+     ApiResponse response = await _chatService.fetchRtmToken();
 
       NavigationService().pop();
 
-      if (response.isSuccess) {
+     if (response.isSuccess) {
 
-        user.rtmToken= response.data['data'];
+        user.rtmToken = response.data;  // Step 1: Update the RTM token
 
-        _secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(user.toJson()));
+        print("[DEBUG] RTM TOKEN ${user.rtmToken}");
 
+        // Step 2: Store the updated user object in secure storage
+        await _secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(user.toJson()));
+
+        // Check if UserData is registered in GetX, delete it if it is
+        if (Get.isRegistered<UserData>()) {
+          Get.delete<UserData>();
+        }
+
+        // Step 3: Put the updated user object into GetX
+        user = Get.put<UserData>(user);  // Ensure the user object is updated in GetX
+
+        print("user other data ${user.toJson()}");  // Step 4: Print to debug and check the user data
+
+        // Navigate to the dashboard
         NavigationService().push(page: DashboardScreen.path);
+
 
       }
       else {
@@ -272,21 +289,21 @@ class AuthController extends GetxController {
         showError(response.message ?? "Error Occurred");
 
       }
-    } catch (e) {
+
+  } catch (e) {
 
       NavigationService().pop();
 
       showError("An error occurred: $e");
 
     }
+
+
   }
 
   void goToFirstNameScreen() {
     NavigationService().push(page: FirstNameScreen.path);
   }
-
-
-
 
 
   // Payload Builders
@@ -320,6 +337,8 @@ class AuthController extends GetxController {
     };
   }
 
-
-
 }
+
+
+
+

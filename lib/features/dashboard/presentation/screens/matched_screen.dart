@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_chat_field.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_user_icon.dart';
@@ -18,17 +20,21 @@ class MatchedScreen extends StatefulWidget {
 }
 
 class _MatchedScreenState extends State<MatchedScreen>
+
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
+  late ConversationController ctrl;
+
+
+
 
   @override
   void initState() {
     super.initState();
-
-    print("profile pic ${CraveConstants.user!.pictures.first.url!}");
-
+    ctrl  = Get.put(
+    ConversationController(channelId: widget.profile.profile.agoraUsername));
     // Initialize the animation controller
     _controller = AnimationController(
       vsync: this,
@@ -134,7 +140,7 @@ class _MatchedScreenState extends State<MatchedScreen>
             child: MatchedChatField(
               userName: widget.profile.profile.firstName,
               chat: (message) {
-                print("Message sent: $message");
+                ctrl.sendMessage(content: message);
               },
             ),
           ),
@@ -166,7 +172,7 @@ class _MatchedScreenState extends State<MatchedScreen>
                           Positioned(
                             left: 0, // Adjust the horizontal position
                             child: MatchedUserIcon(
-                                imgUrl: CraveConstants.user!.pictures.first.url!, userName: "You"),
+                                imgUrl: Get.find<UserData>()!.pictures.first.url!, userName: "You"),
                           ),
                           // Right Circle Image
                           Positioned(

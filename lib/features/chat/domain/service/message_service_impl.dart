@@ -40,18 +40,5 @@ class MessageServiceImpl implements MessageService {
     //await agoraChatService.sendMessage(chatMessage);
   }
 
-  @override
-  Future<ApiResponse> fetchRtmToken(String userid) async {
-    dio.Response response = await messageRepository.fetchRtmToken(userid);
 
-    int statusCode = response.statusCode ?? 000;
-
-    Map<String, dynamic> responseBody = response.data;
-
-    return ApiResponse(
-        statusCode: statusCode,
-        error: response.data["error"],
-        message: response.data["message"],
-        data: responseBody["data"]);
-  }
 }

@@ -4,16 +4,22 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class VoiceCallController extends GetxController {
-  final String channelName;
-  final String token;
-  final bool isInitiator;
+  late String channelName;
+  late String token;
+  late bool isInitiator;
 
+  final ChatService _chatService = Get.find<ChatService>();
   late RtcEngine _agoraEngine;
+
   final _users = <int>[].obs;
   final Rx<Duration> elapsedTime = Duration.zero.obs;
   final RxBool isMuted = false.obs;
@@ -21,67 +27,17 @@ class VoiceCallController extends GetxController {
   final RxString callState = "Connecting...".obs;
   final RxBool hasConnected = false.obs;
 
-  //retry variables
+  // retry
   late int _retryCount = 0;
   Timer? _reconnectTimer;
-  final int _maxRetries = 3;
-  final int _reconnectInterval = 5; // seconds
-
-  void _handleConnectionLost() {
-    callState.value = "Reconnecting...";
-    _retryCount = 0;
-
-    if (_reconnectTimer?.isActive ?? false) {
-      _reconnectTimer?.cancel();
-    }
-
-    _reconnectTimer = Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
-      if (_retryCount >= _maxRetries) {
-        _handleReconnectFailure();
-        timer.cancel();
-        return;
-      }
-
-      _retryCount++;
-      debugPrint('Reconnection attempt $_retryCount');
-
-      if (await _checkNetworkConnection()) {
-        await _rejoinChannel();
-        timer.cancel();
-      } else {
-        callState.value = "Reconnecting... (Attempt $_retryCount/$_maxRetries)";
-      }
-    });
-  }
-
-  Future<bool> _checkNetworkConnection() async {
-    // Implement proper network checking
-    final connectivityResult = await Connectivity().checkConnectivity();
-    return connectivityResult != ConnectivityResult.none;
-  }
-
-  Future<void> _rejoinChannel() async {
-    try {
-      await _agoraEngine.leaveChannel();
-      await _joinChannel(token);
-      callState.value = "Reconnected!";
-    } catch (e) {
-      debugPrint('Reconnect failed: $e');
-      _handleReconnectFailure();
-    }
-  }
-
-  void _handleReconnectFailure() {
-    callState.value = "Connection failed. Ending call...";
-    Future.delayed(const Duration(seconds: 2), endCall);
-  }
-
-
-
   Timer? _timer;
-  int? _remoteUid;
+  final int _maxRetries = 3;
+  final int _reconnectInterval = 5;
 
-  VoiceCallController({required this.token, required this.channelName, required this.isInitiator});
+  int? _remoteUid;
+  final PotentialMatch userData;
+
+  VoiceCallController({required this.userData, required this.isInitiator});
 
   @override
   void onInit() {
@@ -89,15 +45,36 @@ class VoiceCallController extends GetxController {
     _initAgora();
   }
 
+  fetchVoiceRtcToken(String receiverId) async {
+    showLoading();
+
+    try {
+      ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+
+      if (response.isSuccess) {
+        token = response.data["token"];
+        channelName = response.data["channel"];
+      } else {
+        showError(response.message ?? "Error Occurred");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
+  }
+
   Future<void> _initAgora() async {
     try {
+      await fetchVoiceRtcToken(userData.id);
       _agoraEngine = createAgoraRtcEngine();
-      await _agoraEngine.initialize(RtcEngineContext(
+      await _agoraEngine.initialize(const RtcEngineContext(
         appId: CraveConstants.agoraAppId,
       ));
       _registerHandlers();
       await _agoraEngine.enableAudio();
-      await _agoraEngine.setClientRole(role: ClientRoleType.clientRoleBroadcaster);
+      await _agoraEngine.setClientRole(
+          role: ClientRoleType.clientRoleBroadcaster);
       await _joinChannel(token);
     } catch (e) {
       callState.value = "Failed to initialize call: ${e.toString()}";
@@ -188,33 +165,69 @@ class VoiceCallController extends GetxController {
     super.onClose();
   }
 
-  // Start a call
-  void startVoiceCall(UserData user, String token) {
-    NavigationService().push(page:
-    VoiceOngoingScreen.path,
-      arguments: {
-        'token': token,
-        'userData': user,
-        'channelName': _channelName(user),
-        'isInitiator': true,
-      },
-    );
-  }
+
+  /*
+
 
 // Join a call
-  void joinVoiceCall(UserData user, String channelName, String token) {
-    NavigationService().push(page:
-    VoiceOngoingScreen.path,
+  void joinVoiceCall(PotentialMatch user) {
+    NavigationService().push(
+      page: VoiceOngoingScreen.path,
       arguments: {
-      'token': token,
         'userData': user,
-        'channelName': _channelName(user),
-        'isInitiator': true,
+        'isInitiator': false,
       },
     );
   }
+  */
 
-  _channelName(UserData user){
-    return  'call_${user.id}_${DateTime.now().millisecondsSinceEpoch}';
+  void _handleConnectionLost() {
+    callState.value = "Reconnecting...";
+    _retryCount = 0;
+
+    if (_reconnectTimer?.isActive ?? false) {
+      _reconnectTimer?.cancel();
+    }
+
+    _reconnectTimer =
+        Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
+      if (_retryCount >= _maxRetries) {
+        _handleReconnectFailure();
+        timer.cancel();
+        return;
+      }
+
+      _retryCount++;
+      debugPrint('Reconnection attempt $_retryCount');
+
+      if (await _checkNetworkConnection()) {
+        await _rejoinChannel();
+        timer.cancel();
+      } else {
+        callState.value = "Reconnecting... (Attempt $_retryCount/$_maxRetries)";
+      }
+    });
+  }
+
+  Future<bool> _checkNetworkConnection() async {
+    // Implement proper network checking
+    final connectivityResult = await Connectivity().checkConnectivity();
+    return connectivityResult != ConnectivityResult.none;
+  }
+
+  Future<void> _rejoinChannel() async {
+    try {
+      await _agoraEngine.leaveChannel();
+      await _joinChannel(token);
+      callState.value = "Reconnected!";
+    } catch (e) {
+      debugPrint('Reconnect failed: $e');
+      _handleReconnectFailure();
+    }
+  }
+
+  void _handleReconnectFailure() {
+    callState.value = "Connection failed. Ending call...";
+    Future.delayed(const Duration(seconds: 2), endCall);
   }
 }

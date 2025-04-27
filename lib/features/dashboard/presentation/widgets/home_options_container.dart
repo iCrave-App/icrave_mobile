@@ -9,21 +9,25 @@ class HomeOptionsContainer extends StatelessWidget {
   Icon icon;
   double? opacity;
   Color? color;
-   HomeOptionsContainer(this.icon, {this.opacity, this.color});
+  VoidCallback onTap;
+   HomeOptionsContainer({required this.icon, required this.onTap,  this.opacity,  this.color});
 
   @override
   Widget build(BuildContext context) {
 
     Color  contColor= color ?? Colors.white;
 
-    return Container(
-    width: 40.w,
-    height: 40.h,
-    decoration: BoxDecoration(
-    color: contColor.withOpacity(opacity ?? 0.5),
-    shape: BoxShape.circle
-    ),
-    child: Center(child: icon)
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+      width: 40.w,
+      height: 40.h,
+      decoration: BoxDecoration(
+      color: contColor.withOpacity(opacity ?? 0.5),
+      shape: BoxShape.circle
+      ),
+      child: Center(child: icon)
+      ),
     );
     }
     }

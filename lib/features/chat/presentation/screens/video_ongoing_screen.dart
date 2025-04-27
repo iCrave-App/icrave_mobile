@@ -4,23 +4,16 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/video_tool_bar.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
 class VideoOngoingScreen extends StatelessWidget {
-  static String path = "/voiceongoingscreen";
-  final String channelName;
-  final String token;
-  final UserData userData = Get.arguments['userData'];
+  static String path = "/videoongoingscreen";
+  final PotentialMatch userData = Get.arguments['userData'];
 
-  VideoOngoingScreen(
-      {super.key, required this.channelName, required this.token}) {
-    Get.put(
-      VideoCallController(
-        token: Get.arguments['token'],
-        channelName: Get.arguments['channelName'],
-      ),
-    );
+  VideoOngoingScreen({super.key}) {
+    Get.put(VideoCallController(userData: userData));
   }
 
   @override

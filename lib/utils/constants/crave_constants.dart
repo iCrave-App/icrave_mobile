@@ -34,10 +34,18 @@ class CraveConstants{
   static String minAge="MIN_AGE";
   static String maxAge="MAX_AGE";
 
-  static UserData? user;
+  static const String agoraAppId="038086825234470891b2eff6849fab28";
+  static const String appKey = "411272100#1466490";
 
-  static const String agoraAppId="3b7ea90f3a82434da4eaddcd9f9bed46";
-  static const String appKey = "71421982#1498198";
+  /*
+  AGORA_ORG_NAME = "411272100"
+  AGORA_BASE_URL = "https://a41.chat.agora.io"
+  AGORA_APP_NAME = "1466490"
+  AGORA_APP_ID = "038086825234470891b2eff6849fab28"
+  AGORA_APP_KEY = "411272100#1466490"
+  AGORA_APP_CERTIFICATE = "5ad6338f43ac4a3599bd613f009b0cc0"
 
-
+   */
 }
+
+

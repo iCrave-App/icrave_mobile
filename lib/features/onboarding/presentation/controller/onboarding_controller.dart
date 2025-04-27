@@ -183,10 +183,10 @@ class OnboardingController extends GetxController {
   Future<void> completeUserProfile() async {
     showLoading();
     try {
-      ApiResponse response = await _apiService
-          .completeUserProfile(await _completeUserProfileData());
+      ApiResponse response = await _apiService.completeUserProfile(await _completeUserProfileData());
       NavigationService().pop();
       if (response.isSuccess) {
+
         goToDashboard();
       } else {
         showError(response.message ?? "Profile set-up failed");

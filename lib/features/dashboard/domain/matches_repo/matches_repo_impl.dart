@@ -37,9 +37,11 @@ class MatchesRepoImpl implements MatchesRepo {
   loadNewMatches() async {
     try {
       return await api.dio!.get(CraveEndpoints.getMatchPotentials,
-          queryParameters: {"matchType": "like"});
+          queryParameters: {"matchType": "match"});
     } on DioError catch (e) {
+
       return api.handleError(e);
+
     }
   }
 }

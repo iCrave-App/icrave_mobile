@@ -11,8 +11,10 @@ import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/features/chat/data/new_message.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/profile_item.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_potential_matches.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
@@ -34,6 +36,37 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   ChatController ctrl = Get.put(ChatController());
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    /*
+      NavigationService().push(
+        page: ConversationScreen.path,
+        arguments: {
+          'channel': "DEMO_CHANNEL_ID",
+          //'userData': "" //PotentialMatch(),
+        },
+      );
+
+       */
+
+    /*
+
+      NavigationService().push(
+        page: VideoOngoingScreen.path,
+        arguments: {
+          // 'channel': "DEMO_CHANNEL_ID",
+          //'userData': "" //PotentialMatch(),
+        },
+      );
+
+
+
+       */
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,33 +122,45 @@ class _ChatScreenState extends State<ChatScreen> {
             height: 11.h,
           ),
           Obx(
-            () => SizedBox(
-              height: 90.h,
-              child: ListView.builder(
-                itemBuilder: (context, index) {
-                  PotentialMatch profile = ctrl.potentialMatches[index];
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6.0),
-                    child: Obx(() => ProfileItem(
-                        onTap: () {
-                          selectedIndex.value = index;
-                          NavigationService().push(
-                            page: ConversationScreen.path,
-                            arguments: {
-                              'channel': channel(profile.id),
-                              'userData': profile,
-                            },
-                          );
-                        },
-                        name: profile.profile.firstName!,
-                        imagePath: profile.profile.pictures.first.url!,
-                        isSelected: selectedIndex.value == index)),
-                  );
-                },
-                itemCount: ctrl.potentialMatches.length,
-                scrollDirection: Axis.horizontal,
-              ),
-            ),
+            () => ctrl.potentialMatches.isEmpty
+                ? Container(
+                    width: double.infinity,
+                    child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                                          SizedBox(
+                      height: 140.h,
+                      child: const ICraveEmptyState(
+                        message: "No Matches Yet",
+                        subMessage: "",
+                      ))
+                                        ]))
+                : SizedBox(
+                    height: 100.h,
+                    child: ListView.builder(
+                      itemBuilder: (context, index) {
+                        PotentialMatch profile = ctrl.potentialMatches[index];
+                        return Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 6.0),
+                          child: Obx(() => ProfileItem(
+                              onTap: () {
+                                selectedIndex.value = index;
+                                NavigationService().push(
+                                  page: ConversationScreen.path,
+                                  arguments: {
+                                    'userData': profile,
+                                  },
+                                );
+                              },
+                              name: profile.profile.firstName!,
+                              imagePath: profile.profile.pictures.first.url!,
+                              isSelected: selectedIndex.value == index)),
+                        );
+                      },
+                      itemCount: ctrl.potentialMatches.length,
+                      scrollDirection: Axis.horizontal,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -146,21 +191,25 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         Obx(
           () => SizedBox(
-            height: 250.h,
-            child: ListView.builder(
-                itemCount: ctrl.chatThreads.length,
-                itemBuilder: (context, index) {
-                  Map<String, dynamic> threadData = ctrl.chatThreads[index];
-
-                  return messageWidget(
-                    conv: threadData["conversation"],
-                    pm: threadData['pm'],
-                    isRead: threadData['isRead'],
-                    timestamp: threadData['timestamp'],
-                    name: threadData['name'],
-                    message: threadData['message'],
-                  );
-                }),
+            height: 220.h,
+            child: ctrl.convThreads.isEmpty || ctrl.potentialMatches.isEmpty
+                ? const ICraveEmptyState(
+                    message: "No Messages Yet",
+                    subMessage: "",
+                  )
+                :
+            ListView.builder(
+                    itemCount: ctrl.chatThreads.length,
+                    itemBuilder: (context, index) {
+                      Map<String, dynamic> threadData = ctrl.chatThreads[index];
+                      return messageWidget(
+                        conv: threadData["conversation"],
+                        pm: threadData['pm'],
+                        isRead: threadData['isRead'],
+                        timestamp: threadData['timestamp'],
+                        message: threadData['message'],
+                      );
+                    }),
           ),
         )
       ],
@@ -172,22 +221,20 @@ class _ChatScreenState extends State<ChatScreen> {
       required PotentialMatch pm,
       required bool isRead,
       required String timestamp,
-      required String name,
       required String message}) {
     return InkWell(
-      splashColor: CraveColors.reddish_orange,
+      splashColor: CraveColors.dark_red,
       onTap: () {
         NavigationService().push(
           page: ConversationScreen.path,
           arguments: {
-            'channel': conv.id,
+
             'userData': pm,
           },
         );
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        margin: const EdgeInsets.symmetric(vertical: 10.0),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

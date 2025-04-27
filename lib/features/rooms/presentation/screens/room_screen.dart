@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
 import 'package:icrave_mobile/features/chat/data/new_message.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/profile_item.dart';
 import 'package:icrave_mobile/features/rooms/data/room.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
@@ -14,7 +15,9 @@ import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
+import 'package:icrave_mobile/utils/widgets/crave_chips.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class RoomScreen extends StatefulWidget {
@@ -27,12 +30,38 @@ class RoomScreen extends StatefulWidget {
 }
 
 class _RoomScreenState extends State<RoomScreen> {
-
   List<Room> myRooms = [
-    Room("My Foodies", "", PhosphorIcon(PhosphorIcons.hamburger(PhosphorIconsStyle.fill), color: CraveColors.dark_red,),),
-    Room("Ajala Travels", "", PhosphorIcon(PhosphorIcons.suitcaseRolling(PhosphorIconsStyle.fill),color: CraveColors.dark_red,)),
-    Room("Wizkid FC", "", PhosphorIcon(PhosphorIcons.musicNotes(PhosphorIconsStyle.fill), color: CraveColors.dark_red,),),
-    Room("30BG FC", "", PhosphorIcon(PhosphorIcons.musicNotes(PhosphorIconsStyle.fill), color: CraveColors.dark_red,),),
+    Room(
+      "My Foodies",
+      "",
+      PhosphorIcon(
+        PhosphorIcons.hamburger(PhosphorIconsStyle.fill),
+        color: CraveColors.dark_red,
+      ),
+    ),
+    Room(
+        "Ajala Travels",
+        "",
+        PhosphorIcon(
+          PhosphorIcons.suitcaseRolling(PhosphorIconsStyle.fill),
+          color: CraveColors.dark_red,
+        )),
+    Room(
+      "Wizkid FC",
+      "",
+      PhosphorIcon(
+        PhosphorIcons.musicNotes(PhosphorIconsStyle.fill),
+        color: CraveColors.dark_red,
+      ),
+    ),
+    Room(
+      "30BG FC",
+      "",
+      PhosphorIcon(
+        PhosphorIcons.musicNotes(PhosphorIconsStyle.fill),
+        color: CraveColors.dark_red,
+      ),
+    ),
   ];
 
   List<String> rooms = [
@@ -45,8 +74,7 @@ class _RoomScreenState extends State<RoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-
-    RxString selectedItem="For you".obs;
+    RxString selectedItem = "For you".obs;
 
     return Scaffold(
       appBar: CraveRoundedAppBar(
@@ -59,52 +87,22 @@ class _RoomScreenState extends State<RoomScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Column(
             children: [
-              SizedBox(height: 10.h,),
-              Container(
-                height: 40.h,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                    itemCount: rooms.length,
-                    itemBuilder: (context, index) {
-                      String item = rooms[index];
-                      return Container(
-                        margin: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                        child:
-                        Obx((){
-                          bool isSelected= selectedItem.value == item;
-                          return  GestureDetector(
-                            onTap: (){
-                              selectedItem.value=item;
-                            },
-                            child:
-        
-                                Container(
-                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  decoration: BoxDecoration(
-        
-                                    shape: BoxShape.rectangle,
-                                   borderRadius:  BorderRadius.circular(4.r),
-                            color: isSelected ? CraveColors.dark_red : CraveColors.cont_bg_grey
-                                  ),
-                                  child: Center(child: Text(
-                                    item,
-                                    textAlign: TextAlign.center,
-                                    style: CraveTextStyles.caption1(context)
-                                        .copyWith(color: isSelected ? Colors.white :  CraveColors.dark_red),
-                                  ),),
-                                )
-                          );
-                        })
-        
-                      );
-                    }),
+              SizedBox(
+                height: 10.h,
               ),
-              SizedBox(height: 30.h,),
+              RenderCraveChips(itemList: rooms),
+              SizedBox(
+                height: 30.h,
+              ),
               displayRooms(),
-              SizedBox(height: 90.h,),
-              CraveButton(onPressed: (){
-               NavigationService().push(page: CreateRoom.path);
-              }, text: "Create your own Room")
+              SizedBox(
+                height: 90.h,
+              ),
+              CraveButton(
+                  onPressed: () {
+                    NavigationService().push(page: CreateRoom.path);
+                  },
+                  text: "Create your own Room")
             ],
           ),
         ),
@@ -112,8 +110,7 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  displayRooms(){
-
+  displayRooms() {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -136,14 +133,17 @@ class _RoomScreenState extends State<RoomScreen> {
         );
       },
     );
-
-
   }
 
-  void _handleRoomTap(Room room) {
-    // Add navigation or state management logic
+   _handleRoomTap(Room room) {
+     print('Selected room: ${room.name}');
+    NavigationService().push(
+      page: GroupConversationScreen.path,
+      arguments: {
+        'channel': room.name,
+        //'userData': "" //PotentialMatch(),
+      },
+    );
     print('Selected room: ${room.name}');
   }
-
-
 }

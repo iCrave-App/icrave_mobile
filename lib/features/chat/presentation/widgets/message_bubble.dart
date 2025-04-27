@@ -5,85 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/video_message_widget.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/utilities/file_utils.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-/*
-class MessageBubble extends StatelessWidget {
-  final Message message;
-  final AudioPlayer _audioPlayer = AudioPlayer();
-
-  MessageBubble({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-
-    final currentUserId = AgoraChatService.client.currentUserId!;
-
-    final isSentbyMe = message.senderId == currentUserId;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      child: Align(
-        alignment: isSentbyMe
-            ? Alignment.centerRight
-            : Alignment.centerLeft, // Adjust for sender/receiver later
-        child: Container(
-          width: 150.w,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: isSentbyMe ? CraveColors.dark_red : Colors.grey[400],
-            borderRadius: isSentbyMe
-                ? const BorderRadius.only(
-                    topLeft: Radius.circular(6),
-                    topRight: Radius.circular(6),
-                    bottomLeft: Radius.circular(6))
-                : const BorderRadius.only(
-                    topLeft: Radius.circular(6),
-                    topRight: Radius.circular(6),
-                    bottomRight: Radius.circular(6)),
-          ),
-          child: message.type == MessageType.TXT
-              ? Text(
-                  message.text ?? "",
-                  style: CraveTextStyles.caption1(context).copyWith(
-                      color: isSentbyMe ? CraveColors.white : Colors.black,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500),
-                  softWrap: true,
-                )
-              : message.type == MessageType.IMAGE
-                  ? Image.file(message.image!, width: 150, height: 150)
-                  : message.type == MessageType.FILE
-                      ? Row(children: [
-                          PhosphorIcon(
-                              PhosphorIcons.file(PhosphorIconsStyle.light)),
-                          Text(
-                            "File Attached",
-                            style: CraveTextStyles.caption1(context).copyWith(
-                                color: isSentbyMe
-                                    ? CraveColors.white
-                                    : Colors.black87,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500),
-                          )
-                        ])
-                      : IconButton(
-                          icon: PhosphorIcon(
-                            PhosphorIcons.file(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red,
-                          ),
-                          onPressed: () => _audioPlayer
-                              .play(DeviceFileSource(message.audioPath!)),
-                        ),
-        ),
-      ),
-    );
-  }
-}
-
- */
 
 class MessageBubble extends StatelessWidget{
 
@@ -101,8 +28,6 @@ class MessageBubble extends StatelessWidget{
   }
 
   Widget buildMessageBubble(BuildContext context, Message message) {
-    final currentUserId = 'current_user_id'; // Get from your auth system
-
 
     return Row(
       mainAxisAlignment: isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -167,9 +92,24 @@ class MessageBubble extends StatelessWidget{
       case MessageType.IMAGE:
         return Image.file(File(message.image!.path));
       case MessageType.FILE:
-        return FilePreviewidget(context,file: message.file! );
+        return message.body['remotePath'] != null
+            ?
+            FileDownloadWidget(context: context,
+            remoteUrl: message.body['remotePath'],
+            displayName: message.body["displayName"],
+                secretKey: message.body["secret"]
+            )
+
+            : Text("File not available");
       case MessageType.VOICE:
+
         return AudioPlayerWidget(audioPath: message.audioPath!);
+
+      case MessageType.VIDEO: // or MessageType.VIDEO if you add it
+        return VideoMessageWidget(
+          videoFile: File(message.file!.path),
+          isSent: isSent,
+        );
       default:
         return Text(
           message.text ?? '',
@@ -186,9 +126,7 @@ class MessageBubble extends StatelessWidget{
 
   Widget _buildMessageStatus(Message message) {
     return Row(
-
       mainAxisAlignment: MainAxisAlignment.end,
-
       children: [
         Text(
           DateFormat('HH:mm').format(message.timestamp),
@@ -210,6 +148,41 @@ class MessageBubble extends StatelessWidget{
       ],
     );
   }
+
+  Widget FileDownloadWidget({
+    required BuildContext context,
+    required String remoteUrl,
+    required String displayName,
+    required String secretKey,
+    bool isSent = false,
+  }) {
+    return Row(
+      children: [
+        Icon(Icons.insert_drive_file, color: isSent ? Colors.white : Colors.black),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            displayName,
+            style: CraveTextStyles.caption1(context).copyWith(
+              color: isSent ? CraveColors.white : Colors.black87,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        IconButton(
+          icon: Icon(Icons.download),
+          color: isSent ? Colors.white : Colors.black,
+          onPressed: () async {
+            // implement download logic here
+            final file = await downloadFile(remoteUrl, displayName,secretKey);
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Downloaded to ${file.path}')));
+          },
+        ),
+      ],
+    );
+  }
+
 
   Widget FilePreviewidget(context,{ required File file}) {
 

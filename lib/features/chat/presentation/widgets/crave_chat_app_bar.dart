@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
@@ -12,7 +13,6 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
-
   final PotentialMatch userData;
   final bool isOnline;
 
@@ -75,7 +75,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         backgroundColor: Colors.white,
                         child: ClipOval(
                           child: CachedNetworkImage(
-                           imageUrl:  userData.profile.pictures.first.url,
+                            imageUrl: userData.profile.pictures.first.url,
                             fit: BoxFit.cover,
                             width: 38.w,
                             height: 38.h,
@@ -112,28 +112,29 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        trailingIcons( () {}, PhosphorIcons.videoCamera),
-        trailingIcons( () {
-          /*
-          NavigationService().push(page:
-          VoiceOngoingScreen.path,
+        trailingIcons(() {
+          NavigationService().push(
+            page: VideoOngoingScreen.path,
             arguments: {
               'userData': userData,
-              'channelName': _channelName(userData),
+            },
+          );
+        }, PhosphorIcons.videoCamera),
+        trailingIcons(() {
+          // Start a call
+
+          NavigationService().push(
+            page: VoiceOngoingScreen.path,
+            arguments: {
+              'userData': userData,
               'isInitiator': true,
             },
           );
-           */
-
-
-          }, PhosphorIcons.phoneCall),
-        trailingIcons( () {}, PhosphorIcons.dotsThreeVertical),
-
+        }, PhosphorIcons.phoneCall),
+        trailingIcons(() {}, PhosphorIcons.dotsThreeVertical),
       ],
     );
   }
-
-
 
   Widget online(BuildContext context) {
     return Row(
@@ -173,8 +174,8 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget trailingIcons(onTap, icon){
-    return   InkWell(
+  Widget trailingIcons(onTap, icon) {
+    return InkWell(
       onTap: onTap,
       splashColor: Colors.black.withOpacity(0.3),
       child: Container(

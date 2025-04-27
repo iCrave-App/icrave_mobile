@@ -1,4 +1,6 @@
+import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/jwt_decoder.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
@@ -77,14 +79,21 @@ setAuthenticationToken(SecureStorageService prefs ,String? authenticationToken, 
 }
 
 void clearAccessTokenPreferences(secureStorageService) async {
+
+  if(Get.isRegistered<AgoraChatService>()){
+    Get.find<AgoraChatService>().signOutChat();
+  }
+
   await secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
   await secureStorageService.removeValue(CraveConstants.accessToken);
   await secureStorageService.removeValue(CraveConstants.refreshToken);
   await secureStorageService.removeValue(CraveConstants.accessTokenExpiry);
   await secureStorageService.removeValue(CraveConstants.refreshTokenExpiry);
+  await secureStorageService.removeValue(CraveConstants.userData);
+
 }
 
 String channel(String id) {
   final millis = DateTime.now().millisecondsSinceEpoch;
-  return "${CraveConstants.user!.id}_${id}_$millis";
+  return "${Get.find<UserData>()!.id}_${id}_$millis";
 }

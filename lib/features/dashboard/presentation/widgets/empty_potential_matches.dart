@@ -3,16 +3,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ICraveEmptyState extends StatelessWidget {
   final String message;
   final String subMessage;
+  final double width;
+  final double height;
+  final bool showButton;
 
   const ICraveEmptyState({
     super.key,
     required this.message,
-    this.subMessage = "Try changing your preferences or check back later!",
+    this.showButton=false,
+     this.width=80,
+     this.height=80,
+    this.subMessage = "It looks like we couldn't find any cravers. Don't worry, just tweak your preferences and try again!",
   });
 
   @override
@@ -22,10 +29,9 @@ class ICraveEmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          PhosphorIcon(
-            PhosphorIcons.empty(PhosphorIconsStyle.light),
-            size: 80,
-            color: CraveColors.dark_red,
+          Image.asset("assets/images/empty_state_img.png",
+            width: width,
+            height: height,
           ),
            SizedBox(height: 16.h),
           Text(
@@ -46,6 +52,15 @@ class ICraveEmptyState extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
+
+          if(showButton)
+            Column(
+              children: [
+                SizedBox(height: 18.h),
+                CraveButton(onPressed: (){
+                }, text: "Adjust Preferences"),
+              ],
+            )
         ],
       ),
     );

@@ -14,7 +14,6 @@ import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 class DashboardController extends GetxController with GetSingleTickerProviderStateMixin{
 
   final MatchesService _apiService = Get.find<MatchesService>();
-  final AgoraChatService _agoraChatService= Get.put(AgoraChatService());
   final SecureStorageService storageService = SecureStorageService();
   RxBool isLoadingMatches= true.obs;
   RxList<PotentialMatch> potentialMatches=<PotentialMatch>[].obs;
@@ -29,9 +28,13 @@ class DashboardController extends GetxController with GetSingleTickerProviderSta
   @override
   void onInit(){
     super.onInit();
+    initAgora();
     loadMatches();
   }
 
+  initAgora()async{
+     Get.put(AgoraChatService());
+  }
 
 
  Future<Map<String, dynamic>> loadMatchesParameters(limit) async{
