@@ -32,7 +32,7 @@ class AgoraChatService {
     String? raw = await _secureStorageService.getStringValue(CraveConstants.userData);
 
     if (raw != null) {
-      UserData user = UserData.fromJson(jsonDecode(raw));
+      UserData user = UserData.fromJson(jsonDecode(raw));                                                                                                                                                                                                                  
 
       print("DEBUG AGORA USER CREDENTIALS ${user.toJson()}");
 

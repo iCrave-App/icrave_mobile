@@ -1,0 +1,414 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.icrave_mobile"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="21"
+9        android:targetSdkVersion="34" />
+10    <!--
+11         The INTERNET permission is required for development. Specifically,
+12         the Flutter tool needs it to communicate with the running application
+13         to allow setting breakpoints, to provide hot reload, etc.
+14    -->
+15    <uses-permission android:name="android.permission.INTERNET" />
+15-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:14:5-67
+15-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:14:22-64
+16    <!-- Fine location provides high accuracy -->
+17    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- Coarse location provides approximate location -->
+17-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:5:5-79
+17-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:5:22-76
+18    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+18-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:8:5-81
+18-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:8:22-78
+19
+20    <uses-feature
+20-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:11:5-84
+21        android:name="android.hardware.camera"
+21-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:11:19-57
+22        android:required="true" />
+22-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:11:58-81
+23    <uses-feature
+23-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:12:5-88
+24        android:name="android.hardware.microphone"
+24-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:12:19-61
+25        android:required="true" />
+25-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:12:62-85
+26
+27    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+27-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:15:5-71
+27-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:15:22-68
+28    <uses-permission android:name="android.permission.CAMERA" />
+28-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:16:5-65
+28-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:16:22-62
+29    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+29-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:17:5-80
+29-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:17:22-77
+30    <uses-permission
+30-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:18:5-79
+31        android:name="android.permission.READ_EXTERNAL_STORAGE"
+31-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:18:22-77
+32        android:maxSdkVersion="32" />
+32-->[:file_picker] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/file_picker/intermediates/merged_manifest/debug/AndroidManifest.xml:9:9-35
+33    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+33-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:19:5-80
+33-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:19:22-78
+34    <!--
+35 Required to query activities that can process text, see:
+36         https://developer.android.com/training/package-visibility?hl=en and
+37         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+38
+39         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin.
+40    -->
+41    <queries>
+41-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:59:5-64:15
+42        <intent>
+42-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:60:9-63:18
+43            <action android:name="android.intent.action.PROCESS_TEXT" />
+43-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:61:13-72
+43-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:61:21-70
+44
+45            <data android:mimeType="text/plain" />
+45-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:62:13-50
+45-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:62:19-48
+46        </intent>
+47        <intent>
+47-->[:file_picker] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/file_picker/intermediates/merged_manifest/debug/AndroidManifest.xml:12:9-16:18
+48            <action android:name="android.intent.action.GET_CONTENT" />
+48-->[:file_picker] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/file_picker/intermediates/merged_manifest/debug/AndroidManifest.xml:13:13-72
+48-->[:file_picker] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/file_picker/intermediates/merged_manifest/debug/AndroidManifest.xml:13:21-69
+49
+50            <data android:mimeType="*/*" />
+50-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:62:13-50
+50-->/Users/roducateltd/Documents/GitHub/icrave_mobile/android/app/src/main/AndroidManifest.xml:62:19-48
+51        </intent>
+52    </queries>
+53
+54    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+54-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:8:5-79
+54-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:8:22-76
+55    <uses-permission android:name="android.permission.WAKE_LOCK" />
+55-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:9:5-68
+55-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:9:22-65
+56    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+56-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:10:5-79
+56-->[:agora_chat_sdk] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_chat_sdk/intermediates/merged_manifest/debug/AndroidManifest.xml:10:22-76
+57    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+57-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:9:5-75
+57-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:9:22-72
+58    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- The Agora SDK requires Bluetooth permissions in case users are using Bluetooth devices. -->
+58-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:13:5-76
+58-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:13:22-73
+59    <uses-permission android:name="android.permission.BLUETOOTH" /> <!-- For Android 12 and above devices, the following permission is also required. -->
+59-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:17:5-68
+59-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:17:22-65
+60    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+60-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:19:5-76
+60-->[:agora_rtc_engine] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/agora_rtc_engine/intermediates/merged_manifest/debug/AndroidManifest.xml:19:22-73
+61    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- suppress DeprecatedClassUsageInspection -->
+61-->[:local_auth_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/local_auth_android/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-72
+61-->[:local_auth_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/local_auth_android/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-69
+62    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+62-->[androidx.biometric:biometric:1.1.0] /Users/roducateltd/.gradle/caches/transforms-4/2ec685bc6d5ad0754e77a80d5d699d84/transformed/biometric-1.1.0/AndroidManifest.xml:27:5-74
+62-->[androidx.biometric:biometric:1.1.0] /Users/roducateltd/.gradle/caches/transforms-4/2ec685bc6d5ad0754e77a80d5d699d84/transformed/biometric-1.1.0/AndroidManifest.xml:27:22-71
+63
+64    <permission
+64-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+65        android:name="com.example.icrave_mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+65-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+66        android:protectionLevel="signature" />
+66-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+67
+68    <uses-permission android:name="com.example.icrave_mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Permission will be merged into the manifest of the hosting app. -->
+68-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+68-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+69    <!-- Is required to launch foreground extraction service for targetSdkVersion 28+. -->
+70    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+70-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:13:5-77
+70-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:13:22-74
+71    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+71-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:8:5-94
+71-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:8:22-91
+72
+73    <application
+74        android:name="android.app.Application"
+75        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+75-->[androidx.core:core:1.13.1] /Users/roducateltd/.gradle/caches/transforms-4/db8c184cc4318b23eabfa435b240b3e3/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+76        android:debuggable="true"
+77        android:extractNativeLibs="true"
+78        android:icon="@mipmap/ic_launcher"
+79        android:label="icrave_mobile" >
+80        <activity
+81            android:name="com.example.icrave_mobile.MainActivity"
+82            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+83            android:exported="true"
+84            android:hardwareAccelerated="true"
+85            android:launchMode="singleTop"
+86            android:theme="@style/LaunchTheme"
+87            android:windowSoftInputMode="adjustResize" >
+88
+89            <!--
+90                 Specifies an Android theme to apply to this Activity as soon as
+91                 the Android process has started. This theme is visible to the user
+92                 while the Flutter UI initializes. After that, this theme continues
+93                 to determine the Window background behind the Flutter UI.
+94            -->
+95            <meta-data
+96                android:name="io.flutter.embedding.android.NormalTheme"
+97                android:resource="@style/NormalTheme" />
+98
+99            <intent-filter>
+100                <action android:name="android.intent.action.MAIN" />
+101
+102                <category android:name="android.intent.category.LAUNCHER" />
+103            </intent-filter>
+104        </activity>
+105        <!--
+106             Don't delete the meta-data below.
+107             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java
+108        -->
+109        <meta-data
+110            android:name="flutterEmbedding"
+111            android:value="2" />
+112
+113        <provider
+113-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:9:9-17:20
+114            android:name="io.flutter.plugins.imagepicker.ImagePickerFileProvider"
+114-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:10:13-82
+115            android:authorities="com.example.icrave_mobile.flutter.image_provider"
+115-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:11:13-74
+116            android:exported="false"
+116-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:12:13-37
+117            android:grantUriPermissions="true" >
+117-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:13:13-47
+118            <meta-data
+118-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-16:75
+119                android:name="android.support.FILE_PROVIDER_PATHS"
+119-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:15:17-67
+120                android:resource="@xml/flutter_image_picker_file_paths" />
+120-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:16:17-72
+121        </provider> <!-- Trigger Google Play services to install the backported photo picker module. -->
+122        <service
+122-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:19:9-31:19
+123            android:name="com.google.android.gms.metadata.ModuleDependencies"
+123-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:20:13-78
+124            android:enabled="false"
+124-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:21:13-36
+125            android:exported="false" >
+125-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:22:13-37
+126            <intent-filter>
+126-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-26:29
+127                <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+127-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:25:17-94
+127-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:25:25-91
+128            </intent-filter>
+129
+130            <meta-data
+130-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-30:36
+131                android:name="photopicker_activity:0:required"
+131-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:29:17-63
+132                android:value="" />
+132-->[:image_picker_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/image_picker_android/intermediates/merged_manifest/debug/AndroidManifest.xml:30:17-33
+133        </service>
+134        <service
+134-->[:geolocator_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/geolocator_android/intermediates/merged_manifest/debug/AndroidManifest.xml:8:9-12:56
+135            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+135-->[:geolocator_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/geolocator_android/intermediates/merged_manifest/debug/AndroidManifest.xml:9:13-77
+136            android:enabled="true"
+136-->[:geolocator_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/geolocator_android/intermediates/merged_manifest/debug/AndroidManifest.xml:10:13-35
+137            android:exported="false"
+137-->[:geolocator_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/geolocator_android/intermediates/merged_manifest/debug/AndroidManifest.xml:11:13-37
+138            android:foregroundServiceType="location" />
+138-->[:geolocator_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/geolocator_android/intermediates/merged_manifest/debug/AndroidManifest.xml:12:13-53
+139
+140        <activity
+140-->[:url_launcher_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/url_launcher_android/intermediates/merged_manifest/debug/AndroidManifest.xml:8:9-11:74
+141            android:name="io.flutter.plugins.urllauncher.WebViewActivity"
+141-->[:url_launcher_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/url_launcher_android/intermediates/merged_manifest/debug/AndroidManifest.xml:9:13-74
+142            android:exported="false"
+142-->[:url_launcher_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/url_launcher_android/intermediates/merged_manifest/debug/AndroidManifest.xml:10:13-37
+143            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+143-->[:url_launcher_android] /Users/roducateltd/Documents/GitHub/icrave_mobile/build/url_launcher_android/intermediates/merged_manifest/debug/AndroidManifest.xml:11:13-71
+144        <activity
+144-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:23:9-27:75
+145            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+145-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:24:13-93
+146            android:excludeFromRecents="true"
+146-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:25:13-46
+147            android:exported="false"
+147-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:26:13-37
+148            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+148-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:27:13-72
+149        <!--
+150            Service handling Google Sign-In user revocation. For apps that do not integrate with
+151            Google Sign-In, this service will never be started.
+152        -->
+153        <service
+153-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:33:9-37:51
+154            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+154-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:34:13-89
+155            android:exported="true"
+155-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:35:13-36
+156            android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION"
+156-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:36:13-107
+157            android:visibleToInstantApps="true" />
+157-->[com.google.android.gms:play-services-auth:21.0.0] /Users/roducateltd/.gradle/caches/transforms-4/232d42948adddcfacfb8812a76f3c5e3/transformed/jetified-play-services-auth-21.0.0/AndroidManifest.xml:37:13-48
+158
+159        <activity
+159-->[com.google.android.gms:play-services-base:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/f5be6ec31cbf5db70f6278d5c1a0a152/transformed/jetified-play-services-base-18.3.0/AndroidManifest.xml:20:9-22:45
+160            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+160-->[com.google.android.gms:play-services-base:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/f5be6ec31cbf5db70f6278d5c1a0a152/transformed/jetified-play-services-base-18.3.0/AndroidManifest.xml:20:19-85
+161            android:exported="false"
+161-->[com.google.android.gms:play-services-base:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/f5be6ec31cbf5db70f6278d5c1a0a152/transformed/jetified-play-services-base-18.3.0/AndroidManifest.xml:22:19-43
+162            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+162-->[com.google.android.gms:play-services-base:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/f5be6ec31cbf5db70f6278d5c1a0a152/transformed/jetified-play-services-base-18.3.0/AndroidManifest.xml:21:19-78
+163
+164        <meta-data
+164-->[com.google.android.gms:play-services-basement:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/a1b917e0375c638bd7581ce54c705eeb/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:21:9-23:69
+165            android:name="com.google.android.gms.version"
+165-->[com.google.android.gms:play-services-basement:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/a1b917e0375c638bd7581ce54c705eeb/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:22:13-58
+166            android:value="@integer/google_play_services_version" />
+166-->[com.google.android.gms:play-services-basement:18.3.0] /Users/roducateltd/.gradle/caches/transforms-4/a1b917e0375c638bd7581ce54c705eeb/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:23:13-66
+167
+168        <uses-library
+168-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:23:9-25:40
+169            android:name="androidx.window.extensions"
+169-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:24:13-54
+170            android:required="false" />
+170-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:25:13-37
+171        <uses-library
+171-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:26:9-28:40
+172            android:name="androidx.window.sidecar"
+172-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:27:13-51
+173            android:required="false" />
+173-->[androidx.window:window:1.2.0] /Users/roducateltd/.gradle/caches/transforms-4/dac1a457d72b475e08d40a0d3cc4c04c/transformed/jetified-window-1.2.0/AndroidManifest.xml:28:13-37
+174
+175        <provider
+175-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:24:9-32:20
+176            android:name="androidx.startup.InitializationProvider"
+176-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:25:13-67
+177            android:authorities="com.example.icrave_mobile.androidx-startup"
+177-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:26:13-68
+178            android:exported="false" >
+178-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:27:13-37
+179            <meta-data
+179-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:29:13-31:52
+180                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+180-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:30:17-78
+181                android:value="androidx.startup" />
+181-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/roducateltd/.gradle/caches/transforms-4/65e16e6bcc21efe473ab54acb37f237e/transformed/jetified-lifecycle-process-2.7.0/AndroidManifest.xml:31:17-49
+182            <meta-data
+182-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+183                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+183-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+184                android:value="androidx.startup" />
+184-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+185        </provider>
+186
+187        <receiver
+187-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+188            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+188-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+189            android:directBootAware="false"
+189-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+190            android:enabled="true"
+190-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+191            android:exported="true"
+191-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+192            android:permission="android.permission.DUMP" >
+192-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+193            <intent-filter>
+193-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+194                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+194-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+194-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+195            </intent-filter>
+196            <intent-filter>
+196-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+197                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+197-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+197-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+198            </intent-filter>
+199            <intent-filter>
+199-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+200                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+200-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+200-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+201            </intent-filter>
+202            <intent-filter>
+202-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+203                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+203-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+203-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/roducateltd/.gradle/caches/transforms-4/fe994982b4e05519c53271394ce5bc72/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+204            </intent-filter>
+205        </receiver> <!-- The activities will be merged into the manifest of the hosting app. -->
+206        <activity
+206-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:18:9-24:45
+207            android:name="com.google.android.play.core.missingsplits.PlayCoreMissingSplitsActivity"
+207-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:19:13-100
+208            android:enabled="false"
+208-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:20:13-36
+209            android:exported="false"
+209-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:21:13-37
+210            android:launchMode="singleInstance"
+210-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:22:13-48
+211            android:process=":playcore_missing_splits_activity"
+211-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:23:13-64
+212            android:stateNotNeeded="true" />
+212-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:24:13-42
+213        <activity
+213-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:25:9-29:65
+214            android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity"
+214-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:26:13-93
+215            android:exported="false"
+215-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:27:13-37
+216            android:stateNotNeeded="true"
+216-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:28:13-42
+217            android:theme="@style/Theme.PlayCore.Transparent" /> <!-- The services will be merged into the manifest of the hosting app. -->
+217-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:29:13-62
+218        <service
+218-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:32:9-39:19
+219            android:name="com.google.android.play.core.assetpacks.AssetPackExtractionService"
+219-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:33:13-94
+220            android:enabled="false"
+220-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:34:13-36
+221            android:exported="true" >
+221-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:35:13-36
+222            <meta-data
+222-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:36:13-38:41
+223                android:name="com.google.android.play.core.assetpacks.versionCode"
+223-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:37:17-83
+224                android:value="11003" />
+224-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:38:17-38
+225        </service>
+226        <service
+226-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:40:9-43:40
+227            android:name="com.google.android.play.core.assetpacks.ExtractionForegroundService"
+227-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:41:13-95
+228            android:enabled="false"
+228-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:42:13-36
+229            android:exported="false" />
+229-->[com.google.android.play:core:1.10.3] /Users/roducateltd/.gradle/caches/transforms-4/4f826bd7138b9b878d32b24dd1f89a06/transformed/jetified-core-1.10.3/AndroidManifest.xml:43:13-37
+230
+231        <activity
+231-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:11:9-14:63
+232            android:name="io.agora.rtc2.extensions.MediaProjectionMgr$LocalScreenCaptureAssistantActivity"
+232-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:11:19-89
+233            android:configChanges="screenSize|orientation"
+233-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:12:13-59
+234            android:screenOrientation="unspecified"
+234-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:13:13-52
+235            android:theme="@android:style/Theme.Translucent" />
+235-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:14:13-61
+236
+237        <service
+237-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:16:9-19:19
+238            android:name="io.agora.rtc2.extensions.MediaProjectionMgr$LocalScreenSharingService"
+238-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:17:13-73
+239            android:foregroundServiceType="mediaProjection" >
+239-->[io.agora.rtc:full-screen-sharing:4.5.1] /Users/roducateltd/.gradle/caches/transforms-4/4218ce7188acee5c21e34c634498f2fd/transformed/jetified-full-screen-sharing-4.5.1/AndroidManifest.xml:18:13-60
+240        </service>
+241    </application>
+242
+243</manifest>

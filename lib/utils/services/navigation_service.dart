@@ -1,5 +1,6 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:icrave_mobile/utils/widgets/swipe_up_page_route.dart';
 
 class NavigationService {
@@ -57,4 +58,10 @@ class NavigationService {
   void pop<T>([T? result]) {
     navigatorKey.currentState?.pop(result);
   }
+
+  void exitApp() {
+
+   exit(0); 
+}
+
 }

@@ -63,8 +63,6 @@ class OnboardingController extends GetxController {
     //   images[index] = selectedImage!;
     // }
 
-
-
     try {
       // Pick an image from the gallery
       final XFile? pickedFile = await _picker.pickImage(
@@ -128,6 +126,7 @@ class OnboardingController extends GetxController {
         print('Added: ${interest.name}');
       }
     }
+    update();
   }
 
   bool checkSelected(Interest interest) {
@@ -151,12 +150,50 @@ class OnboardingController extends GetxController {
         answeredQuestionsList.removeAt(answerIndex);
         answeredQuestionsList.insert(answerIndex, questionsList[index]);
       }
+      update();
     }
   }
 
   checkSelectedAnswer(Question question, String answer) {
-    return question.answer == answer;
+    print("$answer");
+    return question.answer.value == answer;
   }
+
+
+void onQuestionAnswersSelected(Question question, String answer) {
+  final index = questionsList.indexWhere((q) => q.id == question.id);
+  if (index == -1) return;
+
+  final current = questionsList[index];
+
+  // Directly use the RxList
+  final selectedAnswers = current.selectedAnswers;
+
+  if (selectedAnswers.contains(answer)) {
+    selectedAnswers.remove(answer);
+  } else {
+    if (selectedAnswers.length >= current.maxSelectable) {
+      showError("You can only select up to ${current.maxSelectable} options.");
+      return;
+    }
+    selectedAnswers.add(answer);
+  }
+
+  // Add to answeredQuestionsList reactively
+  final answerIndex = answeredQuestionsList.indexWhere((q) => q.id == question.id);
+  if (answerIndex == -1) {
+    answeredQuestionsList.add(current); // current already updated reactively
+  } else {
+    answeredQuestionsList[answerIndex] = current;
+  }
+
+  update();
+}
+
+bool checkSelectedAnswers(Question question, String answer) {
+  return question.selectedAnswers.contains(answer);
+}
+
 
   // Update the slider value
   void updateValue(double value) {
@@ -183,10 +220,10 @@ class OnboardingController extends GetxController {
   Future<void> completeUserProfile() async {
     showLoading();
     try {
-      ApiResponse response = await _apiService.completeUserProfile(await _completeUserProfileData());
+      ApiResponse response = await _apiService
+          .completeUserProfile(await _completeUserProfileData());
       NavigationService().pop();
       if (response.isSuccess) {
-
         goToDashboard();
       } else {
         showError(response.message ?? "Profile set-up failed");
@@ -346,7 +383,7 @@ class OnboardingController extends GetxController {
 
     for (int i = 0; i < questionsList.length; i++) {
       questions["answers[$i][questionId]"] = questionsList[i].id;
-      questions["answers[$i][answer]"] = questionsList[i].answer;
+      questions["answers[$i][answer]"] = questionsList[i].answer.value;
     }
 
     return questions;

@@ -23,35 +23,32 @@ import 'package:icrave_mobile/utils/routes/crave_pages.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
 
-void main() {
+import 'features/blind_date/presentation/controllers/blind_date_controller.dart';
+import 'features/onboarding/presentation/controller/onboarding_controller.dart';
 
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   runApp(App());
 }
 
 class App extends StatelessWidget {
-
   App({super.key});
-
-
 
   final connectivityCtrl = Get.put(CraveConnectController(), permanent: true);
   final controller = Get.put(CraveThemeController(), permanent: true);
-   final splashCtrl= Get.put(SplashScreenController(), permanent: true);
-
-
+  final splashCtrl = Get.put(SplashScreenController(), permanent: true);
+  final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
+  final blindDateCtril = Get.put(BlindDateController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {
-
     return ScreenUtilInit(
       designSize: const Size(360, 690),
       minTextAdapt: true,
       splitScreenMode: true,
       child: GetMaterialApp(
-
-        builder: (context, child){
+        builder: (context, child) {
           final mediaQueryData = MediaQuery.of(context);
           final scale = mediaQueryData.textScaler
               .clamp(minScaleFactor: 1.0, maxScaleFactor: 1.0);
@@ -62,20 +59,14 @@ class App extends StatelessWidget {
           );
         },
         debugShowCheckedModeBanner: false,
-
         title: 'ICRAVE',
         themeMode: controller.themeMode.value,
-        theme:  lightTheme(context),
+        theme: lightTheme(context),
         darkTheme: darkTheme(context),
         getPages: CravePages.cravePages,
         navigatorKey: NavigationService().navigatorKey,
-       home: BlindDateScreen(),
+        home: SplashScreen1(),
       ),
     );
-
   }
 }
-
-
-
-

@@ -2,6 +2,11 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_form.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_sent.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_waiting.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/matches_screen.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/meet_match.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/terms_and_conditions.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
@@ -30,115 +35,48 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.da
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
+class CravePages {
+  static List<GetPage> cravePages = [
+    GetPage(name: SplashScreen1.path, page: () => const SplashScreen1()),
+    GetPage(name: SplashScreen2.path, page: () => const SplashScreen2()),
+    GetPage(name: MainLogin.path, page: () => const MainLogin()),
+    /////////
+    GetPage(name: GetStarted.path, page: () => const GetStarted()),
+    GetPage(name: OtpScreen.path, page: () => const OtpScreen()),
+    GetPage(name: EmailScreen.path, page: () => const EmailScreen()),
+    GetPage(name: GenderScreen.path, page: () => GenderScreen()),
+    GetPage(name: FirstNameScreen.path, page: () => const FirstNameScreen()),
+    GetPage(name: InterestType.path, page: () => const InterestType()),
+    GetPage(
+        name: EducationBgScreen.path, page: () => const EducationBgScreen()),
+    GetPage(name: BirthdayScreen.path, page: () => const BirthdayScreen()),
+    GetPage(name: MainLogin.path, page: () => const MainLogin()),
+    GetPage(
+        name: PreferencesScreen.path, page: () => const PreferencesScreen()),
+    GetPage(
+        name: OnboardingScreenQuestions.path,
+        page: () => const OnboardingScreenQuestions()),
+    GetPage(name: NameSetup.path, page: () => const NameSetup()),
 
-class CravePages{
- static List<GetPage> cravePages=[
-   GetPage(
-       name: SplashScreen1.path,
-       page:() => const SplashScreen1()
-   ),
-   GetPage(
-     name: SplashScreen2.path,
-     page:() => const SplashScreen2()
-   ),
-   GetPage(
-       name: MainLogin.path,
-       page:() => const MainLogin()
-   ),
-   /////////
-   GetPage(
-       name: GetStarted.path,
-       page:() => const GetStarted()
-   ),
-   GetPage(
-       name: OtpScreen.path,
-       page:() => const OtpScreen()
-   ),
-   GetPage(
-       name: EmailScreen.path,
-       page:() => const EmailScreen()
-   ),
-   GetPage(
-       name: GenderScreen.path,
-       page:() =>  GenderScreen()
-   ),
-   GetPage(
-       name: FirstNameScreen.path,
-       page:() => const FirstNameScreen()
-   ),
-   GetPage(
-       name: InterestType.path,
-       page:() => const InterestType()
-   ),GetPage(
-       name: EducationBgScreen.path,
-       page:() => const EducationBgScreen()
-   ),
-   GetPage(
-       name: BirthdayScreen.path,
-       page:() => const BirthdayScreen()
-   ),
-   GetPage(
-       name: MainLogin.path,
-       page:() => const MainLogin()
-   ),
-   GetPage(
-       name: PreferencesScreen.path,
-       page:() => const PreferencesScreen()
-   ),
-   GetPage(
-       name: OnboardingScreenQuestions.path,
-       page:() => const OnboardingScreenQuestions()
-   ),
-   GetPage(
-       name: NameSetup.path,
-       page:() => const NameSetup()
-   ),
+    GetPage(
+        name: PreferredDistanceScreen.path,
+        page: () => PreferredDistanceScreen()),
 
-   GetPage(
-       name: PreferredDistanceScreen.path,
-       page:() =>  PreferredDistanceScreen()
-   ),
+    GetPage(name: PictureUpload.path, page: () => PictureUpload()),
 
-   GetPage(
-       name: PictureUpload.path,
-       page:() =>  PictureUpload()
-   ),
+    GetPage(name: DashboardScreen.path, page: () => DashboardScreen()),
 
-   GetPage(
-       name: DashboardScreen.path,
-       page:() =>  DashboardScreen()
-   ),
+    GetPage(name: ChatScreen.path, page: () => ChatScreen()),
 
-   GetPage(
-       name: ChatScreen.path,
-       page:() =>  ChatScreen()
-   ),
+    GetPage(name: MatchedScreen.path, page: () => MatchedScreen()),
+    GetPage(name: ConversationScreen.path, page: () => ConversationScreen()),
+    GetPage(name: MyLocation.path, page: () => MyLocation()),
+    GetPage(name: RoomScreen.path, page: () => RoomScreen()),
 
-   GetPage(
-       name: MatchedScreen.path,
-       page:() =>  MatchedScreen()
-   ),
-   GetPage(
-       name: ConversationScreen.path,
-       page:() =>  ConversationScreen()
-   ),
-   GetPage(
-       name: MyLocation.path,
-       page:() =>  MyLocation()
-   ),
-   GetPage(
-       name: RoomScreen.path,
-       page:() =>  RoomScreen()
-   ),
-
-   GetPage(
-       name: CreateRoom.path,
-       page:() =>  CreateRoom()
-   ),
-   GetPage(
-       name: GroupConversationScreen.path,
-       page:() =>  GroupConversationScreen()
-   ),
+    GetPage(name: CreateRoom.path, page: () => CreateRoom()),
+    GetPage(
+        name: GroupConversationScreen.path,
+        page: () => GroupConversationScreen()),
 
 /*
  GetPage(
@@ -147,30 +85,18 @@ class CravePages{
  ),
  */
 
-   GetPage(
-       name: VideoOngoingScreen.path,
-       page:() =>  VideoOngoingScreen()
-   ),
+    GetPage(name: VideoOngoingScreen.path, page: () => VideoOngoingScreen()),
 
-   GetPage(
-       name: BlindDateScreen.path,
-       page:() =>  BlindDateScreen()
-   ),
+    GetPage(name: BlindDateScreen.path, page: () => BlindDateScreen()),
 
-   GetPage(
-       name: BlindDateForm.path,
-       page:() =>  BlindDateForm()
-   ),
+    GetPage(name: BlindDateForm.path, page: () => BlindDateForm()),
 
+    GetPage(name: TermsAndConditions.path, page: () => TermsAndConditions()),
 
+    GetPage(name: BlindDateSent.path, page: () => BlindDateSent()),
 
-
-
-
-
-
-
-
-
+    GetPage(name: BlindDateWaiting.path, page: () => BlindDateWaiting()),
+    GetPage(name: MatchesScreen.path, page: () => MatchesScreen()),
+    GetPage(name: MeetMatch.path, page: () => MeetMatch(data: Get.arguments)),
   ];
 }

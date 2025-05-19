@@ -1,0 +1,1 @@
+ /Users/roducateltd/Documents/GitHub/icrave_mobile/.dart_tool/flutter_build/2a638ebd432197165b1abb8811c45e2b/native_assets.yaml: 

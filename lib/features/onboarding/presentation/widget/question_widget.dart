@@ -11,9 +11,10 @@ import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 import 'package:icrave_mobile/utils/widgets/circular_img.dart';
 
 class QuestionWidget extends StatefulWidget {
+  final String? questSvg;
   Question question;
 
-  QuestionWidget({super.key, required this.question});
+  QuestionWidget({super.key, required this.question, this.questSvg});
 
   @override
   State<QuestionWidget> createState() => _QuestionWidgetState();
@@ -24,16 +25,21 @@ class _QuestionWidgetState extends State<QuestionWidget> {
 
   @override
   Widget build(BuildContext context) {
-
-     const String quest_svg = "${CraveConstants.baseSvg}/onboard_question.svg";
-
+    String quest_svg =
+        widget.questSvg ?? "${CraveConstants.baseSvg}/onboard_question.svg";
+    // print("${widget.questSvg}");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            CircularImg(isSvg: isSvg(quest_svg), assetName: quest_svg, height: 15.h, width: 15.w,),
+            CircularImg(
+              isSvg: isSvg(widget.questSvg ?? quest_svg),
+              assetName: quest_svg,
+              height: 15.h,
+              width: 15.w,
+            ),
             SizedBox(
               width: 10.w,
             ),
@@ -46,9 +52,11 @@ class _QuestionWidgetState extends State<QuestionWidget> {
             ),
           ],
         ),
-        SizedBox(height: 8.h,),
+        SizedBox(
+          height: 8.h,
+        ),
         Container(
-          width: MediaQuery.of(context).size.width ,
+          width: MediaQuery.of(context).size.width,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
               color: Colors.white,
@@ -71,28 +79,45 @@ class _QuestionWidgetState extends State<QuestionWidget> {
             ],
           ),
         ),
-        SizedBox(height: 20.h,),
-      const   Divider(color: CraveColors.red, height: 1,),
-        SizedBox(height: 20.h,),
+        SizedBox(
+          height: 20.h,
+        ),
+        const Divider(
+          color: CraveColors.red,
+          height: 1,
+        ),
+        SizedBox(
+          height: 20.h,
+        ),
       ],
     );
   }
 
   displayOptions() {
-    return Wrap(
-      spacing: 10, // Horizontal space between tags
-      runSpacing: 10, // Vertical space between rows
-      children: widget.question.options.map((String item) {
-        return PrefItem<String>(
-          name: item,
-          value: item,
-          isSelected: onboardingCtrl.checkSelectedAnswer(widget.question, item),
-          onSelect: (item) => onboardingCtrl.onQuestionAnswerSelected(widget.question, item),
-        );
-      }).toList(),
+    return Obx(
+      () => Wrap(
+        spacing: 10, // Horizontal space between tags
+        runSpacing: 10, // Vertical space between rows
+        children: widget.question.options.map((String item) {
+          final isMultiSelect = (widget.questSvg?.isNotEmpty ?? false);
+          final isSelected = isMultiSelect
+              ? onboardingCtrl.checkSelectedAnswers(widget.question, item)
+              : onboardingCtrl.checkSelectedAnswer(widget.question, item);
+
+          final onSelect = isMultiSelect
+              ? () => onboardingCtrl.onQuestionAnswersSelected(
+                  widget.question, item)
+              : () => onboardingCtrl.onQuestionAnswerSelected(
+                  widget.question, item);
+
+          return PrefItem<String>(
+            name: item,
+            value: item,
+            isSelected: isSelected,
+            onSelect: (_) => onSelect(),
+          );
+        }).toList(),
+      ),
     );
   }
 }
-
-
-
