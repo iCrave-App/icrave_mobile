@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -142,7 +143,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 height: 32.h,
                                 width: 32.w,
                               ),
-                              () {},
+                              () {
+                                Get.to(EditProfileScreen());
+                              },
                             ),
                             iconOptions(
                               SvgPicture.asset(

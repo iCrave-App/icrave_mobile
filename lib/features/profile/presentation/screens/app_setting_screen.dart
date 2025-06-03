@@ -42,17 +42,21 @@ class AppSettingScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     optionWidget(
-                        PhosphorIcons.userCircle(), "My Account Settings"),
+                        PhosphorIcons.userCircle(), "My Account Settings", onTap: (){
+                          Get.to(MyAccountSettings());
+                        }),
                     SizedBox(
                       height: 8.h,
                     ),
                     optionWidget(
-                        PhosphorIcons.listMagnifyingGlass(), "Discovery Settings"),
+                        PhosphorIcons.listMagnifyingGlass(), "Search Settings"),
                     SizedBox(
                       height: 8.h,
                     ),
                     optionWidget(
-                        PhosphorIcons.bellSimpleZ(), "Notifications Settings"),
+                        PhosphorIcons.bellSimpleZ(), "Notifications Settings", onTap: (){
+                          Get.to(NotificationSettings());
+                        }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -152,11 +156,9 @@ class AppSettingScreen extends StatelessWidget {
 
 
 
-  Widget optionWidget(PhosphorIconData icon, String title) {
+  Widget optionWidget(PhosphorIconData icon, String title, {VoidCallback? onTap}) {
     return InkWell(
-      onTap: () {
-        Get.to(const NotificationSettings());
-      },
+      onTap: onTap ?? (){},
       borderRadius: BorderRadius.circular(8.r),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
