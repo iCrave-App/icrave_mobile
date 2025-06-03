@@ -9,6 +9,7 @@ import 'package:icrave_mobile/features/auth/presentation/controllers/auth_contro
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
+import 'package:icrave_mobile/features/onboarding/data/physical_appearance.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/birthday.dart';
@@ -23,15 +24,18 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_up
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../utils/constants/crave_constants.dart';
+
 class OnboardingController extends GetxController {
   final OnboardingService _apiService = Get.find<OnboardingService>();
-
+  SecureStorageService _secureStorageService = SecureStorageService();
   RxString interestString = RxString("");
   RxString genderString = RxString("");
   final birthdayController = TextEditingController();
@@ -41,6 +45,11 @@ class OnboardingController extends GetxController {
   AuthController authCtrl = Get.find<AuthController>();
 
   InterestList interestList = InterestList(interests: []);
+  PhysicalAppearanceList physicalAppearanceList =
+      PhysicalAppearanceList(physicalAppearances: []);
+
+  RxList<PhysicalAppearance> physicalAppearancesList =
+      <PhysicalAppearance>[].obs;
 
   RxList<Interest> selectedList = <Interest>[].obs;
 
@@ -54,6 +63,11 @@ class OnboardingController extends GetxController {
       RxList.generate(6, (index) => null); // 6 placeholders
 
   final ImagePicker _picker = ImagePicker();
+
+  Future<void> saveGenderLocally(String gender) async {
+    await _secureStorageService.setStringValue(CraveConstants.gender, gender);
+    debugPrint("gender saved locally $gender");
+  }
 
   Future<void> selectImage(int index) async {
     // XFile? selectedImage =
@@ -133,6 +147,24 @@ class OnboardingController extends GetxController {
     return selectedList.contains(interest);
   }
 
+  onAppearanceSelected(PhysicalAppearance appearance) {
+    if (physicalAppearancesList.any((item) => item.id == appearance.id)) {
+      physicalAppearancesList.removeWhere((item) => item.id == appearance.id);
+      print('Removed: ${appearance.name}');
+    } else {
+      if (physicalAppearancesList.length <= 4) {
+        // Limit to 5 selections
+        physicalAppearancesList.add(appearance);
+        print('Added: ${appearance.name}');
+      }
+    }
+    update();
+  }
+
+  bool checkSelectedAppearance(PhysicalAppearance appearance) {
+    return physicalAppearancesList.contains(appearance);
+  }
+
   onQuestionAnswerSelected(Question question, String answer) {
     final index = questionsList.indexWhere((q) => q.id == question.id);
     if (index != -1) {
@@ -159,41 +191,41 @@ class OnboardingController extends GetxController {
     return question.answer.value == answer;
   }
 
+  void onQuestionAnswersSelected(Question question, String answer) {
+    final index = questionsList.indexWhere((q) => q.id == question.id);
+    if (index == -1) return;
 
-void onQuestionAnswersSelected(Question question, String answer) {
-  final index = questionsList.indexWhere((q) => q.id == question.id);
-  if (index == -1) return;
+    final current = questionsList[index];
 
-  final current = questionsList[index];
+    // Directly use the RxList
+    final selectedAnswers = current.selectedAnswers;
 
-  // Directly use the RxList
-  final selectedAnswers = current.selectedAnswers;
-
-  if (selectedAnswers.contains(answer)) {
-    selectedAnswers.remove(answer);
-  } else {
-    if (selectedAnswers.length >= current.maxSelectable) {
-      showError("You can only select up to ${current.maxSelectable} options.");
-      return;
+    if (selectedAnswers.contains(answer)) {
+      selectedAnswers.remove(answer);
+    } else {
+      if (selectedAnswers.length >= current.maxSelectable) {
+        showError(
+            "You can only select up to ${current.maxSelectable} options.");
+        return;
+      }
+      selectedAnswers.add(answer);
     }
-    selectedAnswers.add(answer);
+
+    // Add to answeredQuestionsList reactively
+    final answerIndex =
+        answeredQuestionsList.indexWhere((q) => q.id == question.id);
+    if (answerIndex == -1) {
+      answeredQuestionsList.add(current); // current already updated reactively
+    } else {
+      answeredQuestionsList[answerIndex] = current;
+    }
+
+    update();
   }
 
-  // Add to answeredQuestionsList reactively
-  final answerIndex = answeredQuestionsList.indexWhere((q) => q.id == question.id);
-  if (answerIndex == -1) {
-    answeredQuestionsList.add(current); // current already updated reactively
-  } else {
-    answeredQuestionsList[answerIndex] = current;
+  bool checkSelectedAnswers(Question question, String answer) {
+    return question.selectedAnswers.contains(answer);
   }
-
-  update();
-}
-
-bool checkSelectedAnswers(Question question, String answer) {
-  return question.selectedAnswers.contains(answer);
-}
-
 
   // Update the slider value
   void updateValue(double value) {
@@ -246,6 +278,24 @@ bool checkSelectedAnswers(Question question, String answer) {
         NavigationService().push(page: OnboardingScreenQuestions.path);
       } else {
         showError(response.message ?? "Failed to get Questions");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+  }
+
+  Future<void> getPhysicalAppearances() async {
+    showLoading();
+    try {
+      String gender =
+          await _secureStorageService.getStringValue(CraveConstants.gender);
+      ApiResponse response = await _apiService.getPhysicalAppearances(gender);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        physicalAppearanceList = PhysicalAppearanceList.fromJson(response.data);
+      } else {
+        showError(response.message ?? "Failed to get Physical Appearances");
       }
     } catch (e) {
       NavigationService().pop();
@@ -310,6 +360,7 @@ bool checkSelectedAnswers(Question question, String answer) {
   void goToInterestType() {
     String? validatingGender = validateNotEmpty(genderString.value, "Gender");
     if (validatingGender == null) {
+      saveGenderLocally(genderString.value);
       NavigationService().push(page: InterestType.path);
     } else {
       showError(validatingGender!);
@@ -361,7 +412,8 @@ bool checkSelectedAnswers(Question question, String answer) {
       "latitude": lat,
       "address": addr,
       ...distillInterests(selectedList),
-      ...distillOnboardingQuestions(answeredQuestionsList)
+      ...distillOnboardingQuestions(answeredQuestionsList), 
+      ...distillPhysicalAppearance(physicalAppearancesList),
     };
 
     DIO.FormData formData = DIO.FormData.fromMap(data);
@@ -388,11 +440,18 @@ bool checkSelectedAnswers(Question question, String answer) {
 
     return questions;
   }
+Map<String, String> distillPhysicalAppearance(List<PhysicalAppearance> physicalAppearances) {
+    return physicalAppearances.asMap().map(
+          (index, value) => MapEntry("physicalAppearances[$index]", value.id!),
+        );
+  }
+
 
   void goToOnboardingScreenQuestions() {
     if (selectedList.length < 5) {
       showError("Please Select at least five Interests");
     } else {
+      getPhysicalAppearances();
       getOnboardingQuestions();
     }
   }
@@ -460,11 +519,13 @@ bool checkSelectedAnswers(Question question, String answer) {
       lon = position.longitude.toString();
       addr = address;
 
-      NavigationService().pop();
+      // NavigationService().pop();
+      if (Get.isDialogOpen ?? false) Get.back();
 
       goToEducationBg();
     } catch (e) {
-      NavigationService().pop();
+      // NavigationService().pop();
+      if (Get.isDialogOpen ?? false) Get.back();
       showError("Error:  ${e.toString()} ");
     }
   }

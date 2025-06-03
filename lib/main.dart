@@ -25,6 +25,7 @@ import 'package:icrave_mobile/utils/theme/themes.dart';
 
 import 'features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'features/onboarding/presentation/controller/onboarding_controller.dart';
+import 'features/splashscreen/presentation/screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -65,7 +66,7 @@ class App extends StatelessWidget {
         darkTheme: darkTheme(context),
         getPages: CravePages.cravePages,
         navigatorKey: NavigationService().navigatorKey,
-        home: SplashScreen1(),
+        home: SplashScreen(),
       ),
     );
   }

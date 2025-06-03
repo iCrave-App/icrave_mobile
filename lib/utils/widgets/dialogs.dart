@@ -13,6 +13,12 @@ void showLoading() {
   );
 }
 
+void showLoading2() {
+  Get.dialog(
+   Center(child: HeartBeatAnimation()),
+    barrierDismissible: false,
+  );
+}
 
 
 void showSuccess(String message, {String? title}) {
