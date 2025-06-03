@@ -1,11 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
+import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -16,61 +21,68 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-
-
-  UserData userData= Get.find<UserData>();
+  UserData userData = Get.find<UserData>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
-      body: Center(
-        child: Column(
-          children: [
-            // Profile Card
-            Expanded(
-              flex: 3, // Gives more space for profile card
-              child: Container(
-                decoration: BoxDecoration(
-                  color: CraveColors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(70),
-                    bottomRight: Radius.circular(70),
-                  ),
-                ),
+      appBar: CraveSettingsRoundedAppBar(
+        "My Profile",
+        subText: "Explore and Manage Your Personal Information",
+      ),
+      // backgroundColor: Colors.grey[200],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: 30.h), // Optional bottom spacing
+          child: Column(
+            children: [
+              // Profile Card
+              Container(
+                width: double.infinity,
+                // decoration: BoxDecoration(
+                //   color: CraveColors.white,
+                //   boxShadow: [
+                //     BoxShadow(
+                //       color: Colors.black.withOpacity(0.3),
+                //       blurRadius: 10,
+                //       offset: Offset(0, 4),
+                //     ),
+                //   ],
+                //   borderRadius: BorderRadius.only(
+                //     bottomLeft: Radius.circular(70),
+                //     bottomRight: Radius.circular(70),
+                //   ),
+                // ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
                   child: Column(
                     children: [
-                      Spacer(),
+                      const SizedBox(height: 16),
 
                       // Profile Picture with Completion Indicator
                       Stack(
                         alignment: Alignment.bottomCenter,
                         children: [
-                          // Profile Picture
                           CircleAvatar(
                             radius: 90.r,
                             backgroundColor: Colors.white,
-                            backgroundImage: CachedNetworkImageProvider(userData.pictures.first.url,),
+                            backgroundImage: CachedNetworkImageProvider(
+                              userData.pictures.first.url,
+                            ),
                           ),
-
-                          // Completion Percentage Bar
                           Positioned(
                             bottom: 0,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w, vertical: 6.h),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20.r),
                                 gradient: const LinearGradient(
-                                  colors: [CraveColors.reddish_orange, CraveColors.dark_red],
+                                  colors: [
+                                    CraveColors.reddish_orange,
+                                    CraveColors.dark_red
+                                  ],
                                 ),
                               ),
                               child: Text(
@@ -85,91 +97,359 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
 
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 24.h),
 
                       // Name & Age
+                      // Text(
+                      //   "${userData.firstName},",
+                      //   style: CraveTextStyles.title1(context),
+                      // ),
+
+                      nameAge(userData.firstName, "20"),
+
+                      SizedBox(height: 24.h),
+
                       Text(
-                        "${userData.firstName},",
-                        style: CraveTextStyles.title1(context),
+                        "View Profile",
+                        style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Color.fromRGBO(211, 47, 47, 1)),
                       ),
 
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 24.h),
 
-                      // Action Buttons (Settings, Edit Profile, Add Media)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          iconOptions("Settings", PhosphorIcon(PhosphorIcons.gearFine(PhosphorIconsStyle.light), size: 30), () {}),
-                          iconOptions("Edit Profile", PhosphorIcon(PhosphorIcons.pencilSimple(PhosphorIconsStyle.light), size: 30), () {}),
-                          iconOptions("Add Media", PhosphorIcon(PhosphorIcons.camera(PhosphorIconsStyle.fill), color: CraveColors.white, size: 30), () {}, isFilled: true),
-                        ],
+                      // Action Buttons
+                      SizedBox(
+                        width: 192.w,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            iconOptions(
+                              SvgPicture.asset(
+                                'assets/svgs/settings_icon.svg',
+                                height: 32.h,
+                                width: 32.w,
+                              ),
+                              () {
+                                Get.to(AppSettingScreen());
+
+                              },
+                            ),
+                            iconOptions(
+                              SvgPicture.asset(
+                                'assets/svgs/edit.svg',
+                                height: 32.h,
+                                width: 32.w,
+                              ),
+                              () {
+                                Get.to(EditProfileScreen());
+                              },
+                            ),
+                            iconOptions(
+                              SvgPicture.asset(
+                                'assets/svgs/protected_icon.svg',
+                                height: 32.h,
+                                width: 32.w,
+                              ),
+                              () {},
+                            ),
+                          ],
+                        ),
                       ),
-
-                      Spacer(),
                     ],
                   ),
                 ),
               ),
-            ),
 
-            // Crave Premium Section
-            Expanded(
-              flex: 1,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Crave Premium",
-                    style: CraveTextStyles.title1(context).copyWith(color: Colors.black),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    "Level up every action you take on ICRAVE",
-                    style: CraveTextStyles.body1(context),
-                  ),
-                  SizedBox(height: 20.h),
+              SizedBox(height: 20.h),
+              upgradePlan(),
 
-                  // Upgrade Button
-                  SizedBox(
-                    width: 200.w,
-                    child: CraveButton(
-                      onPressed: () {},
-                      text: "Upgrade Now",
-                    ),
-                  ),
-                ],
+                SizedBox(height: 30.h),
+
+              Text(
+                "See all features",
+                style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Color.fromRGBO(211, 47, 47, 1)),
               ),
-            ),
-          ],
+
+              SizedBox(height: 12.h),
+
+              SizedBox(
+                width: 192.w, // constrain the total width
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    extrasIcon(
+                        'assets/images/blind_date_icon.png', 'Blind Date 0'),
+                    extrasIcon('assets/images/the_room_icon.png', 'The Room 0'),
+                  ],
+                ),
+              ),
+
+              // Crave Premium Section
+              // Column(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: [
+              //     Text(
+              //       "Crave Premium",
+              //       style: CraveTextStyles.title1(context)
+              //           .copyWith(color: Colors.black),
+              //     ),
+              //     SizedBox(height: 3.h),
+              //     Text(
+              //       "Level up every action you take on ICRAVE",
+              //       style: CraveTextStyles.b   ody1(context),
+              //     ),
+              //     SizedBox(height: 20.h),
+              //     SizedBox(
+              //       width: 200.w,
+              //       child: CraveButton(
+              //         onPressed: () {},
+              //         text: "Upgrade Now",
+              //       ),
+              //     ),
+              //   ],
+              // ),
+
+              SizedBox(height: 17.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget extrasIcon(
+    String imagePath,
+    String label,
+  ) {
+    return Card(
+      elevation: 1,
+      color: Color.fromRGBO(255, 255, 255, 1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(5.r),
+      ),
+      child: SizedBox(
+        //width: 86.w,
+        height: 77.h,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 62.w,
+                height: 39.h,
+                child: Image.asset(
+                  imagePath,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              SizedBox(height: 6.h),
+              Text(
+                label,
+                style: TextStyle(fontSize: 12.sp),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   // Widget for action icons
-  Widget iconOptions(String name, Widget icon, VoidCallback onTap, {bool isFilled = false}) {
-    return GestureDetector(
-      onTap: onTap,
+  // Widget iconOptions(String name, Widget icon, VoidCallback onTap,
+  //     {bool isFilled = false}) {
+  //   return GestureDetector(
+  //     onTap: onTap,
+  //     child: Column(
+  //       children: [
+  //         Container(
+  //           width: 60.w,
+  //           height: 60.w,
+  //           padding: EdgeInsets.all(12),
+  //           decoration: BoxDecoration(
+  //             color: isFilled ? CraveColors.dark_red : Colors.transparent,
+  //             shape: BoxShape.circle,
+  //             border: Border.all(
+  //                 color: isFilled ? Colors.transparent : Colors.grey, width: 1),
+  //           ),
+  //           child: icon,
+  //         ),
+  //         SizedBox(height: 8.h),
+  //         Text(
+  //           name,
+  //           style: CraveTextStyles.body1(context),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  Widget nameAge(String title, String age){
+    return SizedBox(
+      width: 133.w,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 60.w,
-            height: 60.w,
-            padding: EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isFilled ? CraveColors.dark_red : Colors.transparent,
-              shape: BoxShape.circle,
-              border: Border.all(color: isFilled ? Colors.transparent : Colors.grey, width: 1),
-            ),
-            child: icon,
+          Row(
+            //mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$title, $age',
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Icon(
+                Icons.star, // You can use Icons.verified or a custom icon
+                color: Colors.amber,
+                size: 20.sp,
+              ),
+            ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 4.h),
           Text(
-            name,
-            style: CraveTextStyles.body1(context),
+            'Joined 20th Jan. 2092',
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w400,
+              color: Colors.red.shade700,
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget iconOptions(
+    Widget icon,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              // color: isFilled ? CraveColors.dark_red : Colors.transparent,
+              shape: BoxShape.circle,
+            ),
+            child: icon,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget upgradePlan() {
+  return Container(
+    //width: 393,
+    height: 120.h,
+    child: Row(
+      children: [
+        // Left side (Free Tier info)
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage(
+                    'assets/images/upgrade_planbg.jpg'), // Replace with actual asset
+                fit: BoxFit.cover,
+              ),
+              // borderRadius: BorderRadius.only(
+              //   topLeft: Radius.circular(12),
+              //   bottomLeft: Radius.circular(12),
+              // ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Free Tier',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Basic features, no cost',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.sp,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child:  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                     
+                      Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
+                      SizedBox(width: 4),
+                      Text(
+                        'Active',
+                        style: TextStyle(fontSize: 10.sp,color: Color.fromRGBO(211, 47, 47, 1)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Right side (Upgrade button)
+        Container(
+          width: 144.w,
+          height: double.infinity,
+          color: const Color.fromRGBO(243, 243, 243, 1),
+          alignment: Alignment.center,
+          child: Container(
+            width: 96.w,
+            height: 30.h, // Fixed height of the button container
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color.fromRGBO(211, 47, 47, 1),
+                  Color.fromRGBO(138, 0, 0, 1)
+                ], // Your gradient colors
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Center(
+                child: Text(
+              'Upgrade',
+              style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white),
+            )),
+          ),
+        ),
+      ],
+    ),
+  );
 }
