@@ -115,19 +115,14 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                   SizedBox(height: 100.h),
                   CraveButton(
                     onPressed: () {
-
                       NavigationService().push(page: BlindDateForm.path);
-
                     },
                     text: "Let Love Surprise You",
                   ),
                   SizedBox(height: 12.h),
                   CraveTextButton(
-                    onPressed:
-                        () {
-
+                    onPressed: () {
                       NavigationService().pop();
-
                     },
                     text: "No Thanks",
                   ),

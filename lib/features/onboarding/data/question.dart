@@ -1,8 +1,12 @@
+import 'package:get/get.dart';
+
 class Question {
   final String id;
   final String question;
-   String answer;
+  final RxString answer;
   final List<String> options;
+  final RxList<String> selectedAnswers; 
+  final int maxSelectable;
   final String category;
   final int weightage;
   final bool isMandatory;
@@ -20,10 +24,12 @@ class Question {
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
-    this.answer= ""
-  });
+    String? answer,
+    List<String>? selectedAnswers,
+    this.maxSelectable = 3,
+  })  : answer = RxString(answer ?? ""),
+        selectedAnswers = (selectedAnswers ?? <String>[]).obs;
 
-  // Factory method to create a Question object from JSON
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: json["_id"] as String,
@@ -35,10 +41,13 @@ class Question {
       isActive: json["isActive"] as bool,
       createdAt: DateTime.parse(json["createdAt"]),
       updatedAt: DateTime.parse(json["updatedAt"]),
+      answer: json["answer"] as String?,
+      selectedAnswers: List<String>.from(json["selectedAnswers"] ?? []),
+      maxSelectable: json["maxSelectable"] ?? 3,
     );
   }
 
-  // Method to convert a Question object to JSON
+
   Map<String, dynamic> toJson() {
     return {
       "_id": id,
@@ -48,7 +57,9 @@ class Question {
       "weightage": weightage,
       "isMandatory": isMandatory,
       "isActive": isActive,
-      "answer": answer,
+      "answer": answer.value,
+      "selectedAnswers": selectedAnswers.toList(),
+      "maxSelectable": maxSelectable,
       "createdAt": createdAt.toIso8601String(),
       "updatedAt": updatedAt.toIso8601String(),
     };
@@ -56,6 +67,8 @@ class Question {
 
   Question copyWith({
     String? answer,
+    List<String>? selectedAnswers,
+    int? maxSelectable,
   }) {
     return Question(
       id: id,
@@ -67,7 +80,9 @@ class Question {
       isActive: isActive,
       createdAt: createdAt,
       updatedAt: updatedAt,
-      answer: answer ?? this.answer,
+      answer: answer ?? this.answer.value,
+      selectedAnswers: selectedAnswers ?? this.selectedAnswers.toList(),
+      maxSelectable: maxSelectable ?? this.maxSelectable,
     );
   }
 }

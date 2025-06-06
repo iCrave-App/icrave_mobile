@@ -10,6 +10,13 @@ import 'package:icrave_mobile/features/explore/presentation/screens/explore_scre
 import 'package:icrave_mobile/features/for_you/presentation/for_you_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
 
+import '../../../../utils/constants/crave_colors.dart';
+import '../../../../utils/constants/crave_constants.dart';
+import '../../../../utils/constants/crave_text_styles.dart';
+import '../../../../utils/services/navigation_service.dart';
+import '../../../../utils/widgets/app_button.dart';
+import '../../../../utils/widgets/text_button.dart';
+
 class DashboardScreen extends StatefulWidget {
   static const String path = "/dashboardScreen";
 
@@ -22,7 +29,6 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   DashboardController dashboardCtrl = Get.put(DashboardController());
 
-
   @override
   void initState() {
     super.initState();
@@ -30,20 +36,129 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        bottomNavigationBar: const BottomTabBar(),
-        body: TabBarView(
-          physics: NeverScrollableScrollPhysics(),
-          controller: dashboardCtrl.dashBoardTabController,
-          children: <Widget>[
-            HomeScreen(),
-            ExploreScreen(),
-            ForYouScreen(),
-            ChatScreen(),
-            ProfileScreen()
-          ],
+    return Stack(
+      children: [
+        PopScope(
+          canPop: false,
+          child: Scaffold(
+            bottomNavigationBar: const BottomTabBar(),
+            body: TabBarView(
+              physics: const NeverScrollableScrollPhysics(),
+              controller: dashboardCtrl.dashBoardTabController,
+              children: <Widget>[
+                const HomeScreen(),
+                ExploreScreen(),
+                ForYouScreen(),
+                const ChatScreen(),
+                const ProfileScreen()
+              ],
+            ),
+          ),
+        ),
+        if (dashboardCtrl.isBlindMatched.value) showBlindMatched()
+      ],
+    );
+  }
+
+  showBlindMatched() {
+    var size = MediaQuery.sizeOf(context);
+    return Container(
+        height: size.height,
+        width: size.width,
+        decoration: const BoxDecoration(
+            image: DecorationImage(
+                fit: BoxFit.cover,
+                image: AssetImage(
+                  "${CraveConstants.baseImg}/date_matched.png",
+                ))),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            child: Column(
+              children: [
+                const SizedBox(height: 200),
+                Container(
+                    height: 200,
+                    width: 200,
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle, color: Colors.white),
+                    child: Container(
+                      height: 198,
+                      width: 198,
+                      decoration: const BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage(
+                        "      ${CraveConstants.baseImg}/idris.png",
+                      ))),
+                    )),
+                const SizedBox(height: 20),
+                Text(
+                  "Idris felt a spark with You.",
+                  style: CraveTextStyles.body3(context).copyWith(
+                    color: CraveColors.red,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.none,
+                    fontSize: 20.sp,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  "View profile",
+                  style: CraveTextStyles.body3(context).copyWith(
+                    color: CraveColors.red,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.none,
+                    fontSize: 16.sp,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 60),
+                Text(
+                  "Idris Elba thinks you're something special. \nReady to say yes to a blind date?",
+                  style: CraveTextStyles.body3(context).copyWith(
+                    color: CraveColors.white,
+                    fontWeight: FontWeight.w400,
+                    decoration: TextDecoration.none,
+                    fontSize: 16.sp,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 60),
+                CraveButton(
+                  onPressed: () {},
+                  text: "Yes, please",
+                ),
+                SizedBox(height: 12.h),
+                CraveTextButton(
+                  onPressed: () {
+                    dashboardCtrl.isBlindMatched.value = true;
+                  },
+                  text: "No, not interested",
+                ),
+                SizedBox(height: 50.h),
+              ],
+            ),
+          ),
+        ));
+  }
+
+  Widget acceptMatch() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Material(
+        child: Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14), color: Colors.white),
+          child: Container(
+            height: 198,
+            width: 198,
+            decoration: const BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage(
+              "      ${CraveConstants.baseImg}/idris.png",
+            ))),
+          ),
         ),
       ),
     );

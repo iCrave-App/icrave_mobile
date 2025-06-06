@@ -55,4 +55,25 @@ class OnboardingServiceImpl implements OnboardingService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+
+  @override
+  getPersonalities() {
+    // TODO: implement getPersonalities
+    throw UnimplementedError();
+  }
+
+  @override
+  getPhysicalAppearances(String gender) async {
+    Response response = await onboardingRepo.getPhysicalAppearances(gender);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

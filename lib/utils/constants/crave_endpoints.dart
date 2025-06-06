@@ -18,6 +18,8 @@ class CraveEndpoints{
   static String user= "$baseUrl/users";
   static String onboardingInterests="$baseUrl/users/profile/interests";
   static String onboardingQuestions="$baseUrl/users/profile/onboarding-questions?category=lifestyle";
+  static String physicalAppearances="$baseUrl/users/profile/physical-appearances";
+  // static String personalities="$baseUrl/users/profile/personalities";
   static String completeProfileSetup="$baseUrl/users/profile/setup";
 
   static String updatePushToken = "$baseUrl/users/pushToken";

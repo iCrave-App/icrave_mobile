@@ -17,6 +17,8 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 
+import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
+
 class ExploreScreen extends StatefulWidget {
   ExploreScreen({super.key});
 
@@ -25,14 +27,14 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-
+  final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: CraveRoundedAppBar(
-            "Dive In and Explore",
-            subText: "Immerse yourself in new experiences and discoveries.",
+          "Dive In and Explore",
+          subText: "Immerse yourself in new experiences and discoveries.",
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(18.0),
@@ -49,9 +51,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
               Text(
                 "Goal-Driven Dating",
-                style: CraveTextStyles.body2(context)
-                    .copyWith(fontWeight: FontWeight.w600,
-                    //fontSize: 14.sp
+                style: CraveTextStyles.body2(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  //fontSize: 14.sp
                 ),
               ),
               SizedBox(
@@ -64,12 +66,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 height: 24.h,
               ),
               exploreOptions(),
-
             ],
           ),
         ));
-
-
   }
 
   roomWidget() {
@@ -127,9 +126,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   SizedBox(
                       width: 90.w,
                       height: 30.h,
-                      child: CraveButton(onPressed: () {
-                        NavigationService().push(page: RoomScreen.path);
-                      }, text: "Join"))
+                      child: CraveButton(
+                          onPressed: () {
+                            NavigationService().push(page: RoomScreen.path);
+                          },
+                          text: "Join"))
                 ],
               ),
             ),
@@ -156,7 +157,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           cravers: 10,
           asset: '${CraveConstants.baseImg}/hands_clapping.png',
           onTap: () {
-            Get.to(ExploreMatchesScreen(goal: "st",));
+            Get.to(ExploreMatchesScreen(
+              goal: "st",
+            ));
           },
           width: 150.w,
           height: 150.h,
@@ -166,7 +169,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           cravers: 20,
           asset: '${CraveConstants.baseImg}/hands_with_heart.png',
           onTap: () {
-            Get.to(ExploreMatchesScreen(goal: "lt",));
+            Get.to(ExploreMatchesScreen(
+              goal: "lt",
+            ));
           },
           width: 200.w,
           height: 150.h,
@@ -176,7 +181,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           cravers: 10,
           asset: '${CraveConstants.baseImg}/handshake.png',
           onTap: () {
-            Get.to(ExploreMatchesScreen(goal: "Nw",));
+            Get.to(ExploreMatchesScreen(
+              goal: "Nw",
+            ));
           },
           width: 200.w,
           height: 150.h,
@@ -188,7 +195,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           cravers: 30,
           asset: '${CraveConstants.baseImg}/moon.png',
           onTap: () {
-            Get.to(ExploreMatchesScreen(goal: "Ft",));
+            Get.to(ExploreMatchesScreen(
+              goal: "Ft",
+            ));
           },
         ),
       ],
@@ -196,9 +205,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   blindDateOptions(int cravers) {
-     return GestureDetector(
-      onTap: (){
-        NavigationService().push(page: BlindDateScreen.path);
+    return GestureDetector(
+      onTap: () {
+        blindDateCtrl.blindDateNav();
+        // NavigationService().push(page: BlindDateScreen.path);
       },
       child: Container(
         width: double.infinity,
@@ -217,7 +227,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           borderRadius: const BorderRadius.all(Radius.circular(10.0)),
         ),
         child: Stack(
-         // clipBehavior: Clip.none,
+            // clipBehavior: Clip.none,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,18 +268,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   borderRadius: BorderRadius.circular(10.0),
                   child: Image.asset(
                     "${CraveConstants.baseImg}/blindDate.png",
-                    width: 218.w,  // Make sure width is constrained here
+                    width: 218.w, // Make sure width is constrained here
                     height: 149.h, // Same for height
                     fit: BoxFit.contain, // This should prevent overflow
                   ),
                 ),
               ),
-            ]
-        ),
+            ]),
       ),
     );
-
   }
-
-
 }
