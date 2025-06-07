@@ -39,9 +39,16 @@ class MatchesRepoImpl implements MatchesRepo {
       return await api.dio!.get(CraveEndpoints.getMatchPotentials,
           queryParameters: {"matchType": "match"});
     } on DioError catch (e) {
-
       return api.handleError(e);
+    }
+  }
 
+  @override
+  blockUser(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio!.post(CraveEndpoints.blockUser, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
     }
   }
 }

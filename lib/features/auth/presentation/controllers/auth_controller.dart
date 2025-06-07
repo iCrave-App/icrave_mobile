@@ -216,9 +216,18 @@ class AuthController extends GetxController {
   Future<void> googleAuth() async {
     showLoading();
     try {
-      ApiResponse response =
-          await _apiService.googleAuth(await googleAuthPayload());
+      final payload = await googleAuthPayload();
+
+      if (payload == null) {
+        NavigationService().pop();
+        showError("Google authentication was canceled or failed.");
+        return;
+      }
+
+      ApiResponse response = await _apiService.googleAuth(payload);
+
       NavigationService().pop();
+
       if (response.isSuccess) {
         showSuccess("Google authentication successful");
       } else {
@@ -231,21 +240,24 @@ class AuthController extends GetxController {
   }
 
   Future<String?> initializeGoogleAuth() async {
+
     final GoogleSignIn googleSignIn = GoogleSignIn(
       scopes: ['email', 'profile'],
-      serverClientId: 'YOUR_SERVER_CLIENT_ID.apps.googleusercontent.com',
+      serverClientId: '',
     );
 
     final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
     if (googleUser == null) {
+
       return null;
+
     }
 
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser.authentication;
+    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
     return googleAuth.serverAuthCode;
+
   }
 
 
@@ -320,11 +332,23 @@ class AuthController extends GetxController {
     };
   }
 
-  Future<Map<String, dynamic>> googleAuthPayload() async {
-    return {
-      "serverAuthCode": await initializeGoogleAuth(),
-    };
+  Future<Map<String, dynamic>?> googleAuthPayload() async {
+    try {
+      final serverAuthCode = await initializeGoogleAuth();
+
+      if (serverAuthCode == null) {
+        return null; // User cancelled or error happened
+      }
+
+      return {
+        "serverAuthCode": serverAuthCode,
+      };
+    } catch (e) {
+      print('Google Auth Payload Error: $e');
+      return null;
+    }
   }
+
 
   Map<String, dynamic> logOutPayload() {
     return {};

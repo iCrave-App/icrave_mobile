@@ -6,5 +6,7 @@ abstract class MatchesService {
 
   loadNewMatches() {}
 
+  blockUser(Map<String, dynamic> payload);
+
 
 }

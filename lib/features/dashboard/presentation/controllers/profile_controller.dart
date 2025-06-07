@@ -1,0 +1,40 @@
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+
+class ProfileController extends GetxController {
+
+  final MatchesService _apiService = Get.find<MatchesService>();
+  DashboardController dashboardCtrl = Get.put(DashboardController());
+
+  blockUser(  PotentialMatch potentialMatch) async {
+    showLoading();
+
+    Map<String, dynamic> matchInfo = {
+      "targetUserId": potentialMatch.matchUserId,
+      "reason": " " //
+    };
+
+    try {
+      ApiResponse response = await _apiService.blockUser(matchInfo);
+
+      if (response.isSuccess) {
+        NavigationService().pop();
+        dashboardCtrl.loadMatches();
+      } else {
+        showError(response.message ?? "failed to get match ");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
+  }
+}

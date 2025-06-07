@@ -6,6 +6,10 @@ abstract class MatchesRepo {
 
   interactWithMatch(Map<String, dynamic> payload );
 
+  blockUser(Map<String, dynamic> payload );
+
   loadNewMatches() {}
+
+
 
 }

@@ -54,6 +54,22 @@ class MatchesServiceImpl implements MatchesService {
         data: responseBody["data"]);
   }
 
+  @override
+  blockUser(Map<String, dynamic> payload) async {
+
+    Response response = await matchesRepo.blockUser(payload);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
 
 
 

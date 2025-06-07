@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/profile_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/non_lib_carousel.dart';
@@ -22,6 +24,12 @@ class ProfileInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    ProfileController profileCtrl = Get.put(ProfileController());
+
+
+
+
     String name = potentialMatch.profile.firstName;
 
     return Scaffold(
@@ -41,9 +49,6 @@ class ProfileInfoScreen extends StatelessWidget {
             options(),
 
             SizedBox(height: 18.h),
-
-            // User Information
-
             RichText(
               text: TextSpan(
                 text: "${name}, ",
@@ -64,14 +69,11 @@ class ProfileInfoScreen extends StatelessWidget {
             SizedBox(height: 10.h),
             Text(
               // "${user.bio}",
-              "Sunshine seeker, coffee snob, and dog mom. When I'm not working, "
-              "you can find me trying out new restaurants or planning my next adventure. "
-              "Looking for someone to share laughs and make memories with.",
+              "",
               style: CraveTextStyles.caption1(context)
                   .copyWith(fontWeight: FontWeight.w400),
             ),
             SizedBox(height: 20.h),
-
             // Chips Row
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -104,22 +106,22 @@ class ProfileInfoScreen extends StatelessWidget {
                     child: Column(
                   children: [
                     CraveButton.withIcon(
-                      onPressed: () {},
-                      text: "Share ${name} Profile ",
+                      onPressed: () {
+
+                      },
+                      text: "Share ${name} Profile",
                       asset: "${CraveConstants.baseSvg}/sharefat.svg",
                     ),
                     SizedBox(height: 12.h),
                     CraveTextButton.withIcon(
-                      onPressed: () {},
+                      onPressed: () {
+                        profileCtrl.blockUser(potentialMatch);
+
+                      },
                       text: "Block ${name}",
                       asset: "${CraveConstants.baseSvg}/prohibiticon.svg",
                     ),
                     SizedBox(height: 12.h),
-                    CraveTextButton.withIcon(
-                      onPressed: () {},
-                      text: "Report ${name}",
-                      asset: "${CraveConstants.baseSvg}/flagicon.svg",
-                    ),
                   ],
                 )),
               ],
@@ -143,6 +145,10 @@ class ProfileInfoScreen extends StatelessWidget {
           opacity: 0.05,
           color: CraveColors.dark_red,
           onTap: () {},
+          onClickIcon: Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           width: 9.w,
@@ -155,6 +161,10 @@ class ProfileInfoScreen extends StatelessWidget {
           opacity: 0.05,
           color: CraveColors.dark_red,
           onTap: () {},
+          onClickIcon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           width: 9.w,
@@ -167,6 +177,10 @@ class ProfileInfoScreen extends StatelessWidget {
           opacity: 0.05,
           color: CraveColors.dark_red,
           onTap: () {},
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           width: 9.w,
@@ -179,6 +193,10 @@ class ProfileInfoScreen extends StatelessWidget {
           opacity: 0.05,
           color: CraveColors.dark_red,
           onTap: () {},
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
       ],
     );

@@ -21,7 +21,9 @@ class MainLogin extends StatefulWidget {
 }
 
 class _SplashScreen2State extends State<MainLogin> {
-  // List of images to alternate
+
+  AuthController authCtrl = Get.find<AuthController>();
+
   final List<String> _images = [
     '${CraveConstants.baseImg}/bg_1.png',
     '${CraveConstants.baseImg}/bg_2.png',
@@ -149,7 +151,7 @@ class _SplashScreen2State extends State<MainLogin> {
             name: "Sign in with Google",
             assetName: "${CraveConstants.baseSvg}/google_ic.svg",
             action: () {
-              
+              authCtrl.googleAuth();
             }),
         SizedBox(
           height: 12.h,
