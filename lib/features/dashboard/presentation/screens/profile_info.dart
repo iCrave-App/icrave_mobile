@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/profile_controller.dart';
@@ -10,12 +11,13 @@ import 'package:icrave_mobile/features/dashboard/presentation/widgets/non_lib_ca
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/text_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class ProfileInfoScreen extends StatelessWidget {
+class ProfileInfoScreen extends StatefulWidget {
   static const String path = "/profileinfoscreen";
 
   PotentialMatch potentialMatch;
@@ -23,14 +25,20 @@ class ProfileInfoScreen extends StatelessWidget {
   ProfileInfoScreen({super.key, required this.potentialMatch});
 
   @override
+  State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
+}
+
+class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
+  ProfileController profileCtrl = Get.put(ProfileController());
+
+
+
+
+
+  @override
   Widget build(BuildContext context) {
 
-    ProfileController profileCtrl = Get.put(ProfileController());
-
-
-
-
-    String name = potentialMatch.profile.firstName;
+    String name = widget.potentialMatch.profile.firstName;
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "Meet ${name}"),
@@ -42,7 +50,7 @@ class ProfileInfoScreen extends StatelessWidget {
             // Carousel Section
             ProfileCarouselSlider(
               carouselHeight: 400.h,
-              imageUrls: potentialMatch.profile.pictures,
+              imageUrls: widget.potentialMatch.profile.pictures,
             ),
             SizedBox(height: 6.h),
 
@@ -57,7 +65,7 @@ class ProfileInfoScreen extends StatelessWidget {
                 ),
                 children: [
                   TextSpan(
-                    text: "${potentialMatch.profile.age}",
+                    text: "${widget.potentialMatch.profile.age}",
                     style: CraveTextStyles.body1(context).copyWith(
                       fontWeight: FontWeight.w400,
                     ),
@@ -79,7 +87,7 @@ class ProfileInfoScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 BioContainer(
-                  text: "${potentialMatch.distance} km away",
+                  text: "${widget.potentialMatch.distance} km away",
                   asset: "${CraveConstants.baseSvg}/map.svg",
                   color: CraveColors.dark_red,
                   textColor: CraveColors.dark_red,
@@ -89,7 +97,7 @@ class ProfileInfoScreen extends StatelessWidget {
                   width: 8.w,
                 ),
                 BioContainer(
-                  text: potentialMatch.profile.address,
+                  text: widget.potentialMatch.profile.address,
                   asset: "${CraveConstants.baseSvg}/house.svg",
                   color: CraveColors.dark_red,
                   textColor: CraveColors.dark_red,
@@ -115,7 +123,7 @@ class ProfileInfoScreen extends StatelessWidget {
                     SizedBox(height: 12.h),
                     CraveTextButton.withIcon(
                       onPressed: () {
-                        profileCtrl.blockUser(potentialMatch);
+                        profileCtrl.blockUser(widget.potentialMatch);
 
                       },
                       text: "Block ${name}",
@@ -144,7 +152,15 @@ class ProfileInfoScreen extends StatelessWidget {
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
-          onTap: () {},
+          onTap: () {
+
+            NavigationService().push(
+              page: ConversationScreen.path,
+              arguments: {
+                'userData': widget.potentialMatch,
+              },
+            );
+          },
           onClickIcon: Icon(
             PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
             color: CraveColors.dark_red,
@@ -160,7 +176,9 @@ class ProfileInfoScreen extends StatelessWidget {
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
-          onTap: () {},
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"dislike");
+          },
           onClickIcon: Icon(
             PhosphorIcons.x(PhosphorIconsStyle.fill),
             color: CraveColors.dark_red,
@@ -176,7 +194,9 @@ class ProfileInfoScreen extends StatelessWidget {
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
-          onTap: () {},
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"superlike");
+          },
           onClickIcon: Icon(
             PhosphorIcons.fire(PhosphorIconsStyle.fill),
             color: CraveColors.dark_red,
@@ -192,7 +212,9 @@ class ProfileInfoScreen extends StatelessWidget {
           ),
           opacity: 0.05,
           color: CraveColors.dark_red,
-          onTap: () {},
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"like");
+          },
           onClickIcon: Icon(
             PhosphorIcons.fire(PhosphorIconsStyle.fill),
             color: CraveColors.dark_red,
