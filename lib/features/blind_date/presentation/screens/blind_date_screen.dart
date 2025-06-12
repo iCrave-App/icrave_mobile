@@ -23,7 +23,7 @@ class BlindDateScreen extends StatefulWidget {
   static const String path = "/blinddatescreen";
 
   const BlindDateScreen({super.key});
-
+  
   @override
   State<BlindDateScreen> createState() => _BlindDateScreenState();
 }
