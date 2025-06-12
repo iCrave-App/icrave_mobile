@@ -19,7 +19,7 @@ class PhoneNumberSettings extends StatelessWidget {
             ),
             fieldContainer(),
             SizedBox(height: 48.h ,),
-            updateButton("Update Phone Number")
+            updateButton("Update Phone Number", (){})
           ],
         ),
       ),
@@ -82,23 +82,21 @@ class PhoneNumberSettings extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget updateButton(String text){
+  Widget updateButton(String text, VoidCallback onTap){
     return Container(
   //width: 144.w,
   //height: double.infinity,
   color: const Color.fromRGBO(243, 243, 243, 1),
   alignment: Alignment.center,
   child: GestureDetector(
-    onTap: () {
-      // Handle button tap here
-      print("Upgrade button tapped!");
-    },
+    onTap: onTap,
     child: Container(
       //width: 96.w,
       height: 40.h, // Fixed height of the button container
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [
             Color.fromRGBO(211, 47, 47, 1),
             Color.fromRGBO(138, 0, 0, 1)
@@ -123,4 +121,4 @@ class PhoneNumberSettings extends StatelessWidget {
 );
 
   }
-}
+

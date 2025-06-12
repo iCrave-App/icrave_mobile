@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/subscription_page.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_tabbar.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -164,7 +166,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
               SizedBox(height: 20.h),
-              upgradePlan(),
+              upgradePlan((){
+                Get.to(SubscriptionPage());
+              }),
 
                 SizedBox(height: 30.h),
 
@@ -262,34 +266,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Widget for action icons
-  // Widget iconOptions(String name, Widget icon, VoidCallback onTap,
-  //     {bool isFilled = false}) {
-  //   return GestureDetector(
-  //     onTap: onTap,
-  //     child: Column(
-  //       children: [
-  //         Container(
-  //           width: 60.w,
-  //           height: 60.w,
-  //           padding: EdgeInsets.all(12),
-  //           decoration: BoxDecoration(
-  //             color: isFilled ? CraveColors.dark_red : Colors.transparent,
-  //             shape: BoxShape.circle,
-  //             border: Border.all(
-  //                 color: isFilled ? Colors.transparent : Colors.grey, width: 1),
-  //           ),
-  //           child: icon,
-  //         ),
-  //         SizedBox(height: 8.h),
-  //         Text(
-  //           name,
-  //           style: CraveTextStyles.body1(context),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget nameAge(String title, String age){
     return SizedBox(
@@ -352,104 +328,105 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-Widget upgradePlan() {
-  return Container(
-    //width: 393,
-    height: 120.h,
-    child: Row(
-      children: [
-        // Left side (Free Tier info)
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(
-                    'assets/images/upgrade_planbg.jpg'), // Replace with actual asset
-                fit: BoxFit.cover,
+Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg'}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: SizedBox(
+      height: 120.h,
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration:  BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage(
+                      tierBackgroundImage), // Replace with actual asset
+                  fit: BoxFit.cover,
+                ),
+                // borderRadius: BorderRadius.only(
+                //   topLeft: Radius.circular(12),
+                //   bottomLeft: Radius.circular(12),
+                // ),
               ),
-              // borderRadius: BorderRadius.only(
-              //   topLeft: Radius.circular(12),
-              //   bottomLeft: Radius.circular(12),
-              // ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Free Tier',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Free Tier',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Basic features, no cost',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.sp,
+                  const SizedBox(height: 4),
+                  Text(
+                    'Basic features, no cost',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.sp,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10.r),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child:  Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                       
+                        Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
+                        SizedBox(width: 4),
+                        Text(
+                          'Active',
+                          style: TextStyle(fontSize: 10.sp,color: Color.fromRGBO(211, 47, 47, 1)),
+                        ),
+                      ],
+                    ),
                   ),
-                  child:  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                     
-                      Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
-                      SizedBox(width: 4),
-                      Text(
-                        'Active',
-                        style: TextStyle(fontSize: 10.sp,color: Color.fromRGBO(211, 47, 47, 1)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-
-        // Right side (Upgrade button)
-        Container(
-          width: 144.w,
-          height: double.infinity,
-          color: const Color.fromRGBO(243, 243, 243, 1),
-          alignment: Alignment.center,
-          child: Container(
-            width: 96.w,
-            height: 30.h, // Fixed height of the button container
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color.fromRGBO(211, 47, 47, 1),
-                  Color.fromRGBO(138, 0, 0, 1)
-                ], // Your gradient colors
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+    
+        
+          Container(
+            width: 144.w,
+            height: double.infinity,
+            color: const Color.fromRGBO(243, 243, 243, 1),
+            alignment: Alignment.center,
+            child: Container(
+              width: 96.w,
+              height: 30.h, // Fixed height of the button container
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color.fromRGBO(211, 47, 47, 1),
+                    Color.fromRGBO(138, 0, 0, 1)
+                  ], // Your gradient colors
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(8),
               ),
-              borderRadius: BorderRadius.circular(8),
+              child: Center(
+                  child: Text(
+                'Upgrade',
+                style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white),
+              )),
             ),
-            child: Center(
-                child: Text(
-              'Upgrade',
-              style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white),
-            )),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

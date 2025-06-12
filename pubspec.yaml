@@ -73,6 +73,7 @@ dependencies:
   emoji_picker_flutter: ^4.3.0
   country_code_picker: ^3.2.0
   shimmer: ^3.0.0
+  google_fonts: ^6.2.1
 
 
 
