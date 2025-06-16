@@ -40,7 +40,7 @@ class App extends StatelessWidget {
   final controller = Get.put(CraveThemeController(), permanent: true);
   final splashCtrl = Get.put(SplashScreenController(), permanent: true);
   final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
-  final blindDateCtril = Get.put(BlindDateController(), permanent: true);
+  final blindDateCtrl = Get.put(BlindDateController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {

@@ -5,18 +5,18 @@ abstract class BlindDateService {
   getPhysicalAppearances(String gender);
   getPersonalities();
 
-  createBlindDate(FormData payload);
+  createBlindDate(Map<String, dynamic> payload);
 
   getBlindDateDetails(String id);
-  viewBlindDateMatchProfile(String id);
-  selectBlindDateMatch(
-    String id,
-  );
+
+  viewBlindDateMatchProfile(String id, String matchUserId);
+
+  selectBlindDateMatch(String id, String matchUserId);
   acceptBlindDateMatch(String id);
-  rejectBlindDateMatch(String id);
+  declineBlindDateMatch(String id);
   rejectBlindDateDetails(String id);
   confirmBlindDateMatch(String id);
   cancelBlindDate(String id);
   completeBlindDate(String id);
-  rateDate(String id);
+  rateDate(String id, Map<String, dynamic> payload);
 }

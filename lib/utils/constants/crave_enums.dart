@@ -86,3 +86,99 @@ extension InterestExtensions on InterestEnum {
     }
   }
 }
+
+
+
+enum DateType {
+  casualCoffee,
+  fancyDinner,
+  outdoorActivity,
+  virtualDate,
+  inPerson,
+  weekend,
+  weekday,
+}
+
+extension DateTypeExtension on DateType {
+  String get label {
+    switch (this) {
+      case DateType.casualCoffee:
+        return "Causal Coffee";
+      case DateType.fancyDinner:
+        return "Fancy Dinner";
+      case DateType.outdoorActivity:
+        return "Outdoor Activity";
+      case DateType.virtualDate:
+        return "Virtual Date";
+      case DateType.inPerson:
+        return "In-Person";
+      case DateType.weekend:
+        return "Weekend";
+      case DateType.weekday:
+        return "Weekday";
+    }
+  }
+
+  static DateType? fromString(String value) {
+    switch (value.toLowerCase()) {
+      case "causal coffee":
+        return DateType.casualCoffee;
+      case "fancy dinner":
+        return DateType.fancyDinner;
+      case "outdoor activity":
+        return DateType.outdoorActivity;
+      case "virtual date":
+        return DateType.virtualDate;
+      case "in-person":
+        return DateType.inPerson;
+      case "weekend":
+        return DateType.weekend;
+      case "weekday":
+        return DateType.weekday;
+      default:
+        return null;
+    }
+  }
+}
+
+enum AgePreferenceType {
+  ageMate,
+  younger,
+  older,
+  slightDifference,
+  any,
+}
+
+extension AgePreferenceTypeExtension on AgePreferenceType {
+  String get label {
+    switch (this) {
+      case AgePreferenceType.ageMate:
+        return "AGE_MATE";
+      case AgePreferenceType.younger:
+        return "YOUNGER";
+      case AgePreferenceType.older:
+        return "OLDER";
+      case AgePreferenceType.slightDifference:
+        return "SLIGHT_DIFFERENCE";
+      case AgePreferenceType.any:
+        return "ANY";
+    }
+  }
+
+  static AgePreferenceType? fromString(String value) {
+    switch (value.toUpperCase()) {
+      case "AGE_MATE":
+        return AgePreferenceType.ageMate;
+      case "YOUNGER":
+        return AgePreferenceType.younger;
+      case "OLDER":
+        return AgePreferenceType.older;
+      case "SLIGHT_DIFFERENCE":
+        return AgePreferenceType.slightDifference;
+      case "ANY":
+        return AgePreferenceType.any;
+      default:
+        return null;
+    }
+  }
+}

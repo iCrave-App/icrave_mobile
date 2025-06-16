@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -11,11 +12,13 @@ import '../../../../utils/widgets/app_button.dart';
 import '../../../../utils/widgets/text_button.dart';
 import '../../../dashboard/presentation/screens/dashboard.dart';
 import '../../../for_you/presentation/for_you_screen.dart';
+import '../../data/date_details.dart';
+import '../controllers/blind_date_controller.dart';
 
 class MeetMatch extends StatefulWidget {
   static const String path = "/meetmatch";
-  final ProfileData? data;
-  const MeetMatch({super.key, this.data});
+  final Matche data;
+  const MeetMatch({super.key, required this.data});
 
   @override
   State<MeetMatch> createState() => _MeetMatchState();
@@ -24,17 +27,21 @@ class MeetMatch extends StatefulWidget {
 class _MeetMatchState extends State<MeetMatch> {
   PageController _imageController = PageController();
   int imageCurrentPage = 0;
-  List<String> images = [
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9'
-  ];
-
+  final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
   @override
   Widget build(BuildContext context) {
+    final user = widget.data?.profile;
+    if (user == null) {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Center(
+          child: Text("Invalid profile"),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -54,7 +61,7 @@ class _MeetMatchState extends State<MeetMatch> {
                       }),
                   const SizedBox(width: 10),
                   Text(
-                    "Meet ${widget.data?.name}",
+                    "Meet ${user.firstName}",
                     style: CraveTextStyles.body1(context).copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
@@ -72,7 +79,7 @@ class _MeetMatchState extends State<MeetMatch> {
                         child: PageView.builder(
                           controller: _imageController,
                           itemBuilder: (context, index) {
-                            var image = images[index];
+                            var image = user.pictures[index].url;
                             return CachedNetworkImage(
                               imageUrl: image,
                               fit: BoxFit.cover,
@@ -88,7 +95,7 @@ class _MeetMatchState extends State<MeetMatch> {
                             });
                             // print("$imageCurrentPage");
                           },
-                          itemCount: images.length,
+                          itemCount: user.pictures.length,
                         ),
                       ),
                       Positioned(
@@ -100,7 +107,7 @@ class _MeetMatchState extends State<MeetMatch> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: buildIndicatorTiles(
-                                images,
+                                user.pictures,
                                 imageCurrentPage,
                                 CraveColors.red,
                                 const Color(0xFFDAD4CF)) as List<Widget>,
@@ -123,9 +130,9 @@ class _MeetMatchState extends State<MeetMatch> {
                         fontSize: 16,
                       ),
                       children: [
-                    TextSpan(text: "${widget.data?.name},"),
+                    TextSpan(text: "${user.firstName},"),
                     TextSpan(
-                      text: " ${widget.data?.age}",
+                      text: " ${user.age}",
                       style: CraveTextStyles.body1(context).copyWith(
                         fontWeight: FontWeight.w400,
                         fontSize: 16,
@@ -134,24 +141,29 @@ class _MeetMatchState extends State<MeetMatch> {
                   ])),
               const SizedBox(height: 20),
               Text(
-                "Sunshine seeker, coffer snob, and dog mom, when I'm not working, you can find me trying out new restaurants or planning my next adventure. Looking for someone to share laughs and make memories with",
+                "${user.bio}",
+                // "Sunshine seeker, coffer snob, and dog mom, when I'm not working, you can find me trying out new restaurants or planning my next adventure. Looking for someone to share laughs and make memories with",
                 style: CraveTextStyles.body2(context).copyWith(
                   fontWeight: FontWeight.w400,
                   fontSize: 14,
                 ),
               ),
               const SizedBox(height: 10),
-              locationIcons(),
+              locationIcons(user),
               const SizedBox(height: 40),
               CraveButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    //  final matchUserId = widget.data.id;
+                    await blindDateCtrl.acceptDateMatch(widget.data);
+
                     // NavigationService().push(page: BlindDateSent.path);
                     // blindDateCtrl.movetoMatches();
                   },
                   text: "Let's see where this could go"),
               CraveTextButton(
-                onPressed: () {
-                  NavigationService().pop();
+                onPressed: () async {
+                  await blindDateCtrl.declineDateMatch(widget.data);
+                  // NavigationService().pop();
                 },
                 text: "No, not interested",
               ),
@@ -163,7 +175,7 @@ class _MeetMatchState extends State<MeetMatch> {
     );
   }
 
-  locationIcons() {
+  locationIcons(MatchProfile user) {
     return Row(children: [
       Container(
           decoration: BoxDecoration(
@@ -182,7 +194,7 @@ class _MeetMatchState extends State<MeetMatch> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  "${widget.data?.distance}",
+                  "${user.distance}",
                   style: CraveTextStyles.body2(context).copyWith(
                     fontWeight: FontWeight.w400,
                     fontSize: 12,

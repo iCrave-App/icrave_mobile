@@ -125,6 +125,42 @@ class UserData {
     'address': address,
     'gender': gender,
   };
+
+
+
+
+  factory UserData.empty() => UserData(
+        id: '',
+        firstName: '',
+        googleId: null,
+        email: '',
+        isEmailVerified: false,
+        isPhoneVerified: false,
+        accountType: '',
+        accountStatus: '',
+        country: null,
+        hasCompletedProfile: false,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        lastLoginAt: DateTime.now(),
+        lastActive: DateTime.now(),
+        phoneNumber: '',
+        countryCode: '',
+        partPhoneNumber: '',
+        deleted: false,
+        interests: [],
+        objective: '',
+        preferredDistance: 0.0,
+        pictures: [],
+        onboardingResponses: [],
+        address: '',
+        agoraUsername: null,
+        rtmToken: null,
+        rtcToken: null,
+        gender: '',
+      );
+
+
 }
 
 /*

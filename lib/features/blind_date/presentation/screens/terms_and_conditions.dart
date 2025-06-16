@@ -144,7 +144,8 @@ class _TermsAndConditionsState extends State<TermsAndConditions> {
               CraveButton(
                   onPressed: () {
                     // NavigationService().push(page: BlindDateSent.path);
-                    blindDateCtrl.movetoMatches();
+                    // blindDateCtrl.movetoMatches();
+                    blindDateCtrl.agreeToTermsAndCreateBlindDate();
                   },
                   text: "Agree"),
               CraveTextButton(
