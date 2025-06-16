@@ -9,28 +9,40 @@ class BioContainer extends StatelessWidget {
   Color? color;
   Color? textColor;
   double? opacity;
-   BioContainer({super.key, this.opacity, this.color, this.textColor,  required this.text, required this.asset,});
+  BioContainer({
+    super.key,
+    this.opacity,
+    this.color,
+    this.textColor,
+    required this.text,
+    required this.asset,
+  });
 
   @override
   Widget build(BuildContext context) {
-
-    Color contColor= color ?? Colors.grey;
+    Color contColor = color ?? Colors.grey;
 
     return Container(
-      padding:
-     const EdgeInsets.symmetric(horizontal: 8, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         color: contColor.withOpacity(opacity ?? 0.3),
       ),
       child: Row(
         children: [
-          SvgPicture.asset(asset, width: 16.w, height: 16.h,   colorFilter: ColorFilter.mode(textColor ?? Colors.white, BlendMode.srcIn),),
+          SvgPicture.asset(
+            asset,
+            width: 16.w,
+            height: 16.h,
+            colorFilter:
+                ColorFilter.mode(textColor ?? Colors.white, BlendMode.srcIn),
+          ),
           SizedBox(width: 4.w),
           Text(text,
               softWrap: true,
-              style: CraveTextStyles.caption1(context).copyWith(
-                  color: textColor ?? Colors.white, fontSize: 10.sp)),
+              maxLines: 2,
+              style: CraveTextStyles.caption1(context)
+                  .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp)),
         ],
       ),
     );

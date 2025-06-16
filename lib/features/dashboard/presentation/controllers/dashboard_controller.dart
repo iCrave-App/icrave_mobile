@@ -133,7 +133,15 @@ class DashboardController extends GetxController
     ];
   }
 
-  late TabController dashBoardTabController =
-      TabController(vsync: this, length: getBottomTabs().length);
+  late TabController dashBoardTabController = TabController(vsync: this, length: getBottomTabs().length);
   RxInt tabIndex = 0.obs;
+
+
+
+
+
+
+
+
+
 }

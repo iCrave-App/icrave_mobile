@@ -35,6 +35,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   DashboardController dashCtrl = Get.find<DashboardController>();
+  final CardSwiperController _swiperController = CardSwiperController();
 
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
@@ -132,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildCardStack() {
     return Obx(() => CardSwiper(
+        controller: _swiperController,
           padding: EdgeInsets.zero,
           numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
           cardsCount: dashCtrl.potentialMatches!.length,
@@ -308,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    "static bio",
+                    "", //bio comes here
                     //  profile.profile.!,
                     style: CraveTextStyles.caption1(context)
                         .copyWith(color: Colors.white, fontSize: 10.sp),
@@ -365,7 +367,10 @@ class _HomeScreenState extends State<HomeScreen>
                 'userData': dashCtrl.potentialMatches![_currentMatchIndex],
               },
             );
-          },
+          }, onClickIcon:  Icon(
+          PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
+          color: CraveColors.dark_red,
+        ),
         ),
         SizedBox(
           height: 3.h,
@@ -375,7 +380,14 @@ class _HomeScreenState extends State<HomeScreen>
             PhosphorIcons.x(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
-          onTap: () {},
+          onTap: () {
+
+            _handleManualAction('dislike');
+
+          },onClickIcon:  Icon(
+          PhosphorIcons.x(PhosphorIconsStyle.light),
+          color: CraveColors.dark_red,
+        ),
         ),
         SizedBox(
           height: 3.h,
@@ -385,7 +397,12 @@ class _HomeScreenState extends State<HomeScreen>
             PhosphorIcons.fire(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
-          onTap: () {},
+          onTap: () {
+            _handleManualAction('superlike');
+          }, onClickIcon: Icon(
+          PhosphorIcons.fire(PhosphorIconsStyle.fill),
+          color: CraveColors.dark_red,
+        ),
         ),
         SizedBox(
           height: 3.h,
@@ -395,7 +412,12 @@ class _HomeScreenState extends State<HomeScreen>
             PhosphorIcons.heart(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),
-          onTap: () {},
+          onTap: () {
+            _handleManualAction('like');
+          }, onClickIcon: Icon(
+          PhosphorIcons.heart(PhosphorIconsStyle.fill),
+          color: CraveColors.dark_red,
+        ),
         ),
       ],
     );
@@ -408,4 +430,43 @@ class _HomeScreenState extends State<HomeScreen>
       splashColor: CraveColors.dark_red,
     );
   }
+
+  Future<void> _handleManualAction(String action) async {
+    try {
+      if (dashCtrl.potentialMatches == null ||
+          dashCtrl.potentialMatches!.isEmpty) {
+        showError('No more matches.');
+        return;
+      }
+
+      final profile = dashCtrl.potentialMatches![_currentMatchIndex];
+
+      final matchResponse = await dashCtrl.interactMatch(profile.profile.id, action);
+
+      if (matchResponse?.isMatch == true && (action == 'like' || action == 'superlike')) {
+        NavigationService().push(
+          page: MatchedScreen.path,
+          arguments: {"profile": profile},
+        );
+      }
+
+      // Then trigger swipe animation
+      switch (action) {
+        case 'like':
+          _swiperController.swipe(CardSwiperDirection.right);
+          break;
+        case 'dislike':
+          _swiperController.swipe(CardSwiperDirection.left);
+          break;
+        case 'superlike':
+          _swiperController.swipe(CardSwiperDirection.top);
+          break;
+      }
+
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process action: ${e.toString()}');
+    }
+  }
+
 }
