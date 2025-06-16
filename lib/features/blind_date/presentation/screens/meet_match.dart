@@ -141,7 +141,7 @@ class _MeetMatchState extends State<MeetMatch> {
                   ])),
               const SizedBox(height: 20),
               Text(
-                "${user.bio}",
+                "${user.bio ??""}",
                 // "Sunshine seeker, coffer snob, and dog mom, when I'm not working, you can find me trying out new restaurants or planning my next adventure. Looking for someone to share laughs and make memories with",
                 style: CraveTextStyles.body2(context).copyWith(
                   fontWeight: FontWeight.w400,

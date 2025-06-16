@@ -35,7 +35,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
     var payload = {"matchUserId": matchUserId};
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.viewBlindDateMatchProfile}",data:payload);
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.viewBlindDateMatchProfile}",data:payload);
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -46,7 +46,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
     var payload = {"matchUserId": matchUserId};
     try {
       return await api.dio.post(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.selectBlindDateMatch}",
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.selectBlindDateMatch}",
           data: payload);
     } on DioError catch (e) {
       return api.handleError(e);
@@ -57,7 +57,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   acceptBlindDateMatch(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.acceptBlindDate}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.acceptBlindDate}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -67,7 +67,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   declineBlindDateMatch(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.declineBlindDate}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.declineBlindDate}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -77,7 +77,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   rejectBlindDateDetails(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.rejectDateDetails}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.rejectDateDetails}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -87,7 +87,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   confirmBlindDateMatch(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.confirmDateDetails}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.confirmDateDetails}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -97,7 +97,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   cancelBlindDate(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.cancelDate}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.cancelDate}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -107,7 +107,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   completeBlindDate(String id) async {
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.completeDate}");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.completeDate}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -117,7 +117,7 @@ class BlindDateRepoImpl implements BlindDateRepo {
   rateDate(String id, Map<String, dynamic> payload) async {
     try {
       return await api.dio.post(
-          "${CraveEndpoints.blindDate}/$id/${CraveEndpoints.rateDate}",
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.rateDate}",
           data: payload);
     } on DioError catch (e) {
       return api.handleError(e);
