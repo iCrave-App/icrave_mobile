@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../utils/services/navigation_service.dart';
+
 class SettingsAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
 
   const SettingsAppbar({Key? key, required this.title}) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(77.h);
+  Size get preferredSize => Size.fromHeight(97.h);
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +31,14 @@ class SettingsAppbar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
-        padding: EdgeInsets.only(left: 24.w, bottom: 24.w, top: 24.h),
+        padding: EdgeInsets.only(left: 24.w, bottom: 24.w, top: 34.h),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             GestureDetector(
-              onTap: () => Navigator.pop(context),
+              onTap: () {
+                NavigationService().pop();
+              },
               child: const Icon(Icons.arrow_back, color: Colors.white),
             ),
             SizedBox(width: 12.w),

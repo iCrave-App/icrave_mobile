@@ -6,6 +6,8 @@ import 'package:icrave_mobile/features/profile/presentation/controller/subscript
 import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_tabbar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../utils/services/navigation_service.dart';
+
 class SubscriptionPage extends StatelessWidget {
   final subcontroller = Get.find<SubscriptionController>();
 
@@ -20,7 +22,11 @@ class SubscriptionPage extends StatelessWidget {
         padding: EdgeInsets.only(left: 24.w, top: 64.h),
         child: Row(
           children: [
-            Icon(PhosphorIcons.xCircle(), color: Colors.red),
+            GestureDetector(
+                onTap: () {
+                  NavigationService().pop();
+                },
+                child: Icon(PhosphorIcons.xCircle(), color: Colors.red)),
           ],
         ),
       ),
