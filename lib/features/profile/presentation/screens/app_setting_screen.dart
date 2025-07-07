@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/my_account_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/notification_settings.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -87,7 +88,9 @@ class AppSettingScreen extends StatelessWidget {
                // height: 104.h,
                 child: Column(
                   children: [
-                    optionWidget(PhosphorIcons.shieldCheck(), "Safety Tips"),
+                    optionWidget(PhosphorIcons.shieldCheck(), "Safety Tips", onTap: (){
+                      Get.to(SafetyTipsPage(title: 'Safety Tips',));
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -126,12 +129,15 @@ class AppSettingScreen extends StatelessWidget {
                       height: 8.h,
                     ),
                     optionWidget(
-                        PhosphorIcons.fileLock(), "Terms and Conditions"),
+                        PhosphorIcons.fileLock(), "Terms and Conditions", onTap: (){
+                            Get.to(SafetyTipsPage(title: 'Terms and Conditions',));
+                        }),
                     SizedBox(
                       height: 8.h,
                     ),
                      optionWidget(
-                        PhosphorIcons.lockKey(), "Compliance"),
+                        PhosphorIcons.lockKey(), "Compliance", onTap: (){
+                            Get.to(SafetyTipsPage(title: 'Compliance',));}),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -144,7 +150,7 @@ class AppSettingScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 92.h,),
-              redOutlinedButton("Log Out"),
+              redOutlinedButton("Log Out", (){}),
               SizedBox(height: 165.h,),
 
             ],
@@ -165,7 +171,7 @@ class AppSettingScreen extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              icon, // pick the icon you want
+              icon, 
               size: 20.sp,
               color: Colors.red,
             ),
@@ -192,16 +198,16 @@ class AppSettingScreen extends StatelessWidget {
   }
 }
 
-  Widget redOutlinedButton(String text){
+  Widget redOutlinedButton(String text, VoidCallback onTap){
     return  SizedBox(
-      width: double.infinity, // Full width button (optional)
-      height: 40.h, // Button height using screenutil
+      width: double.infinity, 
+      height: 40.h, 
       child: OutlinedButton(
-        onPressed:  () {}, // Action when pressed
+        onPressed:  onTap, 
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Colors.red), // Red outline
+          side: BorderSide(color: Colors.red), 
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5.r), // Optional rounded corners
+            borderRadius: BorderRadius.circular(5.r), 
           ),
         ),
         child: Text(

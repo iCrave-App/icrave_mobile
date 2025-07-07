@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/subscription_page.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class SubscriptionTierDetails extends StatelessWidget {
   final String tier;
+  final VoidCallback onTap;
   final bool isActive;
 
   SubscriptionTierDetails({
     super.key,
     required this.tier,
-    this.isActive = false,
+    this.isActive = false, required this.onTap,
   });
 
   bool get isFree => tier.toLowerCase().contains("free");
@@ -89,7 +87,7 @@ class SubscriptionTierDetails extends StatelessWidget {
                 // Action Area
                 if (!isFree)
                   Column(children: [
-                    updateButton("Upgrade to ${tier.split(" ")[0]} Tier", (){}),
+                    _upgradeButton("Upgrade to ${tier.split(" ")[0]} Tier", onTap),
                     SizedBox(height: 8.h),
                     Center(
                       child: Text(
@@ -116,8 +114,8 @@ class SubscriptionTierDetails extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            isAvailable ? Icons.check_circle : Icons.cancel,
-            color: isAvailable ? Colors.green : Colors.grey,
+            isAvailable ? PhosphorIcons.checkCircle() : PhosphorIcons.keyhole(),
+            color: isAvailable ? Colors.red : Colors.grey,
             size: 18.sp,
           ),
           SizedBox(width: 12.w),
@@ -133,4 +131,41 @@ class SubscriptionTierDetails extends StatelessWidget {
       ),
     );
   }
+
+  _upgradeButton(String text, VoidCallback onTap) {
+  return Container(
+    //width: 144.w,
+    //height: double.infinity,
+    color: const Color.fromRGBO(243, 243, 243, 1),
+    alignment: Alignment.center,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        //width: 96.w,
+        height: 40.h, 
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color.fromRGBO(211, 47, 47, 1),
+              Color.fromRGBO(138, 0, 0, 1)
+            ], // Your gradient colors
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(5.r),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 }
