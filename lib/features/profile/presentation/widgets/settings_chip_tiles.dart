@@ -5,7 +5,10 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/user_attributes.dart';
 
 Widget settingsChipTiles(
-    String title, List<String> interests, VoidCallback onTap) {
+  String title,
+  List<String> interests,
+  VoidCallback onTap,
+) {
   return GestureDetector(
     onTap: onTap,
     child: Column(
@@ -20,22 +23,23 @@ Widget settingsChipTiles(
           ),
         ),
         SizedBox(height: 8.h),
-        Align(
-          // alignment: Alignment.centerLeft,
+        SizedBox(
+          width: double.infinity,
           child: Container(
             padding: EdgeInsets.symmetric(
-                vertical: 16.h, horizontal: 24.w), // reduced side padding
+              vertical: 16.h,
+              horizontal: 24.w,
+            ),
             decoration: BoxDecoration(
-              color: Color.fromRGBO(243, 243, 243, 1),
+              color: const Color.fromRGBO(243, 243, 243, 1),
               borderRadius: BorderRadius.circular(4.r),
             ),
             child: Wrap(
-              spacing: 4.w,
+              spacing: 8.w,
               runSpacing: 8.h,
               children: interests.map((label) {
                 return Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(10.r),

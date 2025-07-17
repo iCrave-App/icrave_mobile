@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/black_bg_subscription.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
@@ -12,8 +13,10 @@ import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -28,6 +31,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+     EditProfileController editProfileCtrl = Get.find<EditProfileController>();
     return Scaffold(
       appBar: CraveSettingsRoundedAppBar(
         "My Profile",
@@ -146,7 +151,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 height: 32.h,
                                 width: 32.w,
                               ),
-                              () {
+                              ()  {
+                               // showLoading();
+                               editProfileCtrl.loadEditProfile(userData.gender);
+                               // NavigationService().pop();
                                 Get.to(EditProfileScreen());
                               },
                             ),

@@ -6,11 +6,13 @@ import 'package:get/get.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/profile_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/settings_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
@@ -45,6 +47,7 @@ class App extends StatelessWidget {
   final blindDateCtril = Get.put(BlindDateController(), permanent: true);
   final tabBarCtrl = Get.put(SubscriptionController(), permanent: true);
    final settingCtrl = Get.put(SettingsController(), permanent: true);
+   final editProfileCtrl = Get.put(EditProfileController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {
