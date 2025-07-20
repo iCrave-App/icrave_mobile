@@ -1,8 +1,11 @@
 // Main Subscription Page
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/instance_manager.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/black_bg_subscription.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/subscription_tier_detials.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/tab_label_decoration.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -10,12 +13,12 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 Widget customTabBar(SubscriptionController controller) {
   final tabs = ['Free Tier', 'Gold Tier', 'Premium Tier', 'Elite Tier'];
   return Padding(
-    padding:  EdgeInsets.symmetric(horizontal: 14.w),
+    padding: EdgeInsets.symmetric(horizontal: 14.w),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(tabs.length, (index) {
         final isSelected = controller.selectedTab.value == index;
-    
+
         return GestureDetector(
           onTap: () => controller.switchTab(index),
           child: Container(
@@ -42,16 +45,37 @@ Widget subscriptionDetails(SubscriptionController controller) {
   return Obx(() {
     switch (controller.selectedTab.value) {
       case 0:
-        return SubscriptionTierDetails(tier: 'Free Tier',isActive: true,);
+        return SubscriptionTierDetails(
+            tier: 'Free Tier', isActive: true, onTap: () {});
       case 1:
-        return  SubscriptionTierDetails(tier: 'Gold Tier',);
+        return SubscriptionTierDetails(
+            tier: 'Gold Tier',
+            onTap: () {
+              Get.to(BlackBgSubscription(
+                title: 'Gold Tier',
+                bgImage: 'assets/images/gold_bg.jpg',
+              ));
+            });
       case 2:
-        return  SubscriptionTierDetails(tier: 'Premium Tier',);
+        return SubscriptionTierDetails(
+            tier: 'Premium Tier',
+            onTap: () {
+              Get.to(BlackBgSubscription(
+                title: 'Premium Tier',
+                bgImage: 'assets/images/premium_bg.jpg',
+              ));
+            });
       case 3:
-        return  SubscriptionTierDetails(tier: 'Elite Tier',);
+        return SubscriptionTierDetails(
+            tier: 'Elite Tier',
+            onTap: () {
+              Get.to(BlackBgSubscription(
+                title: 'Elite Tier',
+                bgImage: 'assets/images/elite_bg.jpg',
+              ));
+            });
       default:
         return Container();
     }
   });
 }
-

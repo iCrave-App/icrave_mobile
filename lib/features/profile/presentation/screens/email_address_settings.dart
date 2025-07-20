@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/verify_email.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -8,6 +12,8 @@ class EmailAddressSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool verified = false;
+
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "Email Address Settings"),
       body: SingleChildScrollView(
@@ -17,16 +23,18 @@ class EmailAddressSettings extends StatelessWidget {
             SizedBox(
               height: 48.h,
             ),
-            fieldContainer(),
-            SizedBox(height: 48.h ,),
-            updateButton("Update Email Address")
+            fieldContainer(verified),
+            SizedBox(
+              height: 48.h,
+            ),
+            updateButton(verified)
           ],
         ),
       ),
     );
   }
 
-  Widget fieldContainer() {
+  Widget fieldContainer(bool verified) {
     return Container(
       padding: EdgeInsets.fromLTRB(12.w, 16.h, 30.w, 16.h),
       color: Color.fromRGBO(243, 243, 243, 1),
@@ -35,8 +43,7 @@ class EmailAddressSettings extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           fieldTitle(),
-          
-          status("Verified", PhosphorIcons.sealCheck(PhosphorIconsStyle.fill), true)
+          verified ? verifiedStatus() : notVerifiedStatus()
         ],
       ),
     );
@@ -71,56 +78,57 @@ class EmailAddressSettings extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: status ? Colors.white: Color.fromRGBO(211, 47, 47, 1), size: 12),
+          Icon(icon,
+              color: status ? Colors.white : Color.fromRGBO(211, 47, 47, 1),
+              size: 12),
           SizedBox(width: 4),
           Text(
             statusText,
             style: TextStyle(
-                fontSize: 10.sp, color: status ? Colors.white: Color.fromRGBO(211, 47, 47, 1)),
+                fontSize: 10.sp,
+                color: status ? Colors.white : Color.fromRGBO(211, 47, 47, 1)),
           ),
         ],
       ),
     );
   }
 
-  Widget updateButton(String text){
+  Widget updateButton(bool verified) {
     return Container(
-  //width: 144.w,
-  //height: double.infinity,
-  color: const Color.fromRGBO(243, 243, 243, 1),
-  alignment: Alignment.center,
-  child: GestureDetector(
-    onTap: () {
-      // Handle button tap here
-      print("Upgrade button tapped!");
-    },
-    child: Container(
-      //width: 96.w,
-      height: 40.h, // Fixed height of the button container
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color.fromRGBO(211, 47, 47, 1),
-            Color.fromRGBO(138, 0, 0, 1)
-          ], // Your gradient colors
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(5.r),
-      ),
-      child: Center(
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
+      //width: 144.w,
+      //height: double.infinity,
+      color: const Color.fromRGBO(243, 243, 243, 1),
+      alignment: Alignment.center,
+      child: GestureDetector(
+        onTap: () {
+          Get.to(VerifyEmail());
+        },
+        child: Container(
+          //width: 96.w,
+          height: 40.h, // Fixed height of the button container
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color.fromRGBO(211, 47, 47, 1),
+                Color.fromRGBO(138, 0, 0, 1)
+              ], // Your gradient colors
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(5.r),
+          ),
+          child: Center(
+            child: Text(
+              verified ? "Update Email Address" : "Verify Email Address",
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
-
+    );
   }
 }

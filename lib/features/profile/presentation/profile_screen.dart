@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/black_bg_subscription.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/subscription_page.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_tabbar.dart';
