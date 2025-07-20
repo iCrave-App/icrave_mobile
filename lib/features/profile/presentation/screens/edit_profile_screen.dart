@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/relationship_goals.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/select_gender.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/user_attributes.dart';
@@ -20,342 +22,122 @@ class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
 // currently work in progress
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: SettingsAppbar(
-        title: "Edit Profile",
-      ),
-      body: SingleChildScrollView(
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Column(
-            children: [
-              editPictureGrid(),
-              SizedBox(
-                height: 24.h,
-              ),
-              photoOption(),
-              SizedBox(
-                height: 24.h,
-              ),
-              multiLineTextBox(),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsTileOption("Relationship Goals", "Long Lasting Craving",
-                  PhosphorIcons.heart(), () {
-                Get.to(const RelationshipGoals());
-              }),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles("Personality and Interest", [
-                "Music Lover",
-                "Photography",
-                "Painting",
-                "Writing",
-                "Compassionate",
-                "Loyal",
-                "Self-Assured",
-                "Honest"
-              ], () {
-                Get.to(const Preference(
-                  title: 'Personality and Interests',
-                  subTItle:
-                      'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
-                  chipData: [
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest",
-                    "Respectful",
-                    "Outgoing",
-                    "Adventurous",
-                    "Chill",
-                    "Flirty",
-                    "Playful",
-                    "Smart",
-                    "Curious",
-                    "Creative",
-                    "Artistic",
-                    "Ambitious",
-                    "Independent",
-                    "Romantic",
-                    "Supportive",
-                    "Family-Oriented",
-                    "Open-Minded",
-                    "Spiritual",
-                    "Listener",
-                    "Communicator",
-                    "Movies",
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Gym Enthusiast",
-                    "Yoga",
-                    "Meditation",
-                    "Dancing",
-                    "Sports Lover",
-                    "Outdoor Adventure",
-                    "Wine Lover",
-                    "Foodie",
-                    "Vegan",
-                    "Travel Enthusiast",
-                    "Gamer",
-                  ],
-                ));
-              }),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsTileOption(
-                  "Gender", "Man", PhosphorIcons.genderMale(), () {
-                    Get.to(SelectGender());
+    return Obx(() {
+      EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+      var interestList =
+          editProfileCtrl.editProfileInterestList.value.interests;
+      var physicalAppearanceList = editProfileCtrl
+          .editProfilePhysicalAppearanceList.value.physicalAppearances;
+      List<Question> questionsList = editProfileCtrl.editProfileQuestionsList;
+
+      List<String> interestNames =
+          interestList.map((e) => e.name ?? "").toList();
+      List<String> trimmedInterestNames = interestNames.take(8).toList();
+
+      List<String> physicalAppearanceListNames =
+          physicalAppearanceList.map((e) => e.name ?? "").toList();
+      List<String> trimmedPhysicalAppearanceListNames =
+          physicalAppearanceListNames.take(8).toList();
+
+      return Scaffold(
+        appBar: const SettingsAppbar(
+          title: "Edit Profile",
+        ),
+        body: SingleChildScrollView(
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Column(
+              children: [
+                editPictureGrid(),
+                SizedBox(
+                  height: 24.h,
+                ),
+                photoOption(),
+                SizedBox(
+                  height: 24.h,
+                ),
+                multiLineTextBox(),
+                SizedBox(
+                  height: 16.h,
+                ),
+                settingsTileOption("Relationship Goals", "Long Lasting Craving",
+                    PhosphorIcons.heart(), () {
+                  Get.to(const RelationshipGoals());
+                }),
+                SizedBox(
+                  height: 16.h,
+                ),
+                settingsChipTiles(
+                    "Personality and Interest", trimmedInterestNames, () {
+                  Get.to(
+                      Preference(
+                        title: 'Personality and Interests',
+                        subTItle:
+                            'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
+                        chipData: interestNames,
+                        mapKey: 'interests',
+                      ),
+                      transition: Transition.noTransition);
+                }),
+                SizedBox(
+                  height: 16.h,
+                ),
+                settingsTileOption("Gender", "Man", PhosphorIcons.genderMale(),
+                    () {
+                  Get.to(SelectGender());
+                }),
+                SizedBox(
+                  height: 16.h,
+                ),
+                settingsChipTiles(
+                    "Physical Appearance", trimmedPhysicalAppearanceListNames,
+                    () {
+                  Get.to(Preference(
+                    title: 'Personality and Interests',
+                    subTItle:
+                        'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
+                    chipData: interestNames,
+                    mapKey: 'interests',
+                  ));
+                }),
+                SizedBox(
+                  height: 16.h,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: List.generate(questionsList.length, (index) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        settingsChipTiles(
+                          questionsList[index].question,
+                          questionsList[index].options,
+                          () {}, // Callback here too
+                        ),
+                        SizedBox(height: 16.h),
+                      ],
+                    );
                   }),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles("Physical Appearance", [
-                "Music Lover",
-                "Photography",
-                "Painting",
-                "Writing",
-                "Compassionate",
-                "Loyal",
-                "Self-Assured",
-                "Honest"
-              ], () {
-                Get.to(const Preference(
-                  title: 'Physical Attractions',
-                  subTItle:
-                      'Tell us about your appearance to add a personal touch to your profile. Start with 3-5 interests',
-                  chipData: [
-                    "Petite",
-                    "Slim",
-                    "Athletic",
-                    "Curvy",
-                    "Plus Sized",
-                    "Tall",
-                    "Average",
-                    "Short",
-                    "Hourglass",
-                    "Pear",
-                    "Apple",
-                    "Rectangle",
-                    "Long Legs",
-                    "Defined waist",
-                    "Balanced Frame",
-                    "Fair Complexion",
-                    "Brown Skin",
-                    "Smooth",
-                    "Freckled",
-                    "Tan",
-                    "Glowing",
-                    "Deep",
-                    "Causal",
-                    "Elegant",
-                    "Trendy",
-                    "Sporty",
-                    "Edgy",
-                    "Minimalist",
-                    "Chic",
-                    "Glamorous",
-                    "Natural Look",
-                    "Bold Make Up",
-                    "Minimal Make Up",
-                    "Fit",
-                    "Curvy",
-                    "Muscular",
-                    "Confident",
-                    "Relaxed",
-                    "Graceful",
-                    "Tattoos",
-                    "Piercings",
-                    "Light Scent",
-                    "Fragrance",
-                    "Poise"
-                  ],
-                ));
-              }),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Physical Appearance",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Your Drinking Style",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Your Smoking Habit",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Workout",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Pets",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Date Type and Settings",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Your communication style",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "How do you receive love?",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "Your education level",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              settingsChipTiles(
-                  "You Zodiac sign",
-                  [
-                    "Music Lover",
-                    "Photography",
-                    "Painting",
-                    "Writing",
-                    "Compassionate",
-                    "Loyal",
-                    "Self-Assured",
-                    "Honest"
-                  ],
-                  () {}),
-              SizedBox(
-                height: 16.h,
-              ),
-              editProfileToggleField(fieldTitle: "Show my Age", value: true),
-              SizedBox(
-                height: 16.h,
-              ),
-              editProfileToggleField(
-                  fieldTitle: "Show my Distance", value: true),
-              SizedBox(
-                height: 50.h,
-              )
-            ],
+                ),
+                editProfileToggleField(fieldTitle: "Show my Age", value: true),
+                SizedBox(
+                  height: 16.h,
+                ),
+                editProfileToggleField(
+                    fieldTitle: "Show my Distance", value: true),
+                SizedBox(
+                  height: 50.h,
+                )
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
+    /////
   }
 }
 
@@ -551,7 +333,7 @@ Widget multiLineTextBox() {
                 hintText: 'Tell something about yourself',
                 hintStyle: TextStyle(color: Colors.grey),
                 border: InputBorder.none,
-                counterText: '', // We'll build our own counter
+                counterText: '',
               ),
               //onChanged: (_) => setState(() {}),
             ),
