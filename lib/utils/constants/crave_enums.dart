@@ -1,7 +1,9 @@
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 
-enum GenderEnum { male, female,
- // other
+enum GenderEnum {
+  male,
+  female,
+  // other
 }
 
 extension GenderExtensions on GenderEnum {
@@ -12,7 +14,7 @@ extension GenderExtensions on GenderEnum {
       case GenderEnum.female:
         return 2;
 
-        /*
+      /*
       case GenderEnum.other:
         return 3;
          */
@@ -64,7 +66,6 @@ extension InterestExtensions on InterestEnum {
         return "${CraveConstants.baseImg}/two_hands.png";
       case InterestEnum.fs:
         return "${CraveConstants.baseImg}/search_love.png";
-
     }
   }
 
@@ -82,12 +83,9 @@ extension InterestExtensions on InterestEnum {
         return "New Friends";
       case InterestEnum.fs:
         return "Free Styling";
-
     }
   }
 }
-
-
 
 enum DateType {
   casualCoffee,
@@ -179,6 +177,53 @@ extension AgePreferenceTypeExtension on AgePreferenceType {
         return AgePreferenceType.any;
       default:
         return null;
+    }
+  }
+}
+
+enum NotificationType {
+  blindDateFeedbackRequest,
+  blindDateDetails,
+  blindDateAccepted,
+  blindDateMatches,
+  blindDateReview,
+  unknown,
+}
+
+extension NotificationTypeExtension on NotificationType {
+  String get label {
+    switch (this) {
+      case NotificationType.blindDateFeedbackRequest:
+        return "BLIND_DATE_FEEDBACK_REQUEST";
+      case NotificationType.blindDateDetails:
+        return "BLIND_DATE_DETAILS";
+      case NotificationType.blindDateAccepted:
+        return "BLIND_DATE_ACCEPTED";
+      case NotificationType.blindDateMatches:
+        return "BLIND_DATE_MATCHES";
+
+      case NotificationType.blindDateReview:
+        return "BLIND_DATE_IN_REVIEW";
+
+      case NotificationType.unknown:
+        return "UNKNOWN";
+    }
+  }
+
+  static NotificationType fromString(String value) {
+    switch (value.toUpperCase()) {
+      case "BLIND_DATE_FEEDBACK_REQUEST":
+        return NotificationType.blindDateFeedbackRequest;
+      case "BLIND_DATE_DETAILS":
+        return NotificationType.blindDateDetails;
+      case "BLIND_DATE_ACCEPTED":
+        return NotificationType.blindDateAccepted;
+      case "BLIND_DATE_MATCHES":
+        return NotificationType.blindDateMatches;
+      case "BLIND_DATE_IN_REVIEW":
+        return NotificationType.blindDateReview;
+      default:
+        return NotificationType.unknown;
     }
   }
 }

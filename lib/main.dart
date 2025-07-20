@@ -25,6 +25,7 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
 
 import 'features/blind_date/presentation/controllers/blind_date_controller.dart';
+import 'features/notifications/presentation/controller/notifications_controller.dart';
 import 'features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'features/splashscreen/presentation/screens/splash_screen.dart';
 
@@ -43,6 +44,7 @@ class App extends StatelessWidget {
   final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
   final blindDateCtril = Get.put(BlindDateController(), permanent: true);
   final tabBarCtril = Get.put(SubscriptionController(), permanent: true);
+  final notificationCtrl = Get.put(NotificationsController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {

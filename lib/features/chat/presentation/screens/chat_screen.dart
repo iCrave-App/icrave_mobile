@@ -91,15 +91,17 @@ class _ChatScreenState extends State<ChatScreen> {
             ? Center(child: HeartBeatAnimation())
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 20.h,
-                    ),
-                    showSearch.value ? Container() : newCraves(),
-                    allMessages(),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: 20.h,
+                      ),
+                      showSearch.value ? Container() : newCraves(),
+                      allMessages(),
+                    ],
+                  ),
                 ),
               );
       }),

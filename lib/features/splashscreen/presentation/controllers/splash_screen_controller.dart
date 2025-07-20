@@ -26,6 +26,9 @@ import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_rep
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service_impl.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/notifications/domain/repository/notifications_repo_impl.dart';
+import 'package:icrave_mobile/features/notifications/domain/service/notification_service_impl.dart';
+import 'package:icrave_mobile/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_repo.dart';
 import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_repo_impl.dart';
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service.dart';
@@ -44,6 +47,8 @@ import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 import '../../../blind_date/domain/repository/blind_date_repo.dart';
 import '../../../blind_date/domain/service/blind_date_service.dart';
 import '../../../blind_date/domain/service/blind_date_service_impl.dart';
+import '../../../notifications/domain/repository/notifications_repo.dart';
+import '../../../notifications/domain/service/notification_service.dart';
 
 class SplashScreenController extends GetxController {
   late final SecureStorageService secureStorageService;
@@ -98,6 +103,13 @@ class SplashScreenController extends GetxController {
     Get.put<BlindDateRepo>(BlindDateRepoImpl(api: Get.find<Api>()));
     Get.put<BlindDateService>(BlindDateServiceImpl(Get.find<BlindDateRepo>()));
     Get.put(BlindDateController());
+
+    Get.put<NotificationsRepo>(NotificationsRepoImpl(api: Get.find<Api>()));
+    Get.put<NotificationService>(
+        NotificationServiceImpl(Get.find<NotificationsRepo>()));
+    Get.put(NotificationsController());
+
+    
   }
 
   void loadSecondSplash() {

@@ -11,7 +11,7 @@ class CraveSettingsRoundedAppBar extends StatelessWidget
   String? subText;
   Widget? appBarWidget;
 
-  CraveSettingsRoundedAppBar(this.headerText, {this.subText, this.appBarWidget});
+    CraveSettingsRoundedAppBar(this.headerText, {this.subText, this.appBarWidget});
 
   @override
   Size get preferredSize =>  Size.fromHeight(100.h);
