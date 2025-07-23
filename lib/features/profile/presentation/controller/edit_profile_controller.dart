@@ -19,7 +19,8 @@ class EditProfileController extends GetxController {
   final OnboardingService _onboardingApiService = Get.find<OnboardingService>();
   final ProfileService _profileApiService = Get.find<ProfileService>();
   Map<String, dynamic> interestPayload = {};
-  Map<String, dynamic> physicalAppearancePayload = {};
+   Map<String, dynamic> physicalAppearancePayload = {};
+    Map<String, dynamic> questionPayload = {};
 
   RxList<Question> editProfileQuestionsList = <Question>[].obs;
 
@@ -90,11 +91,17 @@ class EditProfileController extends GetxController {
     var preferencePayload = {
       ...interestPayload,
       ...physicalAppearancePayload,
+      ...questionPayload
     };
 
     preferencePayload.forEach((key, value) {
       print('Key: $key, Value: $value');
     });
+
+    //   questionPayload.forEach((key, value) {
+    //   print('Key: $key, Value: $value');
+    // });
+
 
     try {
       ApiResponse response =

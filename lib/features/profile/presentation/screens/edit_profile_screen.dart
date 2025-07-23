@@ -7,7 +7,9 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/chip_selector_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/question_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/relationship_goals.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/select_gender.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/user_attributes.dart';
@@ -19,6 +21,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class EditProfileScreen extends StatelessWidget {
+  static const String path = "/editProfileScreen";
   const EditProfileScreen({super.key});
 
 // currently work in progress
@@ -26,6 +29,8 @@ class EditProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      ChipSelectionController chipSelectionCtrl =
+          Get.put(ChipSelectionController());
       EditProfileController editProfileCtrl = Get.find<EditProfileController>();
       var interestList =
           editProfileCtrl.editProfileInterestList.value.interests;
@@ -72,6 +77,7 @@ class EditProfileScreen extends StatelessWidget {
                 ),
                 settingsChipTiles(
                     "Personality and Interest", trimmedInterestNames, () {
+                  chipSelectionCtrl.preference.value = true;
                   Get.to(
                       Preference(
                         title: 'Personality and Interests',
@@ -93,15 +99,17 @@ class EditProfileScreen extends StatelessWidget {
                   height: 16.h,
                 ),
                 settingsChipTiles(
-                    "Physical Appearance", trimmedPhysicalAppearanceListNames,
-                    () {
-                  Get.to(Preference(
-                    title: 'Personality and Interests',
-                    subTItle:
-                        'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
-                    chipData: interestNames,
-                    mapKey: 'interests',
-                  ));
+                    "Personality and Interest", trimmedInterestNames, () {
+                  chipSelectionCtrl.preference.value = true;
+                  Get.to(
+                      Preference(
+                        title: 'Personality and Interests',
+                        subTItle:
+                            'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
+                        chipData: interestNames,
+                        mapKey: 'interests',
+                      ),
+                      transition: Transition.noTransition);
                 }),
                 SizedBox(
                   height: 16.h,
@@ -115,7 +123,9 @@ class EditProfileScreen extends StatelessWidget {
                         settingsChipTiles(
                           questionsList[index].question,
                           questionsList[index].options,
-                          () {}, // Callback here too
+                          () {
+                            editProfileDetails(interestNames);
+                          },
                         ),
                         SizedBox(height: 16.h),
                       ],
@@ -390,4 +400,16 @@ Widget editProfileToggleField({
       ],
     ),
   );
+}
+
+void editProfileDetails(List<String> interestNames) {
+  Get.to(
+      Preference(
+        title: 'Personality and Interests',
+        subTItle:
+            'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
+        chipData: interestNames,
+        mapKey: 'interests',
+      ),
+      transition: Transition.noTransition);
 }

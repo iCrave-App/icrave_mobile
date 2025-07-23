@@ -30,6 +30,7 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
@@ -101,5 +102,7 @@ class CravePages {
     GetPage(name: BlindDateWaiting.path, page: () => BlindDateWaiting()),
     GetPage(name: MatchesScreen.path, page: () => MatchesScreen()),
     GetPage(name: MeetMatch.path, page: () => MeetMatch(data: Get.arguments)),
+
+    GetPage(name: EditProfileScreen.path, page: () => EditProfileScreen()),
   ];
 }

@@ -2,8 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ChipSelectionController extends GetxController {
+
+//question or preference screen calling
+var preference = true.obs;
+
   // Holds a set of selected chips
 var selectedChips = <String>{}.obs;
+var selectedAnswer = "".obs;
+
+
+void selectAnswer(String answer){
+  selectedAnswer.value = answer;
+  
+}
+
+
+
 
 void toggleChip(String chip) {
   if (selectedChips.contains(chip)) {
@@ -17,7 +31,7 @@ void toggleChip(String chip) {
         backgroundColor: Colors.red.withOpacity(0.8),
         colorText: Colors.white,
       );
-      return; // exit early so the chip isn't added
+      return; // exit  so the chip isn't added
     }
     selectedChips.add(chip);
   }
@@ -27,6 +41,6 @@ void toggleChip(String chip) {
 }
 
   bool isSelected(String chip) {
-    return selectedChips.contains(chip);
+    return selectedChips.contains(chip) || selectedAnswer.value == chip;
   }
 }
