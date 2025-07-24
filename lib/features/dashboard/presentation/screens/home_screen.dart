@@ -25,6 +25,9 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../notifications/presentation/controller/notifications_controller.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -36,12 +39,13 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   DashboardController dashCtrl = Get.find<DashboardController>();
   final CardSwiperController _swiperController = CardSwiperController();
+  final NotificationsController notificationsController =
+      Get.find<NotificationsController>();
 
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
 
   int _currentMatchIndex = 0;
-
 
   @override
   void initState() {
@@ -133,16 +137,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildCardStack() {
     return Obx(() => CardSwiper(
-        controller: _swiperController,
+          controller: _swiperController,
           padding: EdgeInsets.zero,
           numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
           cardsCount: dashCtrl.potentialMatches!.length,
           cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
-
             return _buildProfileCard(
-                dashCtrl.potentialMatches![index],
-                percentThresholdX
-            );
+                dashCtrl.potentialMatches![index], percentThresholdX);
           },
           onSwipe: _handleSwipe,
           onEnd: dashCtrl.loadMoreMatches,
@@ -180,8 +181,9 @@ class _HomeScreenState extends State<HomeScreen>
                     PhosphorIcon(
                       PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
                       color: CraveColors.dark_red,
-                    ),
-                    () {}),
+                    ), () {
+                  notificationsController.fetchNotifications();
+                }),
               ],
             ),
           ],
@@ -367,10 +369,11 @@ class _HomeScreenState extends State<HomeScreen>
                 'userData': dashCtrl.potentialMatches![_currentMatchIndex],
               },
             );
-          }, onClickIcon:  Icon(
-          PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -381,13 +384,12 @@ class _HomeScreenState extends State<HomeScreen>
             color: CraveColors.dark_red,
           ),
           onTap: () {
-
             _handleManualAction('dislike');
-
-          },onClickIcon:  Icon(
-          PhosphorIcons.x(PhosphorIconsStyle.light),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -399,10 +401,11 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           onTap: () {
             _handleManualAction('superlike');
-          }, onClickIcon: Icon(
-          PhosphorIcons.fire(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -414,10 +417,11 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           onTap: () {
             _handleManualAction('like');
-          }, onClickIcon: Icon(
-          PhosphorIcons.heart(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
       ],
     );
@@ -441,9 +445,11 @@ class _HomeScreenState extends State<HomeScreen>
 
       final profile = dashCtrl.potentialMatches![_currentMatchIndex];
 
-      final matchResponse = await dashCtrl.interactMatch(profile.profile.id, action);
+      final matchResponse =
+          await dashCtrl.interactMatch(profile.profile.id, action);
 
-      if (matchResponse?.isMatch == true && (action == 'like' || action == 'superlike')) {
+      if (matchResponse?.isMatch == true &&
+          (action == 'like' || action == 'superlike')) {
         NavigationService().push(
           page: MatchedScreen.path,
           arguments: {"profile": profile},
@@ -468,5 +474,4 @@ class _HomeScreenState extends State<HomeScreen>
       showError('Failed to process action: ${e.toString()}');
     }
   }
-
 }

@@ -35,8 +35,8 @@ class CraveEndpoints {
   //common
   static String states = "$baseUrl/common/data/states";
 
-  static String getMatchPotentials="$baseUrl/match/potentials";
-  static String blockUser="$baseUrl/match/block";
+  static String getMatchPotentials = "$baseUrl/match/potentials";
+  static String blockUser = "$baseUrl/match/block";
 
   static String interactWithMatch = "$baseUrl/match/interact";
 
@@ -51,4 +51,9 @@ class CraveEndpoints {
   static String cancelDate = "/cancel";
   static String completeDate = "/complete";
   static String rateDate = "/feedBack";
+
+  //notifications
+  static String notifications = "$baseUrl/notifications";
+  static String notificationsCount = "/counts";
+  static String markAllasRead = "/all";
 }

@@ -36,6 +36,7 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.da
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/splashscreen/presentation/screens/splash_screen.dart';
 
 class CravePages {
@@ -104,5 +105,6 @@ class CravePages {
     GetPage(name: MeetMatch.path, page: () => MeetMatch(data: Get.arguments)),
 
     GetPage(name: EditProfileScreen.path, page: () => EditProfileScreen()),
+    GetPage(name: NotificationScreen.path, page: () => NotificationScreen()),
   ];
 }
