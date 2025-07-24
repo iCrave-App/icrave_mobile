@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/chip_selector_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/question_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/chips.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -29,6 +31,8 @@ class Preference extends StatelessWidget {
         .editProfilePhysicalAppearanceList.value.physicalAppearances;
     List<String> physicalAppearanceListNames =
         physicalAppearanceList.map((e) => e.name ?? "").toList();
+
+         List<Question> questionsList = editProfileCtrl.editProfileQuestionsList;
 
     return WillPopScope(
       onWillPop: () async {
@@ -138,20 +142,20 @@ class Preference extends StatelessWidget {
                             .map((interest) => interest.id!)
                             .toList();
 
-                    // var load = buildIndexedMap(
-                    //     'physicalAppearance', selectedPhysicalApperanceIds);
-                    // load.remove(load.keys.last);
+                            var load = buildIndexedMap(
+                        'physicalAppearance', selectedPhysicalApperanceIds);
+                        load.remove(load.keys.last);
+      
+                    editProfileCtrl.physicalAppearancePayload = load;
+                    editProfileCtrl.physicalAppearancePayload.forEach((key, value) {
+                      print('Key: $key, Value: $value');
+                    });
 
-                    // editProfileCtrl.physicalAppearancePayload = load;
-                    // editProfileCtrl.physicalAppearancePayload
-                    //     .forEach((key, value) {
-                    //   print('Key: $key, Value: $value');
-                    // });
-                    editProfileCtrl.physicalAppearancePayload = {
-                      'physicalAppearance': selectedPhysicalApperanceIds,
-                    };
-
-                    editProfileCtrl.updateUserProfile();
+                    chipSelectionCtrl.preference.value = false;
+      
+                     Get.to(
+                      QuestionScreen(
+                              ques: questionsList,));
                   }
 
                   // if (mapKey == "interests") {

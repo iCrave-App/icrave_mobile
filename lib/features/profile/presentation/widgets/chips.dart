@@ -18,7 +18,7 @@ class ChipSelectorWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10.r),
-           // border: Border.all(color: Colors.redAccent), // Optional border
+            // border: Border.all(color: Colors.redAccent), // Optional border
           ),
           child: Wrap(
             spacing: 4.w,
@@ -26,9 +26,16 @@ class ChipSelectorWidget extends StatelessWidget {
             children: chipLabels.map((label) {
               bool selected = controller.isSelected(label);
               return GestureDetector(
-                onTap: () => controller.toggleChip(label),
+                onTap: () {
+                  if (controller.preference.value) {
+                    controller.toggleChip(label);
+                  }else{
+                    controller.selectAnswer(label);
+                  }
+                },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                   decoration: BoxDecoration(
                     color: selected ? Colors.redAccent : Colors.transparent,
                     border: Border.all(
@@ -39,11 +46,12 @@ class ChipSelectorWidget extends StatelessWidget {
                   child: Text(
                     label,
                     style: GoogleFonts.barlow(
-                    textStyle: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w400,
-                      color: selected ? Colors.white : Colors.black,
-                    ),),
+                      textStyle: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w400,
+                        color: selected ? Colors.white : Colors.black,
+                      ),
+                    ),
                   ),
                 ),
               );
