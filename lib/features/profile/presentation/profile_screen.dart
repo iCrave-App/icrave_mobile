@@ -191,15 +191,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               SizedBox(height: 12.h),
 
-              SizedBox(
-                width: 192.w, // constrain the total width
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    extrasIcon(
-                        'assets/images/blind_date_icon.png', 'Blind Date 0'),
-                    extrasIcon('assets/images/the_room_icon.png', 'The Room 0'),
-                  ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal:60.0),
+                child: SizedBox(
+                  // width: 192.w, // constrain the total width
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      extrasIcon(
+                          'assets/images/blind_date_icon.png', 'Blind Date 0'),
+                      extrasIcon('assets/images/the_room_icon.png', 'The Room 0'),
+                    ],
+                  ),
                 ),
               ),
 

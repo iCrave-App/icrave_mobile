@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
 import 'package:icrave_mobile/features/onboarding/data/physical_appearance.dart';
@@ -32,7 +34,7 @@ class EditProfileController extends GetxController {
   }
 
   Future<void> getEditProfileInterests() async {
-   // showLoading();
+    // showLoading();
     try {
       ApiResponse response = await _onboardingApiService.getInterest();
       //NavigationService().pop();
@@ -93,10 +95,11 @@ class EditProfileController extends GetxController {
     };
 
     preferencePayload.forEach((key, value) {
-      print('Key: $key, Value: $value');
+      print('KeyHere: $key, ValueHere: $value');
     });
 
     try {
+      log("Preference Payload: $preferencePayload");
       ApiResponse response =
           await _profileApiService.updateUserProfile(preferencePayload);
       // NavigationService().pop();
@@ -106,9 +109,9 @@ class EditProfileController extends GetxController {
       } else {
         showError(response.message ?? "Failed to get Questions");
       }
-    } catch (e) {
+    } catch (e, trace) {
       NavigationService().pop();
-      showError("An error occurred: $e");
+      showError("An error occurred: $e, $trace");
     }
   }
 }

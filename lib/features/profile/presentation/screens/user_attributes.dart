@@ -22,21 +22,22 @@ class Preference extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   
     ChipSelectionController chipSelectionCtrl =
         Get.put(ChipSelectionController());
     EditProfileController editProfileCtrl = Get.find<EditProfileController>();
-    var physicalAppearanceList =
-        editProfileCtrl.editProfilePhysicalAppearanceList.value.physicalAppearances;
+    var physicalAppearanceList = editProfileCtrl
+        .editProfilePhysicalAppearanceList.value.physicalAppearances;
     List<String> physicalAppearanceListNames =
         physicalAppearanceList.map((e) => e.name ?? "").toList();
 
     return WillPopScope(
-      onWillPop: () async{ chipSelectionCtrl.selectedChips.clear();
-      chipSelectionCtrl.selectedChips.refresh();
-
-      return true; 
-       },
+      onWillPop: () async {
+        chipSelectionCtrl.selectedChips.clear();
+        chipSelectionCtrl.selectedChips.refresh();
+        editProfileCtrl.interestPayload.clear();
+        editProfileCtrl.physicalAppearancePayload.clear();
+        return true;
+      },
       child: Scaffold(
         backgroundColor: Color.fromRGBO(253, 247, 243, 1),
         body: SingleChildScrollView(
@@ -67,14 +68,16 @@ class Preference extends StatelessWidget {
                 ),
                 Text(
                   title,
-                  style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w600),
+                  style:
+                      TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w600),
                 ),
                 SizedBox(
                   height: 6.h,
                 ),
                 Text(
                   subTItle,
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
+                  style:
+                      TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
                 ),
                 SizedBox(
                   height: 24.h,
@@ -93,22 +96,27 @@ class Preference extends StatelessWidget {
                   var selectNameList = chipSelectionCtrl.selectedChips.toList();
                   if (mapKey == "interests") {
                     var interestList = editProfileCtrl.editProfileInterestList;
-      
-                    List<String> selectedInterestIds = interestList.value.interests
-                        .where(
-                            (interest) => selectNameList.contains(interest.name))
+
+                    List<String> selectedInterestIds = interestList
+                        .value.interests
+                        .where((interest) =>
+                            selectNameList.contains(interest.name))
                         .map((interest) => interest.id!)
                         .toList();
-      
-                   editProfileCtrl.interestPayload =
-                        buildIndexedMap('interests', selectedInterestIds);
-                    editProfileCtrl.interestPayload.forEach((key, value) {
-                      print('Key: $key, Value: $value');
-                    });
-      
+
+                    //  editProfileCtrl.interestPayload =
+                    //       buildIndexedMap('interests', selectedInterestIds);
+                    //   editProfileCtrl.interestPayload.forEach((key, value) {
+                    //     print('Key: $key, Value: $value');
+                    //   });
+
+                    editProfileCtrl.interestPayload = {
+                      'interests': selectedInterestIds,
+                    };
+
                     chipSelectionCtrl.selectedChips.clear();
                     chipSelectionCtrl.selectedChips.refresh();
-      
+
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
@@ -120,7 +128,7 @@ class Preference extends StatelessWidget {
                         ),
                       ),
                     );
-      
+
                     print("bruhhhhh");
                   } else if (mapKey == "physicalAppearance") {
                     List<String> selectedPhysicalApperanceIds =
@@ -130,30 +138,32 @@ class Preference extends StatelessWidget {
                             .map((interest) => interest.id!)
                             .toList();
 
-                            var load = buildIndexedMap(
-                        'physicalAppearance', selectedPhysicalApperanceIds);
-                        load.remove(load.keys.last);
-      
-                    editProfileCtrl.physicalAppearancePayload = load;
-                    editProfileCtrl.physicalAppearancePayload.forEach((key, value) {
-                      print('Key: $key, Value: $value');
-                    });
+                    // var load = buildIndexedMap(
+                    //     'physicalAppearance', selectedPhysicalApperanceIds);
+                    // load.remove(load.keys.last);
 
-                    
-      
-                     editProfileCtrl.updateUserProfile();
+                    // editProfileCtrl.physicalAppearancePayload = load;
+                    // editProfileCtrl.physicalAppearancePayload
+                    //     .forEach((key, value) {
+                    //   print('Key: $key, Value: $value');
+                    // });
+                    editProfileCtrl.physicalAppearancePayload = {
+                      'physicalAppearance': selectedPhysicalApperanceIds,
+                    };
+
+                    editProfileCtrl.updateUserProfile();
                   }
-      
+
                   // if (mapKey == "interests") {
                   //   var nameList = chipSelectionCtrl.selectedChips.toList();
-      
+
                   //   var interestList = editProfileCtrl.editProfileInterestList;
-      
+
                   //   List<String> selectedInterestIds = interestList.interests
                   //       .where((interest) => nameList.contains(interest.name))
                   //       .map((interest) => interest.id!)
                   //       .toList();
-      
+
                   //   payloadMap = buildIndexedMap(
                   //       'interests', selectedInterestIds);
                   // } else if (mapKey == "physicalAppearance") {

@@ -94,6 +94,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       child: Padding(
                                       padding: EdgeInsets.all(16.0),
                                       child: CircularProgressIndicator(
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                            CraveColors.red),
                                           strokeWidth: 2),
                                     ))
                                   : const SizedBox());

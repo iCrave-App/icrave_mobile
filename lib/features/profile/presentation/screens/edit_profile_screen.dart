@@ -18,6 +18,8 @@ import 'package:icrave_mobile/utils/widgets/dotted_box.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../controller/chip_selector_controller.dart';
+
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
@@ -26,6 +28,8 @@ class EditProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final ChipSelectionController chipSelectionCtrl =
+          Get.put(ChipSelectionController());
       EditProfileController editProfileCtrl = Get.find<EditProfileController>();
       var interestList =
           editProfileCtrl.editProfileInterestList.value.interests;
@@ -95,13 +99,19 @@ class EditProfileScreen extends StatelessWidget {
                 settingsChipTiles(
                     "Physical Appearance", trimmedPhysicalAppearanceListNames,
                     () {
-                  Get.to(Preference(
-                    title: 'Personality and Interests',
-                    subTItle:
-                        'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
-                    chipData: interestNames,
-                    mapKey: 'interests',
-                  ));
+                  chipSelectionCtrl.selectedChips.clear();
+                  chipSelectionCtrl.selectedChips.refresh();
+
+                  editProfileCtrl.interestPayload.clear();
+                  editProfileCtrl.physicalAppearancePayload.clear();
+
+                  Get.to(() => Preference(
+                        title: 'Personality and Interests',
+                        subTItle:
+                            'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
+                        chipData: interestNames,
+                        mapKey: 'interests',
+                      ));
                 }),
                 SizedBox(
                   height: 16.h,
