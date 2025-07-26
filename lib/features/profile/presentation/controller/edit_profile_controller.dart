@@ -1,5 +1,7 @@
 import 'dart:developer';
-
+import 'dart:io';
+import 'package:dio/dio.dart' as DIO;
+import 'package:http/http.dart'as htt;
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
 import 'package:icrave_mobile/features/onboarding/data/physical_appearance.dart';
@@ -11,6 +13,8 @@ import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 class EditProfileController extends GetxController {
   var editProfileInterestList = InterestList(interests: []).obs;
@@ -26,6 +30,14 @@ class EditProfileController extends GetxController {
 
   RxList<Question> editProfileQuestionsList = <Question>[].obs;
 
+  final double _maxSizeMB = 20.0;
+
+  final RxList<XFile?> images =
+      RxList.generate(9, (index) => null); // 9 placeholders
+
+  final ImagePicker _picker = ImagePicker();
+
+
   void loadEditProfile(String gender) {
     showLoading();
     getEditProfileInterests();
@@ -33,6 +45,16 @@ class EditProfileController extends GetxController {
     getEditProfileOnboardingQuestions();
     NavigationService().pop();
   }
+
+  Future<void> loadImagesFromUrls(List<String> urls, RxList<XFile?> images) async {
+  for (int i = 0; i < urls.length && i < 9; i++) {
+    final xfile = await urlToXFile(urls[i]);
+    images[i] = xfile; // Replace placeholder with actual image
+  }
+
+  images.refresh(); // Notify listeners
+}
+
 
   Future<void> getEditProfileInterests() async {
     // showLoading();
@@ -90,6 +112,9 @@ class EditProfileController extends GetxController {
   }
 
   Future<void> updateUserProfile() async {
+
+      List<DIO.MultipartFile> multiPartImages = await convertImagesToMultipart();
+
     var preferencePayload = {
       ...interestPayload,
       ...physicalAppearancePayload,
@@ -100,15 +125,15 @@ class EditProfileController extends GetxController {
       print('KeyHere: $key, ValueHere: $value');
     });
 
-    //   questionPayload.forEach((key, value) {
-    //   print('Key: $key, Value: $value');
-    // });
-
+    DIO.FormData formData = DIO.FormData.fromMap(preferencePayload);
+    formData.files.addAll(
+      multiPartImages.map((file) => MapEntry('images', file)).toList(),
+    );
 
     try {
       log("Preference Payload: $preferencePayload");
       ApiResponse response =
-          await _profileApiService.updateUserProfile(preferencePayload);
+          await _profileApiService.updateUserProfile(formData);
       // NavigationService().pop();
       if (response.isSuccess) {
         print(response.data.toString());
@@ -121,4 +146,77 @@ class EditProfileController extends GetxController {
       showError("An error occurred: $e, $trace");
     }
   }
+
+    Future<void> selectImage(int index) async {
+  
+    try {
+      // Pick an image from the gallery
+      final XFile? pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+      );
+
+      if (pickedFile == null) return; // User canceled
+
+      double fileSizeInMB = await checkImageSize(pickedFile);
+
+      if (fileSizeInMB > _maxSizeMB) {
+        showError('Image size exceeds 20MB');
+        return;
+      }
+
+      images[index] = pickedFile!;
+    } catch (e) {
+      showError('Error selecting image: $e');
+    }
+  }
+
+  Future<double> checkImageSize(XFile? selectedFile) async {
+    // Convert to File and check its size
+
+    File imageFile = File(selectedFile!.path);
+    int fileSizeInBytes = await imageFile.length();
+    return fileSizeInBytes / (1024 * 1024);
+  }
+
+  void removeImage(int index) {
+    images[index] = null;
+  }
+
+
+Future<XFile?> urlToXFile(String imageUrl) async {
+  try {
+    final response = await htt.get(Uri.parse(imageUrl));
+
+    if (response.statusCode == 200) {
+      final tempDir = await getTemporaryDirectory();
+      final filePath = '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      final file = File(filePath);
+      await file.writeAsBytes(response.bodyBytes);
+      return XFile(file.path);
+    }
+  } catch (e) {
+    print("Error converting URL to XFile: $e");
+  }
+
+  return null;
 }
+
+  Future<List<DIO.MultipartFile>> convertImagesToMultipart() async {
+    final List<DIO.MultipartFile> imageFiles = await Future.wait(
+      images.nonNulls.map((f) async {
+        return DIO.MultipartFile.fromFile(
+          f!.path,
+          filename: f!.name,
+        );
+      }),
+    );
+
+    return imageFiles;
+  }
+
+
+
+}
+
+

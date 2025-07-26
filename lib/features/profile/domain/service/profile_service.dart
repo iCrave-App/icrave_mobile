@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
+
 abstract class ProfileService {
 
-updateUserProfile(Map<String, dynamic> payload);
+updateUserProfile(FormData formData);
 
 }

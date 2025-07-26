@@ -28,11 +28,21 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   UserData userData = Get.find<UserData>();
+  EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+
+
+  @override
+  void initState() {
+     List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
+    print( pictureUrls.length.toString());
+    editProfileCtrl.loadImagesFromUrls(pictureUrls,editProfileCtrl.images);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
 
-     EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+     
     return Scaffold(
       appBar: CraveSettingsRoundedAppBar(
         "My Profile",
@@ -442,3 +452,5 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
     ),
   );
 }
+
+
