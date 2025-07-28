@@ -155,7 +155,7 @@ class EditProfileScreen extends StatelessWidget {
 
 Widget editPictureGrid() {
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
-
+  
   return Padding(
     padding: EdgeInsets.only(top: 24.h),
     child: Stack(

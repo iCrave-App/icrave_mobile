@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
 import 'package:icrave_mobile/features/explore/data/explore.dart';
@@ -26,6 +27,8 @@ class ForYouScreen extends StatefulWidget {
 }
 
 class _ForYouScreenState extends State<ForYouScreen> {
+
+   DashboardController dashCtrl = Get.find<DashboardController>();
 
 
   List<String> choices = [
@@ -111,6 +114,10 @@ class _ForYouScreenState extends State<ForYouScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+     var matches = dashCtrl.potentialMatches;
+     print("matchhdhsdsbdsbdbsd: ${matches.length}");
+
     return Scaffold(
         appBar: CraveRoundedAppBar(
           "For You",

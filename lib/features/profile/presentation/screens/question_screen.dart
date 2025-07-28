@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/chip_selector_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
@@ -20,7 +21,6 @@ class QuestionScreen extends StatefulWidget {
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
 }
-
 
 class _QuestionScreenState extends State<QuestionScreen> {
   int questionIndex = 0;
@@ -96,10 +96,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       chipSelectionCtrl.selectedAnswer.refresh();
                     });
                   } else {
-                    showLoading();
+                   
                     editProfileCtrl.updateUserProfile();
-                     NavigationService().pop();
-                    Get.toNamed(EditProfileScreen.path);
+                    
+                    
                   }
                 }),
 
@@ -112,7 +112,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 }
-
 
 Widget nextButton(VoidCallback onTap) {
   ChipSelectionController chipSelectionCtrl =
@@ -160,9 +159,9 @@ Map<String, dynamic> buildQuestionPayload(
     payload['answers[$i][answer]'] = selectedAnswer;
   }
 
-     payload.forEach((key, value) {
-      print('Key: $key, Value: $value');
-    });
+  payload.forEach((key, value) {
+    print('Key: $key, Value: $value');
+  });
 
   // for (int i = 0; i < questionsList.length; i++) {
   //   final question = questionsList[i];

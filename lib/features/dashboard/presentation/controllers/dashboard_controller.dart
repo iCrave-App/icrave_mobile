@@ -29,6 +29,7 @@ class DashboardController extends GetxController
   void onInit() {
     super.onInit();
     initAgora();
+    print("loaddinggg matcchhhhedddddd");
     loadMatches();
   }
 
