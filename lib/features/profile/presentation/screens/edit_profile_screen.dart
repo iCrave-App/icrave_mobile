@@ -154,8 +154,8 @@ class EditProfileScreen extends StatelessWidget {
 }
 
 Widget editPictureGrid() {
-  OnboardingController onboardingCtrl = Get.find<OnboardingController>();
-
+  EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+  
   return Padding(
     padding: EdgeInsets.only(top: 24.h),
     child: Stack(
@@ -170,10 +170,13 @@ Widget editPictureGrid() {
             ),
             itemCount: 9,
             itemBuilder: (context, index) {
-              return GestureDetector(
-                child: imageContainer(null, index),
-              );
-            },
+                    XFile? image = editProfileCtrl.images[index];
+                    return GestureDetector(
+                        onTap: image == null
+                            ? () => editProfileCtrl.selectImage(index)
+                            : () => editProfileCtrl.removeImage(index),
+                        child: imageContainer(image, index));
+                  },
           ),
         ),
         // Uncomment when needed:

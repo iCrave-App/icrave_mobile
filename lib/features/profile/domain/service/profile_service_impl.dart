@@ -8,10 +8,10 @@ class ProfileServiceImpl implements ProfileService {
   ProfileServiceImpl(this.profileRepo);
 
   @override
-  updateUserProfile(payload) async {
-    FormData formdata = FormData.fromMap(payload);
+  updateUserProfile(finalFormData) async {
+    //FormData formdata = FormData.fromMap(payload);
 
-    Response response = await profileRepo.updateUserProfile(formdata);
+    Response response = await profileRepo.updateUserProfile(finalFormData);
 
     int statusCode = response.statusCode ?? 000;
 
