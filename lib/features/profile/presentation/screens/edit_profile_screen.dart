@@ -250,7 +250,9 @@ Widget imageContainer(XFile? image, index) {
                   color: Colors.white,
                   size: 14,
                 ),
-                onPressed: () {} // onboardingCtrl.removeImage(index),
+                onPressed: () {
+                  
+                } // onboardingCtrl.removeImage(index),
                 ),
           ),
         ),
