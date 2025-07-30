@@ -1,21 +1,10 @@
-import 'dart:ffi';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
-import 'package:icrave_mobile/features/explore/data/explore.dart';
-import 'package:icrave_mobile/features/explore/presentation/screens/explore_matches_screen.dart';
-import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
+import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
+import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
-import 'package:icrave_mobile/utils/constants/crave_constants.dart';
-import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
-import 'package:icrave_mobile/utils/services/navigation_service.dart';
-import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
 
@@ -28,8 +17,7 @@ class ForYouScreen extends StatefulWidget {
 
 class _ForYouScreenState extends State<ForYouScreen> {
 
-   DashboardController dashCtrl = Get.find<DashboardController>();
-
+   ForYouController forYouCtrl = Get.find<ForYouController>();
 
   List<String> choices = [
     "Recommended",
@@ -38,85 +26,86 @@ class _ForYouScreenState extends State<ForYouScreen> {
     "Recently Active",
   ];
 
-  final profiles = [
-    ProfileData(
-      name: 'Charlie',
-      age: 20,
-      distance: '30km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9', // Replace with your image
-      isSelected: true, // The first card is selected
-    ),
-    ProfileData(
-      name: 'Paul',
-      age: 30,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Marian',
-      age: 19,
-      distance: '100km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Bimbo',
-      age: 20,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Paul',
-      age: 30,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Marian',
-      age: 19,
-      distance: '100km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Bimbo',
-      age: 20,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Paul',
-      age: 30,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Marian',
-      age: 19,
-      distance: '100km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-    ProfileData(
-      name: 'Bimbo',
-      age: 20,
-      distance: '20km Away',
-      imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-    ),
-  ];
+
+  // final profiles = [
+  //   ProfileData(
+  //     name: 'Charlie',
+  //     age: 20,
+  //     distance: '30km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9', // Replace with your image
+  //     isSelected: true, // The first card is selected
+  //   ),
+  //   ProfileData(
+  //     name: 'Paul',
+  //     age: 30,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Marian',
+  //     age: 19,
+  //     distance: '100km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Bimbo',
+  //     age: 20,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Paul',
+  //     age: 30,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Marian',
+  //     age: 19,
+  //     distance: '100km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Bimbo',
+  //     age: 20,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Paul',
+  //     age: 30,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Marian',
+  //     age: 19,
+  //     distance: '100km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  //   ProfileData(
+  //     name: 'Bimbo',
+  //     age: 20,
+  //     distance: '20km Away',
+  //     imageUrl:
+  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
+  //   ),
+  // ];
 
   @override
   Widget build(BuildContext context) {
 
-     var matches = dashCtrl.potentialMatches;
-     print("matchhdhsdsbdsbdbsd: ${matches.length}");
+     var matches = forYouCtrl.forYouPotentialMatches.value;
+     
 
     return Scaffold(
         appBar: CraveRoundedAppBar(
@@ -135,25 +124,25 @@ class _ForYouScreenState extends State<ForYouScreen> {
                SizedBox(
                 height: 10.h,
               ),
-            Expanded(child: displayProfiles())  ,
+            Expanded(child: displayProfiles(matches))  ,
             ],
           ),
         ),
     );
   }
 
-  displayProfiles() {
+  displayProfiles(List<ForYouPotentialMatch> matches) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: GridView.builder(
-        itemCount: profiles.length,
+        itemCount:matches.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, // 2 columns
           mainAxisSpacing: 12.0,
           crossAxisSpacing: 12.0,
         ),
         itemBuilder: (context, index) {
-          return ProfileCard(profile: profiles[index]);
+          return ProfileCard(forYouPotentialMatch: matches[index]);
         },
       ),
     );
@@ -162,19 +151,20 @@ class _ForYouScreenState extends State<ForYouScreen> {
 }
 
 class ProfileCard extends StatelessWidget {
-  final ProfileData profile;
+  final   ForYouPotentialMatch forYouPotentialMatch;
 
-  const ProfileCard({Key? key, required this.profile}) : super(key: key);
+  const ProfileCard({Key? key, required this.forYouPotentialMatch}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final matchUserData = forYouPotentialMatch.profile;
     return Stack(
       children: [
         // Image Section
         ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(16.0), bottom: Radius.circular(16.0) ),
           child: Image.network(
-            profile.imageUrl,
+            matchUserData.pictures.first.url,
             fit: BoxFit.cover,
             width: double.infinity,
             height: 200, // You can adjust the height as per your needs
@@ -211,7 +201,7 @@ class ProfileCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${profile.name}, ${profile.age}',
+                        '${matchUserData.firstName}, ${matchUserData.age}',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -237,7 +227,7 @@ class ProfileCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      profile.distance,
+                      forYouPotentialMatch.distance.toString(),
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 14,

@@ -6,6 +6,7 @@ import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.da
 import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
@@ -13,6 +14,7 @@ import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class DashboardController extends GetxController
     with GetSingleTickerProviderStateMixin {
+      final ForYouPotentialMatchCtrl = Get.put(ForYouController());
   final MatchesService _apiService = Get.find<MatchesService>();
   final SecureStorageService storageService = SecureStorageService();
   RxBool isLoadingMatches = true.obs;

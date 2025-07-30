@@ -26,6 +26,10 @@ import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_rep
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service_impl.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/for_you/domain/for_you_repo/for_you_repo.dart';
+import 'package:icrave_mobile/features/for_you/domain/for_you_repo/for_you_repo_impl.dart';
+import 'package:icrave_mobile/features/for_you/domain/for_you_service/for_you_service.dart';
+import 'package:icrave_mobile/features/for_you/domain/for_you_service/for_you_service_impl.dart';
 import 'package:icrave_mobile/features/notifications/domain/repository/notifications_repo_impl.dart';
 import 'package:icrave_mobile/features/notifications/domain/service/notification_service_impl.dart';
 import 'package:icrave_mobile/features/notifications/presentation/controller/notifications_controller.dart';
@@ -103,6 +107,9 @@ class SplashScreenController extends GetxController {
 
     Get.put<MatchesRepo>(MatchesRepoImpl(Get.find<Api>()));
     Get.put<MatchesService>(MatchesServiceImpl(Get.find<MatchesRepo>()));
+
+      Get.put<ForYouRepo>(ForYouRepoImpl(Get.find<Api>()));
+    Get.put<ForYouService>(ForYouServiceImpl(Get.find<ForYouRepo>()));
 
     Get.put<BlindDateRepo>(BlindDateRepoImpl(api: Get.find<Api>()));
     Get.put<BlindDateService>(BlindDateServiceImpl(Get.find<BlindDateRepo>()));

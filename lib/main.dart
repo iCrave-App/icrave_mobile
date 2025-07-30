@@ -11,6 +11,8 @@ import 'package:icrave_mobile/features/dashboard/presentation/controllers/profil
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
+import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
+import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
@@ -50,6 +52,7 @@ class App extends StatelessWidget {
   final tabBarCtrl = Get.put(SubscriptionController(), permanent: true);
    final settingCtrl = Get.put(SettingsController(), permanent: true);
    final editProfileCtrl = Get.put(EditProfileController(), permanent: true);
+  
   final notificationCtrl = Get.put(NotificationsController(), permanent: true);
 
   @override

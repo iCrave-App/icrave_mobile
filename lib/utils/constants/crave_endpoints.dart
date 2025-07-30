@@ -36,6 +36,7 @@ class CraveEndpoints {
   static String states = "$baseUrl/common/data/states";
 
   static String getMatchPotentials = "$baseUrl/match/potentials";
+  static String getForYouMatchPotentials = "$baseUrl/match/potentials?matchType=for-you";
   static String blockUser = "$baseUrl/match/block";
 
   static String interactWithMatch = "$baseUrl/match/interact";
