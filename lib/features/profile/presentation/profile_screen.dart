@@ -36,6 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
      List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
     print( pictureUrls.length.toString());
     editProfileCtrl.loadImagesFromUrls(pictureUrls,editProfileCtrl.images);
+    //editProfileCtrl.selectedChips.value = userData.interests;
     super.initState();
   }
 
@@ -161,9 +162,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 height: 32.h,
                                 width: 32.w,
                               ),
-                              ()  {
+                              ()  async {
                                // showLoading();
-                               editProfileCtrl.loadEditProfile(userData.gender);
+                              await editProfileCtrl.loadEditProfile(userData.gender);
                                // NavigationService().pop();
                                 Get.to(EditProfileScreen());
                               },

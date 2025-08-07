@@ -34,10 +34,12 @@ class Preference extends StatelessWidget {
 
          List<Question> questionsList = editProfileCtrl.editProfileQuestionsList;
 
+        //var selectNameList = editProfileCtrl.user.interests;
+
     return WillPopScope(
       onWillPop: () async {
-        chipSelectionCtrl.selectedChips.clear();
-        chipSelectionCtrl.selectedChips.refresh();
+      //  chipSelectionCtrl.selectedChips.clear();
+       // chipSelectionCtrl.selectedChips.refresh();
         editProfileCtrl.interestPayload.clear();
         editProfileCtrl.physicalAppearancePayload.clear();
         return true;
@@ -96,84 +98,34 @@ class Preference extends StatelessWidget {
                 SizedBox(
                   height: 60.h,
                 ),
+
                 nextButton(() {
-                  var selectNameList = chipSelectionCtrl.selectedChips.toList();
-                  if (mapKey == "interests") {
-                    var interestList = editProfileCtrl.editProfileInterestList;
+                  Map<String, dynamic> payload = {};
+                  if(mapKey == "interests"){
 
-                    List<String> selectedInterestIds = interestList
-                        .value.interests
-                        .where((interest) =>
-                            selectNameList.contains(interest.name))
-                        .map((interest) => interest.id!)
-                        .toList();
+                    var ids = editProfileCtrl.getSelectedInterestId(chipSelectionCtrl.selectedChips);
+                    payload = buildIndexedMap("interests", ids);
+                   
+                    editProfileCtrl.userDataPayload.addAll(payload);
+                
+                  }else if(mapKey == "physicalAppearance"){
+                    var ids = editProfileCtrl.getSelectedPhysicalAppearanceId(chipSelectionCtrl.selectedChips);
+                    payload = buildIndexedMap("physicalAppearance", ids);
+                   
+                    editProfileCtrl.userDataPayload.addAll(payload);
 
-                    //  editProfileCtrl.interestPayload =
-                    //       buildIndexedMap('interests', selectedInterestIds);
-                    //   editProfileCtrl.interestPayload.forEach((key, value) {
-                    //     print('Key: $key, Value: $value');
-                    //   });
-
-                    editProfileCtrl.interestPayload = {
-                      'interests': selectedInterestIds,
-                    };
-
-                    chipSelectionCtrl.selectedChips.clear();
-                    chipSelectionCtrl.selectedChips.refresh();
-
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => Preference(
-                          title: 'Physical Appearance',
-                          subTItle: 'Tell us about your appearance...',
-                          chipData: physicalAppearanceListNames,
-                          mapKey: 'physicalAppearance',
-                        ),
-                      ),
-                    );
-
-                    print("bruhhhhh");
-                  } else if (mapKey == "physicalAppearance") {
-                    List<String> selectedPhysicalApperanceIds =
-                        physicalAppearanceList
-                            .where((interest) =>
-                                selectNameList.contains(interest.name))
-                            .map((interest) => interest.id!)
-                            .toList();
-
-                            var load = buildIndexedMap(
-                        'physicalAppearance', selectedPhysicalApperanceIds);
-                        load.remove(load.keys.last);
-      
-                    editProfileCtrl.physicalAppearancePayload = load;
-                    editProfileCtrl.physicalAppearancePayload.forEach((key, value) {
-                      print('Key: $key, Value: $value');
-                    });
-
-                    chipSelectionCtrl.preference.value = false;
-      
-                     Get.to(
-                      QuestionScreen(
-                              ques: questionsList,));
+                  }else{
+                    return;
                   }
 
-                  // if (mapKey == "interests") {
-                  //   var nameList = chipSelectionCtrl.selectedChips.toList();
+                  editProfileCtrl.updateUserProfile(editProfileCtrl.userDataPayload,false);
 
-                  //   var interestList = editProfileCtrl.editProfileInterestList;
+                    // editProfileCtrl.userDataPayload.forEach((key, value) {
+                    //   print('Key: $key, Value: $value');
+                    // });
 
-                  //   List<String> selectedInterestIds = interestList.interests
-                  //       .where((interest) => nameList.contains(interest.name))
-                  //       .map((interest) => interest.id!)
-                  //       .toList();
 
-                  //   payloadMap = buildIndexedMap(
-                  //       'interests', selectedInterestIds);
-                  // } else if (mapKey == "physicalAppearance") {
-                  //   payloadMap = buildIndexedMap('physicalAppearance',
-                  //       chipSelectionCtrl.selectedChips.toList());
-                  // }
+              
                 }),
                 SizedBox(
                   height: 30.h,
@@ -187,6 +139,90 @@ class Preference extends StatelessWidget {
   }
 }
 
+
+
+
+    // var selectNameList = chipSelectionCtrl.selectedChips.toList();
+    //               if (mapKey == "interests") {
+    //                 var interestList = editProfileCtrl.editProfileInterestList;
+
+    //                 List<String> selectedInterestIds = interestList
+    //                     .value.interests
+    //                     .where((interest) =>
+    //                         selectNameList.contains(interest.name))
+    //                     .map((interest) => interest.id!)
+    //                     .toList();
+
+    //                 //  editProfileCtrl.interestPayload =
+    //                 //       buildIndexedMap('interests', selectedInterestIds);
+    //                 //   editProfileCtrl.interestPayload.forEach((key, value) {
+    //                 //     print('Key: $key, Value: $value');
+    //                 //   });
+
+    //                 editProfileCtrl.interestPayload = {
+    //                   'interests': selectedInterestIds,
+    //                 };
+    //                  editProfileCtrl.interestPayload.forEach((key, value) {
+    //                   print('Key: $key, Value: $value');
+    //                 });
+
+    //                 chipSelectionCtrl.selectedChips.clear();
+    //                 //chipSelectionCtrl.selectedChips.refresh();
+
+    //                 Navigator.pushReplacement(
+    //                   context,
+    //                   MaterialPageRoute(
+    //                     builder: (_) => Preference(
+    //                       title: 'Physical Appearance',
+    //                       subTItle: 'Tell us about your appearance...',
+    //                       chipData: physicalAppearanceListNames,
+    //                       mapKey: 'physicalAppearance',
+    //                     ),
+    //                   ),
+    //                 );
+
+    //                 print("bruhhhhh");
+    //               } else if (mapKey == "physicalAppearance") {
+    //                 List<String> selectedPhysicalApperanceIds =
+    //                     physicalAppearanceList
+    //                         .where((interest) =>
+    //                             selectNameList.contains(interest.name))
+    //                         .map((interest) => interest.id!)
+    //                         .toList();
+
+    //                         var load = buildIndexedMap(
+    //                     'physicalAppearance', selectedPhysicalApperanceIds);
+    //                     load.remove(load.keys.last);
+      
+    //                 editProfileCtrl.physicalAppearancePayload = load;
+    //                 editProfileCtrl.physicalAppearancePayload.forEach((key, value) {
+    //                   print('Key: $key, Value: $value');
+    //                 });
+
+    //                 chipSelectionCtrl.preference.value = false;
+      
+    //                  Get.to(
+    //                   QuestionScreen(
+    //                           ques: questionsList,));
+    //               }
+
+    //               // if (mapKey == "interests") {
+    //               //   var nameList = chipSelectionCtrl.selectedChips.toList();
+
+    //               //   var interestList = editProfileCtrl.editProfileInterestList;
+
+    //               //   List<String> selectedInterestIds = interestList.interests
+    //               //       .where((interest) => nameList.contains(interest.name))
+    //               //       .map((interest) => interest.id!)
+    //               //       .toList();
+
+    //               //   payloadMap = buildIndexedMap(
+    //               //       'interests', selectedInterestIds);
+    //               // } else if (mapKey == "physicalAppearance") {
+    //               //   payloadMap = buildIndexedMap('physicalAppearance',
+    //               //       chipSelectionCtrl.selectedChips.toList());
+    //               // }
+
 Widget nextButton(VoidCallback onTap) {
   ChipSelectionController chipSelectionCtrl =
       Get.find<ChipSelectionController>();
@@ -197,7 +233,7 @@ Widget nextButton(VoidCallback onTap) {
     return Container(
       alignment: Alignment.center,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: isMax ? onTap : (){}  ,
         child: Container(
           height: 40.h,
           decoration: BoxDecoration(

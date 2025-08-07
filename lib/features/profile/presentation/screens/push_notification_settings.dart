@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/email_notification_settings.dart';
+import 'package:icrave_mobile/features/profile/presentation/widgets/settings_toggle_field.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 
 class PushNotificationSettings extends StatelessWidget {
@@ -32,9 +33,9 @@ class PushNotificationSettings extends StatelessWidget {
         child: ListView.builder(
           itemCount: settingTitles.length,
           itemBuilder: (context, index) {
-            return settingsToggleField(
+            return SettingsToggleField(
               fieldTitle: settingTitles[index],
-              value: toggleValues[index],
+              //value: toggleValues[index],
               // onChanged: (newValue) {
               //   setState(() {
               //     toggleValues[index] = newValue;

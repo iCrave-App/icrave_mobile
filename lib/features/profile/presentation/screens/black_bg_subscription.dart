@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/state_manager.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/black_bg_subscription_widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -34,6 +36,9 @@ class BlackBgSubscription extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(top: 64.h),
                   child: GestureDetector(
+                    onTap:(){
+                      Get.back();
+                    } ,
                       child:
                           Icon(PhosphorIcons.xCircle(), color: Colors.white)),
                 ),

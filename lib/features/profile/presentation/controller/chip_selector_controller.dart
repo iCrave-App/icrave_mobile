@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 
 class ChipSelectionController extends GetxController {
 
 //question or preference screen calling
 var preference = true.obs;
+ 
+ var selectedAnswer = "".obs;
 
   // Holds a set of selected chips
-var selectedChips = <String>{}.obs;
-var selectedAnswer = "".obs;
+ RxList<String> selectedChips = <String>[].obs;
+
+
+
+final ctrl = Get.find<EditProfileController>();
+
+
+
 
 
 void selectAnswer(String answer){
@@ -16,6 +26,18 @@ void selectAnswer(String answer){
   
 }
 
+  @override
+  void onInit() {
+    super.onInit();
+    // selectedChips.value = ctrl.selectedLabels;
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    // print("interesttttttt vallllll ${selectedChips.value.length}");
+    
+  }
 
 
 
@@ -37,10 +59,19 @@ void toggleChip(String chip) {
   }
 
   // Refresh only if the state has changed
-  selectedChips.refresh();
+ // selectedChips.refresh();
 }
 
   bool isSelected(String chip) {
     return selectedChips.contains(chip) || selectedAnswer.value == chip;
   }
 }
+
+
+class idLabel {
+  final String id;
+  final String label;
+
+  idLabel({required this.id, required this.label});
+}
+

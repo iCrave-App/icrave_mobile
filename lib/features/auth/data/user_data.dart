@@ -20,6 +20,7 @@ class UserData {
   final String partPhoneNumber;
   final bool deleted;
   final List<String> interests;
+  final List<String> physicalAppearance;
   final String objective;
   final double preferredDistance;
   final List<Picture> pictures;
@@ -52,6 +53,7 @@ class UserData {
     required this.partPhoneNumber,
     required this.deleted,
     required this.interests,
+    required this.physicalAppearance,
     required this.objective,
     required this.preferredDistance,
     required this.pictures,
@@ -82,6 +84,7 @@ class UserData {
       partPhoneNumber: json['partPhoneNumber'] ?? '',
       deleted: json['deleted'] ?? false,
       interests: List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
+      physicalAppearance: List<String>.from(json['physicalAppearance']?.map((x) => x.toString()) ?? []),
       objective: json['objective'] ?? '',
       preferredDistance: (json['preferredDistance'] as num?)?.toDouble() ?? 0.0,
       pictures: List<Picture>.from(json['pictures']?.map((x) => Picture.fromJson(x)) ?? []),
@@ -115,6 +118,7 @@ class UserData {
     'partPhoneNumber': partPhoneNumber,
     'deleted': deleted,
     'interests': interests,
+    'physicalAppearance' :physicalAppearance,
     'objective': objective,
     'rtmToken' : rtmToken,
     'rtcToken' : rtcToken,
@@ -149,6 +153,7 @@ class UserData {
         partPhoneNumber: '',
         deleted: false,
         interests: [],
+        physicalAppearance: [],
         objective: '',
         preferredDistance: 0.0,
         pictures: [],
