@@ -104,7 +104,7 @@ class _ForYouScreenState extends State<ForYouScreen> {
   @override
   Widget build(BuildContext context) {
 
-     var matches = forYouCtrl.forYouPotentialMatches.value;
+     //var matches = forYouCtrl.forYouPotentialMatches.value;
      
 
     return Scaffold(
@@ -124,31 +124,32 @@ class _ForYouScreenState extends State<ForYouScreen> {
                SizedBox(
                 height: 10.h,
               ),
-            Expanded(child: displayProfiles(matches))  ,
+             Expanded(child: displayProfiles(forYouCtrl.filteredMatches))   ,
             ],
           ),
         ),
     );
   }
 
-  displayProfiles(List<ForYouPotentialMatch> matches) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: GridView.builder(
-        itemCount:matches.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, // 2 columns
-          mainAxisSpacing: 12.0,
-          crossAxisSpacing: 12.0,
-        ),
-        itemBuilder: (context, index) {
-          return ProfileCard(forYouPotentialMatch: matches[index]);
-        },
-      ),
-    );
-  }
-
 }
+
+Widget displayProfiles(RxList<ForYouPotentialMatch> matches) {
+  return Obx(() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+    child: GridView.builder(
+      itemCount: matches.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12.0,
+        crossAxisSpacing: 12.0,
+      ),
+      itemBuilder: (context, index) {
+        return ProfileCard(forYouPotentialMatch: matches[index]);
+      },
+    ),
+  ));
+}
+
 
 class ProfileCard extends StatelessWidget {
   final   ForYouPotentialMatch forYouPotentialMatch;
