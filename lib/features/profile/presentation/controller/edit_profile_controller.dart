@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart' as DIO;
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as htt;
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
+import 'package:icrave_mobile/features/onboarding/data/interest.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
 import 'package:icrave_mobile/features/onboarding/data/physical_appearance.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
@@ -23,6 +25,7 @@ import 'package:path_provider/path_provider.dart';
 
 class EditProfileController extends GetxController {
   var editProfileInterestList = InterestList(interests: []).obs;
+  //final user = Get.find<UserData>().obs;
 
   var editProfilePhysicalAppearanceList =
       PhysicalAppearanceList(physicalAppearances: []).obs;
@@ -37,19 +40,168 @@ class EditProfileController extends GetxController {
 
   RxList<Question> editProfileQuestionsList = <Question>[].obs;
 
+  List<OnboardingResponse> userQuestionResponse =  <OnboardingResponse>[].obs;
+  RxString objective = "".obs;
+
   final double _maxSizeMB = 20.0;
 
-  final RxList<XFile?> images = List<XFile?>.generate(9, (index) => null).obs;
+  RxList<XFile?> images = List<XFile?>.filled(9, null, growable: false).obs;
+
   // 9 placeholders
 
   final ImagePicker _picker = ImagePicker();
+  RxList<String> selectedInterestLabels = <String>[].obs;
+  RxList<String> selectedPhysicalApppearanceLabels = <String>[].obs;
 
-  void loadEditProfile(String gender) {
+  Map<String, dynamic> userDataPayload = {};
+
+  @override
+  void onInit() {
+    super.onInit();
+  }
+
+  Future<void> loadUserDetails() async {
+    // Load user interests (IDs)
+//  selectedChips.value = user.value.interests;
+
+    UserData? user = await getUserFromStorage();
+
+    if (user != null) {
+//load initail payload
+      userDataPayload.addAll(buildIndexedMap("interests", user.interests));
+      userDataPayload.addAll(
+          buildIndexedMap("physicalAppearance", user.physicalAppearance));
+          userDataPayload.addAll(buildQuestionPayloadFromResponses(user.onboardingResponses));
+
+      userDataPayload.forEach((key, value) {
+        print('Key: $key, Value: $value');
+      });
+
+    
+      print(user.objective);
+      user.onboardingResponses.forEach((res) {
+        print(res.id);
+        print(res.category);
+        print(res.answer);
+      });
+      objective.value =user.objective;
+      userQuestionResponse =user.onboardingResponses;
+   
+      // Convert to labelNames
+      selectedInterestLabels.value = getSelectedInterestNames(
+        user.interests,
+      );
+      selectedPhysicalApppearanceLabels.value =
+          getSelectedPhysicalAppearancesNames(user.physicalAppearance);
+
+      print("User interests: ${user.interests}");
+      print(
+          "Available interest IDs: ${editProfileInterestList.value.interests.map((e) => e.id)}");
+    } else {
+      print("nullll usseeeerrrrrr");
+      print("nullll usseeeerrrrrr");
+      print("nullll usseeeerrrrrr");
+      print("nullll usseeeerrrrrr");
+    }
+
+    // selectedLabels.forEach((val){
+    //   print("intereats nnaammmeee $val");
+
+    // });
+
+// var interest = buildIndexedMap("interests", selectedChips);
+//    interest.forEach((key, value) {
+//                       print('Key: $key, Value: $value');
+//                     });
+  }
+
+  List<String> getSelectedInterestNames(List<String> idList) {
+    return idList.map((id) {
+      final interest = editProfileInterestList.value.interests.firstWhere(
+        (i) => i.id == id,
+        orElse: () => Interest(name: "Unknown"),
+      );
+      return interest.name ?? "Unnamed";
+    }).toList();
+  }
+
+  List<String> getSelectedPhysicalAppearancesNames(List<String> idList) {
+    return idList.map((id) {
+      final appearance = editProfilePhysicalAppearanceList
+          .value.physicalAppearances
+          .firstWhere(
+        (i) => i.id == id,
+        orElse: () => PhysicalAppearance(name: "Unknown"),
+      );
+      return appearance.name ?? "Unnamed";
+    }).toList();
+  }
+
+  Map<String, dynamic> buildQuestionPayloadFromResponses(List<OnboardingResponse> responses) {
+  Map<String, dynamic> payload = {};
+
+  for (int i = 0; i < responses.length; i++) {
+    final response = responses[i];
+
+    // Only add if answer is not empty
+    if ((response.answer ?? "").trim().isNotEmpty) {
+      payload['answers[$i][questionId]'] = response.id;
+      payload['answers[$i][answer]'] = response.answer;
+    }
+  }
+
+  return payload;
+}
+
+
+  Map<String, dynamic> buildIndexedMap(String keyName, List<String> values) {
+    Map<String, dynamic> result = {};
+
+    for (int i = 0; i < values.length; i++) {
+      result['$keyName[$i]'] = values[i];
+    }
+
+    return result;
+  }
+
+  Future<UserData?> getUserFromStorage() async {
+    final jsonStr =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
+
+    if (jsonStr != null) {
+      final data = jsonDecode(jsonStr);
+      return UserData.fromJson(data);
+    }
+
+    return null; // if no user is stored
+  }
+
+  List<String> getSelectedInterestId(List<String> selectNameList) {
+    return editProfileInterestList.value.interests
+        .where((interest) => selectNameList.contains(interest.name))
+        .map((interest) => interest.id!)
+        .toList();
+  }
+
+  List<String> getSelectedPhysicalAppearanceId(List<String> selectNameList) {
+    return editProfilePhysicalAppearanceList.value.physicalAppearances
+        .where((physicalAppearance) =>
+            selectNameList.contains(physicalAppearance.name))
+        .map((physicalAppearance) => physicalAppearance.id!)
+        .toList();
+  }
+
+  Future<void> loadEditProfile(String gender) async {
     showLoading();
-    getEditProfileInterests();
-    getEditProfilePhysicalAppearances(gender);
-    getEditProfileOnboardingQuestions();
+    await getEditProfileInterests();
+    await getEditProfilePhysicalAppearances(gender);
+    await getEditProfileOnboardingQuestions();
+    await loadUserDetails();
     NavigationService().pop();
+  }
+
+  void setData() {
+    // var in = user.interests;
   }
 
   Future<void> loadImagesFromUrls(
@@ -117,44 +269,53 @@ class EditProfileController extends GetxController {
     }
   }
 
-  Future<void> updateUserProfile() async {
+  Future<void> updateUserProfile(Map<String, dynamic> payload, bool inProfileEditScreen) async {
     showLoading();
 
     List<DIO.MultipartFile> multiPartImages = await convertImagesToMultipart();
 
-    var preferencePayload = {
-      ...interestPayload,
-      ...physicalAppearancePayload,
-      ...questionPayload
-    };
+    // var preferencePayload = {
+    //   ...interestPayload,
+    //   ...physicalAppearancePayload,
+    //   ...questionPayload
+    // };
 
-    preferencePayload.forEach((key, value) {
+    payload.forEach((key, value) {
       print('KeyHere: $key, ValueHere: $value');
     });
 
-    DIO.FormData formData = DIO.FormData.fromMap(preferencePayload);
+    DIO.FormData formData = DIO.FormData.fromMap(payload);
     formData.files.addAll(
       multiPartImages.map((file) => MapEntry('images', file)).toList(),
     );
 
     try {
-      log("Preference Payload: $preferencePayload");
+      log("Preference Payload: $payload");
       ApiResponse response =
           await _profileApiService.updateUserProfile(formData);
       // NavigationService().pop();
       if (response.isSuccess) {
         print("datttaaaa?????${response.data.toString()}");
         UserData freshUserData = UserData.fromJson(response.data);
-        updatePrefUserData(freshUserData);
-        NavigationService().pop();
+        await updatePrefUserData(freshUserData);
+        NavigationService().pop();//close loader
+        if(inProfileEditScreen){
+          //dont pop back again
+        }else{
+ NavigationService().pop();// go back to edit profile screen
+        }
+       
+        await loadUserDetails();// fetch updated details
+        showSuccess("User profile updated");
 
-        Get.offNamedUntil(
-                      EditProfileScreen.path,
-                      (route) => route.settings.name == DashboardScreen.path,
-                    );
+        // Get.offNamedUntil(
+        //   EditProfileScreen.path,
+        //   (route) => route.settings.name == DashboardScreen.path,
+        // );
 
         //NavigationService().push(page: OnboardingScreenQuestions.path);
       } else {
+        NavigationService().pop();
         showError(response.message ?? "Failed to Update User");
       }
     } catch (e, trace) {
@@ -184,6 +345,7 @@ class EditProfileController extends GetxController {
       showError('Error selecting image: $e');
     }
     images.refresh();
+    updateUserProfile(userDataPayload, true);
   }
 
   Future<double> checkImageSize(XFile? selectedFile) async {
@@ -197,6 +359,7 @@ class EditProfileController extends GetxController {
   void removeImage(int index) {
     images[index] = null;
     images.refresh();
+    updateUserProfile(userDataPayload, true);
   }
 
   Future<XFile?> urlToXFile(String imageUrl) async {
@@ -233,12 +396,12 @@ class EditProfileController extends GetxController {
   }
 
   updatePrefUserData(UserData user) async {
-    showLoading();
+  //  showLoading();
 
     try {
       ApiResponse response = await _chatService.fetchRtmToken();
 
-      NavigationService().pop();
+   //   NavigationService().pop();
 
       if (response.isSuccess) {
         user.rtmToken = response.data; // Step 1: Update the RTM token
@@ -255,7 +418,8 @@ class EditProfileController extends GetxController {
         }
 
         // Step 3: Put the updated user object into GetX
-        user = Get.put<UserData>(user); // Ensure the user object is updated in GetX
+        user = Get.put<UserData>(
+            user); // Ensure the user object is updated in GetX
 
         print(
             "user other data ${user.toJson()}"); // Step 4: Print to debug and check the user data
@@ -263,7 +427,7 @@ class EditProfileController extends GetxController {
         showError(response.message ?? "Error Occurred");
       }
     } catch (e) {
-      NavigationService().pop();
+  //    NavigationService().pop();
 
       showError("An error occurred: $e");
     }

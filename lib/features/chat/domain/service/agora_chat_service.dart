@@ -35,6 +35,10 @@ class AgoraChatService {
       UserData user = UserData.fromJson(jsonDecode(raw));                                                                                                                                                                                                                  
 
       print("DEBUG AGORA USER CREDENTIALS ${user.toJson()}");
+      var body = user.toJson;
+      print(body()["interests"]);
+      print(body()["onboardingResponses"]);
+
 
       await signInChat(user.agoraUsername!, user.rtmToken!);
     } else {

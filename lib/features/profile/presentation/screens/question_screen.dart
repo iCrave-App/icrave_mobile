@@ -14,9 +14,10 @@ import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class QuestionScreen extends StatefulWidget {
-  final List<Question> ques;
+  final Question ques;
+  final int index;
 
-  const QuestionScreen({super.key, required this.ques});
+  const QuestionScreen({super.key, required this.ques, required this.index});
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -24,18 +25,23 @@ class QuestionScreen extends StatefulWidget {
 
 class _QuestionScreenState extends State<QuestionScreen> {
   int questionIndex = 0;
+  final ChipSelectionController chipSelectionCtrl = Get.find();
+  final EditProfileController editProfileCtrl = Get.find();
+
+  @override
+  void initState() {
+    super.initState();
+    preselectAnswer();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ChipSelectionController chipSelectionCtrl = Get.find();
-    final EditProfileController editProfileCtrl = Get.find();
-
-    Question currentQuestion = widget.ques[questionIndex];
+   // Question currentQuestion = widget.ques[questionIndex];
 
     return WillPopScope(
       onWillPop: () async {
         chipSelectionCtrl.selectedAnswer.value = "";
-        chipSelectionCtrl.preference.value = true;
+       // chipSelectionCtrl.preference.value = true;
         chipSelectionCtrl.selectedAnswer.refresh();
         return true;
       },
@@ -62,7 +68,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ),
                 SizedBox(height: 12.h),
                 Text(
-                  currentQuestion.question,
+                  widget.ques.question,
                   style: TextStyle(
                     fontSize: 24.sp,
                     fontWeight: FontWeight.w600,
@@ -73,7 +79,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 /// Chip Options
                 Center(
                   child: ChipSelectorWidget(
-                    chipLabels: currentQuestion.options,
+                    chipLabels: widget.ques.options,
                   ),
                 ),
 
@@ -85,22 +91,24 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   var questionPayload = buildQuestionPayload(
                     widget.ques,
                     chipSelectionCtrl.selectedAnswer.value,
-                    questionIndex,
+                    widget.index  ,
                   );
-                  editProfileCtrl.questionPayload.addAll(questionPayload);
+                  //  editProfileCtrl.questionPayload.addAll(questionPayload);
+                  editProfileCtrl.userDataPayload.addAll(questionPayload);
 
-                  if (questionIndex < widget.ques.length - 1) {
-                    setState(() {
-                      questionIndex++;
-                      chipSelectionCtrl.selectedAnswer.value = "";
-                      chipSelectionCtrl.selectedAnswer.refresh();
-                    });
-                  } else {
-                   
-                    editProfileCtrl.updateUserProfile();
-                    
-                    
-                  }
+                  editProfileCtrl.updateUserProfile(editProfileCtrl.userDataPayload,false);
+
+                  // if (questionIndex < widget.ques.length - 1) {
+                  //   setState(() {
+                  //     questionIndex++;
+                  //     chipSelectionCtrl.selectedAnswer.value = "";
+                  //     chipSelectionCtrl.selectedAnswer.refresh();
+                  //   });
+                  // } else {
+
+                  //   //editProfileCtrl.updateUserProfile();
+
+                  // }
                 }),
 
                 SizedBox(height: 30.h),
@@ -110,6 +118,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
         ),
       ),
     );
+  }
+
+  void preselectAnswer() {
+    final currentQuestionId = widget.ques.id;
+
+    // Loop through user's onboarding responses
+    for (final response in editProfileCtrl.userQuestionResponse) {
+      if (response.id == currentQuestionId) {
+        chipSelectionCtrl.selectedAnswer.value = response.answer;
+        break;
+      }
+    }
   }
 }
 
@@ -148,13 +168,12 @@ Widget nextButton(VoidCallback onTap) {
 }
 
 Map<String, dynamic> buildQuestionPayload(
-    List<Question> questionsList, String selectedAnswer, int i) {
+    Question question, String selectedAnswer, int i) {
   Map<String, dynamic> payload = {};
 
-  final question = questionsList[i];
 
   // Only add to payload if user has selected an answer
-  if (selectedAnswer.isNotEmpty) {
+   if (selectedAnswer.isNotEmpty) {
     payload['answers[$i][questionId]'] = question.id;
     payload['answers[$i][answer]'] = selectedAnswer;
   }

@@ -14,7 +14,7 @@ class ProfileRepoImpl implements ProfileRepo {
       return await api.dio.patch(
         CraveEndpoints.updateUserProfile,
           data: formData, 
-          options: Options(contentType: 'multipart/form-data')
+        //  options: Options(contentType: 'multipart/form-data')
           );
     } on DioError catch (e) {
       return api.handleError(e);

@@ -13,6 +13,7 @@ import 'package:icrave_mobile/features/profile/presentation/screens/question_scr
 import 'package:icrave_mobile/features/profile/presentation/screens/relationship_goals.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/select_gender.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/user_attributes.dart';
+import 'package:icrave_mobile/features/profile/presentation/widgets/edit_profile_toggle_field.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_appbar.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_chip_tiles.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_tile_option.dart';
@@ -34,6 +35,7 @@ class EditProfileScreen extends StatelessWidget {
       ChipSelectionController chipSelectionCtrl =
           Get.put(ChipSelectionController());
       EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+      final chipCtrl = Get.find<ChipSelectionController>();
       var interestList =
           editProfileCtrl.editProfileInterestList.value.interests;
       var physicalAppearanceList = editProfileCtrl
@@ -70,15 +72,21 @@ class EditProfileScreen extends StatelessWidget {
                 SizedBox(
                   height: 16.h,
                 ),
-                settingsTileOption("Relationship Goals", "Long Lasting Craving",
+                settingsTileOption("Relationship Goals", editProfileCtrl.objective.value,
                     PhosphorIcons.heart(), () {
-                  Get.to(const RelationshipGoals());
+                  Get.to( RelationshipGoals(currentObjective:  editProfileCtrl.objective.value));
                 }),
                 SizedBox(
                   height: 16.h,
                 ),
                 settingsChipTiles(
                     "Personality and Interest", trimmedInterestNames, () {
+                  chipCtrl.selectedChips =
+                      editProfileCtrl.selectedInterestLabels;
+
+                  chipCtrl.selectedChips.forEach((val) {
+                    print("vallllll  $val");
+                  });
                   chipSelectionCtrl.preference.value = true;
                   Get.to(
                       Preference(
@@ -88,7 +96,7 @@ class EditProfileScreen extends StatelessWidget {
                         chipData: interestNames,
                         mapKey: 'interests',
                       ),
-                      transition: Transition.noTransition);
+                      transition: Transition.fadeIn);
                 }),
                 SizedBox(
                   height: 16.h,
@@ -101,17 +109,24 @@ class EditProfileScreen extends StatelessWidget {
                   height: 16.h,
                 ),
                 settingsChipTiles(
-                    "Personality and Interest", trimmedInterestNames, () {
+                    "Physical Appearance", trimmedPhysicalAppearanceListNames,
+                    () {
+                  chipCtrl.selectedChips =
+                      editProfileCtrl.selectedPhysicalApppearanceLabels;
+                  chipCtrl.selectedChips.forEach((val) {
+                    print("vallllll  $val");
+                  });
                   chipSelectionCtrl.preference.value = true;
+
                   Get.to(
                       Preference(
-                        title: 'Personality and Interests',
+                        title: 'Physical Appearance',
                         subTItle:
-                            'Add interests to your profile and connect with people who share your passions. Start with 3-5 interests',
-                        chipData: interestNames,
-                        mapKey: 'interests',
+                            'Tell us about your appearance to add a personal touch to your profile. Start with 3-5 interests',
+                        chipData: physicalAppearanceListNames,
+                        mapKey: 'physicalAppearance',
                       ),
-                      transition: Transition.noTransition);
+                      transition: Transition.fadeIn);
                 }),
                 SizedBox(
                   height: 16.h,
@@ -126,7 +141,12 @@ class EditProfileScreen extends StatelessWidget {
                           questionsList[index].question,
                           questionsList[index].options,
                           () {
-                            editProfileDetails(interestNames);
+                            chipSelectionCtrl.preference.value = false;
+                            Get.to(QuestionScreen(
+                              ques: questionsList[index],
+                              index: index,
+                            ));
+                            //               }
                           },
                         ),
                         SizedBox(height: 16.h),
@@ -134,12 +154,13 @@ class EditProfileScreen extends StatelessWidget {
                     );
                   }),
                 ),
-                editProfileToggleField(fieldTitle: "Show my Age", value: true),
+                EditProfileToggleField(fieldTitle: "Show my Age"),
+          
                 SizedBox(
                   height: 16.h,
                 ),
-                editProfileToggleField(
-                    fieldTitle: "Show my Distance", value: true),
+                 EditProfileToggleField(fieldTitle: "Show my Distance"),
+             
                 SizedBox(
                   height: 50.h,
                 )
@@ -155,29 +176,33 @@ class EditProfileScreen extends StatelessWidget {
 
 Widget editPictureGrid() {
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
-  
+
   return Padding(
     padding: EdgeInsets.only(top: 24.h),
     child: Stack(
       children: [
         SizedBox(
           height: 345.h,
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-            ),
-            itemCount: 9,
-            itemBuilder: (context, index) {
-                    XFile? image = editProfileCtrl.images[index];
-                    return GestureDetector(
-                        onTap: image == null
-                            ? () => editProfileCtrl.selectImage(index)
-                            : () => editProfileCtrl.removeImage(index),
-                        child: imageContainer(image, index));
-                  },
-          ),
+          child:Obx(() {
+  return GridView.builder(
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 3,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+    ),
+    itemCount: editProfileCtrl.images.length,
+    itemBuilder: (context, index) {
+      final image = editProfileCtrl.images[index]; // NO `.value` here
+      return GestureDetector(
+        onTap: image == null
+            ? () => editProfileCtrl.selectImage(index)
+            : () => editProfileCtrl.removeImage(index),
+        child: imageContainer(image, index),
+      );
+    },
+  );
+})
+,
         ),
         // Uncomment when needed:
         // Align(
@@ -372,42 +397,6 @@ Widget multiLineTextBox() {
   );
 }
 
-Widget editProfileToggleField({
-  required String fieldTitle,
-  required bool value,
-  //required Function(bool) onChanged,
-}) {
-  return Container(
-    height: 52.h,
-    decoration: BoxDecoration(
-        border: Border.all(color: Color.fromRGBO(211, 47, 47, 1)),
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10.r)),
-    //margin: EdgeInsets.only(bottom: 12.h),
-    padding: EdgeInsets.fromLTRB(16.w, 16.h, 24.w, 16.h),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          fieldTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.w400,
-            fontSize: 16.sp,
-            color: Colors.black,
-          ),
-        ),
-        Transform.scale(
-          scale: 0.5,
-          child: Switch(
-            value: value,
-            onChanged: (val) {},
-            activeColor: const Color.fromRGBO(211, 47, 47, 1),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 void editProfileDetails(List<String> interestNames) {
   Get.to(

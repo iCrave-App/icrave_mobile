@@ -7,20 +7,23 @@ class PricingPlan {
   final String subtitle;
   final String price;
   final String tag;
-  final String? badge;
-  final bool selected;
+  bool selected;
 
   PricingPlan({
     required this.title,
     required this.subtitle,
     required this.price,
     required this.tag,
-    this.badge,
     this.selected = false,
   });
 }
 
-class SelectPlanWidget extends StatelessWidget {
+class SelectPlanWidget extends StatefulWidget {
+  @override
+  _SelectPlanWidgetState createState() => _SelectPlanWidgetState();
+}
+
+class _SelectPlanWidgetState extends State<SelectPlanWidget> {
   final List<PricingPlan> plans = [
     PricingPlan(
       title: "Weekly Access",
@@ -43,6 +46,14 @@ class SelectPlanWidget extends StatelessWidget {
     ),
   ];
 
+  void _selectPlan(int index) {
+    setState(() {
+      for (int i = 0; i < plans.length; i++) {
+        plans[i].selected = i == index;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -53,107 +64,102 @@ class SelectPlanWidget extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.white
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 12),
-        ...plans.map((plan) => _buildPlanCard(context, plan)).toList(),
+        ...plans.asMap().entries.map(
+              (entry) => _buildPlanCard(context, entry.value, entry.key),
+            ),
       ],
     );
   }
 
-  Widget _buildPlanCard(BuildContext context, PricingPlan plan) {
+  Widget _buildPlanCard(BuildContext context, PricingPlan plan, int index) {
     final isSelected = plan.selected;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        // gradient: isSelected
-        //     ? const LinearGradient(
-        //         colors: [Color(0xFF2B2B2B), Color(0xFF1A1A1A)],
-        //         begin: Alignment.topLeft,
-        //         end: Alignment.bottomRight,
-        //       )
-        //     : null,
-        //color: isSelected ? null : Colors.black,
-        border: Border.all(
-          color: isSelected ? Colors.red : Colors.white.withOpacity(0.4),
-          width: 1.2,
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          // Selection circle
-          Icon(
-            isSelected ? Icons.check_circle : Icons.radio_button_off,
-            color: isSelected ? Colors.red : Colors.white,
+    return GestureDetector(
+      onTap: () => _selectPlan(index),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: isSelected ? Colors.red : Colors.white.withOpacity(0.4),
+            width: 1.2,
           ),
-          const SizedBox(width: 12),
-
-          // Texts
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      plan.title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (plan.tag.isNotEmpty)
-                      Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.check_circle : Icons.radio_button_off,
+              color: isSelected ? Colors.red : Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        plan.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-                        child: Text(
-                          plan.tag,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      if (plan.tag.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            plan.tag,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  plan.subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withOpacity(0.6),
-                    letterSpacing: 0.4,
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    plan.subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white.withOpacity(0.6),
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-
-          // Price
-          Text(
-            plan.price,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          )
-        ],
+            Text(
+              plan.price,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            )
+          ],
+        ),
       ),
     );
   }
 }
+
 
 
 class TopFeaturesCard extends StatelessWidget {
