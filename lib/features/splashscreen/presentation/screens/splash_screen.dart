@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen> {
       _fadeInColoredBackground = true;
     });
     await Future.delayed(
-        const Duration(milliseconds: 900)); // Give time for fade + expansion
+        const Duration(milliseconds: 900));
     _pageController.jumpToPage(2);
 
     await Future.delayed(const Duration(seconds: 2));

@@ -19,6 +19,8 @@ import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../blind_date/presentation/controllers/blind_date_controller.dart';
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -30,20 +32,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   UserData userData = Get.find<UserData>();
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
 
+  final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
+  
   @override
   void initState() {
-     List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
-    print( pictureUrls.length.toString());
-    editProfileCtrl.loadImagesFromUrls(pictureUrls,editProfileCtrl.images);
+    List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
+    print(pictureUrls.length.toString());
+    editProfileCtrl.loadImagesFromUrls(pictureUrls, editProfileCtrl.images);
     //editProfileCtrl.selectedChips.value = userData.interests;
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-
-     
     return Scaffold(
       appBar: CraveSettingsRoundedAppBar(
         "My Profile",
@@ -153,7 +155,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               () {
                                 Get.to(AppSettingScreen());
-
                               },
                             ),
                             iconOptions(
@@ -162,10 +163,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 height: 32.h,
                                 width: 32.w,
                               ),
-                              ()  async {
-                               // showLoading();
-                              await editProfileCtrl.loadEditProfile(userData.gender);
-                               // NavigationService().pop();
+                              () async {
+                                // showLoading();
+                                await editProfileCtrl
+                                    .loadEditProfile(userData.gender);
+                                // NavigationService().pop();
                                 Get.to(EditProfileScreen());
                               },
                             ),
@@ -186,11 +188,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
               SizedBox(height: 20.h),
-              upgradePlan((){
+              upgradePlan(() {
                 Get.to(SubscriptionPage());
               }),
 
-                SizedBox(height: 30.h),
+              SizedBox(height: 30.h),
 
               Text(
                 "See all features",
@@ -203,15 +205,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: 12.h),
 
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal:60.0),
+                padding: const EdgeInsets.symmetric(horizontal: 60.0),
                 child: SizedBox(
                   // width: 192.w, // constrain the total width
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
+                      GestureDetector(
+                        onTap: () {
+                          blindDateCtrl.blindDateNav();
+                        },
+                        child: extrasIcon('assets/images/blind_date_icon.png',
+                            'Blind Date 0'),
+                      ),
                       extrasIcon(
-                          'assets/images/blind_date_icon.png', 'Blind Date 0'),
-                      extrasIcon('assets/images/the_room_icon.png', 'The Room 0'),
+                          'assets/images/the_room_icon.png', 'The Room 0'),
                     ],
                   ),
                 ),
@@ -289,8 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
-  Widget nameAge(String title, String age){
+  Widget nameAge(String title, String age) {
     return SizedBox(
       width: 133.w,
       child: Column(
@@ -351,7 +358,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg'}) {
+Widget upgradePlan(VoidCallback onTap,
+    {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg'}) {
   return GestureDetector(
     onTap: onTap,
     child: SizedBox(
@@ -361,7 +369,7 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
           Expanded(
             child: Container(
               padding: const EdgeInsets.all(16),
-              decoration:  BoxDecoration(
+              decoration: BoxDecoration(
                 image: DecorationImage(
                   image: AssetImage(
                       tierBackgroundImage), // Replace with actual asset
@@ -400,15 +408,17 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10.r),
                     ),
-                    child:  Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                       
-                        Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
+                        Icon(Icons.check,
+                            color: Color.fromRGBO(211, 47, 47, 1), size: 12),
                         SizedBox(width: 4),
                         Text(
                           'Active',
-                          style: TextStyle(fontSize: 10.sp,color: Color.fromRGBO(211, 47, 47, 1)),
+                          style: TextStyle(
+                              fontSize: 10.sp,
+                              color: Color.fromRGBO(211, 47, 47, 1)),
                         ),
                       ],
                     ),
@@ -417,8 +427,6 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
               ),
             ),
           ),
-    
-        
           Container(
             width: 144.w,
             height: double.infinity,
@@ -453,5 +461,3 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
     ),
   );
 }
-
-
