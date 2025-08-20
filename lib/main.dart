@@ -29,6 +29,7 @@ import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';
 import 'package:icrave_mobile/utils/routes/crave_pages.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import 'features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'features/notifications/presentation/controller/notifications_controller.dart';
@@ -38,6 +39,10 @@ import 'features/splashscreen/presentation/screens/splash_screen.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.remove();
+  // OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+  // OneSignal.initialize(appId);
+  // OneSignal.Notifications.requestPermission(true);
+
   runApp(App());
 }
 
@@ -50,9 +55,9 @@ class App extends StatelessWidget {
   final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
   final blindDateCtril = Get.put(BlindDateController(), permanent: true);
   final tabBarCtrl = Get.put(SubscriptionController(), permanent: true);
-   final settingCtrl = Get.put(SettingsController(), permanent: true);
-   final editProfileCtrl = Get.put(EditProfileController(), permanent: true);
-  
+  final settingCtrl = Get.put(SettingsController(), permanent: true);
+  final editProfileCtrl = Get.put(EditProfileController(), permanent: true);
+
   final notificationCtrl = Get.put(NotificationsController(), permanent: true);
 
   @override

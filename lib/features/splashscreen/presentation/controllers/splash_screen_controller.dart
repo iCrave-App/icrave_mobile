@@ -51,6 +51,7 @@ import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart'
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../blind_date/domain/repository/blind_date_repo.dart';
 import '../../../blind_date/domain/service/blind_date_service.dart';
@@ -108,7 +109,7 @@ class SplashScreenController extends GetxController {
     Get.put<MatchesRepo>(MatchesRepoImpl(Get.find<Api>()));
     Get.put<MatchesService>(MatchesServiceImpl(Get.find<MatchesRepo>()));
 
-      Get.put<ForYouRepo>(ForYouRepoImpl(Get.find<Api>()));
+    Get.put<ForYouRepo>(ForYouRepoImpl(Get.find<Api>()));
     Get.put<ForYouService>(ForYouServiceImpl(Get.find<ForYouRepo>()));
 
     Get.put<BlindDateRepo>(BlindDateRepoImpl(api: Get.find<Api>()));
@@ -122,8 +123,7 @@ class SplashScreenController extends GetxController {
     Get.put<NotificationService>(
         NotificationServiceImpl(Get.find<NotificationsRepo>()));
     Get.put(NotificationsController());
-
-    
+    requestAllPermissions();
   }
 
   void loadSecondSplash() {
@@ -194,6 +194,11 @@ class SplashScreenController extends GetxController {
     });
   }
 
+  // List list = [1, 2, 4];
+  // findeven() {
+  //   final evens = list.where((n) => n.isEven).toList();
+  //   return evens;
+  // }
   /*
 
   Future<void> goToNextScreen() async {
@@ -260,4 +265,24 @@ class SplashScreenController extends GetxController {
   }
 
    */
+
+  Future<void> requestAllPermissions() async {
+    final permissions = [
+      Permission.storage,
+      Permission.location,
+      Permission.nearbyWifiDevices,
+      Permission.microphone,
+      Permission.phone,
+    ];
+
+    for (final permission in permissions) {
+      final status = await permission.status;
+      if (!status.isGranted) {
+        final result = await permission.request();
+        print("${permission.toString()} => $result");
+      } else {
+        print("${permission.toString()} already granted");
+      }
+    }
+  }
 }

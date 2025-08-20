@@ -18,7 +18,7 @@ class AuthInterceptor extends Interceptor {
   final List<Completer<void>> _pendingRequests = [];
   final SecureStorageService _prefs = SecureStorageService();
 
-  Future<void> _refreshToken() async  {
+  Future<void> _refreshToken() async {
     print("Attempting to refresh token...");
     try {
       final response = await _refreshDio.get(
@@ -31,10 +31,10 @@ class AuthInterceptor extends Interceptor {
 
       print("Token refresh successful: ${response.data}");
 
-   await   setAuthenticationToken(_prefs, response.data['data']['accessToken'], response.data['data']['refreshToken']);
+      await setAuthenticationToken(_prefs, response.data['data']['accessToken'],
+          response.data['data']['refreshToken']);
 
-  await    setUpTokens(_prefs);
-
+      await setUpTokens(_prefs);
     } catch (e) {
       print("Token refresh failed: $e");
       // Clear tokens and redirect to login on refresh failure
@@ -57,13 +57,13 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onRequest (
+  Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
     print("Intercepting request: ${options.method} ${options.path}");
 
-   await setUpTokens(_prefs);
+    await setUpTokens(_prefs);
 
     bool authExpired = isExpired(CraveConstants.accessTokenExpiryData);
     bool refreshExpired = isExpired(CraveConstants.refreshTokenExpiryData);
@@ -71,7 +71,8 @@ class AuthInterceptor extends Interceptor {
 
     print("isLoggedIn ${isLoggedIn}");
 
-    print("Access token expired: $authExpired, Refresh token expired: $refreshExpired");
+    print(
+        "Access token expired: $authExpired, Refresh token expired: $refreshExpired");
 
     if (authExpired && !refreshExpired) {
       if (_isRefreshing) {
@@ -83,12 +84,12 @@ class AuthInterceptor extends Interceptor {
 
       _isRefreshing = true;
       try {
-
         print("Refreshing token...");
 
         await _refreshToken();
 
-        options.headers['Authorization'] = 'Bearer ${CraveConstants.accessTokenData}';
+        options.headers['Authorization'] =
+            'Bearer ${CraveConstants.accessTokenData}';
 
         for (var c in _pendingRequests) {
           c.complete();
@@ -97,9 +98,7 @@ class AuthInterceptor extends Interceptor {
       } finally {
         _isRefreshing = false;
       }
-    }
-    else if (authExpired && refreshExpired && isLoggedIn) {
-
+    } else if (authExpired && refreshExpired && isLoggedIn) {
       print("Both tokens expired, redirecting to login...");
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,7 +129,43 @@ class AuthInterceptor extends Interceptor {
     }
     return handler.next(response);
   }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    if (err.response?.statusCode == 401 &&
+        !isExpired(CraveConstants.refreshTokenExpiryData)) {
+      if (!_isRefreshing) {
+        _isRefreshing = true;
+        try {
+          await _refreshToken();
+          for (var c in _pendingRequests) {
+            c.complete();
+          }
+          _pendingRequests.clear();
+        } finally {
+          _isRefreshing = false;
+        }
+      } else {
+        final completer = Completer<void>();
+        _pendingRequests.add(completer);
+        await completer.future;
+      }
+
+      final retryOptions = err.requestOptions;
+      retryOptions.headers['Authorization'] =
+          'Bearer ${CraveConstants.accessTokenData}';
+
+      try {
+        final response = await Dio().fetch(retryOptions);
+        return handler.resolve(response);
+      } catch (e) {
+        return handler.next(err);
+      }
+    }
+
+    return handler.next(err);
+  }
 }
-
-
-
