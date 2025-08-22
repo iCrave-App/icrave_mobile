@@ -205,14 +205,32 @@ class EditProfileController extends GetxController {
   }
 
   Future<void> loadImagesFromUrls(
-      List<String> urls, RxList<XFile?> images) async {
-    for (int i = 0; i < urls.length && i < 9; i++) {
-      final xfile = await urlToXFile(urls[i]);
-      images[i] = xfile; // Replace placeholder with actual image
-    }
-
-    images.refresh(); // Notify listeners
+    List<String> urls, RxList<XFile?> images) async {
+  if (urls.isEmpty) {
+    print("⚠️ No images found. Skipping loadImagesFromUrls.");
+    return; // just stop, nothing to load
   }
+
+  for (int i = 0; i < urls.length && i < 9; i++) {
+    try {
+      final xfile = await urlToXFile(urls[i]);
+      
+      // Defensive check: make sure index exists in images list
+      if (i < images.length) {
+        images[i] = xfile;
+      } else {
+        images.add(xfile);
+      }
+    } catch (e) {
+      print("❌ Failed to load image from ${urls[i]}: $e");
+      // you can either skip or assign null
+      if (i < images.length) {
+        images[i] = null;
+      }
+    }
+  }
+}
+
 
   Future<void> getEditProfileInterests() async {
     // showLoading();

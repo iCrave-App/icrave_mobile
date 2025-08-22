@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
 import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
+import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_profile_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
@@ -16,8 +16,7 @@ class ForYouScreen extends StatefulWidget {
 }
 
 class _ForYouScreenState extends State<ForYouScreen> {
-
-   ForYouController forYouCtrl = Get.find<ForYouController>();
+  ForYouController forYouCtrl = Get.find<ForYouController>();
 
   List<String> choices = [
     "Recommended",
@@ -25,7 +24,6 @@ class _ForYouScreenState extends State<ForYouScreen> {
     "Nearby",
     "Recently Active",
   ];
-
 
   // final profiles = [
   //   ProfileData(
@@ -103,58 +101,63 @@ class _ForYouScreenState extends State<ForYouScreen> {
 
   @override
   Widget build(BuildContext context) {
-
-     //var matches = forYouCtrl.forYouPotentialMatches.value;
-     
+    //var matches = forYouCtrl.forYouPotentialMatches.value;
 
     return Scaffold(
-        appBar: CraveRoundedAppBar(
-          "For You",
-          subText: "Immerse yourself in new experiences and discoveries.",
+      appBar: CraveRoundedAppBar(
+        "For You",
+        subText: "Immerse yourself in new experiences and discoveries.",
+      ),
+      body: Container(
+        padding: const EdgeInsets.all(18.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 10.h,
+            ),
+            RenderCraveChips(itemList: choices),
+            SizedBox(
+              height: 10.h,
+            ),
+            Expanded(child: displayProfiles(forYouCtrl.filteredMatches)),
+          ],
         ),
-        body: Container(
-          padding: const EdgeInsets.all(18.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-               SizedBox(
-                height: 10.h,
-              ),
-               RenderCraveChips(itemList: choices),
-               SizedBox(
-                height: 10.h,
-              ),
-             Expanded(child: displayProfiles(forYouCtrl.filteredMatches))   ,
-            ],
-          ),
-        ),
+      ),
     );
   }
-
 }
 
 Widget displayProfiles(RxList<ForYouPotentialMatch> matches) {
   return Obx(() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-    child: GridView.builder(
-      itemCount: matches.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12.0,
-        crossAxisSpacing: 12.0,
-      ),
-      itemBuilder: (context, index) {
-        return ProfileCard(forYouPotentialMatch: matches[index]);
-      },
-    ),
-  ));
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: GridView.builder(
+          itemCount: matches.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12.0,
+            crossAxisSpacing: 12.0,
+          ),
+          itemBuilder: (context, index) {
+            return InkWell(
+                onTap: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ForYouProfileScreen(
+                              forYouPotentialMatch: matches[index])));
+                },
+                child: ProfileCard(forYouPotentialMatch: matches[index]));
+          },
+        ),
+      ));
 }
 
-
 class ProfileCard extends StatelessWidget {
-  final   ForYouPotentialMatch forYouPotentialMatch;
+  final ForYouPotentialMatch forYouPotentialMatch;
 
-  const ProfileCard({Key? key, required this.forYouPotentialMatch}) : super(key: key);
+  const ProfileCard({Key? key, required this.forYouPotentialMatch})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +166,8 @@ class ProfileCard extends StatelessWidget {
       children: [
         // Image Section
         ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16.0), bottom: Radius.circular(16.0) ),
+          borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(16.0), bottom: Radius.circular(16.0)),
           child: Image.network(
             matchUserData.pictures.first.url,
             fit: BoxFit.cover,
@@ -174,9 +178,13 @@ class ProfileCard extends StatelessWidget {
         // Gradient Overlay
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.0), // Same radius as the image
+            borderRadius:
+                BorderRadius.circular(16.0), // Same radius as the image
             gradient: LinearGradient(
-              colors: [ Colors.transparent,CraveColors.black.withOpacity(0.7),],
+              colors: [
+                Colors.transparent,
+                CraveColors.black.withOpacity(0.7),
+              ],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -245,8 +253,7 @@ class ProfileCard extends StatelessWidget {
   }
 }
 
-
- class ProfileData {
+class ProfileData {
   final String name;
   final int age;
   final String distance;

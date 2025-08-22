@@ -6,18 +6,13 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/black_bg_subscription.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/subscription_page.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_tabbar.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
-import 'package:icrave_mobile/utils/widgets/app_button.dart';
-import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
-import 'package:icrave_mobile/utils/widgets/dialogs.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../blind_date/presentation/controllers/blind_date_controller.dart';
 
@@ -218,8 +213,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: extrasIcon('assets/images/blind_date_icon.png',
                             'Blind Date 0'),
                       ),
-                      extrasIcon(
-                          'assets/images/the_room_icon.png', 'The Room 0'),
+                      InkWell(
+                        onTap: () {
+                            NavigationService().push(page: RoomScreen.path);
+                          },
+                        child: extrasIcon(
+                            'assets/images/the_room_icon.png', 'The Room 0'),
+                      ),
                     ],
                   ),
                 ),
