@@ -97,48 +97,28 @@ class ChatController extends GetxController {
 
 
 
-  void mergePotentialMatchesAndChatThreads() {
+void mergePotentialMatchesAndChatThreads() {
+  final matchMap = { for (var pm in potentialMatches) pm.profile.agoraUsername: pm };
 
-    final matchMap = {
-      for (var pm in potentialMatches) pm.profile.agoraUsername: pm
-    };
+  final merged = <Map<String, dynamic>>[];
+  for (final item in convThreads) {
+    final conv = item['conversation'] as ChatConversation;
+    final pm = matchMap[conv.id];
+    if (pm == null) continue;
 
-    print("[DEBUG] matchMap created with keys: ${matchMap.keys.toList()}");
-
-    for (int i = 0; i < convThreads.length; i++) {
-
-
-      ChatConversation conv = convThreads[i]['conversation'];
-      print("[DEBUG] Checking chatThread[$i] with conversation ID: ${conv.id}");
-
-      PotentialMatch? pm = matchMap[conv.id];
-
-      if (pm != null) {
-        print("[DEBUG] Match found for conversation ID: ${conv.id}");
-        convThreads[i]['pm'] = pm;
-
-        String messageText = convThreads[i]['latestMessage']?.text ?? "New match";
-        convThreads[i]['message'] = messageText;
-        print("[DEBUG] Latest message: $messageText");
-
-        bool isRead = (convThreads[i]['unreadCount'] as int) == 0;
-        convThreads[i]['isRead'] = isRead;
-        print("[DEBUG] Message isRead: $isRead");
-
-        String timestamp = convThreads[i]['latestMessage'] != null
-            ? formatTimestamp(convThreads[i]['latestMessage'].timestamp)
-            : "";
-        convThreads[i]['timestamp'] = timestamp;
-        print("[DEBUG] Formatted timestamp: $timestamp");
-
-        chatThreads.add(convThreads[i]);
-        
-      } else {
-        print("[DEBUG] No match found for conversation ID: ${conv.id}");
-      }
-    }
-
+    final latest = item['latestMessage'] as Message?;
+    merged.add({
+      ...item,
+      'pm': pm,
+      'message': latest?.text ?? 'New match',
+      'isRead': (item['unreadCount'] as int) == 0,
+      'timestamp': latest != null ? formatTimestamp(latest.timestamp) : '',
+    });
   }
+
+  chatThreads.assignAll(merged); // replaces instead of appending
+}
+
 
   loadInitialData() async {
     loadingData.value = true;

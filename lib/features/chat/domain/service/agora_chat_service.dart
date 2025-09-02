@@ -20,7 +20,7 @@ class AgoraChatService {
     initializeChat();
   }
 
-    Future<void> initializeChat() async {
+  Future<void> initializeChat() async {
     await client.init(ChatOptions(
         appKey: CraveConstants.appKey,
         autoLogin: true,
@@ -29,18 +29,27 @@ class AgoraChatService {
         debugMode: true));
 
     // Get fresh UserData from secure storage
-    String? raw = await _secureStorageService.getStringValue(CraveConstants.userData);
+    String? raw =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
 
     if (raw != null) {
-      UserData user = UserData.fromJson(jsonDecode(raw));                                                                                                                                                                                                                  
+      UserData user = UserData.fromJson(jsonDecode(raw));
 
       print("DEBUG AGORA USER CREDENTIALS ${user.toJson()}");
-      var body = user.toJson;
-      print(body()["interests"]);
-      print(body()["onboardingResponses"]);
+      final body = user.toJson();
+      print(body["rtmToken"]);
+      print(body["rtmToken"]);
+      print(body["rtmToken"]);
+      print(body["rtmToken"]);
+      print(body["rtmToken"]);
+      print(body["rtmToken"]);
 
-
-      await signInChat(user.agoraUsername!, user.rtmToken!);
+      if (user.agoraUsername?.isNotEmpty == true &&
+          user.rtmToken?.isNotEmpty == true) {
+        await signInChat(user.agoraUsername!, user.rtmToken!);
+      } else {
+        print("Missing Agora credentials in user data.");
+      }
     } else {
       print("No user data found in secure storage.");
     }
@@ -50,26 +59,60 @@ class AgoraChatService {
 
   Future<void> signInChat(String userId, String agoraToken) async {
     try {
-      print("Attempting login with userId: ${userId} and token: ${agoraToken}");
-
-      await client.loginWithToken(
-        userId,
-        agoraToken,
-      );
-
-      print("Login succeeded, userId: ${userId}");
-    } on ChatError catch (e) {
-      if (e.code == 200) {
-        // Already logged in – force logout and retry
-        await ChatClient.getInstance.logout(true);
-        await client.loginWithToken(
-          userId,
-          agoraToken,
-        );
-
-      } else {
-        print("Login failed: ${e.code} - ${e.description}");
+      if (client.currentUserId == userId) {
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        print("Already logged in as $userId");
+        return;
       }
+      await client.loginWithToken(userId, agoraToken);
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+      print("Login succeeded, userId: $userId");
+    } on ChatError catch (e) {
+      // if (e.code == ChatErrorCode.userAlreadyLogin) { ... } // use correct enum if available
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      print("Login failed: ${e.code} - ${e.description}");
+      rethrow;
     }
   }
 
@@ -82,52 +125,79 @@ class AgoraChatService {
     }
   }
 
-  Future<ChatConversation?> initConversation(String channelId,
+  Future<ChatConversation> initConversation(String channelId,
       {bool isGroup = false}) async {
     try {
       ChatConversation? conversation = await client.chatManager.getConversation(
-          channelId,
-          type: isGroup
-              ? ChatConversationType.ChatRoom
-              : ChatConversationType.Chat,
-          createIfNeed: true);
+        channelId,
+        type:
+            isGroup ? ChatConversationType.ChatRoom : ChatConversationType.Chat,
+        createIfNeed: true,
+      );
+
+      if (conversation == null) {
+        throw Exception("Failed to create conversation for $channelId");
+      }
+
       return conversation;
     } on PlatformException catch (e) {
-      print('Failed to initialize conversation: ${e.message}');
-      return null;
+      throw Exception("Failed to initialize conversation: ${e.message}");
     }
   }
 
-  Future<ChatConversation?> initChatRoomConversation(String channelId) async {
-    try {
-      await client.chatRoomManager.joinChatRoom(channelId);
+Future<ChatConversation> initChatRoomConversation(String roomNameOrId) async {
+  try {
+    print("🔵 Trying to join chat room with id: $roomNameOrId");
 
-      ChatConversation? conversation =
-          await initConversation(channelId, isGroup: true);
+    // Attempt to join the chat room
+    await client.chatRoomManager.joinChatRoom(roomNameOrId);
 
-      return conversation;
-    } on PlatformException catch (e) {
-      print('Failed to initialize conversation: ${e.message}');
+    print("✅ Successfully joined room: $roomNameOrId");
+    return await initConversation(roomNameOrId, isGroup: true);
 
-      return null;
-    } on ChatError catch (e) {
-      if (e.code == 705) {
+  } on ChatError catch (e) {
+    print("❌ ChatError ${e.code}: ${e.description}");
+
+    if (e.code == 705) {
+      // Room not found → create a new one
+      print("⚠️ Room not found, creating a new chat room…");
+
+      try {
         final chatRoom = await client.chatRoomManager.createChatRoom(
-          channelId,
+          roomNameOrId, // subject/name, not an id
           desc: "Food lovers chat",
+          
           maxUserCount: 300,
           members: [],
         );
-        print("chat room Id ${chatRoom.roomId} created");
-        return loadGroupConversations(chatRoom.roomId);
+        
+
+        print("✅ Created new room with id: ${chatRoom.roomId}");
+        return await initConversation(chatRoom.roomId, isGroup: true);
+      } catch (createError, stack) {
+        print("❌ Failed to create room: $createError");
+        print(stack);
+        rethrow;
       }
     }
-  }
 
-  Future<ChatRoom?> getChatRoom(String channelId)async{
-    try{
+    rethrow; 
+  } catch (e, stack) {
+    
+    print(" Unexpected error in initChatRoomConversation: $e");
+    print(stack);
+    rethrow;
+  }
+}
+
+
+  Future<ChatRoom?> getChatRoom(String channelId) async {
+    try {
+     
       return client.chatRoomManager.fetchChatRoomInfoFromServer(channelId);
-    }catch(e){
+      
+
+    } catch (e) {
       showError("Error occurred ${e}");
     }
   }
@@ -174,8 +244,3 @@ class AgoraChatService {
     return client.chatManager.sendMessage(emMessage);
   }
 }
-
-
-
-
-
