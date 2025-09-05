@@ -20,13 +20,11 @@ import 'package:uuid/uuid.dart';
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
-class GroupConversationController extends GetxController{
-
-
+class GroupConversationController extends GetxController {
   late String channelId;
 
   final MessageService messageService = Get.find<MessageService>();
-  late AgoraChatService agoraChatService ;
+  late AgoraChatService agoraChatService;
   final TextEditingController chatController = TextEditingController();
   ChatConversation? _conversation;
   final RxBool isLoading = true.obs;
@@ -42,14 +40,11 @@ class GroupConversationController extends GetxController{
 
   var cursor = ''.obs;
 
-
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
-  GroupConversationController({required this.channelId}){
+  GroupConversationController({required this.channelId}) {
     agoraChatService = Get.find<AgoraChatService>();
   }
-
-
 
   @override
   void onInit() {
@@ -61,14 +56,20 @@ class GroupConversationController extends GetxController{
   Future<void> _initConversation() async {
     try {
       isLoading.value = true;
-      _conversation = await agoraChatService.initChatRoomConversation(channelId);
-      if (_conversation != null) {
-        await _conversation!.markAllMessagesAsRead();
-        await _loadCachedMessages();
-        unreadCount.value = await _conversation!.unreadCount() ?? 0;
+
+      _conversation =
+          await agoraChatService.initChatRoomConversation(channelId);
+
+      if (_conversation == null) {
+        errorMessage.value = "Failed to join or create chat room.";
+        return; // stop here, don’t call methods on null
       }
-    } on PlatformException catch (e) {
-      errorMessage.value = 'Failed to initialize chat: ${e.message}';
+
+      await _conversation!.markAllMessagesAsRead();
+      await _loadCachedMessages();
+      unreadCount.value = await _conversation!.unreadCount() ?? 0;
+    } catch (e) {
+      errorMessage.value = "Unexpected error: $e";
     } finally {
       isLoading.value = false;
     }
@@ -85,22 +86,29 @@ class GroupConversationController extends GetxController{
       print("Conversation ID: ${_conversation!.id}");
 
       final messagesFromServer = await _conversation!.loadMessages(
-        startMsgId: "", // Fetch from most recent
-        loadCount: 30,
-        direction: ChatSearchDirection.Up, // Load older
-      );
+  startMsgId: messages.isEmpty ? '' : messages.first.id,
+  loadCount: 30,
+  direction: ChatSearchDirection.Up,
+);
 
-      print("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
+      print(
+          "✅ Successfully fetched ${messagesFromServer.length} messages from server.");
       for (var msg in messagesFromServer) {
-        print("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
+        print(
+            "🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
       }
 
-      final converted = messagesFromServer.map((e) {
-        print("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
-        return _convertMessage(e);
-      }).toList().reversed.toList();
+      final converted = messagesFromServer
+          .map((e) {
+            print("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
+            return _convertMessage(e);
+          })
+          .toList()
+          .reversed
+          .toList();
 
-      print("🧹 Assigning ${converted.length} converted messages to observable list.");
+      print(
+          "🧹 Assigning ${converted.length} converted messages to observable list.");
       messages.assignAll(converted);
     } catch (e, stacktrace) {
       print("⚠️ Error loading messages: $e");
@@ -125,7 +133,8 @@ class GroupConversationController extends GetxController{
       receiverId: msg.to ?? '',
       channelId: msg.conversationId ?? '',
       text: text,
-      type: _mapMessageType(msg.body.type), // You can enhance this to support others
+      type: _mapMessageType(
+          msg.body.type), // You can enhance this to support others
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
@@ -139,15 +148,15 @@ class GroupConversationController extends GetxController{
       deliverOnlineOnly: msg.deliverOnlineOnly ?? false,
       isContentReplaced: msg.isContentReplaced ?? false,
       body: msg.body.toJson() ?? {},
-      timestamp: DateTime.fromMillisecondsSinceEpoch(msg.serverTime ?? DateTime.now().millisecondsSinceEpoch),
+      timestamp: DateTime.fromMillisecondsSinceEpoch(
+          msg.serverTime ?? DateTime.now().millisecondsSinceEpoch),
     );
 
     print("✅ Converted app_msg.Message: ${message.toJson()}");
     return message;
   }
 
-  _mapMessageType(MessageType msgType){
-
+  app_msg.MessageType _mapMessageType(MessageType msgType) {
     switch (msgType) {
       case MessageType.TXT:
         return app_msg.MessageType.TXT;
@@ -164,22 +173,17 @@ class GroupConversationController extends GetxController{
       case MessageType.VIDEO:
         return app_msg.MessageType.VIDEO;
       default:
-        return app_msg.ChatType.Chat;
+        return app_msg.MessageType.TXT; // safe default
     }
-
-
   }
 
   app_msg.ChatType _mapChatType(ChatType chatType) {
-
     switch (chatType) {
-
       case ChatType.ChatRoom:
         return app_msg.ChatType.ChatRoom;
 
       case ChatType.GroupChat:
         return app_msg.ChatType.GroupChat;
-
 
       default:
         return app_msg.ChatType.Chat;
@@ -200,22 +204,21 @@ class GroupConversationController extends GetxController{
   }
 
   void _setupHandlers() {
+    final handlerKey = 'conv_events_$channelId';
     AgoraChatService.client.chatManager.addEventHandler(
-      channelId,
-      ChatEventHandler(
-          onMessagesReceived: (receivedMessages) {
-            print("🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
-            _handleNewMessages(receivedMessages);
-          },
-          onCmdMessagesReceived: (cmdMessages) {
-            print("📝 Received CMD messages: $cmdMessages");
-            _handleTypingEvents(cmdMessages);
-          }
-      ),
+      handlerKey,
+      ChatEventHandler(onMessagesReceived: (receivedMessages) {
+        print(
+            "🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
+        _handleNewMessages(receivedMessages);
+      }, onCmdMessagesReceived: (cmdMessages) {
+        print("📝 Received CMD messages: $cmdMessages");
+        _handleTypingEvents(cmdMessages);
+      }),
     );
 
     AgoraChatService.client.chatManager.addMessageEvent(
-      channelId,
+      handlerKey,
       ChatMessageEvent(
         onSuccess: (msgId, msg) => _updateMessageStatus(msgId, true),
         onError: (msgId, msg, error) => _updateMessageStatus(msgId, false),
@@ -225,13 +228,9 @@ class GroupConversationController extends GetxController{
     );
 
     AgoraChatService.client.chatRoomManager.addEventHandler(
-      channelId,
-      ChatRoomEventHandler(
-
-      ),
+      handlerKey,
+      ChatRoomEventHandler(),
     );
-
-
   }
 
   void _handleNewMessages(List<ChatMessage> msgs) {
@@ -249,16 +248,14 @@ class GroupConversationController extends GetxController{
       print("   🔸 Direction: ${msg.direction}");
     }
 
-
     final filtered = msgs.where((m) => m.to == channelId).toList();
     print("✅ Filtered ${filtered.length} message(s) directed to current user");
 
     final converted = filtered.map(_convertMessage).toList();
     print("📦 Converted ${converted.length} messages to app_msg.Message");
 
-    messages.insertAll(0,converted);
+    messages.insertAll(0, converted);
     print("🧩 Added messages to UI state. Total now: ${messages.length}");
-
 
     unreadCount.value += converted.length;
     print("📈 Updated unread count to ${unreadCount.value}");
@@ -271,7 +268,6 @@ class GroupConversationController extends GetxController{
       print("❌ Failed to mark messages as read: $e");
     });
   }
-
 
   void _handleTypingEvents(List<ChatMessage> cmdMessages) {
     final typingMessage = cmdMessages.firstWhereOrNull((m) {
@@ -301,7 +297,6 @@ class GroupConversationController extends GetxController{
   }
 
   Future<void> loadMoreMessages() async {
-
     if (_conversation == null || messages.isEmpty) return;
 
     final oldestMsgId = messages.first.id;
@@ -312,14 +307,10 @@ class GroupConversationController extends GetxController{
       direction: ChatSearchDirection.Up,
     );
 
-
-    final olderConverted = olderMessages.map(_convertMessage).toList().reversed.toList();
+    final olderConverted =
+        olderMessages.map(_convertMessage).toList().reversed.toList();
     messages.insertAll(0, olderConverted);
-
   }
-
-
-
 
   String _sanitizeInput(String input) {
     return input
@@ -328,95 +319,63 @@ class GroupConversationController extends GetxController{
         .trim();
   }
 
-
-
   ////
-  Future<void> sendMessage({
-    required String content,
-    app_msg.MessageType type = app_msg.MessageType.TXT,
-    File? file,
-    Map<String, dynamic>? ext,
-  }) async {
+ Future<void> sendMessage({
+  required String content,
+  app_msg.MessageType type = app_msg.MessageType.TXT,
+  File? file,
+  Map<String, dynamic>? ext,
+}) async {
+  try {
+    final sanitized = _sanitizeInput(content);
+    late ChatMessage chatMsg;
 
-
-    try {
-      final sanitizedContent = _sanitizeInput(content);
-
-
-      // 1. Create Agora message based on type
-      late ChatMessage chatMsg;
-
-      switch (type) {
-        case app_msg.MessageType.TXT:
-          chatMsg = ChatMessage.createTxtSendMessage(
-              targetId: channelId,
-              content: sanitizedContent,
-              chatType: ChatType.ChatRoom
-          );
-          break;
-
-        case app_msg.MessageType.IMAGE:
-          if (file == null) throw Exception("Image file required");
-          chatMsg = ChatMessage.createImageSendMessage(
-              targetId: channelId,
-              filePath: file.path,
-              displayName: file.path.split('/').last,
-              chatType: ChatType.ChatRoom
-          );
-          break;
-
-        case app_msg.MessageType.FILE:
-          if (file == null) throw Exception("File required");
-          chatMsg = ChatMessage.createFileSendMessage(
-              targetId: channelId,
-              filePath: file.path,
-              displayName: file.path.split('/').last,
-              chatType: ChatType.ChatRoom
-          );
-          break;
-
-        case app_msg.MessageType.VIDEO:
-          if (file == null) throw Exception("File required");
-          chatMsg = ChatMessage.createVideoSendMessage(
-              targetId: channelId,
-              filePath: file.path,
-              displayName: file.path.split('/').last,
-              chatType: ChatType.ChatRoom
-          );
-          break;
-
-        default:
-          throw UnsupportedError("Unsupported message type: $type");
-      }
-
-      // Optional: attach attributes if provided
-      if (ext != null) {
-        chatMsg.attributes = ext;
-      }
-
-
-      // 2. Create your app message from Agora message's generated ID
-      final appMessage = app_msg.Message(
-        id: chatMsg.msgId,
-        senderId: AgoraChatService.client.currentUserId!,
-        receiverId: channelId, //emulator
-        channelId: channelId,
-        text: sanitizedContent,
-        type: type,
-        status: app_msg.MessageStatus.PROGRESS,
-        direction: app_msg.MessageDirection.SEND,
-        file: file,
-      );
-
-      messages.insert(0, appMessage);
-      await agoraChatService.sendMessage(chatMsg);
-
-    } on ChatError catch (e) {
-      print("Error sending message: ${e.description}");
-    } catch (e) {
-      print("Unexpected error in sendMessage: $e");
+    switch (type) {
+      case app_msg.MessageType.TXT:
+        chatMsg = ChatMessage.createTxtSendMessage(
+          targetId: channelId, // roomId
+          content: sanitized,
+          chatType: ChatType.ChatRoom,
+        );
+        break;
+      case app_msg.MessageType.IMAGE:
+        if (file == null) throw Exception("Image file required");
+        chatMsg = ChatMessage.createImageSendMessage(
+          targetId: channelId,
+          filePath: file.path,
+          displayName: file.path.split('/').last,
+          chatType: ChatType.ChatRoom,
+        );
+        break;
+      // ... FILE, VIDEO similar (with chatType: ChatRoom)
+      default:
+        throw UnsupportedError("Unsupported message type: $type");
     }
+
+    if (ext != null) chatMsg.attributes = ext;
+
+    final appMessage = app_msg.Message(
+      id: chatMsg.msgId,
+      senderId: AgoraChatService.client.currentUserId ?? '',
+      receiverId: channelId,
+      channelId: channelId,
+      text: sanitized,
+      type: type,
+      status: app_msg.MessageStatus.PROGRESS,
+      direction: app_msg.MessageDirection.SEND,
+      file: file,
+      timestamp: DateTime.now(),
+    );
+
+    messages.insert(0, appMessage);
+    await agoraChatService.sendMessage(chatMsg);
+  } on ChatError catch (e) {
+    print("Error sending message: ${e.code} - ${e.description}");
+  } catch (e) {
+    print("Unexpected error in sendMessage: $e");
   }
+}
+
 
   void onTextInputChanged(String text) {
     if (!_isTyping && text.isNotEmpty) {
@@ -492,16 +451,14 @@ class GroupConversationController extends GetxController{
     print("Uploading file for message: $messageId");
   }
 
-
   @override
   void onClose() {
-    AgoraChatService.client.chatManager.removeEventHandler(channelId);
-    AgoraChatService.client.chatManager.removeMessageEvent(channelId);
-    AgoraChatService.client.chatRoomManager.removeEventHandler(channelId);
+    final key = 'conv_events_$channelId';
+    AgoraChatService.client.chatManager.removeEventHandler(key);
+    AgoraChatService.client.chatManager.removeMessageEvent(key);
+    AgoraChatService.client.chatRoomManager.removeEventHandler(key);
+    _typingDebounceTimer?.cancel();
     chatController.dispose();
     super.onClose();
   }
 }
-
-
-

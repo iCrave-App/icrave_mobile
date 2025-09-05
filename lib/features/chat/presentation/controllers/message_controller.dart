@@ -80,11 +80,11 @@ class ConversationController extends GetxController {
       print("📩 Attempting to load cached messages...");
       print("Conversation ID: ${_conversation!.id}");
 
-      final messagesFromServer = await _conversation!.loadMessages(
-        startMsgId: "", // Fetch from most recent
-        loadCount: 30,
-        direction: ChatSearchDirection.Up, // Load older
-      );
+   final messagesFromServer = await _conversation!.loadMessages(
+  startMsgId: messages.isEmpty ? '' : messages.first.id,
+  loadCount: 30,
+  direction: ChatSearchDirection.Up,
+);
 
       print("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
       for (var msg in messagesFromServer) {
