@@ -42,18 +42,40 @@ class AuthInterceptor extends Interceptor {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         GETT.Get.offAll(const MainLogin());
       });
+
       throw DioException(
-          requestOptions: RequestOptions(path: ''), error: 'Refresh failed');
+        requestOptions: RequestOptions(
+          path: '${CraveEndpoints.baseUrl}/auth/refresh',
+          method: 'GET',
+        ),
+        error: 'Token refresh failed',
+        message: 'Failed to refresh authentication token',
+        type: DioExceptionType.unknown,
+      );
+
+      // throw DioException(
+      // requestOptions: RequestOptions(path: ''), error: 'Refresh failed');
     }
   }
+
+  // Future<void> _queueRequest(RequestOptions options) async {
+  //   print("Queuing request: ${options.path}");
+  //   final completer = Completer<void>();
+  //   _pendingRequests.add(completer);
+  //   try {
+  //     await completer.future;
+  //     options.headers['Authorization'] =
+  //         'Bearer ${CraveConstants.accessTokenData}';
+  //   } catch (e) {
+  //     completer.completeError(e);
+  //   }
+  // }
 
   Future<void> _queueRequest(RequestOptions options) async {
     print("Queuing request: ${options.path}");
     final completer = Completer<void>();
     _pendingRequests.add(completer);
     await completer.future;
-    options.headers['Authorization'] =
-        'Bearer ${CraveConstants.accessTokenData}';
   }
 
   @override
@@ -79,6 +101,8 @@ class AuthInterceptor extends Interceptor {
         print("Token is already being refreshed, queuing request...");
 
         await _queueRequest(options);
+        options.headers['Authorization'] =
+            'Bearer ${CraveConstants.accessTokenData}';
         return handler.next(options);
       }
 
@@ -91,10 +115,48 @@ class AuthInterceptor extends Interceptor {
         options.headers['Authorization'] =
             'Bearer ${CraveConstants.accessTokenData}';
 
-        for (var c in _pendingRequests) {
-          c.complete();
-        }
+        // for (var c in _pendingRequests) {
+        //   c.complete();
+        // }
+        // _pendingRequests.clear();
+
+        final completersToComplete =
+            List<Completer<void>>.from(_pendingRequests);
         _pendingRequests.clear();
+
+        for (var c in completersToComplete) {
+          if (!c.isCompleted) {
+            c.complete();
+          }
+        }
+      } catch (e) {
+        print("Failed to refresh token in onRequest: $e");
+
+        // for (var c in _pendingRequests) {
+        //   c.completeError(e);
+        // }
+        // _pendingRequests.clear();
+
+        final completersToComplete =
+            List<Completer<void>>.from(_pendingRequests);
+        _pendingRequests.clear();
+
+        for (var c in completersToComplete) {
+          if (!c.isCompleted) {
+            c.completeError(e);
+          }
+        }
+
+        return handler.reject(
+          e is DioException
+              ? e
+              : DioException(
+                  requestOptions: options,
+                  error: 'Authentication failed',
+                  message: 'Failed to refresh token',
+                  type: DioExceptionType.unknown,
+                ),
+        );
       } finally {
         _isRefreshing = false;
       }
@@ -125,7 +187,12 @@ class AuthInterceptor extends Interceptor {
         "Response received: ${response.statusCode} ${response.requestOptions.path}");
     if (response.data is String && response.data.toString().isNotEmpty) {
       print("Decoding JSON response...");
-      response.data = json.decode(response.data);
+      // response.data = json.decode(response.data);
+      try {
+        response.data = json.decode(response.data);
+      } catch (e) {
+        print("Failed to decode JSON response: $e");
+      }
     }
     return handler.next(response);
   }
@@ -135,39 +202,75 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    print("Error intercepted: ${err.response?.statusCode} - ${err.message}");
     if (err.response?.statusCode == 401 &&
         !isExpired(CraveConstants.refreshTokenExpiryData)) {
       if (!_isRefreshing) {
         _isRefreshing = true;
         try {
+          print("Attempting token refresh due to 401 error...");
           await _refreshToken();
-          for (var c in _pendingRequests) {
-            c.complete();
-          }
+          // for (var c in _pendingRequests) {
+          //   c.complete();
+          // }
+          // _pendingRequests.clear();
+          final completersToComplete =
+              List<Completer<void>>.from(_pendingRequests);
           _pendingRequests.clear();
+
+          for (var c in completersToComplete) {
+            if (!c.isCompleted) {
+              c.complete();
+            }
+          }
+        } catch (refreshError) {
+          print("Token refresh failed in onError: $refreshError");
+
+          // for (var c in _pendingRequests) {
+          //   c.completeError(refreshError);
+          // }
+          // _pendingRequests.clear();
+          final completersToComplete =
+              List<Completer<void>>.from(_pendingRequests);
+          _pendingRequests.clear();
+
+          for (var c in completersToComplete) {
+            if (!c.isCompleted) {
+              c.completeError(refreshError);
+            }
+          }
+
+          return handler.next(err);
         } finally {
           _isRefreshing = false;
         }
       } else {
-        final completer = Completer<void>();
-        _pendingRequests.add(completer);
-        await completer.future;
+        print("Waiting for ongoing token refresh...");
+        await _queueRequest(err.requestOptions);
+        // final completer = Completer<void>();
+        // _pendingRequests.add(completer);
+        // try {
+        //   await completer.future;
+        // } catch (e) {
+        //   print("Token refresh failed while waiting: $e");
+        //   return handler.next(err);
+        // }
       }
 
-      final retryOptions = err.requestOptions;
+      final retryOptions = err.requestOptions.copyWith();
       retryOptions.headers['Authorization'] =
           'Bearer ${CraveConstants.accessTokenData}';
 
       try {
+        print("Retrying original request with new token...");
         final response = await Dio().fetch(retryOptions);
         return handler.resolve(response);
       } catch (e) {
+        print("Retry request failed: $e");
         return handler.next(err);
       }
     }
 
     return handler.next(err);
   }
-
-
 }

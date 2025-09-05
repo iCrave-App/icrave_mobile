@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -9,7 +10,9 @@ import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_text_styles.dart';
 import '../../../../utils/services/navigation_service.dart';
 import '../../../../utils/widgets/app_button.dart';
+import '../../../../utils/widgets/dialogs.dart';
 import '../../../../utils/widgets/text_button.dart';
+import '../../../dashboard/presentation/controllers/dashboard_controller.dart';
 import '../../../dashboard/presentation/screens/dashboard.dart';
 import '../../../for_you/presentation/for_you_screen.dart';
 import '../../data/date_details.dart';
@@ -28,6 +31,7 @@ class _MeetMatchState extends State<MeetMatch> {
   PageController _imageController = PageController();
   int imageCurrentPage = 0;
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
+  DashboardController dashCtrl = Get.find<DashboardController>();
   @override
   Widget build(BuildContext context) {
     final user = widget.data?.profile;
@@ -119,7 +123,7 @@ class _MeetMatchState extends State<MeetMatch> {
               const SizedBox(
                 height: 10,
               ),
-              reactIcons(),
+              reactIcons(widget.data),
               const SizedBox(
                 height: 20,
               ),
@@ -141,7 +145,7 @@ class _MeetMatchState extends State<MeetMatch> {
                   ])),
               const SizedBox(height: 20),
               Text(
-                "${user.bio ??""}",
+                "${user.bio ?? ""}",
                 // "Sunshine seeker, coffer snob, and dog mom, when I'm not working, you can find me trying out new restaurants or planning my next adventure. Looking for someone to share laughs and make memories with",
                 style: CraveTextStyles.body2(context).copyWith(
                   fontWeight: FontWeight.w400,
@@ -154,15 +158,16 @@ class _MeetMatchState extends State<MeetMatch> {
               CraveButton(
                   onPressed: () async {
                     //  final matchUserId = widget.data.id;
-                    await blindDateCtrl.acceptDateMatch(widget.data);
-
+                    // await blindDateCtrl.acceptDateMatch(widget.data);
+                    blindDateCtrl.goToSendMessageScreen(widget.data);
                     // NavigationService().push(page: BlindDateSent.path);
                     // blindDateCtrl.movetoMatches();
                   },
                   text: "Let's see where this could go"),
               CraveTextButton(
                 onPressed: () async {
-                  await blindDateCtrl.declineDateMatch(widget.data);
+                  blindDateCtrl.goBackafterDecline();
+                  // await blindDateCtrl.declineDateMatch(widget.data);
                   // NavigationService().pop();
                 },
                 text: "No, not interested",
@@ -235,70 +240,90 @@ class _MeetMatchState extends State<MeetMatch> {
     ]);
   }
 
-  reactIcons() {
+  reactIcons(Matche data) {
     return Row(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CraveColors.red.withOpacity(0.08),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: PhosphorIcon(
-              PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.regular),
-              color: CraveColors.dark_red,
-              size: 18,
+        GestureDetector(
+          // onTap: () {
+          //   _handleManualAction(data, "share");
+          // },
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: CraveColors.red.withOpacity(0.08),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: PhosphorIcon(
+                PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.regular),
+                color: CraveColors.dark_red,
+                size: 18,
+              ),
             ),
           ),
         ),
         const SizedBox(
           width: 10,
         ),
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CraveColors.red.withOpacity(0.08),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: PhosphorIcon(
-              PhosphorIcons.x(PhosphorIconsStyle.regular),
-              color: CraveColors.dark_red,
-              size: 18,
+        GestureDetector(
+          onTap: () {
+            _handleManualAction(data, "dislike");
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: CraveColors.red.withOpacity(0.08),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: PhosphorIcon(
+                PhosphorIcons.x(PhosphorIconsStyle.regular),
+                color: CraveColors.dark_red,
+                size: 18,
+              ),
             ),
           ),
         ),
         const SizedBox(
           width: 10,
         ),
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CraveColors.red.withOpacity(0.08),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
-            child: PhosphorIcon(
-              PhosphorIcons.flame(PhosphorIconsStyle.regular),
-              color: CraveColors.dark_red,
-              size: 20,
+        GestureDetector(
+          onTap: () {
+            _handleManualAction(data, "superlike");
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: CraveColors.red.withOpacity(0.08),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(6.0),
+              child: PhosphorIcon(
+                PhosphorIcons.flame(PhosphorIconsStyle.regular),
+                color: CraveColors.dark_red,
+                size: 20,
+              ),
             ),
           ),
         ),
         const SizedBox(
           width: 10,
         ),
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CraveColors.red.withOpacity(0.08),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: PhosphorIcon(
-              PhosphorIcons.heart(PhosphorIconsStyle.regular),
-              color: CraveColors.dark_red,
+        GestureDetector(
+          onTap: () {
+            _handleManualAction(data, "like");
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: CraveColors.red.withOpacity(0.08),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: PhosphorIcon(
+                PhosphorIcons.heart(PhosphorIconsStyle.regular),
+                color: CraveColors.dark_red,
+              ),
             ),
           ),
         ),
@@ -335,5 +360,29 @@ class _MeetMatchState extends State<MeetMatch> {
         ),
       ),
     );
+  }
+
+  Future<void> _handleManualAction(Matche data, String action) async {
+    try {
+      final matchResponse =
+          await dashCtrl.interactMatch(data.profile.id, action);
+      showLoading();
+      if (matchResponse == null) {
+        return;
+      }
+      ;
+      NavigationService().pop();
+      if (matchResponse.isMatch == true &&
+          (action == 'like' || action == 'superlike')) {
+        // blindDateCtrl.goToSendMessageScreen(data);
+        // NavigationService().push(
+        //   page: MatchedScreen.path,
+        //   arguments: {"profile": profile},
+        // );
+      }
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process action: ${e.toString()}');
+    }
   }
 }

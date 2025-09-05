@@ -12,7 +12,6 @@ class AuthRepoImpl implements AuthRepo {
 
   AuthRepoImpl(this.api);
 
-
   @override
   googleAuth(Map<String, dynamic> payload) async {
     try {
@@ -23,9 +22,14 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  logOut(Map<String, dynamic> payload) async {
+  logOut(
+      // Map<String, dynamic> payload
+      ) async {
     try {
-      return await api.dio!.post(CraveEndpoints.logout, data: payload);
+      return await api.dio!.post(
+        CraveEndpoints.logout,
+        //  data: payload
+      );
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -33,11 +37,11 @@ class AuthRepoImpl implements AuthRepo {
 
   @override
   phoneLogin(Map<String, dynamic> payload) async {
-   try {
+    try {
       return await api.dio!.post(CraveEndpoints.phoneLogin, data: payload);
-   } on DioError catch (e) {
-     return api.handleError(e);
-   }
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
   }
 
   @override
@@ -67,3 +71,6 @@ class AuthRepoImpl implements AuthRepo {
     }
   }
 }
+
+
+// Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2ODM2ZjgxODI4NzFjNDg4ZDM5NDI1NzYiLCJlbWFpbCI6ImFwaHJhb2pvbW9AZ21haWwuY29tIiwiaWF0IjoxNzU2NjU5MDgzLCJleHAiOjE3NTY2NjI2ODN9.pnY4hGnKTtpxdehCN2YfJ9XVKkQYBswYfl4-RUJMkOU

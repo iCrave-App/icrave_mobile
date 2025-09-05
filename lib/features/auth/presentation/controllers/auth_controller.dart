@@ -200,13 +200,14 @@ class AuthController extends GetxController {
   Future<void> logOut() async {
     showLoading();
     try {
-      ApiResponse response = await _apiService.logOut(logOutPayload());
+      ApiResponse response = await _apiService.logOut();
       NavigationService().pop();
       if (response.isSuccess) {
         showSuccess("Logged out successfully");
       } else {
         showError(response.message ?? "Logout failed");
       }
+      
     } catch (e) {
       NavigationService().pop();
       showError("An error occurred: $e");

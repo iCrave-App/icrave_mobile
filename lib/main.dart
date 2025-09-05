@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -23,6 +26,7 @@ import 'package:icrave_mobile/features/splashscreen/presentation/controllers/spl
 
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
+import 'package:icrave_mobile/firebase_options.dart';
 
 import 'package:icrave_mobile/utils/controllers/crave_connect_controller.dart';
 import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';
@@ -36,13 +40,20 @@ import 'features/notifications/presentation/controller/notifications_controller.
 import 'features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'features/splashscreen/presentation/screens/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.remove();
-  // OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-  // OneSignal.initialize(appId);
-  // OneSignal.Notifications.requestPermission(true);
+  OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+  // Platform.isIOS
+  //     ? OneSignal.initialize("")
+  //     : 
+      OneSignal.initialize("bdffcd16-80b2-43cb-ba4a-6483d6b96b63");
 
+  OneSignal.Notifications.requestPermission(true);
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(App());
 }
 

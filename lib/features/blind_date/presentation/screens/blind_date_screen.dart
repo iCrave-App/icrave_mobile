@@ -140,7 +140,7 @@ class _BlindDateScreenState extends State<BlindDateScreen>
     );
   }
 
-  /// 🧠 Header widget with image + title
+ 
   Widget header() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

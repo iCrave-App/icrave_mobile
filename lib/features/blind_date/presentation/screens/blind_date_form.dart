@@ -34,12 +34,13 @@ class _BlindDateFormState extends State<BlindDateForm> {
   // final OnboardingController onboardingCtrl = Get.find<OnboardingController>();
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
-@override
-void initState() {
-  super.initState();
-  blindDateCtrl.reset(); 
-}
-
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      blindDateCtrl.reset();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

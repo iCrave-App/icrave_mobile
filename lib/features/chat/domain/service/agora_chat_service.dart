@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +21,7 @@ class AgoraChatService {
     initializeChat();
   }
 
-    Future<void> initializeChat() async {
+  Future<void> initializeChat() async {
     await client.init(ChatOptions(
         appKey: CraveConstants.appKey,
         autoLogin: true,
@@ -29,16 +30,17 @@ class AgoraChatService {
         debugMode: true));
 
     // Get fresh UserData from secure storage
-    String? raw = await _secureStorageService.getStringValue(CraveConstants.userData);
+    String? raw =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
 
     if (raw != null) {
-      UserData user = UserData.fromJson(jsonDecode(raw));                                                                                                                                                                                                                  
+      log("user data for agora $raw");
+      UserData user = UserData.fromJson(jsonDecode(raw));
 
       print("DEBUG AGORA USER CREDENTIALS ${user.toJson()}");
       var body = user.toJson;
       print(body()["interests"]);
       print(body()["onboardingResponses"]);
-
 
       await signInChat(user.agoraUsername!, user.rtmToken!);
     } else {
@@ -66,7 +68,6 @@ class AgoraChatService {
           userId,
           agoraToken,
         );
-
       } else {
         print("Login failed: ${e.code} - ${e.description}");
       }
@@ -124,10 +125,10 @@ class AgoraChatService {
     }
   }
 
-  Future<ChatRoom?> getChatRoom(String channelId)async{
-    try{
+  Future<ChatRoom?> getChatRoom(String channelId) async {
+    try {
       return client.chatRoomManager.fetchChatRoomInfoFromServer(channelId);
-    }catch(e){
+    } catch (e) {
       showError("Error occurred ${e}");
     }
   }
@@ -174,8 +175,3 @@ class AgoraChatService {
     return client.chatManager.sendMessage(emMessage);
   }
 }
-
-
-
-
-

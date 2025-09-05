@@ -153,3 +153,136 @@ class BlindDateRes {
     return 'BlindDateRes(id: $id, requesterId: $requesterId, preferences: $preferences, status: $status, rejectedMatches: $rejectedMatches, processingStarted: $processingStarted, suggestedMatches: $suggestedMatches, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 }
+
+
+class MatchUserProfile {
+  final String id;
+  final String firstName;
+  final String objective;
+  final String gender;
+  final String? bio;
+  final String agoraUsername;
+  final int age;
+  final String address;
+  final List<Picture> pictures;
+
+  MatchUserProfile({
+    required this.id,
+    required this.firstName,
+    required this.objective,
+    required this.gender,
+    this.bio,
+    required this.agoraUsername,
+    required this.age,
+    required this.address,
+    required this.pictures,
+  });
+
+  factory MatchUserProfile.fromJson(Map<String, dynamic> json) {
+    return MatchUserProfile(
+      id: json['_id'] ?? '',
+      firstName: json['firstName'] ?? '',
+      objective: json['objective'] ?? '',
+      gender: json['gender'] ?? '',
+      bio: json['bio'],
+      agoraUsername: json['agoraUsername'] ?? '',
+      age: json['age'] ?? 0,
+      address: json['address'] ?? '',
+      pictures: (json['pictures'] as List<dynamic>?)
+              ?.map((e) => Picture.fromJson(e))
+              .toList() ??
+          [],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'firstName': firstName,
+      'objective': objective,
+      'gender': gender,
+      'bio': bio,
+      'agoraUsername': agoraUsername,
+      'age': age,
+      'address': address,
+      'pictures': pictures.map((e) => e.toJson()).toList(),
+    };
+  }
+
+  MatchUserProfile copyWith({
+    String? id,
+    String? firstName,
+    String? objective,
+    String? gender,
+    String? bio,
+    String? agoraUsername,
+    int? age,
+    String? address,
+    List<Picture>? pictures,
+  }) {
+    return MatchUserProfile(
+      id: id ?? this.id,
+      firstName: firstName ?? this.firstName,
+      objective: objective ?? this.objective,
+      gender: gender ?? this.gender,
+      bio: bio ?? this.bio,
+      agoraUsername: agoraUsername ?? this.agoraUsername,
+      age: age ?? this.age,
+      address: address ?? this.address,
+      pictures: pictures ?? this.pictures,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'MatchUserProfile(id: $id, firstName: $firstName, '
+        'objective: $objective, gender: $gender, bio: $bio, '
+        'agoraUsername: $agoraUsername, age: $age, '
+        'address: $address, pictures: $pictures)';
+  }
+}
+
+class Picture {
+  final String url;
+  final int order;
+  final bool current;
+
+  Picture({
+    required this.url,
+    required this.order,
+    required this.current,
+  });
+
+  factory Picture.fromJson(Map<String, dynamic> json) {
+    return Picture(
+      url: json['url'] ?? '',
+      order: json['order'] ?? 0,
+      current: json['current'] ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'url': url,
+      'order': order,
+      'current': current,
+    };
+  }
+
+  Picture copyWith({
+    String? url,
+    int? order,
+    bool? current,
+  }) {
+    return Picture(
+      url: url ?? this.url,
+      order: order ?? this.order,
+      current: current ?? this.current,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'Picture(url: $url, order: $order, current: $current)';
+  }
+}

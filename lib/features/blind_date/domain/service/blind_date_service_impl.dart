@@ -201,4 +201,19 @@ class BlindDateServiceImpl implements BlindDateService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+
+
+  @override
+  fetchMatchUserProfile(String id, String userId)async{
+    Response response = await blindDateRepo.fetchMatchUserProfile(id, userId);
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

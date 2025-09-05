@@ -25,6 +25,7 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 
@@ -41,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen>
   final CardSwiperController _swiperController = CardSwiperController();
   final NotificationsController notificationsController =
       Get.find<NotificationsController>();
-
+  AuthController authCtrl = Get.find<AuthController>();
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
 
@@ -65,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     // Start animation when widget is built
     _animationController.forward();
+    dashCtrl.loadMatches();
   }
 
   @override
@@ -91,44 +93,107 @@ class _HomeScreenState extends State<HomeScreen>
           }
 
           if (!dashCtrl.isValidresponse.value) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                const Align(
-                  alignment: Alignment.center,
-                  child: ICraveErrorState(message: "An Error Occurred"),
-                ),
-              ],
+            return RefreshIndicator.adaptive(
+               color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  _buildAppHeader(),
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveErrorState(message: "An Error Occurred"),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // const Align(
+                  //   alignment: Alignment.center,
+                  //   child: ICraveErrorState(message: "An Error Occurred"),
+                  // ),
+                ],
+              ),
             );
           }
 
           if (dashCtrl.potentialMatches!.isEmpty) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                Align(
-                  alignment: Alignment.center,
-                  child: ICraveEmptyState(
-                    height: 240.h,
-                    width: 240.w,
-                    message: "No matches Found",
-                    showButton: true,
+            return RefreshIndicator.adaptive(
+              color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveEmptyState(
+                            height: 240.h,
+                            width: 240.w,
+                            message: "No matches Found",
+                            showButton: true,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  _buildAppHeader(),
+                  // Align(
+                  //   alignment: Alignment.center,
+                  //   child: ICraveEmptyState(
+                  //     height: 240.h,
+                  //     width: 240.w,
+                  //     message: "No matches Found",
+                  //     showButton: true,
+                  //   ),
+                  // ),
+                ],
+              ),
             );
           }
 
-          return Stack(
-            children: [
-              _buildCardStack(),
-              _buildAppHeader(),
-              Positioned(
-                bottom: MediaQuery.of(context).size.height * 0.2,
-                right: 14,
-                child: _buildActionOptions(),
-              ),
-            ],
+          return RefreshIndicator.adaptive(
+             color: CraveColors.dark_red,
+            onRefresh: () async {
+              await dashCtrl.loadMatches();
+            },
+            //  GestureDetector(
+            //     onPanUpdate: (details) {
+            //       // Detect downward swipe at the top of screen for refresh
+            //       if (details.globalPosition.dy < 100 && details.delta.dy > 8) {
+            //         if (!dashCtrl.isLoadingMatches.value) {
+            //           dashCtrl.loadMatches();
+            //           HapticFeedback.lightImpact();
+            //         }
+            //       }
+            //     },
+            child: Stack(
+              children: [
+                // _buildCardStack(),
+                CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverFillRemaining(
+                      child: _buildCardStack(),
+                    ),
+                  ],
+                ),
+                _buildAppHeader(),
+                Positioned(
+                  bottom: MediaQuery.of(context).size.height * 0.2,
+                  right: 14,
+                  child: _buildActionOptions(),
+                ),
+              ],
+            ),
           );
         }),
       ),
@@ -299,14 +364,18 @@ class _HomeScreenState extends State<HomeScreen>
                   SizedBox(height: 8.h),
                   Row(
                     children: [
-                      BioContainer(
-                        text: "${profile.distance.toString()} km away",
-                        asset: "${CraveConstants.baseSvg}/map.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: "${profile.distance.toString()} km away",
+                          asset: "${CraveConstants.baseSvg}/map.svg",
+                        ),
                       ),
                       SizedBox(width: 16.w),
-                      BioContainer(
-                        text: profile.profile.address,
-                        asset: "${CraveConstants.baseSvg}/house.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: profile.profile.address,
+                          asset: "${CraveConstants.baseSvg}/house.svg",
+                        ),
                       ),
                     ],
                   ),

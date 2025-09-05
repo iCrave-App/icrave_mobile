@@ -36,6 +36,8 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.da
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
+import '../../features/blind_date/presentation/screens/blind_date_accepted.dart';
+import '../../features/blind_date/presentation/screens/match_profile_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/splashscreen/presentation/screens/splash_screen.dart';
 
@@ -106,5 +108,7 @@ class CravePages {
 
     GetPage(name: EditProfileScreen.path, page: () => EditProfileScreen()),
     GetPage(name: NotificationScreen.path, page: () => NotificationScreen()),
+    GetPage(name: MatchProfileScreen.path, page: () => MatchProfileScreen()),
+    GetPage(name: BlindDateAccepted.path, page: () => BlindDateAccepted()),
   ];
 }

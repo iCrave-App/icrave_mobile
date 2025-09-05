@@ -38,11 +38,15 @@ class BioContainer extends StatelessWidget {
                 ColorFilter.mode(textColor ?? Colors.white, BlendMode.srcIn),
           ),
           SizedBox(width: 4.w),
-          Text(text,
-              softWrap: true,
-              maxLines: 2,
-              style: CraveTextStyles.caption1(context)
-                  .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp)),
+          Expanded(
+            child: Text(
+              text,
+                softWrap: true,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: CraveTextStyles.caption1(context)
+                    .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp)),
+          ),
         ],
       ),
     );

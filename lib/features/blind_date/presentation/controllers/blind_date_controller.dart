@@ -21,6 +21,7 @@ import '../../domain/service/blind_date_service.dart';
 import '../screens/blind_date_form.dart';
 import '../screens/blind_date_screen.dart';
 import '../screens/blind_date_sent.dart';
+import '../screens/match_profile_screen.dart';
 import '../screens/meet_match.dart';
 import '../screens/send_match_message.dart';
 
@@ -44,6 +45,7 @@ class BlindDateController extends GetxController {
 
   RxString? blindDateId;
   Rx<BlindDateDetails?> blindDateDetails = Rx<BlindDateDetails?>(null);
+  Rx<MatchUserProfile?> matchUserProfile = Rx<MatchUserProfile?>(null);
 
   void onDateTypeSelected(DateType type) {
     selectedDateType.value = type;
@@ -145,6 +147,11 @@ class BlindDateController extends GetxController {
     showLoading();
     try {
       String gender = userData.gender;
+      if (gender == "male" || gender == "MALE") {
+        gender = "female";
+      } else {
+        gender = "male";
+      }
       // await _secureStorageService.getStringValue(CraveConstants.gender);
       ApiResponse response = await _apiService.getPhysicalAppearances(gender);
       NavigationService().pop();
@@ -200,6 +207,7 @@ class BlindDateController extends GetxController {
         showError(response.message ?? "Failed to create blindDate");
       }
     } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }
@@ -229,6 +237,7 @@ class BlindDateController extends GetxController {
         showError(response.message ?? "Failed to get Physical Appearances");
       }
     } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }
@@ -247,6 +256,7 @@ class BlindDateController extends GetxController {
         return false;
       }
     } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }
@@ -267,44 +277,175 @@ class BlindDateController extends GetxController {
         showError(response.message ?? "Failed to get Physical Appearances");
       }
     } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }
   }
 
-  acceptDateMatch(Matche match) async {
+  goToSendMessageScreen(Matche match) async {
+    NavigationService().push(
+      page: SendMatchMessage.path,
+      arguments: match,
+    );
+  }
+
+  acceptDateMatch({dynamic id}) async {
     showLoading();
     try {
       ApiResponse response =
-          await _apiService.acceptBlindDateMatch(blindDateId?.value ?? "");
+          await _apiService.acceptBlindDateMatch(blindDateId?.value ?? id);
       NavigationService().pop();
       if (response.isSuccess) {
-        NavigationService().push(
-          page: SendMatchMessage.path,
-          arguments: match,
-        );
+        showSuccess(response.message ?? "Date match accepted successfully");
+        // fetchBlindDateDetails(true);
+        return true;
+      } else {
+        showError(response.message ?? "Failed to get Physical Appearances");
+        return false;
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+      return false;
+    }
+  }
+
+  goBackafterDecline() {
+    fetchBlindDateDetails(true);
+  }
+
+  declineDateMatch({dynamic id}) async {
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.declineBlindDateMatch(
+        blindDateId?.value ?? id,
+      );
+      NavigationService().pop();
+      if (response.isSuccess) {
+        showSuccess(response.message ?? "Date match declined successfully");
+        // fetchBlindDateDetails(true);
       } else {
         showError(response.message ?? "Failed to get Physical Appearances");
       }
     } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }
   }
 
-  declineDateMatch(Matche match) async {
+  fetchMatchUserProfile(id, userId) async {
     showLoading();
     try {
-      ApiResponse response = await _apiService.declineBlindDateMatch(
-        blindDateId?.value ?? "",
-      );
+      ApiResponse response =
+          await _apiService.fetchMatchUserProfile(id, userId);
       NavigationService().pop();
       if (response.isSuccess) {
-        fetchBlindDateDetails(true);
+        var res = MatchUserProfile.fromJson(response.data);
+        matchUserProfile.value = res;
+        log("match user profile ${res}");
+        NavigationService().push(page: MatchProfileScreen.path);
       } else {
-        showError(response.message ?? "Failed to get Physical Appearances");
+        showError(response.message ?? "Failed to get Match User Profile");
       }
     } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+    }
+  }
+
+  rejectDateDetails(id) async {
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.rejectBlindDateDetails(id);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        var res = response.data;
+        showSuccess(res['message']);
+      } else {
+        showError(response.message ?? "Failed to reject date details");
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+    }
+  }
+
+  confirmDateDetails(id) async {
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.confirmBlindDateMatch(id);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        var res = response.data;
+        showSuccess(res['message']);
+      } else {
+        showError(response.message ?? "Failed to confirm date details");
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+    }
+  }
+
+  cancelDate(id) async {
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.cancelBlindDate(id);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        var res = response.data;
+        showSuccess(res['message']);
+      } else {
+        showError(response.message ?? "Failed to cancel date");
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+    }
+  }
+
+  completeDate(id) async {
+    showLoading();
+    try {
+      ApiResponse response = await _apiService.completeBlindDate(id);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        var res = response.data;
+        showSuccess(res['message']);
+      } else {
+        showError(response.message ?? "Failed to complete date");
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError("An error occured: $e");
+    }
+  }
+
+  rateDate(id, double rating, String feedback) async {
+    showLoading();
+    try {
+      var payload = {
+        "rating": rating,
+        "feedback": feedback,
+      };
+      ApiResponse response = await _apiService.rateDate(id, payload);
+      NavigationService().pop();
+      if (response.isSuccess) {
+        var res = response.data;
+        showSuccess(res['message']);
+      } else {
+        showError(response.message ?? "Failed to rate date");
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
     }

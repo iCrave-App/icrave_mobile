@@ -25,7 +25,8 @@ class NotificationsController extends GetxController {
   final notificationRead = false.obs;
   final allNotificationsRead = false.obs;
   final Rx<num> notificationCount = 0.obs;
-
+  RxString dateId = ''.obs;
+  RxString dateUserId = ''.obs;
   final int pageSize = 5;
 
   Future<void> fetchNotifications() async {
@@ -38,8 +39,9 @@ class NotificationsController extends GetxController {
       ApiResponse response = await _apiService.getNotifications(queryParams);
       NavigationService().pop();
       if (response.isSuccess) {
-        final notifs = NotificationListModel.fromJson(response.data);
-        var data = notifs.data;
+        final notifs = NotificationListModel.fromJson({'data': response.data});
+        // final notifs = NotificationListModel.fromJson(response.data);
+        var data = notifs.notifications;
         notifications.assignAll(data);
         if (data.length < pageSize) hasMore.value = false;
         currentPage.value = 1; // Reset to first page after fetch
@@ -64,8 +66,9 @@ class NotificationsController extends GetxController {
       ApiResponse response = await _apiService.getNotifications(queryParams);
 
       if (response.isSuccess) {
-        final notifs = NotificationListModel.fromJson(response.data);
-        var data = notifs.data;
+        final notifs = NotificationListModel.fromJson({'data': response.data});
+        // final notifs = NotificationListModel.fromJson(response.data);
+        var data = notifs.notifications;
         if (data.isNotEmpty) {
           notifications.addAll(data);
           currentPage.value = nextPage;
@@ -95,6 +98,12 @@ class NotificationsController extends GetxController {
       NavigationService().pop();
       if (response.isSuccess) {
         notificationRead.value = true;
+        final index =
+            notifications.indexWhere((notif) => notif.id == notificationId);
+        if (index != -1) {
+          notifications[index] = notifications[index].copyWith(read: true);
+          notifications.refresh();
+        }
         return true;
       } else {
         showError(response.message ?? "Faailed to read notifications");
@@ -104,18 +113,60 @@ class NotificationsController extends GetxController {
       NavigationService().pop();
       print(stack);
       showError("An error occured: $e");
+      return false;
     }
   }
 
+  // tapNotification(NotificationModel notification) async {
+  //   await readNotification(notification.id);
+  //   log("${notificationRead.value.toString()}");
+  //   if (notificationRead.value == true) {
+  //     if (notification.type == NotificationType.blindDateMatches) {
+  //       if (notification.metadata?.blindDateId == null) {
+  //         print("blinddateid or userid is null");
+  //         return;
+  //       } else {
+  //         blindDateCtrl.fetchMatchUserProfile(notification.metadata?.requestId,
+  //             notification.metadata?.fromUserId);
+  //       }
+  //     }
+  //   } else {
+  //     print("not blinddate match notification");
+  //   }
+  // }
 
   tapNotification(NotificationModel notification) async {
-    await readNotification(notification.id);
-    log("${notificationRead.value.toString()}");
-    if (notificationRead.value == true) {
-      if (notification.type == NotificationType.blindDateMatches) {
-        blindDateCtrl.viewBlindDateMatch(notification.userId);
-      }
+    if (!notification.read) {
+      await readNotification(notification.id);
     }
+
+    log("${notificationRead.value.toString()}");
+
+    if (notification.type == NotificationType.blindDateRequest) {
+      if (notification.metadata?.fromUserId == null &&
+          notification.metadata?.requestId == null) {
+        print("blinddateid or requestId is null");
+        return;
+      } else {
+        dateId?.value = notification.metadata?.blindDateId ??
+            notification.metadata!.requestId!;
+        dateUserId?.value =
+            notification.metadata!.fromUserId ?? notification.userId;
+
+        blindDateCtrl.fetchMatchUserProfile(dateId?.value, dateUserId?.value);
+      }
+    }else if(notification.type == NotificationType.blindDateAccepted) {
+
+      print("Handling blind date accepted: ${notification.metadata?.blindDateId}");
+
+    }
+    // else if (notification.type == NotificationType.blindDateRequest) {
+
+    //   if (notification.metadata?.requestId != null) {
+
+    //     print("Handling blind date request: ${notification.metadata?.requestId}");
+    //   }
+    // }
   }
 
   markAllNotificationAsRead(notificationId) async {
@@ -125,6 +176,10 @@ class NotificationsController extends GetxController {
       NavigationService().pop();
       if (response.isSuccess) {
         allNotificationsRead.value = true;
+        for (int i = 0; i < notifications.length; i++) {
+          notifications[i] = notifications[i].copyWith(read: true);
+        }
+        notifications.refresh();
         return true;
       } else {
         showError(response.message ?? "Faailed to read notifications");

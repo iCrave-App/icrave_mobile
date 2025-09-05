@@ -19,4 +19,6 @@ abstract class BlindDateService {
   cancelBlindDate(String id);
   completeBlindDate(String id);
   rateDate(String id, Map<String, dynamic> payload);
+
+   fetchMatchUserProfile(String id, String userId); 
 }

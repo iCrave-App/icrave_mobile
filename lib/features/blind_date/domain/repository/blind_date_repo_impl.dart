@@ -35,7 +35,8 @@ class BlindDateRepoImpl implements BlindDateRepo {
     var payload = {"matchUserId": matchUserId};
     try {
       return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.viewBlindDateMatchProfile}",data:payload);
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.viewBlindDateMatchProfile}",
+          data: payload);
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -96,8 +97,8 @@ class BlindDateRepoImpl implements BlindDateRepo {
   @override
   cancelBlindDate(String id) async {
     try {
-      return await api.dio.patch(
-          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.cancelDate}");
+      return await api.dio
+          .patch("${CraveEndpoints.blindDate}/$id${CraveEndpoints.cancelDate}");
     } on DioError catch (e) {
       return api.handleError(e);
     }
@@ -147,5 +148,15 @@ class BlindDateRepoImpl implements BlindDateRepo {
   getPersonalities() {
     // TODO: implement getPersonalities
     throw UnimplementedError();
+  }
+
+  @override
+  fetchMatchUserProfile(String id, String userId) async {
+    try {
+      return await api.dio.get(
+        "${CraveEndpoints.blindDate}/$id${CraveEndpoints.fetchMatchUserProfile}/$userId");
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
   }
 }

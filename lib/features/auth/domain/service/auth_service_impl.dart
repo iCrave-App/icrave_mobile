@@ -52,8 +52,12 @@ class AuthServiceImpl implements AuthService {
 
 
   @override
-  Future<ApiResponse> logOut(Map<String, dynamic> payload) async{
-    Response response = await authRepo.logOut(payload);
+  Future<ApiResponse> logOut(
+    // Map<String, dynamic> payload
+  ) async{
+    Response response = await authRepo.logOut(
+      // payload
+      );
 
     int statusCode = response.statusCode ?? 000;
 
@@ -92,7 +96,9 @@ class AuthServiceImpl implements AuthService {
   }
 
   @override
-  Future<ApiResponse> refreshToken(Map<String, dynamic> payload) async{
+  Future<ApiResponse> refreshToken(
+    Map<String, dynamic> payload
+    ) async{
 
     Response response = await authRepo.refreshToken(payload);
 

@@ -1,4 +1,40 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import '../../../utils/constants/crave_enums.dart';
+
+class NotiMetaData {
+  String? blindDateId;
+  String? proposedDate;
+  String? venue;
+  String? requestId;
+  String? fromUserId;
+  NotiMetaData({
+    this.blindDateId,
+    this.proposedDate,
+    this.venue,
+    this.requestId,
+    this.fromUserId,
+  });
+
+  factory NotiMetaData.fromJson(Map<String, dynamic> json) {
+    return NotiMetaData(
+      blindDateId: json['blindDateId'] as String?,
+      proposedDate: json['proposedDate'] as String?,
+      venue: json['venue'] as String?,
+      requestId: json['requestId'] as String?,
+      fromUserId: json['fromUserId'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (blindDateId != null) 'blindDateId': blindDateId,
+      if (proposedDate != null) 'proposedDate': proposedDate,
+      if (venue != null) 'venue': venue,
+      if (requestId != null) 'requestId': requestId,
+      if (fromUserId != null) 'fromUserId': fromUserId,
+    };
+  }
+}
 
 class NotificationModel {
   final String id;
@@ -10,7 +46,9 @@ class NotificationModel {
   final NotificationType type;
   final String createdAt;
   final String updatedAt;
-  final Map<String, dynamic>? metadata;
+  // final Map<String, dynamic>? metadata;
+  final NotiMetaData? metadata;
+  
 
   NotificationModel({
     required this.id,
@@ -36,7 +74,12 @@ class NotificationModel {
       type: NotificationTypeExtension.fromString(json['type'] ?? ''),
       createdAt: json['createdAt'] as String,
       updatedAt: json['updatedAt'] as String,
-      metadata: json['metadata'] != null ? Map<String, dynamic>.from(json['metadata']) : null,
+      // metadata: json['metadata'] != null
+      //     ? Map<String, dynamic>.from(json['metadata'])
+      //     : null,
+      metadata: json['metadata'] != null
+          ? NotiMetaData.fromJson(json['metadata'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -51,7 +94,8 @@ class NotificationModel {
       'type': type.label,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
-      if (metadata != null) 'metadata': metadata,
+      // if (metadata != null) 'metadata': metadata,
+      if (metadata != null) 'metadata': metadata!.toJson(),
     };
   }
 
@@ -65,7 +109,8 @@ class NotificationModel {
     NotificationType? type,
     String? createdAt,
     String? updatedAt,
-    Map<String, dynamic>? metadata,
+    NotiMetaData? metadata,
+    // Map<String, dynamic>? metadata,
   }) {
     return NotificationModel(
       id: id ?? this.id,
@@ -77,6 +122,7 @@ class NotificationModel {
       type: type ?? this.type,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      // metadata: metadata ?? this.metadata,
       metadata: metadata ?? this.metadata,
     );
   }
@@ -88,44 +134,54 @@ class NotificationModel {
 }
 
 class NotificationListModel {
-  final List<NotificationModel> data;
+  final List<NotificationModel> notifications;
   final int total;
   final int perPage;
   final int page;
   final int lastPage;
 
   NotificationListModel({
-    required this.data,
+    required this.notifications,
     required this.total,
     required this.perPage,
     required this.page,
     required this.lastPage,
   });
 
+  factory NotificationListModel.fromJson(Map<String, dynamic> json) {
+    // Since response.data is already json['data'], we access its inner structure directly
+    final dataObject = json['data'] as Map<String, dynamic>;
+    final notificationsList = dataObject['data'] as List;
+    final metadata = dataObject['metadata'] as Map<String, dynamic>;
 
-factory NotificationListModel.fromJson(Map<String, dynamic> json) {
-  // Since response.data is already json['data'], we access its inner structure directly
-  final innerData = json['data'] as List;
-  final metadata = json['metadata'] as Map<String, dynamic>;
-
-  return NotificationListModel(
-    data: innerData.map((e) => NotificationModel.fromJson(e)).toList(),
-    total: metadata['total'] as int,
-    perPage: metadata['perPage'] as int,
-    page: metadata['page'] as int,
-    lastPage: metadata['lastPage'] as int,
-  );
-}
+    return NotificationListModel(
+      notifications: notificationsList
+          .map((e) => NotificationModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      total: metadata['total'] as int,
+      perPage: metadata['perPage'] as int,
+      page: metadata['page'] as int,
+      lastPage: metadata['lastPage'] as int,
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {
-      'data': data.map((e) => e.toJson()).toList(),
-      'metadata': {
-        'total': total,
-        'perPage': perPage,
-        'page': page,
-        'lastPage': lastPage,
+      'data': {
+        'data': notifications.map((e) => e.toJson()).toList(),
+        'metadata': {
+          'total': total,
+          'perPage': perPage,
+          'page': page,
+          'lastPage': lastPage,
+        },
       },
     };
   }
+
+  bool get hasMorePages => page < lastPage;
+
+  int? get nextPage => hasMorePages ? page + 1 : null;
+
+  int get unreadCount => notifications.where((n) => !n.read).length;
 }

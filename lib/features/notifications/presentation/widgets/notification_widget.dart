@@ -26,71 +26,82 @@ class _NotificationWidgetState extends State<NotificationWidget> {
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.sizeOf(context);
-    return GestureDetector(
-      onTap: () {
-        notificationsController.tapNotification(widget.notification);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Color(0xffF3F3F3),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              widget.notification.type == NotificationType.blindDateAccepted ||
-                      widget.notification.type ==
-                          NotificationType.blindDateDetails ||
-                      widget.notification.type ==
-                          NotificationType.blindDateFeedbackRequest ||
-                      widget.notification.type ==
-                          NotificationType.blindDateMatches
-                  ? Image.asset(
-                      "${CraveConstants.baseImg}/blind_date_notif.png",
-                      height: 30.h,
-                      width: 30.w,
-                    )
-                  : Container(
-                      height: 30,
-                      width: 30,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.black,
+    return Obx(() {
+      final currentNotification = notificationsController.notifications
+              .firstWhereOrNull((n) => n.id == widget.notification.id) ??
+          widget.notification;
+
+      return GestureDetector(
+        onTap: () {
+          notificationsController.tapNotification(currentNotification);
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: currentNotification.read
+                ? Color(0xffF8F8F8).withOpacity(0.5)
+                : Color(0xffF3F3F3),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                widget.notification.type ==
+                            NotificationType.blindDateAccepted ||
+                        widget.notification.type ==
+                            NotificationType.blindDateDetails ||
+                        widget.notification.type ==
+                            NotificationType.blindDateFeedbackRequest ||
+                        widget.notification.type ==
+                            NotificationType.blindDateMatches ||
+                        widget.notification.type ==
+                            NotificationType.blindDateRequest
+                    ? Image.asset(
+                        "${CraveConstants.baseImg}/blind_date_notif.png",
+                        height: 30.h,
+                        width: 30.w,
+                      )
+                    : Container(
+                        height: 30,
+                        width: 30,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black,
+                        ),
+                      ),
+                SizedBox(width: 12.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: size.width * 0.67,
+                      child: Text(
+                        overflow: TextOverflow.clip,
+                        widget.notification.content,
+                        style: CraveTextStyles.body2(context).copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
-              SizedBox(width: 12.w),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: size.width * 0.67,
-                    child: Text(
+                    SizedBox(height: 10.h),
+                    Text(
                       overflow: TextOverflow.clip,
-                      widget.notification.content,
+                      formatTimeAgo(widget.notification.updatedAt),
                       style: CraveTextStyles.body2(context).copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  Text(
-                    overflow: TextOverflow.clip,
-                    formatTimeAgo(widget.notification.updatedAt),
-                    style: CraveTextStyles.body2(context).copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  )
-                ],
-              ),
-            ],
+                    )
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

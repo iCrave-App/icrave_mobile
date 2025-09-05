@@ -52,6 +52,7 @@ class CraveEndpoints {
   static String cancelDate = "/cancel";
   static String completeDate = "/complete";
   static String rateDate = "/feedBack";
+  static String fetchMatchUserProfile = "/profile";
 
   //notifications
   static String notifications = "$baseUrl/notifications";

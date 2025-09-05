@@ -187,6 +187,7 @@ enum NotificationType {
   blindDateAccepted,
   blindDateMatches,
   blindDateReview,
+  blindDateRequest,
   unknown,
 }
 
@@ -205,6 +206,9 @@ extension NotificationTypeExtension on NotificationType {
       case NotificationType.blindDateReview:
         return "BLIND_DATE_IN_REVIEW";
 
+      case NotificationType.blindDateRequest:
+        return "BLIND_DATE_REQUEST";
+
       case NotificationType.unknown:
         return "UNKNOWN";
     }
@@ -222,6 +226,8 @@ extension NotificationTypeExtension on NotificationType {
         return NotificationType.blindDateMatches;
       case "BLIND_DATE_IN_REVIEW":
         return NotificationType.blindDateReview;
+      case "BLIND_DATE_REQUEST":
+        return NotificationType.blindDateRequest;
       default:
         return NotificationType.unknown;
     }
