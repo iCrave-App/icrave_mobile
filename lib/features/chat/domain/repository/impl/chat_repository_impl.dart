@@ -11,7 +11,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   fetchRtcToken(String receiverId) async {
     try {
-      return await api.dio!.post(CraveEndpoints.userRtcToken,
+      return await api.dio!.get(CraveEndpoints.userRtcToken,
           queryParameters: {"receiverId": receiverId});
     } on DioError catch (e) {
       return api.handleError(e);

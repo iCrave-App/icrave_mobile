@@ -16,6 +16,7 @@ class VideoCallController extends GetxController {
   late final String channelName;
   late final String token;
   late RtcEngine agoraEngine;
+    bool isEngineInitialized = false;
   final remoteUids = <int>[].obs;
   final Rx<Duration> elapsedTime = Duration.zero.obs;
   final RxBool isMuted = false.obs;
@@ -33,51 +34,89 @@ class VideoCallController extends GetxController {
   VideoCallController({required this.userData});
 
   @override
-  void onInit() {
-    super.onInit();
+void onInit() {
+  super.onInit();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
     _initAgora();
-  }
+  });
+}
 
-  fetchVideoRtcToken(String receiverId) async {
-    showLoading();
+fetchVideoRtcToken(String receiverId) async {
+  debugPrint("FETCHING RTC TOKEN...");
+  
+  // ✅ Delay showing loading dialog until after build
+  Future.microtask(() => showLoading());
 
-    try {
-      ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+  try {
+    ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+    debugPrint("API RESPONSE: ${response.data}");
 
-      if (response.isSuccess) {
-        token = response.data["token"];
-        channelName = response.data["channel"];
-      } else {
-        showError(response.message ?? "Error Occurred");
+    if (response.isSuccess) {
+      token = response.data["token"];
+      channelName = response.data["channelName"];
+      debugPrint("TOKEN: $token");
+      debugPrint("CHANNEL: $channelName");
+    } else {
+      showError(response.message ?? "Error Occurred");
+      throw Exception("Failed to fetch token");
+    }
+  } catch (e, s) {
+    debugPrint("ERROR FETCHING TOKEN: $e");
+    debugPrint("$s");
+    showError("An error occurred: $e");
+    throw Exception("Failed to fetch token: $e");
+  } finally {
+    // ✅ Delay closing dialog to avoid Navigator issues
+    Future.microtask(() {
+      if (Get.isOverlaysOpen) {
+        NavigationService().pop();
       }
-    } catch (e) {
-      showError("An error occurred: $e");
-    } finally {
-      NavigationService().pop();
-    }
+    });
   }
+}
 
-  Future<void> _initAgora() async {
-    try {
-      await fetchVideoRtcToken(userData.id);
 
-      agoraEngine = createAgoraRtcEngine();
 
-      await agoraEngine.initialize(
-        const RtcEngineContext(
-          appId: CraveConstants.agoraAppId,
-        ),
-      );
-      await agoraEngine.enableVideo();
-      await agoraEngine.enableAudio();
-      _setupVideoConfig();
-      _registerHandlers();
-      await _joinChannel(token);
-    } catch (e) {
-      callState.value = "Failed to initialize: ${e.toString()}";
+
+Future<void> _initAgora() async {
+  try {
+    debugPrint("INIT: Fetching RTC Token...");
+    await fetchVideoRtcToken(userData.id);
+
+    debugPrint("INIT: Creating Agora Engine...");
+    agoraEngine = await createAgoraRtcEngine();
+
+    debugPrint("INIT: Initializing Engine...");
+    await agoraEngine!.initialize(
+      const RtcEngineContext(appId: CraveConstants.agoraAppId),
+    );
+
+    await agoraEngine!.enableVideo();
+    await agoraEngine!.enableAudio();
+
+    _setupVideoConfig();
+    _registerHandlers();
+
+    isEngineInitialized = true;
+    debugPrint("INIT: Engine ready, joining channel...");
+
+    await _joinChannel(token);
+  } catch (e, s) {
+    debugPrint("Agora initialization failed: $e");
+    debugPrint("$s");
+    callState.value = "Failed to initialize: ${e.toString()}";
+
+    if (isEngineInitialized && agoraEngine != null) {
       endCall();
+    } else {
+      if (Get.isOverlaysOpen) {
+        Get.back();
+      }
     }
   }
+}
+
+
 
   void _setupVideoConfig() {
     agoraEngine
@@ -164,10 +203,15 @@ class VideoCallController extends GetxController {
   }
 
   void endCall() {
-    _timer?.cancel();
-    agoraEngine.leaveChannel();
+  _timer?.cancel();
+  if (isEngineInitialized && agoraEngine != null) {
+    agoraEngine!.leaveChannel();
+  }
+  if (Get.isOverlaysOpen) {
     Get.back();
   }
+}
+
 
   void _cleanup() {
     remoteUids.clear();
@@ -231,4 +275,8 @@ class VideoCallController extends GetxController {
     callState.value = "Connection failed. Ending call...";
     Future.delayed(const Duration(seconds: 2), endCall);
   }
+
+  
 }
+
+
