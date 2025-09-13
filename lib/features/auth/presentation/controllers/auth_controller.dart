@@ -22,6 +22,10 @@ import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../../utils/utilities/string_utils.dart';
+import '../screens/main_login.dart';
+import 'package:get/get.dart' as GETT;
+
 class AuthController extends GetxController {
   final AuthService _apiService = Get.find<AuthService>();
   final ChatService _chatService = Get.find<ChatService>();
@@ -41,7 +45,7 @@ class AuthController extends GetxController {
   RxString otpError = "".obs;
   String? _verificationKey;
 
-  RxString countryCode="".obs;
+  RxString countryCode = "".obs;
 
   clearEmailError(_) => emailError.value = "";
   clearPhoneError(_) => phoneError.value = "";
@@ -166,35 +170,31 @@ class AuthController extends GetxController {
 
     showLoading();
 
-   // try {
+    // try {
 
     ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
 
-      NavigationService().pop();
+    NavigationService().pop();
 
-      otpController.clear();
+    otpController.clear();
 
-      if (response.isSuccess) {
+    if (response.isSuccess) {
+      UserData userData = UserData.fromJson(response.data["user"]);
 
-        UserData userData = UserData.fromJson(response.data["user"]);
-
-
-        if (userData.hasCompletedProfile) {
-
-          await fetchRTMToken(userData);
-
-        } else {
-          NavigationService().push(page: EmailScreen.path);
-        }
-
-        showSuccess("Phone verified successfully");
+      if (userData.hasCompletedProfile) {
+        await fetchRTMToken(userData);
       } else {
-        showError(response.message ?? "Verification failed");
+        NavigationService().push(page: EmailScreen.path);
       }
-  //  } catch (e) {
-   //   NavigationService().pop();
-   //   showError("An error occurred: $e");
-   // }
+
+      showSuccess("Phone verified successfully");
+    } else {
+      showError(response.message ?? "Verification failed");
+    }
+    //  } catch (e) {
+    //   NavigationService().pop();
+    //   showError("An error occurred: $e");
+    // }
   }
 
   Future<void> logOut() async {
@@ -205,12 +205,22 @@ class AuthController extends GetxController {
       if (response.isSuccess) {
         showSuccess("Logged out successfully");
       } else {
-        showError(response.message ?? "Logout failed");
+        // showError(response.message ?? "Logout failed");
+        showSuccess("Logged out successfully");
       }
-      
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        clearAccessTokenPreferences(_secureStorageService);
+        GETT.Get.offAll(() => MainLogin());
+      });
     } catch (e) {
       NavigationService().pop();
-      showError("An error occurred: $e");
+      // showError("An error occurred: $e");
+      print("An error occurred: $e");
+      showSuccess("Logged out successfully");
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        clearAccessTokenPreferences(_secureStorageService);
+        GETT.Get.offAll(() => MainLogin());
+      });
     }
   }
 
@@ -241,7 +251,6 @@ class AuthController extends GetxController {
   }
 
   Future<String?> initializeGoogleAuth() async {
-
     final GoogleSignIn googleSignIn = GoogleSignIn(
       scopes: ['email', 'profile'],
       serverClientId: '',
@@ -250,37 +259,31 @@ class AuthController extends GetxController {
     final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
     if (googleUser == null) {
-
       return null;
-
     }
 
-    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser.authentication;
 
     return googleAuth.serverAuthCode;
-
   }
 
-
-
-  fetchRTMToken( UserData user) async {
-
+  fetchRTMToken(UserData user) async {
     showLoading();
 
-   try {
-
-     ApiResponse response = await _chatService.fetchRtmToken();
+    try {
+      ApiResponse response = await _chatService.fetchRtmToken();
 
       NavigationService().pop();
 
-     if (response.isSuccess) {
-
-        user.rtmToken = response.data;  // Step 1: Update the RTM token
+      if (response.isSuccess) {
+        user.rtmToken = response.data; // Step 1: Update the RTM token
 
         print("[DEBUG] RTM TOKEN ${user.rtmToken}");
 
         // Step 2: Store the updated user object in secure storage
-        await _secureStorageService.setStringValue(CraveConstants.userData, jsonEncode(user.toJson()));
+        await _secureStorageService.setStringValue(
+            CraveConstants.userData, jsonEncode(user.toJson()));
 
         // Check if UserData is registered in GetX, delete it if it is
         if (Get.isRegistered<UserData>()) {
@@ -288,36 +291,27 @@ class AuthController extends GetxController {
         }
 
         // Step 3: Put the updated user object into GetX
-        user = Get.put<UserData>(user);  // Ensure the user object is updated in GetX
+        user = Get.put<UserData>(
+            user); // Ensure the user object is updated in GetX
 
-        print("user other data ${user.toJson()}");  // Step 4: Print to debug and check the user data
+        print(
+            "user other data ${user.toJson()}"); // Step 4: Print to debug and check the user data
 
         // Navigate to the dashboard
         NavigationService().push(page: DashboardScreen.path);
-
-
-      }
-      else {
-
+      } else {
         showError(response.message ?? "Error Occurred");
-
       }
-
-  } catch (e) {
-
+    } catch (e) {
       NavigationService().pop();
 
       showError("An error occurred: $e");
-
     }
-
-
   }
 
   void goToFirstNameScreen() {
     NavigationService().push(page: FirstNameScreen.path);
   }
-
 
   // Payload Builders
   Map<String, dynamic> _phoneLoginPayload() {
@@ -350,7 +344,6 @@ class AuthController extends GetxController {
     }
   }
 
-
   Map<String, dynamic> logOutPayload() {
     return {};
   }
@@ -362,8 +355,21 @@ class AuthController extends GetxController {
     };
   }
 
+  updatePushToken(String token) async {
+    try {
+      final payload = {
+        "pushToken": token,
+      };
+
+      ApiResponse response = await _apiService.updatePushToken(payload);
+
+      if (response.isSuccess) {
+        print("Push token updated successfully");
+      } else {
+        print("Failed to update push token: ${response.message}");
+      }
+    } catch (e) {
+      print("An error occurred while updating push token: $e");
+    }
+  }
 }
-
-
-
-

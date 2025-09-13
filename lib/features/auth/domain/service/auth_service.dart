@@ -15,4 +15,6 @@ abstract class AuthService {
 
   resendEmailVerification(Map<String, dynamic> payload);
 
+  updatePushToken(Map<String, dynamic> payload);
+
 }

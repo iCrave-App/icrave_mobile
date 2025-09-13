@@ -165,7 +165,7 @@ class AuthInterceptor extends Interceptor {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         clearAccessTokenPreferences(_prefs);
-        GETT.Get.offAll(const MainLogin());
+        GETT.Get.offAll(() => MainLogin());
       });
 
       return handler.reject(DioException(

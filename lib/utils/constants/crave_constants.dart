@@ -38,6 +38,8 @@ class CraveConstants {
   static const String agoraAppId = "038086825234470891b2eff6849fab28";
   static const String appKey = "411272100#1466490";
 
+  static const String oneSignalId = "bdffcd16-80b2-43cb-ba4a-6483d6b96b63";
+  
   /*
   AGORA_ORG_NAME = "411272100"
   AGORA_BASE_URL = "https://a41.chat.agora.io"

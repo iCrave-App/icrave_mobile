@@ -15,4 +15,6 @@ abstract class AuthRepo {
 
   resendEmailVerification(Map<String, dynamic> payload);
 
+  updatePushToken(Map<String, dynamic> payload);
+
 }

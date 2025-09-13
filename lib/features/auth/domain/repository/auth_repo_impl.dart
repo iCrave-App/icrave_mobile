@@ -70,6 +70,17 @@ class AuthRepoImpl implements AuthRepo {
       return api.handleError(e);
     }
   }
+
+
+
+  @override
+  updatePushToken(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio!.patch(CraveEndpoints.updatePushToken, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }
 
 
