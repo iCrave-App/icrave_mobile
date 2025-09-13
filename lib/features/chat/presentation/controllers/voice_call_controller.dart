@@ -42,27 +42,44 @@ class VoiceCallController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
     _initAgora();
+  });
   }
 
-  fetchVoiceRtcToken(String receiverId) async {
-    showLoading();
+ fetchVoiceRtcToken(String receiverId) async {
+  debugPrint("FETCHING RTC TOKEN...");
+  
+  // ✅ Delay showing loading dialog until after build
+  Future.microtask(() => showLoading());
 
-    try {
-      ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+  try {
+    ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+    debugPrint("API RESPONSE: ${response.data}");
 
-      if (response.isSuccess) {
-        token = response.data["token"];
-        channelName = response.data["channel"];
-      } else {
-        showError(response.message ?? "Error Occurred");
-      }
-    } catch (e) {
-      showError("An error occurred: $e");
-    } finally {
-      NavigationService().pop();
+    if (response.isSuccess) {
+      token = response.data["token"];
+      channelName = response.data["channelName"];
+      debugPrint("TOKEN: $token");
+      debugPrint("CHANNEL: $channelName");
+    } else {
+      showError(response.message ?? "Error Occurred");
+      throw Exception("Failed to fetch token");
     }
+  } catch (e, s) {
+    debugPrint("ERROR FETCHING TOKEN: $e");
+    debugPrint("$s");
+    showError("An error occurred: $e");
+    throw Exception("Failed to fetch token: $e");
+  } finally {
+    // ✅ Delay closing dialog to avoid Navigator issues
+    Future.microtask(() {
+      if (Get.isOverlaysOpen) {
+        NavigationService().pop();
+      }
+    });
   }
+}
 
   Future<void> _initAgora() async {
     try {

@@ -20,14 +20,22 @@ class VideoOngoingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GetBuilder<VideoCallController>(
-        builder: (controller) => Stack(
-          children: [
-            _buildVideoViews(controller),
-            _buildControls(controller),
-            _buildCallStatus(controller, context),
-          ],
-        ),
-      ),
+  builder: (controller) {
+    if (!controller.isEngineInitialized) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    return Stack(
+      children: [
+        _buildVideoViews(controller),
+        _buildControls(controller),
+        _buildCallStatus(controller, context),
+      ],
+    );
+  },
+),
     );
   }
 
