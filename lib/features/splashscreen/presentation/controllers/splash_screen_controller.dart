@@ -42,6 +42,11 @@ import 'package:icrave_mobile/features/profile/domain/repository/profile_repo.da
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo_impl.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service_impl.dart';
+import 'package:icrave_mobile/features/rooms/domain/repo/rooms_repo.dart';
+import 'package:icrave_mobile/features/rooms/domain/repo/rooms_repo_impl.dart';
+import 'package:icrave_mobile/features/rooms/domain/service/rooms_service.dart';
+import 'package:icrave_mobile/features/rooms/domain/service/rooms_service_impl.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
@@ -115,6 +120,11 @@ class SplashScreenController extends GetxController {
     Get.put<BlindDateRepo>(BlindDateRepoImpl(api: Get.find<Api>()));
     Get.put<BlindDateService>(BlindDateServiceImpl(Get.find<BlindDateRepo>()));
     Get.put(BlindDateController());
+
+
+     Get.put<RoomsRepo>(RoomsRepoImpl(Get.find<Api>()));
+    Get.put<RoomsService>(RoomsServiceImpl(Get.find<RoomsRepo>()));
+    
 
     Get.put<ProfileRepo>(ProfileRepoImpl(api: Get.find<Api>()));
     Get.put<ProfileService>(ProfileServiceImpl(Get.find<ProfileRepo>()));

@@ -58,4 +58,12 @@ class CraveEndpoints {
   static String notifications = "$baseUrl/notifications";
   static String notificationsCount = "/counts";
   static String markAllasRead = "/all";
+
+  //rooms
+  static String getRooms = "$baseUrl/chat-rooms?page=1&limit=10";
+  static String joinRoom(String roomId){
+    return '$baseUrl/chat-rooms/$roomId/join';
+  }
+
+ 
 }
