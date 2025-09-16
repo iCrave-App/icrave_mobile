@@ -58,6 +58,7 @@ class _BlindDateScreenState extends State<BlindDateScreen>
 
   @override
   Widget build(BuildContext context) {
+  
     return Scaffold(
       backgroundColor: CraveColors.black,
       body: Stack(

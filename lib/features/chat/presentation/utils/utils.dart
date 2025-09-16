@@ -24,7 +24,7 @@ app_msg.Message convertMessage(ChatMessage msg) {
     direction: msg.direction == MessageDirection.SEND
         ? app_msg.MessageDirection.SEND
         : app_msg.MessageDirection.RECEIVE,
-    chatType: mapChatType(msg.chatType),
+   // chatType: mapChatType(msg.chatType),
     status: mapStatus(msg.status),
     hasRead: msg.hasRead ?? false,
     hasDeliverAck: msg.hasDeliverAck ?? false,

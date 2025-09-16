@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
@@ -22,6 +23,7 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
 class GroupConversationController extends GetxController {
   late String channelId;
+  late String groupId;
 
   final MessageService messageService = Get.find<MessageService>();
   late AgoraChatService agoraChatService;
@@ -40,9 +42,11 @@ class GroupConversationController extends GetxController {
 
   var cursor = ''.obs;
 
+    UserData userData = Get.find<UserData>();
+
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
-  GroupConversationController({required this.channelId}) {
+  GroupConversationController({required this.channelId, required this.groupId}) {
     agoraChatService = Get.find<AgoraChatService>();
   }
 
@@ -58,7 +62,10 @@ class GroupConversationController extends GetxController {
       isLoading.value = true;
 
       _conversation =
-          await agoraChatService.initChatRoomConversation(channelId);
+          await agoraChatService.initChatRoomConversation(groupId,);
+          print("DEBUG >>> Agora conversation ID: ${_conversation?.id}");
+print("DEBUG >>> Conversation type: ${_conversation?.type}");
+
 
       if (_conversation == null) {
         errorMessage.value = "Failed to join or create chat room.";
@@ -138,7 +145,7 @@ class GroupConversationController extends GetxController {
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
-      chatType: _mapChatType(msg.chatType),
+    //  chatType: _mapChatType(msg.chatType),
       status: _mapStatus(msg.status),
       hasRead: msg.hasRead ?? false,
       hasDeliverAck: msg.hasDeliverAck ?? false,
@@ -320,7 +327,7 @@ class GroupConversationController extends GetxController {
   }
 
   ////
- Future<void> sendMessage({
+Future<void> sendMessage({
   required String content,
   app_msg.MessageType type = app_msg.MessageType.TXT,
   File? file,
@@ -332,22 +339,29 @@ class GroupConversationController extends GetxController {
 
     switch (type) {
       case app_msg.MessageType.TXT:
+        print("Sending text to room: $channelId");
+        print("Sending text to room: $channelId");
+        print("Sending text to room: $channelId");
+        print("Sending text to room: $groupId");
+        print("Sending text to room: $channelId");
+        print("Sending text to room: $channelId");
         chatMsg = ChatMessage.createTxtSendMessage(
-          targetId: channelId, // roomId
+          targetId: groupId,
           content: sanitized,
-          chatType: ChatType.ChatRoom,
+          chatType: ChatType.ChatRoom, // ✅ IMPORTANT
         );
         break;
+
       case app_msg.MessageType.IMAGE:
         if (file == null) throw Exception("Image file required");
         chatMsg = ChatMessage.createImageSendMessage(
           targetId: channelId,
           filePath: file.path,
           displayName: file.path.split('/').last,
-          chatType: ChatType.ChatRoom,
+          chatType: ChatType.ChatRoom, // ✅ IMPORTANT
         );
         break;
-      // ... FILE, VIDEO similar (with chatType: ChatRoom)
+
       default:
         throw UnsupportedError("Unsupported message type: $type");
     }
@@ -356,7 +370,7 @@ class GroupConversationController extends GetxController {
 
     final appMessage = app_msg.Message(
       id: chatMsg.msgId,
-      senderId: AgoraChatService.client.currentUserId ?? '',
+      senderId: AgoraChatService.client.currentUserId ?? "",
       receiverId: channelId,
       channelId: channelId,
       text: sanitized,
@@ -368,13 +382,30 @@ class GroupConversationController extends GetxController {
     );
 
     messages.insert(0, appMessage);
-    await agoraChatService.sendMessage(chatMsg);
+
+    // Send to Agora
+    await agoraChatService.sendMessage(chatMsg).catchError((e) {
+      print("Agora SendMessage Error: ${e.code} - ${e.description}");
+    });
+
+    // Listen for message errors
+    ChatClient.getInstance.chatManager.addMessageEvent(
+      "sendMessageHandler",
+      ChatMessageEvent(
+        onError: (String handlerId, ChatMessage msg, ChatError error) {
+          print(
+            "Failed to send message -> Handler: $handlerId, MsgID: ${msg.msgId}, Code: ${error.code}, Desc: ${error.description}",
+          );
+        },
+      ),
+    );
   } on ChatError catch (e) {
     print("Error sending message: ${e.code} - ${e.description}");
   } catch (e) {
     print("Unexpected error in sendMessage: $e");
   }
 }
+
 
 
   void onTextInputChanged(String text) {

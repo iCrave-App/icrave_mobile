@@ -128,10 +128,11 @@ class AgoraChatService {
   Future<ChatConversation> initConversation(String channelId,
       {bool isGroup = false}) async {
     try {
-      ChatConversation? conversation = await client.chatManager.getConversation(
+
+      if(isGroup){
+
+          ChatConversation? conversation = await client.chatManager.getConversation(
         channelId,
-        type:
-            isGroup ? ChatConversationType.ChatRoom : ChatConversationType.Chat,
         createIfNeed: true,
       );
 
@@ -140,55 +141,64 @@ class AgoraChatService {
       }
 
       return conversation;
+
+      }else{
+      ChatConversation? conversation = await client.chatManager.getConversation(
+        channelId,
+        
+        createIfNeed: true,
+      );
+
+      if (conversation == null) {
+        throw Exception("Failed to create conversation for $channelId");
+      }
+
+      return conversation;
+      }
     } on PlatformException catch (e) {
       throw Exception("Failed to initialize conversation: ${e.message}");
     }
   }
 
-Future<ChatConversation> initChatRoomConversation(String roomNameOrId) async {
+Future<ChatConversation> initChatRoomConversation(
+    String roomId) async {
   try {
-    print("🔵 Trying to join chat room with id: $roomNameOrId");
+    print("🔵 Attempting to join chat room: $roomId");
 
-    // Attempt to join the chat room
-    await client.chatRoomManager.joinChatRoom(roomNameOrId);
+    // // Ensure client is connected and user is logged in
+    // await ensureLoggedIn(userId, token);
 
-    print("✅ Successfully joined room: $roomNameOrId");
-    return await initConversation(roomNameOrId, isGroup: true);
+    // // Step 2: Join the room
+    // await client.chatRoomManager.joinChatRoom(roomId);
+    // print("✅ Successfully joined room: $roomId");
+
+    // Step 3: Initialize conversation for messaging
+    return await initConversation(roomId, isGroup: true);
 
   } on ChatError catch (e) {
     print("❌ ChatError ${e.code}: ${e.description}");
-
-    if (e.code == 705) {
-      // Room not found → create a new one
-      print("⚠️ Room not found, creating a new chat room…");
-
-      try {
-        final chatRoom = await client.chatRoomManager.createChatRoom(
-          roomNameOrId, // subject/name, not an id
-          desc: "Food lovers chat",
-          
-          maxUserCount: 300,
-          members: [],
-        );
-        
-
-        print("✅ Created new room with id: ${chatRoom.roomId}");
-        return await initConversation(chatRoom.roomId, isGroup: true);
-      } catch (createError, stack) {
-        print("❌ Failed to create room: $createError");
-        print(stack);
-        rethrow;
-      }
-    }
-
-    rethrow; 
-  } catch (e, stack) {
-    
-    print(" Unexpected error in initChatRoomConversation: $e");
-    print(stack);
+    rethrow;
+  } catch (e) {
+    print("❌ Unexpected error in initChatRoomConversation: $e");
     rethrow;
   }
 }
+
+Future<void> ensureLoggedIn(String userId, String token) async {
+  final connected = await client.isConnected(); // If it's async
+
+  if (!connected) {
+    print("⚠️ Agora client not connected, logging in...$userId.....$token");
+    await client.login(userId, token);
+    print("✅ Successfully logged in as $userId");
+  } else {
+    print("ℹ️ Already connected as ${client.currentUserId}");
+  }
+}
+
+
+
+
 
 
   Future<ChatRoom?> getChatRoom(String channelId) async {
