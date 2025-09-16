@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -48,31 +49,31 @@ class VoiceCallController extends GetxController {
   }
 
  fetchVoiceRtcToken(String receiverId) async {
-  debugPrint("FETCHING RTC TOKEN...");
+  log("FETCHING RTC TOKEN...");
   
-  // ✅ Delay showing loading dialog until after build
+  
   Future.microtask(() => showLoading());
 
   try {
     ApiResponse response = await _chatService.fetchRtcToken(receiverId);
-    debugPrint("API RESPONSE: ${response.data}");
-
+    log("API RESPONSE: ${response.data}");
+ NavigationService().pop();
     if (response.isSuccess) {
       token = response.data["token"];
       channelName = response.data["channelName"];
-      debugPrint("TOKEN: $token");
-      debugPrint("CHANNEL: $channelName");
+      log("TOKEN: $token");
+      log("CHANNEL: $channelName");
     } else {
       showError(response.message ?? "Error Occurred");
       throw Exception("Failed to fetch token");
     }
   } catch (e, s) {
-    debugPrint("ERROR FETCHING TOKEN: $e");
-    debugPrint("$s");
+    log("ERROR FETCHING TOKEN: $e");
+    log("$s");
     showError("An error occurred: $e");
     throw Exception("Failed to fetch token: $e");
   } finally {
-    // ✅ Delay closing dialog to avoid Navigator issues
+   
     Future.microtask(() {
       if (Get.isOverlaysOpen) {
         NavigationService().pop();
@@ -215,7 +216,7 @@ class VoiceCallController extends GetxController {
       }
 
       _retryCount++;
-      debugPrint('Reconnection attempt $_retryCount');
+      log('Reconnection attempt $_retryCount');
 
       if (await _checkNetworkConnection()) {
         await _rejoinChannel();
@@ -238,7 +239,7 @@ class VoiceCallController extends GetxController {
       await _joinChannel(token);
       callState.value = "Reconnected!";
     } catch (e) {
-      debugPrint('Reconnect failed: $e');
+      log('Reconnect failed: $e');
       _handleReconnectFailure();
     }
   }

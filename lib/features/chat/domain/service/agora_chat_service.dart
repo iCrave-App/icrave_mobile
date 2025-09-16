@@ -241,11 +241,14 @@ class AgoraChatService {
 
   Future<String?> _refreshAgoraTokenFromBackend(String agoraUsername) async {
     try {
-      ApiResponse response = await _apiService.fetchRtcToken(agoraUsername);
+      // ApiResponse response = await _apiService.fetchRtcToken(agoraUsername); 
+
+      ApiResponse response = await _apiService.fetchRtmToken();
       if (response.isSuccess) {
-        log("TODO: Implement backend token refresh for user: $agoraUsername",
-            name: 'AgoraChat');
-        return response.data['rtmToken'];
+        // log("TODO: Implement backend token refresh for user: $agoraUsername",
+        //     name: 'AgoraChat');
+          log( " token from HEHEHe ${response.data.toString()}");
+        return response.data.toString();
       } else {
         return null;
       }
