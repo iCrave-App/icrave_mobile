@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'dart:async';
 import 'dart:io';
@@ -39,33 +41,42 @@ class GroupConversationController extends GetxController {
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
   String? _audioPath;
-
+  late String handlerKey;
   var cursor = ''.obs;
 
-    UserData userData = Get.find<UserData>();
+  UserData userData = Get.find<UserData>();
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
-  GroupConversationController({required this.channelId, required this.groupId}) {
+  GroupConversationController(
+      {required this.channelId, required this.groupId}) {
     agoraChatService = Get.find<AgoraChatService>();
+    handlerKey =
+        'group_conv_${groupId}_${DateTime.now().millisecondsSinceEpoch}';
   }
 
   @override
   void onInit() {
     super.onInit();
-    _initConversation();
+    // Don't make onInit async, use a separate method
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    await _initConversation();
     _setupHandlers();
   }
 
   Future<void> _initConversation() async {
+    log("RUNNING INIT CONVO IN GROUP");
     try {
       isLoading.value = true;
 
-      _conversation =
-          await agoraChatService.initChatRoomConversation(groupId,);
-          print("DEBUG >>> Agora conversation ID: ${_conversation?.id}");
-print("DEBUG >>> Conversation type: ${_conversation?.type}");
-
+      _conversation = await agoraChatService.initChatRoomConversation(
+        groupId,
+      );
+      log("DEBUG >>> Agora conversation ID: ${_conversation?.id}");
+      log("DEBUG >>> Conversation type: ${_conversation?.type}");
 
       if (_conversation == null) {
         errorMessage.value = "Failed to join or create chat room.";
@@ -84,48 +95,45 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
 
   Future<void> _loadCachedMessages() async {
     if (_conversation == null) {
-      print("🚫 No conversation found. Cannot load messages.");
+      log("🚫 No conversation found. Cannot load messages.");
       return;
     }
 
     try {
-      print("📩 Attempting to load cached messages...");
-      print("Conversation ID: ${_conversation!.id}");
+      log("📩 Attempting to load cached messages...");
+      log("Conversation ID: ${_conversation!.id}");
 
       final messagesFromServer = await _conversation!.loadMessages(
-  startMsgId: messages.isEmpty ? '' : messages.first.id,
-  loadCount: 30,
-  direction: ChatSearchDirection.Up,
-);
+        startMsgId: messages.isEmpty ? '' : messages.first.id,
+        loadCount: 30,
+        direction: ChatSearchDirection.Up,
+      );
 
-      print(
-          "✅ Successfully fetched ${messagesFromServer.length} messages from server.");
+      log("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
       for (var msg in messagesFromServer) {
-        print(
-            "🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
+        log("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
       }
 
       final converted = messagesFromServer
           .map((e) {
-            print("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
+            log("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
             return _convertMessage(e);
           })
           .toList()
           .reversed
           .toList();
 
-      print(
-          "🧹 Assigning ${converted.length} converted messages to observable list.");
+      log("🧹 Assigning ${converted.length} converted messages to observable list.");
       messages.assignAll(converted);
     } catch (e, stacktrace) {
-      print("⚠️ Error loading messages: $e");
-      print("🔍 Stacktrace:\n$stacktrace");
+      log("⚠️ Error loading messages: $e");
+      log("🔍 Stacktrace:\n$stacktrace");
     }
   }
 
   app_msg.Message _convertMessage(ChatMessage msg) {
-    print("🧪 Converting ChatMessage to app_msg.Message...");
-    print("📨 Raw ChatMessage JSON: ${msg.toJson()}");
+    log("🧪 Converting ChatMessage to app_msg.Message...");
+    log("📨 Raw ChatMessage JSON: ${msg.toJson()}");
 
     final body = msg.body;
 
@@ -145,7 +153,7 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
-    //  chatType: _mapChatType(msg.chatType),
+      //  chatType: _mapChatType(msg.chatType),
       status: _mapStatus(msg.status),
       hasRead: msg.hasRead ?? false,
       hasDeliverAck: msg.hasDeliverAck ?? false,
@@ -159,7 +167,7 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
           msg.serverTime ?? DateTime.now().millisecondsSinceEpoch),
     );
 
-    print("✅ Converted app_msg.Message: ${message.toJson()}");
+    log("✅ Converted app_msg.Message: ${message.toJson()}");
     return message;
   }
 
@@ -211,15 +219,16 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
   }
 
   void _setupHandlers() {
-    final handlerKey = 'conv_events_$channelId';
+    log("🔧 Setting up event handlers with key: $handlerKey");
+    // final handlerKey = 'conv_events_$channelId';
+    _removeHandlers();
     AgoraChatService.client.chatManager.addEventHandler(
       handlerKey,
       ChatEventHandler(onMessagesReceived: (receivedMessages) {
-        print(
-            "🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
+        log("🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
         _handleNewMessages(receivedMessages);
       }, onCmdMessagesReceived: (cmdMessages) {
-        print("📝 Received CMD messages: $cmdMessages");
+        log("📝 Received CMD messages: $cmdMessages");
         _handleTypingEvents(cmdMessages);
       }),
     );
@@ -230,7 +239,7 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
         onSuccess: (msgId, msg) => _updateMessageStatus(msgId, true),
         onError: (msgId, msg, error) => _updateMessageStatus(msgId, false),
         onProgress: (msgId, progress) =>
-            print("Message upload progress: $progress"),
+            log("Message upload progress: $progress"),
       ),
     );
 
@@ -241,38 +250,58 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
   }
 
   void _handleNewMessages(List<ChatMessage> msgs) {
-    print("📥 _handleNewMessages triggered with ${msgs.length} messages");
+    log("📥 _handleNewMessages triggered with ${msgs.length} messages");
 
     for (var msg in msgs) {
-      print("🔍 Message:");
-      print("   🔸 From: ${msg.from}");
-      print("   🔸 To: ${msg.to}");
-      print("   🔸 ConversationId: ${msg.conversationId}");
-      print("   🔸 ChatType: ${msg.chatType}");
-      print("   🔸 Body: ${msg.body}");
-      print("   🔸 IsCmd: ${msg.body.runtimeType == ChatCmdMessageBody}");
-      print("   🔸 MessageId: ${msg.msgId}");
-      print("   🔸 Direction: ${msg.direction}");
+      log("🔍 Message:");
+      log("   🔸 From: ${msg.from}");
+      log("   🔸 To: ${msg.to}");
+      log("   🔸 ConversationId: ${msg.conversationId}");
+      log("   🔸 ChatType: ${msg.chatType}");
+      log("   🔸 Body: ${msg.body}");
+      log("   🔸 IsCmd: ${msg.body.runtimeType == ChatCmdMessageBody}");
+      log("   🔸 MessageId: ${msg.msgId}");
+      log("   🔸 Direction: ${msg.direction}");
     }
 
-    final filtered = msgs.where((m) => m.to == channelId).toList();
-    print("✅ Filtered ${filtered.length} message(s) directed to current user");
+    // final filtered = msgs.where((m) => m.to == channelId).toList();
+    // log("✅ Filtered ${filtered.length} message(s) directed to current user");
+
+    final filtered = msgs.where((m) {
+      // Check if this message belongs to our chat room
+      bool belongsToRoom = m.conversationId == groupId ||
+          (m.chatType == ChatType.ChatRoom && m.to == groupId);
+
+      log("🔍 Filtering message ${m.msgId}:");
+      log("   📍 BelongsToRoom: $belongsToRoom (conversationId: ${m.conversationId}, groupId: $groupId)");
+
+      return belongsToRoom;
+    }).toList();
+
+    log("✅ Filtered ${filtered.length} message(s) for group: $groupId");
+
+    if (filtered.isEmpty) {
+      log("ℹ️ No new messages for this group, ignoring");
+      return;
+    }
 
     final converted = filtered.map(_convertMessage).toList();
-    print("📦 Converted ${converted.length} messages to app_msg.Message");
+    log("📦 Converted ${converted.length} messages to app_msg.Message");
 
     messages.insertAll(0, converted);
-    print("🧩 Added messages to UI state. Total now: ${messages.length}");
+    log("🧩 Added messages to UI state. Total now: ${messages.length}");
 
     unreadCount.value += converted.length;
-    print("📈 Updated unread count to ${unreadCount.value}");
+    log("📈 Updated unread count to ${unreadCount.value}");
 
-    _conversation?.markAllMessagesAsRead().then((_) {
-      print("📨 All messages marked as read in conversation");
-      unreadCount.value = 0;
-      print("🔄 Reset unread count to 0");
-    }).catchError((e) {
-      print("❌ Failed to mark messages as read: $e");
+    Timer(const Duration(milliseconds: 500), () {
+      _conversation?.markAllMessagesAsRead().then((_) {
+        log("📨 All messages marked as read in conversation");
+        unreadCount.value = 0;
+        log("🔄 Reset unread count to 0");
+      }).catchError((e) {
+        log("❌ Failed to mark messages as read: $e");
+      });
     });
   }
 
@@ -280,14 +309,30 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
     final typingMessage = cmdMessages.firstWhereOrNull((m) {
       final body = m.body;
       if (body is ChatCmdMessageBody) {
-        return body.action == 'typing';
+        // return body.action == 'typing';
+        return body.action == 'typing_start' || body.action == 'typing_end';
       }
       return false;
     });
+    // if (typingMessage != null) {
+    //   typingStatus.value = '${typingMessage.from} is typing...';
+    //   debounce(typingStatus, (_) => typingStatus.value = '',
+    //       time: const Duration(seconds: 3));
+    // }
+
     if (typingMessage != null) {
-      typingStatus.value = '${typingMessage.from} is typing...';
-      debounce(typingStatus, (_) => typingStatus.value = '',
-          time: const Duration(seconds: 3));
+      final body = typingMessage.body as ChatCmdMessageBody;
+      if (body.action == 'typing_start') {
+        typingStatus.value = '${typingMessage.from} is typing...';
+        // Auto-clear typing status after 5 seconds
+        Timer(const Duration(seconds: 5), () {
+          if (typingStatus.value.contains(typingMessage.from ?? '')) {
+            typingStatus.value = '';
+          }
+        });
+      } else if (body.action == 'typing_end') {
+        typingStatus.value = '';
+      }
     }
   }
 
@@ -327,86 +372,81 @@ print("DEBUG >>> Conversation type: ${_conversation?.type}");
   }
 
   ////
-Future<void> sendMessage({
-  required String content,
-  app_msg.MessageType type = app_msg.MessageType.TXT,
-  File? file,
-  Map<String, dynamic>? ext,
-}) async {
-  try {
-    final sanitized = _sanitizeInput(content);
-    late ChatMessage chatMsg;
+  Future<void> sendMessage({
+    required String content,
+    app_msg.MessageType type = app_msg.MessageType.TXT,
+    File? file,
+    Map<String, dynamic>? ext,
+  }) async {
+    try {
+      final sanitized = _sanitizeInput(content);
+      late ChatMessage chatMsg;
 
-    switch (type) {
-      case app_msg.MessageType.TXT:
-        print("Sending text to room: $channelId");
-        print("Sending text to room: $channelId");
-        print("Sending text to room: $channelId");
-        print("Sending text to room: $groupId");
-        print("Sending text to room: $channelId");
-        print("Sending text to room: $channelId");
-        chatMsg = ChatMessage.createTxtSendMessage(
-          targetId: groupId,
-          content: sanitized,
-          chatType: ChatType.ChatRoom, // ✅ IMPORTANT
-        );
-        break;
+      switch (type) {
+        case app_msg.MessageType.TXT:
+          log("Sending text to room channelId: $channelId");
+          log("Sending text to room groupId: $groupId");
 
-      case app_msg.MessageType.IMAGE:
-        if (file == null) throw Exception("Image file required");
-        chatMsg = ChatMessage.createImageSendMessage(
-          targetId: channelId,
-          filePath: file.path,
-          displayName: file.path.split('/').last,
-          chatType: ChatType.ChatRoom, // ✅ IMPORTANT
-        );
-        break;
-
-      default:
-        throw UnsupportedError("Unsupported message type: $type");
-    }
-
-    if (ext != null) chatMsg.attributes = ext;
-
-    final appMessage = app_msg.Message(
-      id: chatMsg.msgId,
-      senderId: AgoraChatService.client.currentUserId ?? "",
-      receiverId: channelId,
-      channelId: channelId,
-      text: sanitized,
-      type: type,
-      status: app_msg.MessageStatus.PROGRESS,
-      direction: app_msg.MessageDirection.SEND,
-      file: file,
-      timestamp: DateTime.now(),
-    );
-
-    messages.insert(0, appMessage);
-
-    // Send to Agora
-    await agoraChatService.sendMessage(chatMsg).catchError((e) {
-      print("Agora SendMessage Error: ${e.code} - ${e.description}");
-    });
-
-    // Listen for message errors
-    ChatClient.getInstance.chatManager.addMessageEvent(
-      "sendMessageHandler",
-      ChatMessageEvent(
-        onError: (String handlerId, ChatMessage msg, ChatError error) {
-          print(
-            "Failed to send message -> Handler: $handlerId, MsgID: ${msg.msgId}, Code: ${error.code}, Desc: ${error.description}",
+          chatMsg = ChatMessage.createTxtSendMessage(
+            targetId: groupId,
+            content: sanitized,
+            chatType: ChatType.ChatRoom, // ✅ IMPORTANT
           );
-        },
-      ),
-    );
-  } on ChatError catch (e) {
-    print("Error sending message: ${e.code} - ${e.description}");
-  } catch (e) {
-    print("Unexpected error in sendMessage: $e");
+          break;
+
+        case app_msg.MessageType.IMAGE:
+          if (file == null) throw Exception("Image file required");
+          chatMsg = ChatMessage.createImageSendMessage(
+            targetId: channelId,
+            filePath: file.path,
+            displayName: file.path.split('/').last,
+            chatType: ChatType.ChatRoom, // ✅ IMPORTANT
+          );
+          break;
+
+        default:
+          throw UnsupportedError("Unsupported message type: $type");
+      }
+
+      if (ext != null) chatMsg.attributes = ext;
+
+      final appMessage = app_msg.Message(
+        id: chatMsg.msgId,
+        senderId: AgoraChatService.client.currentUserId ?? "",
+        receiverId: channelId,
+        channelId: channelId,
+        text: sanitized,
+        type: type,
+        status: app_msg.MessageStatus.PROGRESS,
+        direction: app_msg.MessageDirection.SEND,
+        file: file,
+        timestamp: DateTime.now(),
+      );
+
+      messages.insert(0, appMessage);
+
+      // Send to Agora
+      await agoraChatService.sendMessage(chatMsg).catchError((e) {
+        log("Agora SendMessage Error: ${e.code} - ${e.description}");
+      });
+
+      // Listen for message errors
+      ChatClient.getInstance.chatManager.addMessageEvent(
+        "sendMessageHandler",
+        ChatMessageEvent(
+          onError: (String handlerId, ChatMessage msg, ChatError error) {
+            log(
+              "Failed to send message -> Handler: $handlerId, MsgID: ${msg.msgId}, Code: ${error.code}, Desc: ${error.description}",
+            );
+          },
+        ),
+      );
+    } on ChatError catch (e) {
+      log("Error sending message: ${e.code} - ${e.description}");
+    } catch (e) {
+      log("Unexpected error in sendMessage: $e");
+    }
   }
-}
-
-
 
   void onTextInputChanged(String text) {
     if (!_isTyping && text.isNotEmpty) {
@@ -429,7 +469,7 @@ Future<void> sendMessage({
       deliverOnlineOnly: true,
     );
     AgoraChatService.client.chatManager.sendMessage(cmdMessage).catchError((e) {
-      print('Failed to send typing event: $e');
+      log('Failed to send typing event: $e');
     });
   }
 
@@ -479,17 +519,43 @@ Future<void> sendMessage({
 
   void _uploadFile(String messageId, File file) {
     // Implement your file upload logic here.
-    print("Uploading file for message: $messageId");
+    log("Uploading file for message: $messageId");
   }
+
+  void _removeHandlers() {
+    try {
+      AgoraChatService.client.chatManager.removeEventHandler(handlerKey);
+      AgoraChatService.client.chatManager.removeMessageEvent(handlerKey);
+      AgoraChatService.client.chatRoomManager.removeEventHandler(handlerKey);
+      log("🧹 Removed existing handlers: $handlerKey");
+    } catch (e) {
+      log("⚠️ Error removing handlers: $e");
+    }
+  }
+
+  // @override
+  // void onClose() {
+  //   final key = 'conv_events_$channelId';
+  //   AgoraChatService.client.chatManager.removeEventHandler(key);
+  //   AgoraChatService.client.chatManager.removeMessageEvent(key);
+  //   AgoraChatService.client.chatRoomManager.removeEventHandler(key);
+  //   _typingDebounceTimer?.cancel();
+  //   chatController.dispose();
+  //   super.onClose();
+  // }
 
   @override
   void onClose() {
-    final key = 'conv_events_$channelId';
-    AgoraChatService.client.chatManager.removeEventHandler(key);
-    AgoraChatService.client.chatManager.removeMessageEvent(key);
-    AgoraChatService.client.chatRoomManager.removeEventHandler(key);
+    log("🔚 Closing GroupConversationController");
+    _removeHandlers();
     _typingDebounceTimer?.cancel();
     chatController.dispose();
+
+    // Leave the chat room when controller is disposed
+    agoraChatService.leaveChatRoom(groupId).catchError((e) {
+      log("⚠️ Error leaving chat room: $e");
+    });
+
     super.onClose();
   }
 }

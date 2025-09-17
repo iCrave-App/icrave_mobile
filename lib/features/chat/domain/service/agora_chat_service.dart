@@ -24,6 +24,8 @@ class AgoraChatService {
   static const int maxRetryAttempts = 3;
   static const Duration retryDelay = Duration(seconds: 2);
 
+ final Set<String> _joinedRooms = <String>{};
+
   AgoraChatService() {
     initializeChat();
   }
@@ -262,9 +264,27 @@ class AgoraChatService {
     }
   }
 
-  void signOutChat() async {
+  // void signOutChat() async {
+  //   try {
+  //     client.removeConnectionEventHandler("token_refresh_handler");
+  //     await client.logout(true);
+  //     print("Sign out succeeded");
+  //   } on ChatError catch (e) {
+  //     print("Sign out failed, code: ${e.code}, desc: ${e.description}");
+  //   }
+  // }
+
+
+   void signOutChat() async {
     try {
       client.removeConnectionEventHandler("token_refresh_handler");
+      
+      // Leave all joined rooms before logout
+      for (String roomId in _joinedRooms.toList()) {
+        await leaveChatRoom(roomId);
+      }
+      _joinedRooms.clear();
+      
       await client.logout(true);
       print("Sign out succeeded");
     } on ChatError catch (e) {
@@ -272,27 +292,52 @@ class AgoraChatService {
     }
   }
 
-  Future<ChatConversation> initConversation(String channelId,
+
+  // Future<ChatConversation> initConversation(String channelId,
+  //     {bool isGroup = false}) async {
+  //   try {
+
+  //     if(isGroup){
+
+  //         ChatConversation? conversation = await client.chatManager.getConversation(
+  //       channelId,
+  //       createIfNeed: true,
+  //     );
+
+  //     if (conversation == null) {
+  //       throw Exception("Failed to create conversation for $channelId");
+  //     }
+
+  //     return conversation;
+
+  //     }else{
+  //     ChatConversation? conversation = await client.chatManager.getConversation(
+  //       channelId,
+        
+  //       createIfNeed: true,
+  //     );
+
+  //     if (conversation == null) {
+  //       throw Exception("Failed to create conversation for $channelId");
+  //     }
+
+  //     return conversation;
+  //     }
+  //   } on PlatformException catch (e) {
+  //     throw Exception("Failed to initialize conversation: ${e.message}");
+  //   }
+  // }
+
+ Future<ChatConversation> initConversation(String channelId,
       {bool isGroup = false}) async {
     try {
+      ChatConversationType conversationType = isGroup 
+          ? ChatConversationType.GroupChat 
+          : ChatConversationType.Chat;
 
-      if(isGroup){
-
-          ChatConversation? conversation = await client.chatManager.getConversation(
-        channelId,
-        createIfNeed: true,
-      );
-
-      if (conversation == null) {
-        throw Exception("Failed to create conversation for $channelId");
-      }
-
-      return conversation;
-
-      }else{
       ChatConversation? conversation = await client.chatManager.getConversation(
         channelId,
-        
+        type: conversationType,
         createIfNeed: true,
       );
 
@@ -300,36 +345,133 @@ class AgoraChatService {
         throw Exception("Failed to create conversation for $channelId");
       }
 
+      log("✅ Initialized ${isGroup ? 'group' : 'single'} conversation: $channelId", name: 'AgoraChat');
       return conversation;
-      }
     } on PlatformException catch (e) {
       throw Exception("Failed to initialize conversation: ${e.message}");
     }
   }
 
-Future<ChatConversation> initChatRoomConversation(
-    String roomId) async {
-  try {
-    print("🔵 Attempting to join chat room: $roomId");
 
-    // // Ensure client is connected and user is logged in
-    // await ensureLoggedIn(userId, token);
 
-    // // Step 2: Join the room
-    // await client.chatRoomManager.joinChatRoom(roomId);
-    // print("✅ Successfully joined room: $roomId");
+// Future<ChatConversation> initChatRoomConversation(
+//     String roomId) async {
+//   try {
+//     print("🔵 Attempting to join chat room: $roomId");
 
-    // Step 3: Initialize conversation for messaging
-    return await initConversation(roomId, isGroup: true);
+//     // // Ensure client is connected and user is logged in
+//     // await ensureLoggedIn(userId, token);
 
-  } on ChatError catch (e) {
-    print("❌ ChatError ${e.code}: ${e.description}");
-    rethrow;
-  } catch (e) {
-    print("❌ Unexpected error in initChatRoomConversation: $e");
-    rethrow;
+//     // // Step 2: Join the room
+//     // await client.chatRoomManager.joinChatRoom(roomId);
+//     // print("✅ Successfully joined room: $roomId");
+
+//     // Step 3: Initialize conversation for messaging
+//     return await initConversation(roomId, isGroup: true);
+
+//   } on ChatError catch (e) {
+//     print("❌ ChatError ${e.code}: ${e.description}");
+//     rethrow;
+//   } catch (e) {
+//     print("❌ Unexpected error in initChatRoomConversation: $e");
+//     rethrow;
+//   }
+// } 
+
+ Future<ChatConversation> initChatRoomConversation(String roomId) async {
+    try {
+      log("🔵 Initializing chat room conversation: $roomId", name: 'AgoraChat');
+
+      // First join the room if not already joined
+      await joinChatRoom(roomId);
+
+      // Then create/get the conversation for the room
+      ChatConversation? conversation = await client.chatManager.getConversation(
+        roomId,
+        type: ChatConversationType.ChatRoom,
+        createIfNeed: true,
+      );
+
+      if (conversation == null) {
+        throw Exception("Failed to create chat room conversation for $roomId");
+      }
+
+      log("✅ Successfully initialized chat room conversation: $roomId", name: 'AgoraChat');
+      return conversation;
+
+    } on ChatError catch (e) {
+      log("❌ ChatError ${e.code}: ${e.description}", name: 'AgoraChat');
+      rethrow;
+    } catch (e) {
+      log("❌ Unexpected error in initChatRoomConversation: $e", name: 'AgoraChat');
+      rethrow;
+    }
   }
-}
+
+
+
+ Future<void> joinChatRoom(String roomId) async {
+    try {
+      // Check if already joined
+      if (_joinedRooms.contains(roomId)) {
+        log("Already joined room: $roomId", name: 'AgoraChat');
+        return;
+      }
+
+      log("🚪 Joining chat room: $roomId", name: 'AgoraChat');
+      
+      // Ensure user is logged in
+      if (client.currentUserId == null || !await client.isConnected()) {
+        throw Exception("User not logged in or not connected");
+      }
+
+      await client.chatRoomManager.joinChatRoom(roomId);
+      _joinedRooms.add(roomId);
+      
+      log("✅ Successfully joined chat room: $roomId", name: 'AgoraChat');
+    } on ChatError catch (e) {
+      log("❌ Failed to join chat room $roomId: ${e.code} - ${e.description}", name: 'AgoraChat');
+      
+      // Handle specific error codes
+      if (e.code == 602) {
+        throw Exception("Chat room does not exist: $roomId");
+      } else if (e.code == 601) {
+        throw Exception("Already in chat room: $roomId");
+      } else if (e.code == 108) {
+        throw Exception("Token expired. Please refresh and try again.");
+      }
+      
+      rethrow;
+    } catch (e) {
+      log("❌ Unexpected error joining chat room: $e", name: 'AgoraChat');
+      rethrow;
+    }
+  }
+
+
+   Future<void> leaveChatRoom(String roomId) async {
+    try {
+      if (!_joinedRooms.contains(roomId)) {
+        log("Not in room $roomId, nothing to leave", name: 'AgoraChat');
+        return;
+      }
+
+      log("🚪 Leaving chat room: $roomId", name: 'AgoraChat');
+      
+      await client.chatRoomManager.leaveChatRoom(roomId);
+      _joinedRooms.remove(roomId);
+      
+      log("✅ Successfully left chat room: $roomId", name: 'AgoraChat');
+    } on ChatError catch (e) {
+      log("❌ Failed to leave chat room $roomId: ${e.code} - ${e.description}", name: 'AgoraChat');
+      // Still remove from our tracking even if API call fails
+      _joinedRooms.remove(roomId);
+    } catch (e) {
+      log("❌ Unexpected error leaving chat room: $e", name: 'AgoraChat');
+      _joinedRooms.remove(roomId);
+    }
+  }
+
 
 Future<void> ensureLoggedIn(String userId, String token) async {
   final connected = await client.isConnected(); // If it's async
@@ -353,8 +495,16 @@ Future<void> ensureLoggedIn(String userId, String token) async {
       return client.chatRoomManager.fetchChatRoomInfoFromServer(channelId);
     } catch (e) {
       showError("Error occurred ${e}");
+       return null;
     }
   }
+
+   bool isInChatRoom(String roomId) {
+    return _joinedRooms.contains(roomId);
+  }
+
+  // ✅ ADDED: Get joined rooms
+  Set<String> get joinedRooms => Set.unmodifiable(_joinedRooms);
 
   Future<ChatConversation?> loadGroupConversations(String channelId) async {
     ChatConversation? conversation =
@@ -400,6 +550,7 @@ Future<void> ensureLoggedIn(String userId, String token) async {
 
   void dispose() {
     client.removeConnectionEventHandler("token_refresh_handler");
+     _joinedRooms.clear();
   }
 
   Future<bool> forceRefreshToken() async {
