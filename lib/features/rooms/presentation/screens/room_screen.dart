@@ -14,6 +14,8 @@ import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../chat/presentation/controllers/group_conversation_controller.dart';
+
 class RoomScreen extends StatefulWidget {
   static String path = "/roomscreen";
 
@@ -25,41 +27,6 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   final roomCtrl = Get.put(RoomsController());
-  
-  
-  // [
-  //   Room(
-  //     "My Foodies",
-  //     "",
-  //     PhosphorIcon(
-  //       PhosphorIcons.hamburger(PhosphorIconsStyle.fill),
-  //       color: CraveColors.dark_red,
-  //     ),
-  //   ),
-  //   Room(
-  //       "Ajala Travels",
-  //       "",
-  //       PhosphorIcon(
-  //         PhosphorIcons.suitcaseRolling(PhosphorIconsStyle.fill),
-  //         color: CraveColors.dark_red,
-  //       )),
-  //   Room(
-  //     "Wizkid FC",
-  //     "",
-  //     PhosphorIcon(
-  //       PhosphorIcons.musicNotes(PhosphorIconsStyle.fill),
-  //       color: CraveColors.dark_red,
-  //     ),
-  //   ),
-  //   Room(
-  //     "30BG FC",
-  //     "",
-  //     PhosphorIcon(
-  //       PhosphorIcons.musicNotes(PhosphorIconsStyle.fill),
-  //       color: CraveColors.dark_red,
-  //     ),
-  //   ),
-  // ];
 
   List<String> rooms = [
     "For you",
@@ -70,58 +37,56 @@ class _RoomScreenState extends State<RoomScreen> {
   ];
 
   @override
-Widget build(BuildContext context) {
- 
-  return Scaffold(
-    appBar: CraveRoundedAppBar(
-      "The Room",
-      subText:
-          "Connect with like-minded individuals, and spark meaningful connections",
-    ),
-    body: SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Column(
-          children: [
-            SizedBox(height: 10.h),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CraveRoundedAppBar(
+        "The Room",
+        subText:
+            "Connect with like-minded individuals, and spark meaningful connections",
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Column(
+            children: [
+              SizedBox(height: 10.h),
 
-            // Chips at the top
-            RenderCraveChips(itemList: rooms),
+              // Chips at the top
+              RenderCraveChips(itemList: rooms),
 
-            SizedBox(height: 30.h),
+              SizedBox(height: 30.h),
 
-            // 🔹 Wrap only the displayRooms section with Obx
-            Obx(() {
-              List<ChatRoom> myRooms = roomCtrl.chatRooms;
+              // 🔹 Wrap only the displayRooms section with Obx
+              Obx(() {
+                List<ChatRoom> myRooms = roomCtrl.chatRooms;
 
-              if (myRooms.isEmpty) {
-                return const Center(
-                  child: Text(
-                    "No rooms available",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                );
-              }
+                if (myRooms.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      "No rooms available",
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  );
+                }
 
-              return displayRooms(myRooms);
-            }),
+                return displayRooms(myRooms);
+              }),
 
-            SizedBox(height: 90.h),
+              SizedBox(height: 90.h),
 
-            // Button at the bottom
-            CraveButton(
-              onPressed: () {
-                NavigationService().push(page: CreateRoom.path);
-              },
-              text: "Create your own Room",
-            ),
-          ],
+              // Button at the bottom
+              CraveButton(
+                onPressed: () {
+                  NavigationService().push(page: CreateRoom.path);
+                },
+                text: "Create your own Room",
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   displayRooms(List<ChatRoom> chatRooms) {
     return GridView.builder(
@@ -141,10 +106,11 @@ Widget build(BuildContext context) {
           cravers: 10, // Consider making this dynamic if possible
           iconUrl: room.avatar,
           onTap: () async {
-            print("Joining room");
-            await roomCtrl.joinRoom(room.id);
-             print("Joined room????");
-            _handleRoomTap(room);}, // Add actual tap handler
+            // print("Joining room");
+            // await roomCtrl.joinRoom(room.id);
+            // print("Joined room????");
+         await   _handleRoomTap(room);
+          }, // Add actual tap handler
           width: 150.w,
           height: 150.h,
         );
@@ -152,19 +118,48 @@ Widget build(BuildContext context) {
     );
   }
 
-   _handleRoomTap(ChatRoom room) {
-     print('Selected room: ${room.roomName}');
-    NavigationService().push(
-      page: GroupConversationScreen.path,
-      arguments: {
-        'channel': room.id,
-        'roomName' : room.roomName,
-        'groupId' : room.groupId,
-        //'userData': "" //PotentialMatch(),
-      },
-    );
-    print('Selected room: ${room.roomName}');
+  _handleRoomTap(ChatRoom room) async {
+    try {
+      print('🏠 Attempting to join room: ${room.roomName} (ID: ${room.id})');
+
+      await roomCtrl.joinRoom(room.id);
+
+      _cleanupExistingControllers();
+
+      //  print('Selected room: ${room.roomName}');
+      // NavigationService().push(
+      //   page: GroupConversationScreen.path,
+      //   arguments: {
+      //     'channel': room.id,
+      //     'roomName' : room.roomName,
+      //     'groupId' : room.groupId,
+      //     //'userData': "" //PotentialMatch(),
+      //   },
+      // );
+      // print('Selected room: ${room.roomName}');
+      NavigationService().push(
+        page: GroupConversationScreen.path,
+        arguments: {
+          'channel': room.id,
+          'roomName': room.roomName,
+          'groupId': room.groupId,
+        },
+      );
+    } catch (e) {
+      print('❌ Error joining room: $e');
+    }
   }
+
+
+    void _cleanupExistingControllers() {
+    try {
+      // Delete any existing GroupConversationController instances
+      // GetX will handle finding and disposing existing controllers
+      Get.delete<GroupConversationController>(force: true);
+      print('🧹 Cleaned up existing controllers');
+    } catch (e) {
+      print('⚠️ Error cleaning up controllers: $e');
+    }
+  }
+
 }
-
-

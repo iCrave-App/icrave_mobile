@@ -43,7 +43,7 @@ class GroupConversationController extends GetxController {
   String? _audioPath;
   late String handlerKey;
   var cursor = ''.obs;
-
+  bool _isInitialized = false;
   UserData userData = Get.find<UserData>();
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
@@ -52,7 +52,9 @@ class GroupConversationController extends GetxController {
       {required this.channelId, required this.groupId}) {
     agoraChatService = Get.find<AgoraChatService>();
     handlerKey =
-        'group_conv_${groupId}_${DateTime.now().millisecondsSinceEpoch}';
+        'group_conv_${groupId}_${channelId}_${DateTime.now().millisecondsSinceEpoch}';
+    // handlerKey =
+    //     'group_conv_${groupId}_${DateTime.now().millisecondsSinceEpoch}';
   }
 
   @override
@@ -63,8 +65,19 @@ class GroupConversationController extends GetxController {
   }
 
   Future<void> _initialize() async {
-    await _initConversation();
-    _setupHandlers();
+    if (_isInitialized) {
+      log("Controller already initialized for room: $groupId");
+      return;
+    }
+
+    try {
+      await _initConversation();
+      _setupHandlers();
+      _isInitialized = true;
+    } catch (e) {
+      log("Error initializing controller: $e");
+      errorMessage.value = "Failed to initialize: $e";
+    }
   }
 
   Future<void> _initConversation() async {
@@ -319,7 +332,6 @@ class GroupConversationController extends GetxController {
     //   debounce(typingStatus, (_) => typingStatus.value = '',
     //       time: const Duration(seconds: 3));
     // }
-
     if (typingMessage != null) {
       final body = typingMessage.body as ChatCmdMessageBody;
       if (body.action == 'typing_start') {
@@ -350,18 +362,22 @@ class GroupConversationController extends GetxController {
 
   Future<void> loadMoreMessages() async {
     if (_conversation == null || messages.isEmpty) return;
+    try {
+      final oldestMsgId = messages.first.id;
 
-    final oldestMsgId = messages.first.id;
-
-    final olderMessages = await _conversation!.loadMessages(
-      startMsgId: oldestMsgId,
-      loadCount: 20,
-      direction: ChatSearchDirection.Up,
-    );
-
-    final olderConverted =
-        olderMessages.map(_convertMessage).toList().reversed.toList();
-    messages.insertAll(0, olderConverted);
+      final olderMessages = await _conversation!.loadMessages(
+        startMsgId: oldestMsgId,
+        loadCount: 20,
+        direction: ChatSearchDirection.Up,
+      );
+      if (olderMessages.isNotEmpty) {
+        final olderConverted =
+            olderMessages.map(_convertMessage).toList().reversed.toList();
+        messages.insertAll(0, olderConverted);
+      }
+    } catch (e) {
+      log("❌ Error loading more messages: $e");
+    }
   }
 
   String _sanitizeInput(String input) {
@@ -424,7 +440,6 @@ class GroupConversationController extends GetxController {
       );
 
       messages.insert(0, appMessage);
-
       // Send to Agora
       await agoraChatService.sendMessage(chatMsg).catchError((e) {
         log("Agora SendMessage Error: ${e.code} - ${e.description}");

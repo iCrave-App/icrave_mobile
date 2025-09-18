@@ -32,12 +32,32 @@ class GroupConversationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+ final controllerTag = 'group_controller_${groupId}';
 
+
+  try {
+      Get.delete<GroupConversationController>(tag: controllerTag);
+    } catch (e) {
+      
+      // Controller doesn't exist, which is fine
+    }
     final GroupConversationController ctrl = Get.put(
         GroupConversationController(
         channelId: channel.replaceAll(" ", "_"),
         groupId: groupId.replaceAll(" ", "_"),
-    ));
+    ),
+    
+   tag: controllerTag, 
+    ); 
+
+ Get.until((route) {
+      if (route.settings.name != path) {
+        Get.delete<GroupConversationController>(tag: controllerTag);
+      }
+      return true;
+    });
+    
+        
 
     return Scaffold(
      appBar:

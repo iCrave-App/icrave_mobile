@@ -72,17 +72,6 @@ class AgoraChatService {
           name: 'AgoraChat', stackTrace: stackTrace);
     }
   }
-
-  // Future<bool> _canConnectToAgoraServers() async {
-  //   try {
-  //     await client.getServerConfigs();
-  //     return true;
-  //   } catch (e) {
-  //     log("Cannot connect to Agora servers: $e", name: 'AgoraChat');
-  //     return false;
-  //   }
-  // }
-
   void _setupTokenRefreshHandlers() {
     client.addConnectionEventHandler(
       "token_refresh_handler",
@@ -215,36 +204,10 @@ class AgoraChatService {
     }
   }
 
-  // Future<void> signInChat(String userId, String agoraToken) async {
-  //   try {
-  //     if (client.currentUserId == userId) {
-  //       print("Already logged in as $userId");
 
-  //       return;
-  //     }
-  //     await client.loginWithToken(userId, agoraToken);
-  //     print("Login succeeded, userId: $userId");
-  //   } on ChatError catch (e) {
-  //     if (e.code == 108) {
-  //       print("Token expired, attempting to refresh...");
-  //       bool refreshed = await _refreshAgoraToken(userId);
-  //       if (refreshed) {
-  //         await _retryLoginWithNewToken(userId);
-  //       } else {
-  //         print("Failed to refresh token");
-  //         rethrow;
-  //       }
-  //     } else {
-  //       print("Login failed: ${e.code} - ${e.description}");
-  //       rethrow;
-  //     }
-  //   }
-  // }
 
   Future<String?> _refreshAgoraTokenFromBackend(String agoraUsername) async {
     try {
-      // ApiResponse response = await _apiService.fetchRtcToken(agoraUsername); 
-
       ApiResponse response = await _apiService.fetchRtmToken();
       if (response.isSuccess) {
         // log("TODO: Implement backend token refresh for user: $agoraUsername",
@@ -254,9 +217,7 @@ class AgoraChatService {
       } else {
         return null;
       }
-
       // For now, return null - you need to implement this
-
       // return null;
     } catch (e) {
       log("Error refreshing token from backend: $e", name: 'AgoraChat');
@@ -273,12 +234,9 @@ class AgoraChatService {
   //     print("Sign out failed, code: ${e.code}, desc: ${e.description}");
   //   }
   // }
-
-
    void signOutChat() async {
     try {
       client.removeConnectionEventHandler("token_refresh_handler");
-      
       // Leave all joined rooms before logout
       for (String roomId in _joinedRooms.toList()) {
         await leaveChatRoom(roomId);
@@ -291,36 +249,27 @@ class AgoraChatService {
       print("Sign out failed, code: ${e.code}, desc: ${e.description}");
     }
   }
-
-
   // Future<ChatConversation> initConversation(String channelId,
   //     {bool isGroup = false}) async {
   //   try {
-
   //     if(isGroup){
-
   //         ChatConversation? conversation = await client.chatManager.getConversation(
   //       channelId,
   //       createIfNeed: true,
   //     );
-
   //     if (conversation == null) {
   //       throw Exception("Failed to create conversation for $channelId");
   //     }
-
   //     return conversation;
-
   //     }else{
   //     ChatConversation? conversation = await client.chatManager.getConversation(
   //       channelId,
         
   //       createIfNeed: true,
   //     );
-
   //     if (conversation == null) {
   //       throw Exception("Failed to create conversation for $channelId");
   //     }
-
   //     return conversation;
   //     }
   //   } on PlatformException catch (e) {
@@ -351,24 +300,17 @@ class AgoraChatService {
       throw Exception("Failed to initialize conversation: ${e.message}");
     }
   }
-
-
-
 // Future<ChatConversation> initChatRoomConversation(
 //     String roomId) async {
 //   try {
 //     print("🔵 Attempting to join chat room: $roomId");
-
 //     // // Ensure client is connected and user is logged in
 //     // await ensureLoggedIn(userId, token);
-
 //     // // Step 2: Join the room
 //     // await client.chatRoomManager.joinChatRoom(roomId);
 //     // print("✅ Successfully joined room: $roomId");
-
 //     // Step 3: Initialize conversation for messaging
 //     return await initConversation(roomId, isGroup: true);
-
 //   } on ChatError catch (e) {
 //     print("❌ ChatError ${e.code}: ${e.description}");
 //     rethrow;
@@ -377,28 +319,23 @@ class AgoraChatService {
 //     rethrow;
 //   }
 // } 
-
  Future<ChatConversation> initChatRoomConversation(String roomId) async {
     try {
       log("🔵 Initializing chat room conversation: $roomId", name: 'AgoraChat');
 
       // First join the room if not already joined
       await joinChatRoom(roomId);
-
       // Then create/get the conversation for the room
       ChatConversation? conversation = await client.chatManager.getConversation(
         roomId,
         type: ChatConversationType.ChatRoom,
         createIfNeed: true,
       );
-
       if (conversation == null) {
         throw Exception("Failed to create chat room conversation for $roomId");
       }
-
       log("✅ Successfully initialized chat room conversation: $roomId", name: 'AgoraChat');
       return conversation;
-
     } on ChatError catch (e) {
       log("❌ ChatError ${e.code}: ${e.description}", name: 'AgoraChat');
       rethrow;
@@ -407,7 +344,6 @@ class AgoraChatService {
       rethrow;
     }
   }
-
 
 
  Future<void> joinChatRoom(String roomId) async {
@@ -425,7 +361,7 @@ class AgoraChatService {
         throw Exception("User not logged in or not connected");
       }
 
-      await client.chatRoomManager.joinChatRoom(roomId);
+      // await client.chatRoomManager.joinChatRoom(roomId);
       _joinedRooms.add(roomId);
       
       log("✅ Successfully joined chat room: $roomId", name: 'AgoraChat');
@@ -484,10 +420,6 @@ Future<void> ensureLoggedIn(String userId, String token) async {
     print("ℹ️ Already connected as ${client.currentUserId}");
   }
 }
-
-
-
-
 
 
   Future<ChatRoom?> getChatRoom(String channelId) async {
