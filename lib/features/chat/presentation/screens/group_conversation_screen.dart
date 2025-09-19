@@ -39,7 +39,7 @@ class GroupConversationScreen extends StatelessWidget {
       Get.delete<GroupConversationController>(tag: controllerTag);
     } catch (e) {
       
-      // Controller doesn't exist, which is fine
+
     }
     final GroupConversationController ctrl = Get.put(
         GroupConversationController(
@@ -56,8 +56,8 @@ class GroupConversationScreen extends StatelessWidget {
       }
       return true;
     });
-    
-        
+
+
 
     return Scaffold(
      appBar:

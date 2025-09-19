@@ -26,7 +26,7 @@ class RoomsController extends GetxController {
   Future<void> getRooms() async {
     try {
       ApiResponse response = await _apiService.getRooms();
-      // Get.back(); // Remove the loader
+      // Get.back(); 
       if (response.isSuccess) {
         print("printing response");
         print("Rooms response: ${response.data.toString()}");
@@ -37,7 +37,7 @@ class RoomsController extends GetxController {
         showError(response.message ?? "User Detail Retrival failed");
       }
     } catch (e) {
-      //Get.back(); // Remove the loader
+      //Get.back();
       showError("An error occurred: $e");
     }
   }
@@ -59,7 +59,8 @@ class RoomsController extends GetxController {
         showSuccess(response.message ?? "");
       } else {
         Get.back();
-        showError(response.message ?? "User Detail Retrival failed");
+        // showError(response.message ?? "User Detail Retrival failed");
+        print("Failed to join room: ${response.message}");
       }
     } catch (e) {
       Get.back();

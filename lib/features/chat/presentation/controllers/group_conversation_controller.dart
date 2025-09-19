@@ -93,7 +93,7 @@ class GroupConversationController extends GetxController {
 
       if (_conversation == null) {
         errorMessage.value = "Failed to join or create chat room.";
-        return; // stop here, don’t call methods on null
+        return; 
       }
 
       await _conversation!.markAllMessagesAsRead();
@@ -162,7 +162,7 @@ class GroupConversationController extends GetxController {
       channelId: msg.conversationId ?? '',
       text: text,
       type: _mapMessageType(
-          msg.body.type), // You can enhance this to support others
+          msg.body.type), 
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
@@ -201,7 +201,7 @@ class GroupConversationController extends GetxController {
       case MessageType.VIDEO:
         return app_msg.MessageType.VIDEO;
       default:
-        return app_msg.MessageType.TXT; // safe default
+        return app_msg.MessageType.TXT; 
     }
   }
 
@@ -278,7 +278,7 @@ class GroupConversationController extends GetxController {
     }
 
     // final filtered = msgs.where((m) => m.to == channelId).toList();
-    // log("✅ Filtered ${filtered.length} message(s) directed to current user");
+    // log(" Filtered ${filtered.length} message(s) directed to current user");
 
     final filtered = msgs.where((m) {
       // Check if this message belongs to our chat room

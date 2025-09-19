@@ -51,12 +51,12 @@ class _RoomScreenState extends State<RoomScreen> {
             children: [
               SizedBox(height: 10.h),
 
-              // Chips at the top
+             
               RenderCraveChips(itemList: rooms),
 
               SizedBox(height: 30.h),
 
-              // 🔹 Wrap only the displayRooms section with Obx
+            
               Obx(() {
                 List<ChatRoom> myRooms = roomCtrl.chatRooms;
 
@@ -74,7 +74,7 @@ class _RoomScreenState extends State<RoomScreen> {
 
               SizedBox(height: 90.h),
 
-              // Button at the bottom
+           
               CraveButton(
                 onPressed: () {
                   NavigationService().push(page: CreateRoom.path);
@@ -146,19 +146,18 @@ class _RoomScreenState extends State<RoomScreen> {
         },
       );
     } catch (e) {
-      print('❌ Error joining room: $e');
+      print(' Error joining room: $e');
     }
   }
 
 
     void _cleanupExistingControllers() {
     try {
-      // Delete any existing GroupConversationController instances
-      // GetX will handle finding and disposing existing controllers
+    
       Get.delete<GroupConversationController>(force: true);
-      print('🧹 Cleaned up existing controllers');
+      print(' Cleaned up existing controllers');
     } catch (e) {
-      print('⚠️ Error cleaning up controllers: $e');
+      print(' Error cleaning up controllers: $e');
     }
   }
 
