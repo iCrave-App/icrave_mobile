@@ -23,4 +23,19 @@ class ProfileServiceImpl implements ProfileService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+
+  @override
+  deleteUserAccount() async {
+    Response response = await profileRepo.deleteUserAccount();
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data; 
+
+      return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

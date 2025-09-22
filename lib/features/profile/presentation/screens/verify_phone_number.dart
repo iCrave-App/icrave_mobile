@@ -58,7 +58,10 @@ Widget build(BuildContext context) {
                   // Bottom Section
                   Padding(
                     padding: EdgeInsets.all(24.w),
-                    child: nextButton(() {}),
+                    child: nextButton(() {
+
+                      
+                    }),
                   ),
                 ],
               ),

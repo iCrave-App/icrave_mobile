@@ -87,7 +87,7 @@ class DeleteAccountDialog extends StatelessWidget {
               // Yes Button
               Container(
                 width: double.infinity,
-                height: 40.h,
+                height: 50.h,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [

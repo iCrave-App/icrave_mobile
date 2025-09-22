@@ -10,15 +10,24 @@ import 'package:icrave_mobile/features/profile/presentation/screens/email_addres
 import 'package:icrave_mobile/features/profile/presentation/screens/language.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/delete_account_dialog.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class MyAccountSettings extends StatelessWidget {
+import '../../../auth/data/user_data.dart';
+
+class MyAccountSettings extends StatefulWidget {
   const MyAccountSettings({super.key});
 
   @override
+  State<MyAccountSettings> createState() => _MyAccountSettingsState();
+}
+
+class _MyAccountSettingsState extends State<MyAccountSettings> {
+  @override
   Widget build(BuildContext context) {
     final settingsCtrl = Get.find<SettingsController>();
+    UserData userData = Get.find<UserData>();
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "My Account Settings"),
@@ -29,12 +38,12 @@ class MyAccountSettings extends StatelessWidget {
             SizedBox(
               height: 48.h,
             ),
-            settingsField("Phone Number", "+234 8073493278",
+            settingsField("Phone Number", "+${userData.phoneNumber}",
                 const PhoneNumberSettings()),
             SizedBox(
               height: 12.h,
             ),
-            settingsField("Email Address", "icravedatingapp@gmail.com",
+            settingsField("Email Address", "${userData.email}",
                 const EmailAddressSettings()),
             SizedBox(
               height: 12.h,
@@ -46,41 +55,37 @@ class MyAccountSettings extends StatelessWidget {
             redOutlinedButton("Delete Account", () {
               // Enable blur before showing the dialog
               settingsCtrl.isBlurred.value = true;
-      
+
               Get.generalDialog(
                 barrierDismissible: false,
-                barrierColor:
-                    Colors.transparent, // So blur can show through
+                barrierColor: Colors.transparent, // So blur can show through
                 pageBuilder: (context, animation, secondaryAnimation) {
                   return Obx(() => Stack(
                         children: [
                           // Blur effect if enabled
                           if (settingsCtrl.isBlurred.value)
                             BackdropFilter(
-                              filter:
-                                  ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                               child: Container(
-                                //  color: Colors.black.withOpacity(
-                                   //   0.2)
-                                      ), // Light black tint
+                                  //  color: Colors.black.withOpacity(
+                                  //   0.2)
+                                  ), // Light black tint
                             ),
-      
+
                           // The dialog itself
                           Align(
                             alignment: Alignment.bottomCenter,
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 24.0),
-                              child: DeleteAccountDialog(
-                                onCancel: () {
-                                  settingsCtrl.isBlurred.value = false;
-                                  Get.back();
-                                },
-                                onConfirm: () {
-                                  // Your delete logic
-                                  settingsCtrl.isBlurred.value = false;
-                                  Get.back();
-                                },
-                              ),
+                              child: DeleteAccountDialog(onCancel: () {
+                                settingsCtrl.isBlurred.value = false;
+                                Get.back();
+                              }, onConfirm: () async {
+                                // Your delete logic
+                                settingsCtrl.isBlurred.value = false;
+                                // Get.back();
+                                await settingsCtrl.deleteUserAccount();
+                              }),
                             ),
                           )
                         ],
@@ -98,8 +103,6 @@ class MyAccountSettings extends StatelessWidget {
                   );
                 },
               );
-      
-           
             })
           ],
         ),

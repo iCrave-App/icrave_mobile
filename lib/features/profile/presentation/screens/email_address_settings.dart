@@ -7,12 +7,14 @@ import 'package:icrave_mobile/features/profile/presentation/screens/verify_email
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../auth/data/user_data.dart';
+
 class EmailAddressSettings extends StatelessWidget {
   const EmailAddressSettings({super.key});
 
   @override
   Widget build(BuildContext context) {
-    bool verified = false;
+    bool verified = true;
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "Email Address Settings"),
@@ -27,7 +29,7 @@ class EmailAddressSettings extends StatelessWidget {
             SizedBox(
               height: 48.h,
             ),
-            updateButton(verified)
+            // updateButton(verified)
           ],
         ),
       ),
@@ -50,6 +52,7 @@ class EmailAddressSettings extends StatelessWidget {
   }
 
   Widget fieldTitle() {
+      UserData userData = Get.find<UserData>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -61,7 +64,7 @@ class EmailAddressSettings extends StatelessWidget {
           height: 8.h,
         ),
         Text(
-          "icravedatingapp@gmail.com",
+          "${userData.email}",
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14.sp),
         ),
       ],

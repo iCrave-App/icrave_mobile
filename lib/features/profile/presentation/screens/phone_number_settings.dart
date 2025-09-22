@@ -6,12 +6,19 @@ import 'package:icrave_mobile/features/profile/presentation/screens/verify_phone
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class PhoneNumberSettings extends StatelessWidget {
+import '../../../auth/data/user_data.dart';
+
+class PhoneNumberSettings extends StatefulWidget {
   const PhoneNumberSettings({super.key});
 
   @override
+  State<PhoneNumberSettings> createState() => _PhoneNumberSettingsState();
+}
+
+class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
+  @override
   Widget build(BuildContext context) {
-    bool verified = false;
+    bool verified = true;
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "Phone Number Settings"),
@@ -26,9 +33,9 @@ class PhoneNumberSettings extends StatelessWidget {
             SizedBox(
               height: 48.h,
             ),
-            updateButton(verified, () {
-              Get.to(VerifyPhoneNumber());
-            })
+            // updateButton(verified, () {
+            //   Get.to(VerifyPhoneNumber());
+            // })
           ],
         ),
       ),
@@ -51,6 +58,7 @@ class PhoneNumberSettings extends StatelessWidget {
   }
 
   Widget fieldTitle() {
+    UserData userData = Get.find<UserData>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,14 +70,12 @@ class PhoneNumberSettings extends StatelessWidget {
           height: 8.h,
         ),
         Text(
-          "+234 8073493278",
+          "+${userData.phoneNumber}",
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14.sp),
         ),
       ],
     );
   }
-
-
 }
 
 Widget updateButton(bool verified, VoidCallback onTap) {
@@ -109,27 +115,27 @@ Widget updateButton(bool verified, VoidCallback onTap) {
   );
 }
 
-  Widget verifiedStatus() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: Color.fromRGBO(211, 47, 47, 1),
-        borderRadius: BorderRadius.circular(10.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(PhosphorIcons.sealCheck(PhosphorIconsStyle.fill),
-              color: Colors.white, size: 12),
-          SizedBox(width: 4),
-          Text(
-            "Verified",
-            style: TextStyle(fontSize: 10.sp, color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
+Widget verifiedStatus() {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    decoration: BoxDecoration(
+      color: Color.fromRGBO(211, 47, 47, 1),
+      borderRadius: BorderRadius.circular(10.r),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(PhosphorIcons.sealCheck(PhosphorIconsStyle.fill),
+            color: Colors.white, size: 12),
+        SizedBox(width: 4),
+        Text(
+          "Verified",
+          style: TextStyle(fontSize: 10.sp, color: Colors.white),
+        ),
+      ],
+    ),
+  );
+}
 
 Widget notVerifiedStatus() {
   return Container(

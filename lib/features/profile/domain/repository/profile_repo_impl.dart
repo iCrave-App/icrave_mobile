@@ -20,4 +20,17 @@ class ProfileRepoImpl implements ProfileRepo {
       return api.handleError(e);
     }
   }
+  
+  @override
+  deleteUserAccount() async{
+    try {
+      return await api.dio.delete(
+        CraveEndpoints.user,
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+
 }

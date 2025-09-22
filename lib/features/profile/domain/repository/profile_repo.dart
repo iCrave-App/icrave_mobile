@@ -5,4 +5,7 @@ abstract class ProfileRepo {
 
 updateUserProfile(FormData formData);
 
+deleteUserAccount();
+
+
 }
