@@ -7,6 +7,7 @@ import 'package:icrave_mobile/features/notifications/presentation/controller/not
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onboarding_app_bar.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -57,9 +58,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 20.0),
-            child: PhosphorIcon(
-              PhosphorIcons.gear(),
-              color: CraveColors.login_text_color,
+            child: GestureDetector(
+              onTap: () {
+                Get.to(const AppSettingScreen());
+              },
+              child: PhosphorIcon(
+                PhosphorIcons.gear(),
+                color: CraveColors.login_text_color,
+              ),
             ),
           ),
         ],

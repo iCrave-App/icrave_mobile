@@ -6,10 +6,12 @@ import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
-import 'package:icrave_mobile/features/chat/data/message.dart' as msgType;
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/domain/models/voice_call_invite.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_invitation_controller.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_controller.dart';
 
 import '../../../../utils/services/backend/api_response_model.dart';
 import 'chat_service.dart';
@@ -24,7 +26,7 @@ class AgoraChatService {
   static const int maxRetryAttempts = 3;
   static const Duration retryDelay = Duration(seconds: 2);
 
- final Set<String> _joinedRooms = <String>{};
+  final Set<String> _joinedRooms = <String>{};
 
   AgoraChatService() {
     initializeChat();
@@ -40,30 +42,20 @@ class AgoraChatService {
           debugMode: true));
 
       _setupTokenRefreshHandlers();
+      _registerGlobalChatHandlers();
 
-      String? raw =
-          await _secureStorageService.getStringValue(CraveConstants.userData);
+      final storedUser = await _loadStoredUser();
 
-      if (raw != null) {
-        UserData user = UserData.fromJson(jsonDecode(raw));
-
-        print("DEBUG AGORA USER CREDENTIALS ${user.toJson()}");
-        final body = user.toJson();
-        print(body["rtmToken"]);
-        print(body["rtmToken"]);
-        print(body["rtmToken"]);
-        print(body["rtmToken"]);
-        print(body["rtmToken"]);
-        print(body["rtmToken"]);
-
-        if (user.agoraUsername?.isNotEmpty == true &&
-            user.rtmToken?.isNotEmpty == true) {
-          await signInChat(user.agoraUsername!, user.rtmToken!);
+      if (storedUser != null) {
+        if (storedUser.agoraUsername?.isNotEmpty == true &&
+            storedUser.rtmToken?.isNotEmpty == true) {
+          await signInChat(storedUser.agoraUsername!, storedUser.rtmToken!);
         } else {
-          print("Missing Agora credentials in user data.");
+          log('Missing Agora credentials in stored user data',
+              name: 'AgoraChat');
         }
       } else {
-        print("No user data found in secure storage.");
+        log('No cached user data available for Agora login', name: 'AgoraChat');
       }
 
       await client.startCallback();
@@ -72,6 +64,64 @@ class AgoraChatService {
           name: 'AgoraChat', stackTrace: stackTrace);
     }
   }
+
+  Future<UserData?> _loadStoredUser() async {
+    try {
+      final raw =
+          await _secureStorageService.getStringValue(CraveConstants.userData);
+      if (raw.isEmpty) {
+        return null;
+      }
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return UserData.fromJson(decoded);
+    } catch (e, stackTrace) {
+      log('Failed to decode stored user data: $e',
+          name: 'AgoraChat', stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  Future<void> _persistUser(UserData user) async {
+    try {
+      await _secureStorageService.setStringValue(
+        CraveConstants.userData,
+        jsonEncode(user.toJson()),
+      );
+    } catch (e, stackTrace) {
+      log('Failed to persist user data: $e',
+          name: 'AgoraChat', stackTrace: stackTrace);
+    }
+  }
+
+  String? _extractToken(dynamic data) {
+    if (data is String && data.isNotEmpty) {
+      return data;
+    }
+    if (data is Map<String, dynamic>) {
+      final directToken =
+          data['rtmToken'] ?? data['token'] ?? data['rtm_token'] ?? data['rtm'];
+      if (directToken is String && directToken.isNotEmpty) {
+        return directToken;
+      }
+      if (directToken is Map<String, dynamic>) {
+        for (final key in ['token', 'value']) {
+          final value = directToken[key];
+          if (value is String && value.isNotEmpty) {
+            return value;
+          }
+        }
+      }
+      for (final value in data.values) {
+        if (value is String && value.isNotEmpty) {
+          return value;
+        }
+      }
+    } else if (data is Map) {
+      return _extractToken(Map<String, dynamic>.from(data as Map));
+    }
+    return null;
+  }
+
   void _setupTokenRefreshHandlers() {
     client.addConnectionEventHandler(
       "token_refresh_handler",
@@ -94,33 +144,81 @@ class AgoraChatService {
     );
   }
 
+  void _registerGlobalChatHandlers() {
+    client.chatManager.addEventHandler(
+      'global_call_handler',
+      ChatEventHandler(
+        onCmdMessagesReceived: _handleGlobalCmdMessages,
+      ),
+    );
+  }
+
+  void _handleGlobalCmdMessages(List<ChatMessage> messages) {
+    final invitationController =
+        Get.isRegistered<VoiceCallInvitationController>()
+            ? Get.find<VoiceCallInvitationController>()
+            : null;
+    if (invitationController == null) {
+      return;
+    }
+
+    for (final message in messages) {
+      if (message.direction != MessageDirection.RECEIVE) {
+        continue;
+      }
+
+      final body = message.body;
+      if (body is! ChatCmdMessageBody) {
+        continue;
+      }
+
+      final attributes = <String, dynamic>{};
+      if (message.attributes != null) {
+        attributes.addAll(Map<String, dynamic>.from(message.attributes!));
+      }
+
+      switch (body.action) {
+        case 'voice_call_invite':
+          final invite = VoiceCallInvite.fromMap(attributes);
+          invitationController.handleIncomingInvite(invite);
+          break;
+        case 'voice_call_cancel':
+          invitationController.dismissInvite();
+          break;
+        case 'voice_call_decline':
+          invitationController.dismissInvite();
+          final callId = attributes['callId']?.toString();
+          if (callId != null && Get.isRegistered<VoiceCallController>()) {
+            Get.find<VoiceCallController>().handleRemoteDecline(callId);
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
   Future<void> _handleTokenRefresh() async {
     try {
-      String? rawUserData =
-          await _secureStorageService.getStringValue(CraveConstants.userData);
-      if (rawUserData != null) {
-        UserData user = UserData.fromJson(jsonDecode(rawUserData));
+      final user = await _loadStoredUser();
+      if (user != null && user.agoraUsername?.isNotEmpty == true) {
+        final newToken =
+            await _refreshAgoraTokenFromBackend(user.agoraUsername!);
 
-        if (user.agoraUsername?.isNotEmpty == true) {
-          // Get new token from your backend
-          String? newToken =
-              await _refreshAgoraTokenFromBackend(user.agoraUsername!);
+        if (newToken != null && newToken.isNotEmpty) {
+          await client.renewAgoraToken(newToken);
 
-          if (newToken != null) {
-            await client.renewAgoraToken(newToken);
+          final updated = user.copyWith(rtmToken: newToken);
+          await _persistUser(updated);
 
-            user = user.copyWith(rtmToken: newToken);
-            await _secureStorageService.setStringValue(
-                CraveConstants.userData, jsonEncode(user.toJson()));
-
-            log("Token refreshed successfully", name: 'AgoraChat');
-          } else {
-            log("Failed to get new token from backend", name: 'AgoraChat');
-          }
+          log('Token refreshed successfully', name: 'AgoraChat');
+        } else {
+          log('Failed to obtain refreshed token from backend',
+              name: 'AgoraChat');
         }
       }
     } catch (e, stackTrace) {
-      log("Error handling token refresh: $e",
+      log('Error handling token refresh: $e',
           name: 'AgoraChat', stackTrace: stackTrace);
     }
   }
@@ -191,29 +289,28 @@ class AgoraChatService {
 
   Future<void> _updateStoredToken(String newToken) async {
     try {
-      String? rawUserData =
-          await _secureStorageService.getStringValue(CraveConstants.userData);
-      if (rawUserData != null) {
-        UserData user = UserData.fromJson(jsonDecode(rawUserData));
-        user = user.copyWith(rtmToken: newToken);
-        await _secureStorageService.setStringValue(
-            CraveConstants.userData, jsonEncode(user.toJson()));
+      final user = await _loadStoredUser();
+      if (user != null) {
+        final updated = user.copyWith(rtmToken: newToken);
+        await _persistUser(updated);
       }
     } catch (e) {
-      log("Error updating stored token: $e", name: 'AgoraChat');
+      log('Error updating stored token: $e', name: 'AgoraChat');
     }
   }
-
-
 
   Future<String?> _refreshAgoraTokenFromBackend(String agoraUsername) async {
     try {
       ApiResponse response = await _apiService.fetchRtmToken();
       if (response.isSuccess) {
-        // log("TODO: Implement backend token refresh for user: $agoraUsername",
-        //     name: 'AgoraChat');
-          log( " token from HEHEHe ${response.data.toString()}");
-        return response.data.toString();
+        final token = _extractToken(response.data);
+        if (token != null && token.isNotEmpty) {
+          log('Received refreshed token', name: 'AgoraChat');
+          return token;
+        }
+        log('Backend response did not contain a valid token: ${response.data}',
+            name: 'AgoraChat');
+        return null;
       } else {
         return null;
       }
@@ -234,7 +331,7 @@ class AgoraChatService {
   //     print("Sign out failed, code: ${e.code}, desc: ${e.description}");
   //   }
   // }
-   void signOutChat() async {
+  void signOutChat() async {
     try {
       client.removeConnectionEventHandler("token_refresh_handler");
       // Leave all joined rooms before logout
@@ -242,7 +339,7 @@ class AgoraChatService {
         await leaveChatRoom(roomId);
       }
       _joinedRooms.clear();
-      
+
       await client.logout(true);
       print("Sign out succeeded");
     } on ChatError catch (e) {
@@ -264,7 +361,7 @@ class AgoraChatService {
   //     }else{
   //     ChatConversation? conversation = await client.chatManager.getConversation(
   //       channelId,
-        
+
   //       createIfNeed: true,
   //     );
   //     if (conversation == null) {
@@ -277,12 +374,18 @@ class AgoraChatService {
   //   }
   // }
 
- Future<ChatConversation> initConversation(String channelId,
+  Future<ChatConversation> initConversation(String channelId,
       {bool isGroup = false}) async {
     try {
-      ChatConversationType conversationType = isGroup 
-          ? ChatConversationType.GroupChat 
-          : ChatConversationType.Chat;
+      if (client.currentUserId == null) {
+        final loggedIn = await ensureLoggedInFromStorage();
+        if (!loggedIn) {
+          throw Exception('Not logged in to chat service');
+        }
+      }
+
+      ChatConversationType conversationType =
+          isGroup ? ChatConversationType.GroupChat : ChatConversationType.Chat;
 
       ChatConversation? conversation = await client.chatManager.getConversation(
         channelId,
@@ -294,12 +397,14 @@ class AgoraChatService {
         throw Exception("Failed to create conversation for $channelId");
       }
 
-      log("✅ Initialized ${isGroup ? 'group' : 'single'} conversation: $channelId", name: 'AgoraChat');
+      log("✅ Initialized ${isGroup ? 'group' : 'single'} conversation: $channelId",
+          name: 'AgoraChat');
       return conversation;
     } on PlatformException catch (e) {
       throw Exception("Failed to initialize conversation: ${e.message}");
     }
   }
+
 // Future<ChatConversation> initChatRoomConversation(
 //     String roomId) async {
 //   try {
@@ -318,10 +423,17 @@ class AgoraChatService {
 //     print("❌ Unexpected error in initChatRoomConversation: $e");
 //     rethrow;
 //   }
-// } 
- Future<ChatConversation> initChatRoomConversation(String roomId) async {
+// }
+  Future<ChatConversation> initChatRoomConversation(String roomId) async {
     try {
       log("🔵 Initializing chat room conversation: $roomId", name: 'AgoraChat');
+
+      if (client.currentUserId == null) {
+        final loggedIn = await ensureLoggedInFromStorage();
+        if (!loggedIn) {
+          throw Exception('Not logged in to chat service');
+        }
+      }
 
       // First join the room if not already joined
       await joinChatRoom(roomId);
@@ -334,19 +446,20 @@ class AgoraChatService {
       if (conversation == null) {
         throw Exception("Failed to create chat room conversation for $roomId");
       }
-      log("✅ Successfully initialized chat room conversation: $roomId", name: 'AgoraChat');
+      log("✅ Successfully initialized chat room conversation: $roomId",
+          name: 'AgoraChat');
       return conversation;
     } on ChatError catch (e) {
       log("❌ ChatError ${e.code}: ${e.description}", name: 'AgoraChat');
       rethrow;
     } catch (e) {
-      log("❌ Unexpected error in initChatRoomConversation: $e", name: 'AgoraChat');
+      log("❌ Unexpected error in initChatRoomConversation: $e",
+          name: 'AgoraChat');
       rethrow;
     }
   }
 
-
- Future<void> joinChatRoom(String roomId) async {
+  Future<void> joinChatRoom(String roomId) async {
     try {
       // Check if already joined
       if (_joinedRooms.contains(roomId)) {
@@ -355,19 +468,27 @@ class AgoraChatService {
       }
 
       log("🚪 Joining chat room: $roomId", name: 'AgoraChat');
-      
+
       // Ensure user is logged in
       if (client.currentUserId == null || !await client.isConnected()) {
-        throw Exception("User not logged in or not connected");
+        final storedUser = await _loadStoredUser();
+        if (storedUser != null &&
+            storedUser.agoraUsername?.isNotEmpty == true &&
+            storedUser.rtmToken?.isNotEmpty == true) {
+          await signInChat(storedUser.agoraUsername!, storedUser.rtmToken!);
+        } else {
+          throw Exception('User not logged in or not connected');
+        }
       }
 
-      // await client.chatRoomManager.joinChatRoom(roomId);
+      await client.chatRoomManager.joinChatRoom(roomId);
       _joinedRooms.add(roomId);
-      
+
       log("✅ Successfully joined chat room: $roomId", name: 'AgoraChat');
     } on ChatError catch (e) {
-      log("❌ Failed to join chat room $roomId: ${e.code} - ${e.description}", name: 'AgoraChat');
-      
+      log("❌ Failed to join chat room $roomId: ${e.code} - ${e.description}",
+          name: 'AgoraChat');
+
       // Handle specific error codes
       if (e.code == 602) {
         throw Exception("Chat room does not exist: $roomId");
@@ -376,7 +497,7 @@ class AgoraChatService {
       } else if (e.code == 108) {
         throw Exception("Token expired. Please refresh and try again.");
       }
-      
+
       rethrow;
     } catch (e) {
       log("❌ Unexpected error joining chat room: $e", name: 'AgoraChat');
@@ -384,8 +505,7 @@ class AgoraChatService {
     }
   }
 
-
-   Future<void> leaveChatRoom(String roomId) async {
+  Future<void> leaveChatRoom(String roomId) async {
     try {
       if (!_joinedRooms.contains(roomId)) {
         log("Not in room $roomId, nothing to leave", name: 'AgoraChat');
@@ -393,13 +513,14 @@ class AgoraChatService {
       }
 
       log("🚪 Leaving chat room: $roomId", name: 'AgoraChat');
-      
+
       await client.chatRoomManager.leaveChatRoom(roomId);
       _joinedRooms.remove(roomId);
-      
+
       log("✅ Successfully left chat room: $roomId", name: 'AgoraChat');
     } on ChatError catch (e) {
-      log("❌ Failed to leave chat room $roomId: ${e.code} - ${e.description}", name: 'AgoraChat');
+      log("❌ Failed to leave chat room $roomId: ${e.code} - ${e.description}",
+          name: 'AgoraChat');
       // Still remove from our tracking even if API call fails
       _joinedRooms.remove(roomId);
     } catch (e) {
@@ -408,30 +529,100 @@ class AgoraChatService {
     }
   }
 
+  Future<bool> ensureLoggedInFromStorage() async {
+    if (client.currentUserId != null) {
+      return true;
+    }
 
-Future<void> ensureLoggedIn(String userId, String token) async {
-  final connected = await client.isConnected(); // If it's async
+    final user = await _loadStoredUser();
+    if (user == null) {
+      log('No stored user while ensuring login', name: 'AgoraChat');
+      return false;
+    }
+    final userId = user.agoraUsername;
+    final token = user.rtmToken;
+    if (userId == null || userId.isEmpty || token == null || token.isEmpty) {
+      log('Stored user missing Agora credentials', name: 'AgoraChat');
+      return false;
+    }
 
-  if (!connected) {
-    print("⚠️ Agora client not connected, logging in...$userId.....$token");
-    await client.login(userId, token);
-    print("✅ Successfully logged in as $userId");
-  } else {
-    print("ℹ️ Already connected as ${client.currentUserId}");
+    try {
+      await signInChat(userId, token);
+      return client.currentUserId == userId;
+    } catch (e, stackTrace) {
+      log('Failed to ensure login: $e',
+          name: 'AgoraChat', stackTrace: stackTrace);
+      return false;
+    }
   }
-}
 
+  Future<bool> ensureFreshLogin() async {
+    try {
+      final isConnected = await client.isConnected();
+      final currentUser = client.currentUserId;
+      if (isConnected && currentUser != null) {
+        return true;
+      }
+
+      final user = await _loadStoredUser();
+      if (user == null || user.agoraUsername?.isNotEmpty != true) {
+        log('No stored user while refreshing session', name: 'AgoraChat');
+        return false;
+      }
+
+      String? token = user.rtmToken;
+      if (token == null || token.isEmpty) {
+        token = await _refreshAgoraTokenFromBackend(user.agoraUsername!);
+        if (token != null && token.isNotEmpty) {
+          await _updateStoredToken(token);
+        }
+      } else {
+        final refreshed =
+            await _refreshAgoraTokenFromBackend(user.agoraUsername!);
+        if (refreshed != null && refreshed.isNotEmpty) {
+          token = refreshed;
+          await _updateStoredToken(token);
+        }
+      }
+
+      if (token == null || token.isEmpty) {
+        log('Unable to acquire token while refreshing session',
+            name: 'AgoraChat');
+        return await ensureLoggedInFromStorage();
+      }
+
+      await signInChat(user.agoraUsername!, token);
+      return client.currentUserId == user.agoraUsername;
+    } catch (e, stackTrace) {
+      log('Error ensuring fresh login: $e',
+          name: 'AgoraChat', stackTrace: stackTrace);
+      return await ensureLoggedInFromStorage();
+    }
+  }
+
+  Future<void> ensureLoggedIn(String userId, String token) async {
+    final connected = await client.isConnected();
+    final alreadyLoggedIn = client.currentUserId == userId;
+
+    if (!connected || !alreadyLoggedIn) {
+      print('⚠️ Agora client not connected as $userId, logging in with token');
+      await client.loginWithToken(userId, token);
+      print('✅ Successfully logged in as $userId');
+    } else {
+      print('ℹ️ Already connected as ${client.currentUserId}');
+    }
+  }
 
   Future<ChatRoom?> getChatRoom(String channelId) async {
     try {
       return client.chatRoomManager.fetchChatRoomInfoFromServer(channelId);
     } catch (e) {
       showError("Error occurred ${e}");
-       return null;
+      return null;
     }
   }
 
-   bool isInChatRoom(String roomId) {
+  bool isInChatRoom(String roomId) {
     return _joinedRooms.contains(roomId);
   }
 
@@ -477,36 +668,46 @@ Future<void> ensureLoggedIn(String userId, String token) async {
   }
 
   Future<ChatMessage> sendMessage(ChatMessage emMessage) async {
-    return client.chatManager.sendMessage(emMessage);
+    try {
+      return await client.chatManager.sendMessage(emMessage);
+    } on ChatError catch (e) {
+      if (e.code == 108) {
+        log('Token expired while sending message. Attempting refresh.',
+            name: 'AgoraChat');
+        final refreshed = await forceRefreshToken();
+        if (refreshed) {
+          return await client.chatManager.sendMessage(emMessage);
+        }
+      }
+      log('Failed to send message: ${e.code} - ${e.description}',
+          name: 'AgoraChat');
+      rethrow;
+    }
   }
 
   void dispose() {
     client.removeConnectionEventHandler("token_refresh_handler");
-     _joinedRooms.clear();
+    _joinedRooms.clear();
   }
 
   Future<bool> forceRefreshToken() async {
     try {
-      String? rawUserData =
-          await _secureStorageService.getStringValue(CraveConstants.userData);
-      if (rawUserData != null) {
-        UserData user = UserData.fromJson(jsonDecode(rawUserData));
+      final user = await _loadStoredUser();
+      if (user != null && user.agoraUsername?.isNotEmpty == true) {
+        final newToken =
+            await _refreshAgoraTokenFromBackend(user.agoraUsername!);
 
-        if (user.agoraUsername?.isNotEmpty == true) {
-          String? newToken =
-              await _refreshAgoraTokenFromBackend(user.agoraUsername!);
-
-          if (newToken != null) {
-            await client.renewAgoraToken(newToken);
-            await _updateStoredToken(newToken);
-            log("Token force refreshed successfully", name: 'AgoraChat');
-            return true;
-          }
+        if (newToken != null && newToken.isNotEmpty) {
+          await client.renewAgoraToken(newToken);
+          await _updateStoredToken(newToken);
+          await ensureLoggedInFromStorage();
+          log('Token force refreshed successfully', name: 'AgoraChat');
+          return true;
         }
       }
       return false;
     } catch (e) {
-      log("Error force refreshing token: $e", name: 'AgoraChat');
+      log('Error force refreshing token: $e', name: 'AgoraChat');
       return false;
     }
   }

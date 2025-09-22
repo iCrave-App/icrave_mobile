@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,11 +7,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
-import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_error_state.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_potential_matches.dart';
@@ -36,8 +37,10 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  bool _manualSwipeInProgress = false;
+  String? _manualProfileId;
+
   DashboardController dashCtrl = Get.find<DashboardController>();
   final CardSwiperController _swiperController = CardSwiperController();
   final NotificationsController notificationsController =
@@ -240,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       color: CraveColors.dark_red,
                     ),
-                    () {}),
+                    () { Get.to(const AppSettingScreen()); }),
                 const SizedBox(width: 16),
                 _buildIconButton(
                     PhosphorIcon(
@@ -269,30 +272,74 @@ class _HomeScreenState extends State<HomeScreen>
     int? currentIndex,
     CardSwiperDirection direction,
   ) async {
+    if (!mounted) {
+      return true;
+    }
+
+    final matches = dashCtrl.potentialMatches;
+    if (matches == null || matches.isEmpty) {
+      return true;
+    }
+
+    final swipedIndex = (previousIndex ?? 0).clamp(0, matches.length - 1);
+    final profile = matches[swipedIndex];
+    final action = _getActionFromDirection(direction);
+
+    _currentMatchIndex = currentIndex ?? swipedIndex;
+
+    if (_manualSwipeInProgress && _manualProfileId == profile.profile.id) {
+      _manualSwipeInProgress = false;
+      _manualProfileId = null;
+      return true;
+    }
+
+    if (action.isEmpty) {
+      return true;
+    }
+
+    unawaited(_processSwipeAction(profile, action, direction));
+
+    HapticFeedback.selectionClick();
+
+    return true;
+  }
+
+
+  Future<void> _processSwipeAction(
+      PotentialMatch profile, String action, CardSwiperDirection direction) async {
     try {
-      if (mounted) {
-        _currentMatchIndex = currentIndex ?? 0;
-        final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
-        final action = _getActionFromDirection(direction);
+      final matchResponse =
+          await dashCtrl.interactMatch(profile.profile.id, action);
 
-        final matchResponse =
-            await dashCtrl.interactMatch(profile.profile.id, action);
+      if (!mounted) {
+        return;
+      }
 
-        if (matchResponse?.isMatch == true &&
-            (direction == CardSwiperDirection.right ||
-                direction == CardSwiperDirection.top)) {
-          NavigationService()
-              .push(page: MatchedScreen.path, arguments: {"profile": profile});
-        }
-
-        // Haptic feedback
-        HapticFeedback.selectionClick();
+      if (matchResponse?.isMatch == true &&
+          (direction == CardSwiperDirection.right ||
+              direction == CardSwiperDirection.top)) {
+        NavigationService()
+            .push(page: MatchedScreen.path, arguments: {"profile": profile});
       }
     } catch (e) {
+      if (!mounted) {
+        return;
+      }
       showError('Failed to process swipe: ${e.toString()}');
-      return false;
     }
-    return true;
+  }
+
+  CardSwiperDirection? _getDirectionFromAction(String action) {
+    switch (action) {
+      case 'like':
+        return CardSwiperDirection.right;
+      case 'dislike':
+        return CardSwiperDirection.left;
+      case 'superlike':
+        return CardSwiperDirection.top;
+      default:
+        return null;
+    }
   }
 
   String _getActionFromDirection(
@@ -435,7 +482,7 @@ class _HomeScreenState extends State<HomeScreen>
             NavigationService().push(
               page: ConversationScreen.path,
               arguments: {
-                'userData': dashCtrl.potentialMatches![_currentMatchIndex],
+                'userData': dashCtrl.potentialMatches[_currentMatchIndex],
               },
             );
           },
@@ -506,38 +553,23 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void> _handleManualAction(String action) async {
     try {
-      if (dashCtrl.potentialMatches == null ||
-          dashCtrl.potentialMatches!.isEmpty) {
+      final matches = dashCtrl.potentialMatches;
+      if (matches == null || matches.isEmpty) {
         showError('No more matches.');
         return;
       }
 
-      final profile = dashCtrl.potentialMatches![_currentMatchIndex];
-
-      final matchResponse =
-          await dashCtrl.interactMatch(profile.profile.id, action);
-
-      if (matchResponse?.isMatch == true &&
-          (action == 'like' || action == 'superlike')) {
-        NavigationService().push(
-          page: MatchedScreen.path,
-          arguments: {"profile": profile},
-        );
+      final profile = matches[_currentMatchIndex];
+      final direction = _getDirectionFromAction(action);
+      if (direction == null) {
+        return;
       }
 
-      // Then trigger swipe animation
-      switch (action) {
-        case 'like':
-          _swiperController.swipe(CardSwiperDirection.right);
-          break;
-        case 'dislike':
-          _swiperController.swipe(CardSwiperDirection.left);
-          break;
-        case 'superlike':
-          _swiperController.swipe(CardSwiperDirection.top);
-          break;
-      }
+      _manualSwipeInProgress = true;
+      _manualProfileId = profile.profile.id;
+      unawaited(_processSwipeAction(profile, action, direction));
 
+      _swiperController.swipe(direction);
       HapticFeedback.selectionClick();
     } catch (e) {
       showError('Failed to process action: ${e.toString()}');

@@ -49,7 +49,7 @@ class SubscriptionTierDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(height: 12.h),
-          upgradePlan(() {}, tierBackgroundImage: tierBackground),
+          upgradePlan(() {}, tierBackgroundImage: tierBackground, tierTitle: tier),
           SizedBox(height: 48.h),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w),

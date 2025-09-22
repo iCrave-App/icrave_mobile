@@ -35,8 +35,10 @@ class DashboardController extends GetxController
     loadMatches();
   }
 
-  initAgora() async {
-    Get.put(AgoraChatService());
+  void initAgora() {
+    if (!Get.isRegistered<AgoraChatService>()) {
+      Get.put(AgoraChatService(), permanent: true);
+    }
   }
 
   Future<Map<String, dynamic>> loadMatchesParameters(limit) async {

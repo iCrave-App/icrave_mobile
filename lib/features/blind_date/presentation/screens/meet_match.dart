@@ -123,7 +123,6 @@ class _MeetMatchState extends State<MeetMatch> {
               const SizedBox(
                 height: 10,
               ),
-              reactIcons(widget.data),
               const SizedBox(
                 height: 20,
               ),
@@ -239,98 +238,6 @@ class _MeetMatchState extends State<MeetMatch> {
           )),
     ]);
   }
-
-  reactIcons(Matche data) {
-    return Row(
-      children: [
-        GestureDetector(
-          // onTap: () {
-          //   _handleManualAction(data, "share");
-          // },
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: CraveColors.red.withOpacity(0.08),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: PhosphorIcon(
-                PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.regular),
-                color: CraveColors.dark_red,
-                size: 18,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        GestureDetector(
-          onTap: () {
-            _handleManualAction(data, "dislike");
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: CraveColors.red.withOpacity(0.08),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: PhosphorIcon(
-                PhosphorIcons.x(PhosphorIconsStyle.regular),
-                color: CraveColors.dark_red,
-                size: 18,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        GestureDetector(
-          onTap: () {
-            _handleManualAction(data, "superlike");
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: CraveColors.red.withOpacity(0.08),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: PhosphorIcon(
-                PhosphorIcons.flame(PhosphorIconsStyle.regular),
-                color: CraveColors.dark_red,
-                size: 20,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        GestureDetector(
-          onTap: () {
-            _handleManualAction(data, "like");
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: CraveColors.red.withOpacity(0.08),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: PhosphorIcon(
-                PhosphorIcons.heart(PhosphorIconsStyle.regular),
-                color: CraveColors.dark_red,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   buildIndicatorTiles(list, currentPage, color, unColor) {
     List<Widget> indicators = [];
     // int length = list.length > 4 ? 4 : list.length;

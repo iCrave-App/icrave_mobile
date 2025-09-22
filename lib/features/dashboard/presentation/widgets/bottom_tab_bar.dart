@@ -8,9 +8,6 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 
 class BottomTabBar extends StatefulWidget {
   const BottomTabBar({super.key});
@@ -24,19 +21,23 @@ class _BottomTabBarState extends State<BottomTabBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final BorderRadius borderRadius = BorderRadius.only(
+      topLeft: Radius.circular(24.r),
+      topRight: Radius.circular(24.r),
+    );
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Container(
         height: 70.h,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9), // Background color of the bar
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(10), // Rounded corners on top
-            topRight: Radius.circular(10),
-          ),
+          color: Colors.white.withOpacity(0.9),
+          borderRadius: borderRadius,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1), // Subtle shadow
+              color: Colors.black.withOpacity(0.1),
               blurRadius: 10,
-              offset: Offset(0, -2),
+              offset: const Offset(0, -2),
             ),
           ],
         ),
@@ -47,31 +48,33 @@ class _BottomTabBarState extends State<BottomTabBar> {
               color: CraveColors.reddish_orange.withOpacity(0.2),
               border: const Border(
                 top: BorderSide(
-                  color: CraveColors.dark_red, // Top border color
-                  width: 2.0, // Top border width
+                  color: CraveColors.dark_red,
+                  width: 2.0,
                 ),
               ),
               borderRadius: BorderRadius.only(
                 topLeft: dashCtrl.tabIndex.value == 0
-                    ? Radius.circular(10)
-                    : Radius.circular(0), // Rounded corners on top
+                    ? Radius.circular(24.r)
+                    : Radius.zero,
                 topRight: dashCtrl.tabIndex.value ==
                         (dashCtrl.getBottomTabs().length - 1)
-                    ? Radius.circular(10)
-                    : Radius.circular(0),
+                    ? Radius.circular(24.r)
+                    : Radius.zero,
               ),
             ),
-            physics: const NeverScrollableScrollPhysics(), // Prevent swiping
-            indicatorColor: CraveColors.dark_red, // No indicator
-            indicatorSize: TabBarIndicatorSize.tab, // Indicator size by label
-            controller: dashCtrl.dashBoardTabController, // Tab controller
+            physics: const NeverScrollableScrollPhysics(),
+            indicatorColor: CraveColors.dark_red,
+            indicatorSize: TabBarIndicatorSize.tab,
+            controller: dashCtrl.dashBoardTabController,
             tabs: _buildTabs(context),
             onTap: (index) {
-              dashCtrl.tabIndex.value = index; // Reactive state update
+              dashCtrl.tabIndex.value = index;
               dashCtrl.dashBoardTabController.animateTo(index);
-            }, // Build the tabs
+            },
           );
-        }));
+        }),
+      ),
+    );
   }
 
   List<Widget> _buildTabs(BuildContext context) {

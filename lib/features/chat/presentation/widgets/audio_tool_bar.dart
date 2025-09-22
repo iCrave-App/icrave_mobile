@@ -1,115 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
-import 'package:icrave_mobile/features/chat/presentation/anim/pulse_anim.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class AudioToolBar extends StatefulWidget {
-  bool isMuted;
-  bool isSpeaker;
-  VoidCallback onMute;
-  VoidCallback onSpeaker;
-  VoidCallback onEndCall;
+class AudioToolBar extends StatelessWidget {
+  final bool isMuted;
+  final bool isSpeaker;
+  final VoidCallback onMute;
+  final VoidCallback onSpeaker;
+  final VoidCallback onEndCall;
 
-  AudioToolBar(
-      {super.key,
-      required this.isMuted,
-      required this.isSpeaker,
-      required this.onMute,
-      required this.onSpeaker,
-      required this.onEndCall});
+  const AudioToolBar({
+    super.key,
+    required this.isMuted,
+    required this.isSpeaker,
+    required this.onMute,
+    required this.onSpeaker,
+    required this.onEndCall,
+  });
 
-  @override
-  State<AudioToolBar> createState() => _AudioToolBarState();
-}
-
-class _AudioToolBarState extends State<AudioToolBar> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-
-  //    decoration: BoxDecoration(borderRadius: BorderRadius.all(),),
+    return SizedBox(
+      height: 140.h,
       child: Stack(
+        alignment: Alignment.bottomCenter,
         children: [
-        //  _endCallWidget(widget.onEndCall),
-
           Positioned(
-            bottom: 40,
+            bottom: 44.h,
             left: 0,
             right: 0,
             child: Container(
-              height: 44.h,
-              width: 306.w,
-              padding: EdgeInsets.only(left: 50.w, right: 16.w), // Add horizontal padding
+              height: 48.h,
+              margin: EdgeInsets.symmetric(horizontal: 24.w),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               decoration: BoxDecoration(
-                color: CraveColors.white.withOpacity(0.9), // Slightly transparent background
-                borderRadius: BorderRadius.all(Radius.circular(10.r),
-                ),
+                color: CraveColors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(16.r),
               ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    PhosphorIcons.headphones(PhosphorIconsStyle.light),
-                    color: CraveColors.dark_red,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _iconButton(
+                    onPressed: onMute,
+                    icon: isMuted
+                        ? PhosphorIcons.microphoneSlash(PhosphorIconsStyle.fill)
+                        : PhosphorIcons.microphone(PhosphorIconsStyle.light),
+                    isActive: isMuted,
+                    tooltip: isMuted ? 'Unmute' : 'Mute',
                   ),
-                ),
-
-                Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        PhosphorIcons.microphone(PhosphorIconsStyle.light),
-                        color: CraveColors.dark_red,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        PhosphorIcons.dotsThree(PhosphorIconsStyle.light),
-                        color: CraveColors.dark_red,
-                      ),
-                    )
-                  ],
-                ),
-
-              ],
+                  _iconButton(
+                    onPressed: onSpeaker,
+                    icon: isSpeaker
+                        ? PhosphorIcons.speakerHigh(PhosphorIconsStyle.fill)
+                        : PhosphorIcons.speakerHigh(PhosphorIconsStyle.light),
+                    isActive: isSpeaker,
+                    tooltip: isSpeaker ? 'Disable speaker' : 'Enable speaker',
+                  ),
+                ],
+              ),
             ),
-          )
           ),
           Positioned(
-            bottom: 25.h, // Adjust position as needed
-            left: 0,
-            right: 0,
-            child: _endCallWidget(widget.onEndCall), // Your custom end call widget
+            bottom: 40.h,
+            child: _endCallButton(),
           ),
         ],
       ),
     );
   }
 
+  Widget _iconButton({
+    required VoidCallback onPressed,
+    required PhosphorIconData icon,
+    required bool isActive,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
+        onTap: onPressed,
+        radius: 32.r,
+        containedInkWell: true,
+        splashColor: CraveColors.reddish_orange.withOpacity(0.2),
+        child: CircleAvatar(
+          radius: 24.r,
+          backgroundColor:
+              isActive ? CraveColors.reddish_orange.withOpacity(0.15) : Colors.transparent,
+          child: Icon(
+            icon,
+            color: CraveColors.dark_red,
+            size: 24.sp,
+          ),
+        ),
+      ),
+    );
+  }
 
-  _endCallWidget(onEnd){
- return   InkResponse(
-   onTap: onEnd,
-   splashColor: CraveColors.reddish_orange.withOpacity(0.3),
-   borderRadius: BorderRadius.circular(124),
-   child: CircleAvatar(
-     backgroundColor: CraveColors.dark_red,
-     radius: 32.r,
-     child: Icon(
-       PhosphorIcons.phone(PhosphorIconsStyle.regular),
-       color: Colors.white,
-     ),
-   ),
- );
+  Widget _endCallButton() {
+    return InkResponse(
+      onTap: onEndCall,
+      radius: 40.r,
+      containedInkWell: true,
+      splashColor: CraveColors.reddish_orange.withOpacity(0.3),
+      child: CircleAvatar(
+        backgroundColor: CraveColors.dark_red,
+        radius: 32.r,
+        child: Icon(
+          PhosphorIcons.phoneDisconnect(PhosphorIconsStyle.fill),
+          color: Colors.white,
+          size: 28.sp,
+        ),
+      ),
+    );
   }
 }

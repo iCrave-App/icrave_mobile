@@ -11,6 +11,7 @@ import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dar
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
@@ -86,10 +87,9 @@ class CravePages {
         page: () => GroupConversationScreen()),
 
 
- GetPage(
- name: VoiceOngoingScreen.path,
- page:() =>  VoiceOngoingScreen()
- ),
+    GetPage(
+        name: VoiceIncomingScreen.path, page: () => VoiceIncomingScreen()),
+    GetPage(name: VoiceOngoingScreen.path, page: () => VoiceOngoingScreen()),
  
 
     GetPage(name: VideoOngoingScreen.path, page: () => VideoOngoingScreen()),

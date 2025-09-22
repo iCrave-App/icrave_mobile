@@ -14,8 +14,9 @@ Widget customTabBar(SubscriptionController controller) {
   final tabs = ['Free Tier', 'Gold Tier', 'Premium Tier', 'Elite Tier'];
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: 14.w),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    child: Wrap(
+      spacing:7.w,
+      runSpacing: 8.h,
       children: List.generate(tabs.length, (index) {
         final isSelected = controller.selectedTab.value == index;
 

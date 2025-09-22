@@ -83,9 +83,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CircleAvatar(
                             radius: 90.r,
                             backgroundColor: Colors.white,
-                            backgroundImage: CachedNetworkImageProvider(
-                              userData.pictures.first.url,
-                            ),
+                            backgroundImage: userData.pictures.isNotEmpty
+                                ? CachedNetworkImageProvider(
+                                    userData.pictures.first.url,
+                                  )
+                                : null,
+                            child: userData.pictures.isNotEmpty
+                                ? null
+                                : Icon(
+                                    Icons.person,
+                                    size: 64.r,
+                                    color: CraveColors.dark_red.withOpacity(0.6),
+                                  ),
                           ),
                           Positioned(
                             bottom: 0,
@@ -359,7 +368,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 Widget upgradePlan(VoidCallback onTap,
-    {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg'}) {
+    {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg',
+    String tierTitle = 'Free Tier'}) {
   return GestureDetector(
     onTap: onTap,
     child: SizedBox(
@@ -385,7 +395,7 @@ Widget upgradePlan(VoidCallback onTap,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Free Tier',
+                    tierTitle,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 20.sp,

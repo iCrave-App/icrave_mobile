@@ -5,6 +5,7 @@ import 'package:icrave_mobile/features/blind_date/data/date_details.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/matches_screen.dart';
 import 'package:dio/dio.dart' as DIO;
 import 'package:icrave_mobile/features/blind_date/presentation/screens/terms_and_conditions.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import '../../../../utils/constants/crave_constants.dart';
 import '../../../../utils/constants/crave_enums.dart';
 import '../../../../utils/services/backend/api_response_model.dart';
@@ -12,6 +13,7 @@ import '../../../../utils/services/local_storage/secure_storage_service.dart';
 import '../../../../utils/services/navigation_service.dart';
 import '../../../../utils/widgets/dialogs.dart';
 import '../../../auth/data/user_data.dart';
+import '../../../dashboard/data/potential_match.dart' as potential_match;
 import '../../../dashboard/presentation/screens/dashboard.dart';
 import '../../../onboarding/data/interest.dart';
 import '../../../onboarding/data/interest_list.dart';
@@ -283,10 +285,43 @@ class BlindDateController extends GetxController {
     }
   }
 
-  goToSendMessageScreen(Matche match) async {
+  goToSendMessageScreen(Matche match) {
+    final profile = match.profile;
+    if (profile.agoraUsername.isEmpty) {
+      showError('Chat unavailable. Match does not have a chat username yet.');
+      return;
+    }
+
+    final matchPictures = profile.pictures
+        .map<potential_match.Picture>((pic) => potential_match.Picture(
+              url: pic.url,
+              current: pic.current,
+              order: pic.order,
+            ))
+        .toList();
+
+    final potentialMatch = potential_match.PotentialMatch(
+      id: match.id,
+      matchUserId: profile.id,
+      interestOverlap: profile.compatibilityScore,
+      matchScore: profile.compatibilityScore.toDouble(),
+      questionCompatibility: profile.compatibilityScore,
+      distance: profile.distance,
+      profile: potential_match.Profile(
+        id: profile.id,
+        firstName: profile.firstName,
+        address: '',
+        pictures: matchPictures,
+        agoraUsername: profile.agoraUsername,
+        age: profile.age,
+      ),
+    );
+
     NavigationService().push(
-      page: SendMatchMessage.path,
-      arguments: match,
+      page: ConversationScreen.path,
+      arguments: {
+        'userData': potentialMatch,
+      },
     );
   }
 
