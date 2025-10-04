@@ -22,22 +22,47 @@ import 'package:image_picker/image_picker.dart';
 class GroupConversationScreen extends StatelessWidget {
   static const String path = "/groupconversationscreen";
   final  String channel= Get.arguments['channel'];
+  final  String roomName= Get.arguments['roomName'];
+  final  String groupId= Get.arguments['groupId'];
+
+  
 
 
   GroupConversationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+ final controllerTag = 'group_controller_${groupId}';
 
+
+  try {
+      Get.delete<GroupConversationController>(tag: controllerTag);
+    } catch (e) {
+      
+
+    }
     final GroupConversationController ctrl = Get.put(
         GroupConversationController(
-        channelId: channel.replaceAll(" ", "_")
-    ));
+        channelId: channel.replaceAll(" ", "_"),
+        groupId: groupId.replaceAll(" ", "_"),
+    ),
+    
+   tag: controllerTag, 
+    ); 
+
+ Get.until((route) {
+      if (route.settings.name != path) {
+        Get.delete<GroupConversationController>(tag: controllerTag);
+      }
+      return true;
+    });
+
+
 
     return Scaffold(
      appBar:
      CraveRoundedAppBar(
-       channel,
+       roomName,
        subText: "",
      ),
       body: Column(

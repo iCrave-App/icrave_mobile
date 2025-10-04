@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';
 import '../controllers/splash_screen_controller.dart';
+import '../../../../utils/services/local_storage/secure_storage_service.dart';
 
 class SplashScreen extends StatefulWidget {
   static const String path = "/splashScreen";
@@ -28,6 +29,8 @@ class _SplashScreenState extends State<SplashScreen> {
   bool _showPage4Icon = false;
   bool _showPage5Icon = false;
   bool _showGetStarted = false;
+  bool _shouldShowGetStartedButton = true;
+  final SecureStorageService _storageService = SecureStorageService();
 
   @override
   void initState() {
@@ -53,8 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
       _iconExpandedToFull = true;
       _fadeInColoredBackground = true;
     });
-    await Future.delayed(
-        const Duration(milliseconds: 900)); // Give time for fade + expansion
+    await Future.delayed(const Duration(milliseconds: 900));
     _pageController.jumpToPage(2);
 
     await Future.delayed(const Duration(seconds: 2));
@@ -63,11 +65,30 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 4));
     setState(() => _showPage5Icon = true);
 
-    await Future.delayed(const Duration(seconds: 4));
-    setState(() => _showGetStarted = true);
+    final hasLoggedIn = await _hasLoggedInBefore();
+    if (mounted) {
+      setState(() {
+        _shouldShowGetStartedButton = !hasLoggedIn;
+      });
+    }
+
+    if (!hasLoggedIn) {
+      await Future.delayed(const Duration(seconds: 4));
+      if (mounted) {
+        setState(() => _showGetStarted = true);
+      }
+    }
 
     await Future.delayed(const Duration(seconds: 2));
     splashCtrl.loadSecondSplash();
+  }
+
+  Future<bool> _hasLoggedInBefore() async {
+    try {
+      return await _storageService.getBooleanValue(CraveConstants.hasLoggedIn);
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -211,7 +232,7 @@ class _SplashScreenState extends State<SplashScreen> {
           //       width: 231.w,
           //     ),
           //   ),
-          if (_showGetStarted)
+          if (_showGetStarted && _shouldShowGetStartedButton)
             Positioned(
               bottom: 40.h,
               left: 0,

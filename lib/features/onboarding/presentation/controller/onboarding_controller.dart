@@ -442,7 +442,7 @@ class OnboardingController extends GetxController {
   }
 Map<String, String> distillPhysicalAppearance(List<PhysicalAppearance> physicalAppearances) {
     return physicalAppearances.asMap().map(
-          (index, value) => MapEntry("physicalAppearances[$index]", value.id!),
+          (index, value) => MapEntry("physicalAppearance[$index]", value.id!),
         );
   }
 

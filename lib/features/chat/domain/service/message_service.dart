@@ -4,4 +4,5 @@ import 'package:icrave_mobile/features/chat/data/message.dart';
 abstract class MessageService {
   Future<List<Message>?> getMessages(ChatConversation? conversation);
   Future<void> sendMessage(ChatConversation conversation, ChatMessage chatMessage);
+  Future<void> cacheLocalMessage(Message message);
 }

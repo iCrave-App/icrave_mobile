@@ -11,6 +11,7 @@ import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dar
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
@@ -30,11 +31,15 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen1.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 
+import '../../features/blind_date/presentation/screens/blind_date_accepted.dart';
+import '../../features/blind_date/presentation/screens/match_profile_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/splashscreen/presentation/screens/splash_screen.dart';
 
 class CravePages {
@@ -81,12 +86,11 @@ class CravePages {
         name: GroupConversationScreen.path,
         page: () => GroupConversationScreen()),
 
-/*
- GetPage(
- name: VoiceOngoingScreen.path,
- page:() =>  VoiceOngoingScreen()
- ),
- */
+
+    GetPage(
+        name: VoiceIncomingScreen.path, page: () => VoiceIncomingScreen()),
+    GetPage(name: VoiceOngoingScreen.path, page: () => VoiceOngoingScreen()),
+ 
 
     GetPage(name: VideoOngoingScreen.path, page: () => VideoOngoingScreen()),
 
@@ -101,5 +105,10 @@ class CravePages {
     GetPage(name: BlindDateWaiting.path, page: () => BlindDateWaiting()),
     GetPage(name: MatchesScreen.path, page: () => MatchesScreen()),
     GetPage(name: MeetMatch.path, page: () => MeetMatch(data: Get.arguments)),
+
+    GetPage(name: EditProfileScreen.path, page: () => EditProfileScreen()),
+    GetPage(name: NotificationScreen.path, page: () => NotificationScreen()),
+    GetPage(name: MatchProfileScreen.path, page: () => MatchProfileScreen()),
+    GetPage(name: BlindDateAccepted.path, page: () => BlindDateAccepted()),
   ];
 }

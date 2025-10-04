@@ -19,11 +19,13 @@ import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
 import 'package:icrave_mobile/utils/widgets/text_button.dart';
 import 'package:icrave_mobile/utils/widgets/tooltip_painter.dart';
 
+import '../../../auth/data/user_data.dart';
+
 class BlindDateScreen extends StatefulWidget {
   static const String path = "/blinddatescreen";
 
   const BlindDateScreen({super.key});
-
+  
   @override
   State<BlindDateScreen> createState() => _BlindDateScreenState();
 }
@@ -32,6 +34,8 @@ class _BlindDateScreenState extends State<BlindDateScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
+  final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
+  UserData userData = Get.find<UserData>();
 
   @override
   void initState() {
@@ -54,6 +58,7 @@ class _BlindDateScreenState extends State<BlindDateScreen>
 
   @override
   Widget build(BuildContext context) {
+  
     return Scaffold(
       backgroundColor: CraveColors.black,
       body: Stack(
@@ -114,8 +119,8 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                   ),
                   SizedBox(height: 100.h),
                   CraveButton(
-                    onPressed: () {
-                      NavigationService().push(page: BlindDateForm.path);
+                    onPressed: () async{
+                    await  blindDateCtrl.gotoBlindDateForm(userData);
                     },
                     text: "Let Love Surprise You",
                   ),
@@ -136,7 +141,7 @@ class _BlindDateScreenState extends State<BlindDateScreen>
     );
   }
 
-  /// 🧠 Header widget with image + title
+ 
   Widget header() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

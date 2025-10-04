@@ -110,7 +110,7 @@ ThemeData lightTheme(BuildContext context){
         style: ButtonStyle(
           minimumSize: WidgetStateProperty.all(const Size(100, 60)),
           backgroundColor: WidgetStateProperty.resolveWith(
-                (Set<WidgetState> states) {
+                (Set<WidgetState> states) {   
               if (states.contains(WidgetState.disabled)) {
                 return CraveColors.reddish_orange;
               }

@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:developer';
+
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:flutter/widgets.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
-import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_invitation_controller.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
@@ -13,72 +16,173 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class VoiceCallController extends GetxController {
-  late String channelName;
-  late String token;
-  late bool isInitiator;
+  VoiceCallController({
+    required this.userData,
+    required this.isInitiator,
+    String? initialCallId,
+    String? overrideChannelName,
+    String? overrideToken,
+  }) {
+    _callId = initialCallId;
+    _channelName = overrideChannelName;
+    _token = overrideToken;
+  }
+
+  final PotentialMatch userData;
+  final bool isInitiator;
 
   final ChatService _chatService = Get.find<ChatService>();
-  late RtcEngine _agoraEngine;
+  final VoiceCallInvitationController? _invitationController =
+      Get.isRegistered<VoiceCallInvitationController>()
+          ? Get.find<VoiceCallInvitationController>()
+          : null;
 
-  final _users = <int>[].obs;
+  late final RtcEngine _agoraEngine;
   final Rx<Duration> elapsedTime = Duration.zero.obs;
   final RxBool isMuted = false.obs;
   final RxBool isSpeaker = false.obs;
-  final RxString callState = "Connecting...".obs;
-  final RxBool hasConnected = false.obs;
+  final RxString callState = 'Connecting…'.obs;
+  final RxBool isLocalJoined = false.obs;
+  final RxBool isRemoteJoined = false.obs;
 
-  // retry
-  late int _retryCount = 0;
-  Timer? _reconnectTimer;
   Timer? _timer;
-  final int _maxRetries = 3;
-  final int _reconnectInterval = 5;
+  Timer? _reconnectTimer;
 
-  int? _remoteUid;
-  final PotentialMatch userData;
+  String? _channelName;
+  String? _token;
+  String? _callId;
+  bool _hasEnded = false;
+  int _retryCount = 0;
 
-  VoiceCallController({required this.userData, required this.isInitiator});
+  static const int _maxRetries = 3;
+  static const int _reconnectInterval = 5; // seconds
 
   @override
   void onInit() {
     super.onInit();
-    _initAgora();
-  }
-
-  fetchVoiceRtcToken(String receiverId) async {
-    showLoading();
-
-    try {
-      ApiResponse response = await _chatService.fetchRtcToken(receiverId);
-
-      if (response.isSuccess) {
-        token = response.data["token"];
-        channelName = response.data["channel"];
-      } else {
-        showError(response.message ?? "Error Occurred");
-      }
-    } catch (e) {
-      showError("An error occurred: $e");
-    } finally {
-      NavigationService().pop();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initAgora());
   }
 
   Future<void> _initAgora() async {
     try {
-      await fetchVoiceRtcToken(userData.id);
+      if (_token == null || _channelName == null) {
+        await _fetchRtcToken(userData.id);
+      }
+      if (_token == null || _channelName == null) {
+        throw Exception('Missing Agora credentials');
+      }
+
       _agoraEngine = createAgoraRtcEngine();
-      await _agoraEngine.initialize(const RtcEngineContext(
-        appId: CraveConstants.agoraAppId,
-      ));
-      _registerHandlers();
+      await _agoraEngine.initialize(
+        const RtcEngineContext(appId: CraveConstants.agoraAppId),
+      );
+
       await _agoraEngine.enableAudio();
+      await _agoraEngine.setAudioProfile(
+        profile: AudioProfileType.audioProfileDefault,
+        scenario: AudioScenarioType.audioScenarioMeeting,
+      );
+
       await _agoraEngine.setClientRole(
-          role: ClientRoleType.clientRoleBroadcaster);
-      await _joinChannel(token);
-    } catch (e) {
-      callState.value = "Failed to initialize call: ${e.toString()}";
+        role: ClientRoleType.clientRoleBroadcaster,
+      );
+
+      _registerHandlers();
+      if (isInitiator) {
+        _callId =
+            '${DateTime.now().millisecondsSinceEpoch}_${AgoraChatService.client.currentUserId ?? ''}';
+        await _sendCallInvite();
+      }
+      await _joinChannel();
+    } catch (e, stackTrace) {
+      log('Voice call initialisation failed: $e',
+          name: 'VoiceCallController', stackTrace: stackTrace);
+      callState.value = 'Failed to start call';
       endCall();
+    }
+  }
+
+  Future<void> _fetchRtcToken(String receiverId) async {
+    showLoading();
+    try {
+      final ApiResponse response = await _chatService.fetchRtcToken(receiverId);
+      if (!response.isSuccess) {
+        throw Exception(response.message ?? 'Failed to fetch RTC token');
+      }
+
+      final tokenData = response.data;
+      if (tokenData is Map) {
+        final map = Map<String, dynamic>.from(tokenData as Map);
+        _token = map['token']?.toString();
+        _channelName = map['channelName']?.toString();
+      } else if (tokenData is String) {
+        _token = tokenData;
+        _channelName = receiverId;
+      }
+
+      if ((_token ?? '').isEmpty || (_channelName ?? '').isEmpty) {
+        throw Exception('Invalid RTC token response');
+      }
+    } catch (e, stackTrace) {
+      log('Error fetching RTC token: $e',
+          name: 'VoiceCallController', stackTrace: stackTrace);
+      showError('Unable to start call. Please try again.');
+      rethrow;
+    } finally {
+      final navigator = NavigationService().navigatorKey.currentState;
+      if (navigator?.canPop() ?? false) {
+        navigator!.pop();
+      }
+    }
+  }
+
+  Future<void> _sendCallInvite() async {
+    if (!isInitiator) {
+      return;
+    }
+
+    final agoraId = userData.profile.agoraUsername;
+    if (agoraId.isEmpty) {
+      return;
+    }
+
+    if ((_channelName ?? '').isEmpty) {
+      return;
+    }
+
+    final caller = Get.isRegistered<UserData>() ? Get.find<UserData>() : null;
+
+    final attributes = {
+      'callId': _callId,
+      'channelName': _channelName,
+      'token': _token,
+      'matchId': userData.id,
+      'calleeAgoraUsername': agoraId,
+      'timestamp': DateTime.now().toIso8601String(),
+      'callType': 'voice',
+      'caller': {
+        'agoraUsername': caller?.agoraUsername ??
+            AgoraChatService.client.currentUserId ??
+            '',
+        'firstName': caller?.firstName ?? '',
+        'avatar': caller?.pictures.isNotEmpty == true
+            ? caller!.pictures.first.url
+            : null,
+        'age': null,
+        'userId': caller?.id ?? '',
+      },
+    };
+
+    final message = ChatMessage.createCmdSendMessage(
+      targetId: agoraId,
+      action: 'voice_call_invite',
+      deliverOnlineOnly: false,
+    );
+    message.attributes = attributes;
+    try {
+      await AgoraChatService.client.chatManager.sendMessage(message);
+    } catch (e) {
+      log('Failed to send voice call invite: $e', name: 'VoiceCallController');
     }
   }
 
@@ -86,59 +190,61 @@ class VoiceCallController extends GetxController {
     _agoraEngine.registerEventHandler(
       RtcEngineEventHandler(
         onJoinChannelSuccess: (_, __) {
-          callState.value = "Waiting for participant...";
-          hasConnected.value = true;
-          if (!isInitiator) _startTimer();
+          isLocalJoined.value = true;
+          callState.value = 'Waiting for participant…';
         },
         onUserJoined: (_, uid, __) {
-          _users.add(uid);
-          _remoteUid = uid;
-          if (isInitiator) _startTimer();
-          callState.value = "Connected";
+          log('Remote user joined: $uid', name: 'VoiceCallController');
+          isRemoteJoined.value = true;
+          callState.value = 'Connected';
+          _startTimer();
         },
         onUserOffline: (_, uid, __) {
-          _users.remove(uid);
-          endCall();
+          log('Remote user left: $uid', name: 'VoiceCallController');
+          isRemoteJoined.value = false;
+          callState.value = 'Participant left';
+          _scheduleCallEnd();
         },
-        onError: (err, msg) {
-          callState.value = "Error: $msg";
-          endCall();
+        onError: (error, message) {
+          log('Agora error $error: $message', name: 'VoiceCallController');
+          callState.value = 'Connection error';
+          _scheduleCallEnd();
         },
         onLeaveChannel: (_, __) {
-          hasConnected.value = false;
-          _users.clear();
+          log('Left channel', name: 'VoiceCallController');
+          isLocalJoined.value = false;
+          isRemoteJoined.value = false;
+          _stopTimer();
         },
         onConnectionStateChanged: (connection, state, reason) {
           if (state == ConnectionStateType.connectionStateReconnecting) {
             _handleConnectionLost();
-          }
-          if (state == ConnectionStateType.connectionStateConnected) {
+          } else if (state == ConnectionStateType.connectionStateConnected) {
             _reconnectTimer?.cancel();
-            callState.value = "Connected";
+            callState.value =
+                isRemoteJoined.value ? 'Connected' : 'Waiting for participant…';
           }
         },
       ),
     );
   }
 
-  Future<void> _joinChannel(String token) async {
+  Future<void> _joinChannel() async {
     try {
       await _agoraEngine.joinChannel(
-        token: token,
-        channelId: channelName,
+        token: _token ?? "",
+        channelId: _channelName!,
         uid: 0,
-        options: const ChannelMediaOptions(),
+        options: const ChannelMediaOptions(
+          channelProfile: ChannelProfileType.channelProfileCommunication,
+          clientRoleType: ClientRoleType.clientRoleBroadcaster,
+        ),
       );
     } catch (e) {
-      callState.value = "Failed to join channel: ${e.toString()}";
+      log('Failed to join channel: $e', name: 'VoiceCallController');
+      callState.value = 'Unable to join channel';
       endCall();
     }
-  }
-
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      elapsedTime.value += const Duration(seconds: 1);
-    });
   }
 
   void toggleMute() {
@@ -151,83 +257,124 @@ class VoiceCallController extends GetxController {
     _agoraEngine.setEnableSpeakerphone(isSpeaker.value);
   }
 
-  void endCall() {
-    _timer?.cancel();
-    _agoraEngine.leaveChannel();
-    Get.back();
-  }
-
-  @override
-  void onClose() {
-    _reconnectTimer?.cancel();
-    _timer?.cancel();
-    _agoraEngine.release();
-    super.onClose();
-  }
-
-
-  /*
-
-
-// Join a call
-  void joinVoiceCall(PotentialMatch user) {
-    NavigationService().push(
-      page: VoiceOngoingScreen.path,
-      arguments: {
-        'userData': user,
-        'isInitiator': false,
-      },
-    );
-  }
-  */
-
-  void _handleConnectionLost() {
-    callState.value = "Reconnecting...";
-    _retryCount = 0;
-
-    if (_reconnectTimer?.isActive ?? false) {
-      _reconnectTimer?.cancel();
+  void handleRemoteDecline(String callId) {
+    if (_callId == callId && isInitiator && !isRemoteJoined.value) {
+      callState.value = 'Call declined';
+      _scheduleCallEnd();
     }
+  }
 
-    _reconnectTimer =
-        Timer.periodic(Duration(seconds: _reconnectInterval), (timer) async {
-      if (_retryCount >= _maxRetries) {
-        _handleReconnectFailure();
-        timer.cancel();
-        return;
-      }
-
-      _retryCount++;
-      debugPrint('Reconnection attempt $_retryCount');
-
-      if (await _checkNetworkConnection()) {
-        await _rejoinChannel();
-        timer.cancel();
-      } else {
-        callState.value = "Reconnecting... (Attempt $_retryCount/$_maxRetries)";
-      }
+  void _startTimer() {
+    _stopTimer();
+    elapsedTime.value = Duration.zero;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      elapsedTime.value += const Duration(seconds: 1);
     });
   }
 
-  Future<bool> _checkNetworkConnection() async {
-    // Implement proper network checking
-    final connectivityResult = await Connectivity().checkConnectivity();
-    return connectivityResult != ConnectivityResult.none;
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
   }
 
-  Future<void> _rejoinChannel() async {
+  void _handleConnectionLost() {
+    callState.value = 'Reconnecting…';
+    _retryCount = 0;
+    _reconnectTimer?.cancel();
+
+    _reconnectTimer = Timer.periodic(
+      const Duration(seconds: _reconnectInterval),
+      (timer) async {
+        if (_retryCount >= _maxRetries) {
+          _handleReconnectFailure();
+          timer.cancel();
+          return;
+        }
+
+        _retryCount++;
+        log('Reconnection attempt $_retryCount', name: 'VoiceCallController');
+
+        if (await _hasNetworkConnection()) {
+          await _attemptRejoin();
+          timer.cancel();
+        } else {
+          callState.value = 'Reconnecting… ($_retryCount/$_maxRetries)';
+        }
+      },
+    );
+  }
+
+  Future<bool> _hasNetworkConnection() async {
+    final result = await Connectivity().checkConnectivity();
+    return result != ConnectivityResult.none;
+  }
+
+  Future<void> _attemptRejoin() async {
     try {
       await _agoraEngine.leaveChannel();
-      await _joinChannel(token);
-      callState.value = "Reconnected!";
+      await _joinChannel();
+      callState.value =
+          isRemoteJoined.value ? 'Connected' : 'Waiting for participant…';
     } catch (e) {
-      debugPrint('Reconnect failed: $e');
+      log('Reconnect failed: $e', name: 'VoiceCallController');
       _handleReconnectFailure();
     }
   }
 
   void _handleReconnectFailure() {
-    callState.value = "Connection failed. Ending call...";
+    callState.value = 'Connection lost';
+    _scheduleCallEnd();
+  }
+
+  void _scheduleCallEnd() {
     Future.delayed(const Duration(seconds: 2), endCall);
+  }
+
+  void endCall() {
+    if (_hasEnded) return;
+    _hasEnded = true;
+
+    _stopTimer();
+    _reconnectTimer?.cancel();
+
+    () async {
+      try {
+        await _agoraEngine.leaveChannel();
+      } catch (_) {}
+      try {
+        await _agoraEngine.release();
+      } catch (_) {}
+    }();
+
+    if (isInitiator && !isRemoteJoined.value && _callId != null) {
+      _invitationController?.cancelInvite(
+        userData.profile.agoraUsername,
+        _callId!,
+      );
+    }
+
+    final navigator = NavigationService().navigatorKey.currentState;
+    if (navigator?.canPop() ?? false) {
+      navigator!.pop();
+    }
+
+    if (Get.isRegistered<VoiceCallController>()) {
+      Get.delete<VoiceCallController>();
+    }
+  }
+
+  @override
+  void onClose() {
+    _stopTimer();
+    _reconnectTimer?.cancel();
+    if (!_hasEnded) {
+      try {
+        _agoraEngine.leaveChannel();
+      } catch (_) {}
+      try {
+        _agoraEngine.release();
+      } catch (_) {}
+    }
+    super.onClose();
   }
 }

@@ -1,3 +1,4 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
 class UserData {
@@ -20,17 +21,18 @@ class UserData {
   final String partPhoneNumber;
   final bool deleted;
   final List<String> interests;
+  final List<String> physicalAppearance;
   final String objective;
   final double preferredDistance;
   final List<Picture> pictures;
   final List<OnboardingResponse> onboardingResponses;
   final String address;
   final String? agoraUsername;
-   String? rtmToken;
-   String? rtcToken;
+  String? rtmToken;
+  String? rtcToken;
   final String gender;
 
-  UserData( {
+  UserData({
     required this.rtmToken,
     required this.rtcToken,
     required this.id,
@@ -52,6 +54,7 @@ class UserData {
     required this.partPhoneNumber,
     required this.deleted,
     required this.interests,
+    required this.physicalAppearance,
     required this.objective,
     required this.preferredDistance,
     required this.pictures,
@@ -81,12 +84,18 @@ class UserData {
       countryCode: json['countryCode'] ?? '',
       partPhoneNumber: json['partPhoneNumber'] ?? '',
       deleted: json['deleted'] ?? false,
-      interests: List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
+      interests:
+          List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
+      physicalAppearance: List<String>.from(
+          json['physicalAppearance']?.map((x) => x.toString()) ?? []),
       objective: json['objective'] ?? '',
       preferredDistance: (json['preferredDistance'] as num?)?.toDouble() ?? 0.0,
-      pictures: List<Picture>.from(json['pictures']?.map((x) => Picture.fromJson(x)) ?? []),
+      pictures: List<Picture>.from(
+          json['pictures']?.map((x) => Picture.fromJson(x)) ?? []),
       onboardingResponses: List<OnboardingResponse>.from(
-          json['onboardingResponses']?.map((x) => OnboardingResponse.fromJson(x)) ?? []),
+          json['onboardingResponses']
+                  ?.map((x) => OnboardingResponse.fromJson(x)) ??
+              []),
       address: json['address'] ?? '',
       agoraUsername: json['agoraUsername'],
       gender: json['gender'] ?? '',
@@ -96,35 +105,133 @@ class UserData {
   }
 
   Map<String, dynamic> toJson() => {
-    '_id': id,
-    'firstName': firstName,
-    'googleId': googleId,
-    'email': email,
-    'isEmailVerified': isEmailVerified,
-    'isPhoneVerified': isPhoneVerified,
-    'accountType': accountType,
-    'accountStatus': accountStatus,
-    'country': country,
-    'hasCompletedProfile': hasCompletedProfile,
-    'createdAt': createdAt.toIso8601String(),
-    'updatedAt': updatedAt.toIso8601String(),
-    'lastLoginAt': lastLoginAt.toIso8601String(),
-    'lastActive': lastActive.toIso8601String(),
-    'phoneNumber': phoneNumber,
-    'countryCode': countryCode,
-    'partPhoneNumber': partPhoneNumber,
-    'deleted': deleted,
-    'interests': interests,
-    'objective': objective,
-    'rtmToken' : rtmToken,
-    'rtcToken' : rtcToken,
-    'agoraUsername': agoraUsername,
-    'preferredDistance': preferredDistance,
-    'pictures': List<dynamic>.from(pictures.map((x) => x.toJson())),
-    'onboardingResponses': List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
-    'address': address,
-    'gender': gender,
-  };
+        '_id': id,
+        'firstName': firstName,
+        'googleId': googleId,
+        'email': email,
+        'isEmailVerified': isEmailVerified,
+        'isPhoneVerified': isPhoneVerified,
+        'accountType': accountType,
+        'accountStatus': accountStatus,
+        'country': country,
+        'hasCompletedProfile': hasCompletedProfile,
+        'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
+        'lastLoginAt': lastLoginAt.toIso8601String(),
+        'lastActive': lastActive.toIso8601String(),
+        'phoneNumber': phoneNumber,
+        'countryCode': countryCode,
+        'partPhoneNumber': partPhoneNumber,
+        'deleted': deleted,
+        'interests': interests,
+        'physicalAppearance': physicalAppearance,
+        'objective': objective,
+        'rtmToken': rtmToken,
+        'rtcToken': rtcToken,
+        'agoraUsername': agoraUsername,
+        'preferredDistance': preferredDistance,
+        'pictures': List<dynamic>.from(pictures.map((x) => x.toJson())),
+        'onboardingResponses':
+            List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
+        'address': address,
+        'gender': gender,
+      };
+
+  factory UserData.empty() => UserData(
+        id: '',
+        firstName: '',
+        googleId: null,
+        email: '',
+        isEmailVerified: false,
+        isPhoneVerified: false,
+        accountType: '',
+        accountStatus: '',
+        country: null,
+        hasCompletedProfile: false,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        lastLoginAt: DateTime.now(),
+        lastActive: DateTime.now(),
+        phoneNumber: '',
+        countryCode: '',
+        partPhoneNumber: '',
+        deleted: false,
+        interests: [],
+        physicalAppearance: [],
+        objective: '',
+        preferredDistance: 0.0,
+        pictures: [],
+        onboardingResponses: [],
+        address: '',
+        agoraUsername: null,
+        rtmToken: null,
+        rtcToken: null,
+        gender: '',
+      );
+
+  UserData copyWith({
+    String? id,
+    String? firstName,
+    String? googleId,
+    String? email,
+    bool? isEmailVerified,
+    bool? isPhoneVerified,
+    String? accountType,
+    String? accountStatus,
+    String? country,
+    bool? hasCompletedProfile,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? lastLoginAt,
+    DateTime? lastActive,
+    String? phoneNumber,
+    String? countryCode,
+    String? partPhoneNumber,
+    bool? deleted,
+    List<String>? interests,
+    List<String>? physicalAppearance,
+    String? objective,
+    double? preferredDistance,
+    List<Picture>? pictures,
+    List<OnboardingResponse>? onboardingResponses,
+    String? address,
+    String? agoraUsername,
+    String? rtmToken,
+    String? rtcToken,
+    String? gender,
+  }) {
+    return UserData(
+      id: id ?? this.id,
+      firstName: firstName ?? this.firstName,
+      googleId: googleId ?? this.googleId,
+      email: email ?? this.email,
+      isEmailVerified: isEmailVerified ?? this.isEmailVerified,
+      isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
+      accountType: accountType ?? this.accountType,
+      accountStatus: accountStatus ?? this.accountStatus,
+      country: country ?? this.country,
+      hasCompletedProfile: hasCompletedProfile ?? this.hasCompletedProfile,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      lastLoginAt: lastLoginAt ?? this.lastLoginAt,
+      lastActive: lastActive ?? this.lastActive,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      countryCode: countryCode ?? this.countryCode,
+      partPhoneNumber: partPhoneNumber ?? this.partPhoneNumber,
+      deleted: deleted ?? this.deleted,
+      interests: interests ?? this.interests,
+      physicalAppearance: physicalAppearance ?? this.physicalAppearance,
+      objective: objective ?? this.objective,
+      preferredDistance: preferredDistance ?? this.preferredDistance,
+      pictures: pictures ?? this.pictures,
+      onboardingResponses: onboardingResponses ?? this.onboardingResponses,
+      address: address ?? this.address,
+      agoraUsername: agoraUsername ?? this.agoraUsername,
+      rtmToken: rtmToken ?? this.rtmToken,
+      rtcToken: rtcToken ?? this.rtcToken,
+      gender: gender ?? this.gender,
+    );
+  }
 }
 
 /*
@@ -161,16 +268,16 @@ class Picture {
   });
 
   factory Picture.fromJson(Map<String, dynamic> json) => Picture(
-    url: json['url'] ?? '',
-    order: json['order'] ?? 0,
-    current: json['current'] ?? false,
-  );
+        url: json['url'] ?? '',
+        order: json['order'] ?? 0,
+        current: json['current'] ?? false,
+      );
 
   Map<String, dynamic> toJson() => {
-    'url': url,
-    'order': order,
-    'current': current,
-  };
+        'url': url,
+        'order': order,
+        'current': current,
+      };
 }
 
 class OnboardingResponse {
@@ -184,15 +291,16 @@ class OnboardingResponse {
     required this.id,
   });
 
-  factory OnboardingResponse.fromJson(Map<String, dynamic> json) => OnboardingResponse(
-    answer: json['answer'] ?? '',
-    category: json['category'] ?? '',
-    id: json['_id'] ?? '',
-  );
+  factory OnboardingResponse.fromJson(Map<String, dynamic> json) =>
+      OnboardingResponse(
+        answer: json['answer'] ?? '',
+        category: json['category'] ?? '',
+        id: json['_id'] ?? '',
+      );
 
   Map<String, dynamic> toJson() => {
-    'answer': answer,
-    'category': category,
-    '_id': id,
-  };
+        'answer': answer,
+        'category': category,
+        '_id': id,
+      };
 }

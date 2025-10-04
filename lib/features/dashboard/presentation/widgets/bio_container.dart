@@ -4,12 +4,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
 class BioContainer extends StatelessWidget {
-  String text;
-  String asset;
-  Color? color;
-  Color? textColor;
-  double? opacity;
-  BioContainer({
+  final String text;
+  final String asset;
+  final Color? color;
+  final Color? textColor;
+  final double? opacity;
+
+  const BioContainer({
     super.key,
     this.opacity,
     this.color,
@@ -20,7 +21,7 @@ class BioContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color contColor = color ?? Colors.grey;
+    final Color contColor = color ?? Colors.grey;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8.0),
@@ -29,6 +30,7 @@ class BioContainer extends StatelessWidget {
         color: contColor.withOpacity(opacity ?? 0.3),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset(
             asset,
@@ -38,11 +40,17 @@ class BioContainer extends StatelessWidget {
                 ColorFilter.mode(textColor ?? Colors.white, BlendMode.srcIn),
           ),
           SizedBox(width: 4.w),
-          Text(text,
+          Flexible(
+            fit: FlexFit.loose,
+            child: Text(
+              text,
               softWrap: true,
-              maxLines: 2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: CraveTextStyles.caption1(context)
-                  .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp)),
+                  .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp),
+            ),
+          ),
         ],
       ),
     );

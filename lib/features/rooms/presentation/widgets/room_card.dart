@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,7 +12,7 @@ class RoomCard extends StatelessWidget {
   String title;
   int cravers;
   VoidCallback onTap;
-  PhosphorIcon asset;
+  String iconUrl;
   double width;
   double height;
 
@@ -19,7 +20,7 @@ class RoomCard extends StatelessWidget {
       {
         required this.title,
       required this.cravers,
-      required this.asset,
+      required this.iconUrl,
       required this.onTap,
       required this.width,
       required this.height,
@@ -45,7 +46,7 @@ class RoomCard extends StatelessWidget {
                 style: CraveTextStyles.caption1(context)
                     .copyWith(fontWeight: FontWeight.w600, fontSize: 12.sp),
               ),
-              asset
+              buildNetworkIcon(iconUrl)
             ],
           ),
           SizedBox(
@@ -88,4 +89,26 @@ class RoomCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+
+Widget buildNetworkIcon(String iconUrl, {double size = 24}) {
+  return CachedNetworkImage(
+    imageUrl: iconUrl,
+    width: size,
+    height: size,
+   // color: CraveColors.dark_red, // Optional tint
+    placeholder: (context, url) => Icon(
+      PhosphorIcons.image(PhosphorIconsStyle.light),
+      size: size,
+      color: CraveColors.dark_red.withOpacity(0.5),
+    ),
+    errorWidget: (context, url, error) => Icon(
+      PhosphorIcons.warningCircle(PhosphorIconsStyle.light),
+      size: size,
+      color: CraveColors.dark_red,
+    ),
+    fit: BoxFit.contain,
+  );
 }

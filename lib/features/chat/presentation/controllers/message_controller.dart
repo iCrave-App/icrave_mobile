@@ -11,7 +11,9 @@ import 'package:icrave_mobile/features/chat/domain/repository/message_repository
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
@@ -23,7 +25,7 @@ class ConversationController extends GetxController {
   late String channelId;
 
   final MessageService messageService = Get.find<MessageService>();
-  late AgoraChatService agoraChatService ;
+  late AgoraChatService agoraChatService;
   final TextEditingController chatController = TextEditingController();
   ChatConversation? _conversation;
   final RxBool isLoading = true.obs;
@@ -35,17 +37,145 @@ class ConversationController extends GetxController {
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
+  final RxBool isEmojiVisible = false.obs;
   String? _audioPath;
   var cursor = ''.obs;
 
-
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
-  ConversationController({required this.channelId}){
+  ConversationController({required this.channelId}) {
     agoraChatService = Get.find<AgoraChatService>();
   }
 
+  String _dedupeKey(app_msg.Message message) {
+    final localId = message.body['localId'];
+    if (localId is String && localId.isNotEmpty) {
+      return 'local:$localId';
+    }
 
+    final direction = message.direction.name;
+    final type = message.type;
+    final body = message.body;
+
+    String? _firstNonEmpty(List<dynamic> values) {
+      for (final value in values) {
+        if (value is String && value.isNotEmpty) {
+          return value;
+        }
+      }
+      return null;
+    }
+
+    switch (type) {
+      case app_msg.MessageType.FILE:
+      case app_msg.MessageType.IMAGE:
+      case app_msg.MessageType.VIDEO:
+        final localPath = _firstNonEmpty([body['localPath']]);
+        if (localPath != null) {
+          return 'media-local:$direction:$localPath';
+        }
+        final remotePath = _firstNonEmpty([
+          body['remotePath'],
+          body['remoteUrl'],
+          body['thumbnailRemotePath'],
+        ]);
+        if (remotePath != null) {
+          return 'media-remote:$direction:$remotePath';
+        }
+        final displayName = _firstNonEmpty([body['displayName']]);
+        if (displayName != null) {
+          return 'media-name:$direction:$displayName';
+        }
+        break;
+      case app_msg.MessageType.VOICE:
+        final localPath =
+            _firstNonEmpty([body['localPath'], message.audioPath]);
+        if (localPath != null) {
+          return 'voice-local:$direction:$localPath';
+        }
+        final remotePath = _firstNonEmpty([
+          body['remotePath'],
+          body['remoteUrl'],
+        ]);
+        if (remotePath != null) {
+          return 'voice-remote:$direction:$remotePath';
+        }
+        break;
+      case app_msg.MessageType.TXT:
+      case app_msg.MessageType.CMD:
+      case app_msg.MessageType.LOCATION:
+      case app_msg.MessageType.CUSTOM:
+      case app_msg.MessageType.COMBINE:
+        final text = message.text?.trim();
+        if (text != null && text.isNotEmpty) {
+          return 'txt:$direction:$text';
+        }
+        break;
+    }
+
+    return 'id:${message.id}';
+  }
+
+  int _messagePriority(app_msg.Message message) {
+    switch (message.status) {
+      case app_msg.MessageStatus.SUCCESS:
+        return 4;
+      case app_msg.MessageStatus.PROGRESS:
+        return 3;
+      case app_msg.MessageStatus.CREATE:
+        return 2;
+      case app_msg.MessageStatus.FAIL:
+        return 1;
+    }
+  }
+
+  app_msg.Message _selectPreferredMessage(
+      app_msg.Message current, app_msg.Message incoming) {
+    final currentPriority = _messagePriority(current);
+    final incomingPriority = _messagePriority(incoming);
+    if (incomingPriority > currentPriority) {
+      return incoming;
+    }
+    if (incomingPriority < currentPriority) {
+      return current;
+    }
+    if (incoming.timestamp.isAfter(current.timestamp)) {
+      return incoming;
+    }
+    return current;
+  }
+
+  bool _upsertMessage(app_msg.Message message, {bool prepend = true}) {
+    final key = _dedupeKey(message);
+    final index = messages.indexWhere((m) => _dedupeKey(m) == key);
+    if (index != -1) {
+      messages[index] = _selectPreferredMessage(messages[index], message);
+      return false;
+    }
+
+    if (prepend) {
+      messages.insert(0, message);
+    } else {
+      messages.add(message);
+    }
+    return true;
+  }
+
+  List<app_msg.Message> _dedupeMessages(List<app_msg.Message> input) {
+    final Map<String, app_msg.Message> deduped = {};
+    for (final message in input) {
+      final key = _dedupeKey(message);
+      final existing = deduped[key];
+      if (existing == null) {
+        deduped[key] = message;
+      } else {
+        deduped[key] = _selectPreferredMessage(existing, message);
+      }
+    }
+    final result = deduped.values.toList()
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return result;
+  }
 
   @override
   void onInit() {
@@ -72,52 +202,36 @@ class ConversationController extends GetxController {
 
   Future<void> _loadCachedMessages() async {
     if (_conversation == null) {
-      print("🚫 No conversation found. Cannot load messages.");
+      print('🚫 No conversation found. Cannot load messages.');
       return;
     }
 
     try {
-      print("📩 Attempting to load cached messages...");
-      print("Conversation ID: ${_conversation!.id}");
+      await agoraChatService.ensureLoggedInFromStorage();
 
-      final messagesFromServer = await _conversation!.loadMessages(
-        startMsgId: "", // Fetch from most recent
-        loadCount: 30,
-        direction: ChatSearchDirection.Up, // Load older
-      );
-
-      print("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
-      for (var msg in messagesFromServer) {
-        print("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
+      final cached = await messageService.getMessages(_conversation);
+      if (cached != null && cached.isNotEmpty) {
+        messages.assignAll(_dedupeMessages(cached));
+      } else {
+        messages.clear();
       }
-
-      final converted = messagesFromServer.map((e) {
-        print("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
-        return convertMessage(e);
-      }).toList().reversed.toList();
-
-      print("🧹 Assigning ${converted.length} converted messages to observable list.");
-      messages.assignAll(converted);
     } catch (e, stacktrace) {
-      print("⚠️ Error loading messages: $e");
-      print("🔍 Stacktrace:\n$stacktrace");
+      print('⚠️ Error loading messages: $e');
+      print('🔍 Stacktrace:\n$stacktrace');
     }
   }
-
 
   void _setupHandlers() {
     AgoraChatService.client.chatManager.addEventHandler(
       channelId,
-      ChatEventHandler(
-        onMessagesReceived: (receivedMessages) {
-          print("🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
-          _handleNewMessages(receivedMessages);
-        },
-        onCmdMessagesReceived: (cmdMessages) {
-            print("📝 Received CMD messages: $cmdMessages");
-            _handleTypingEvents(cmdMessages);
-        }
-      ),
+      ChatEventHandler(onMessagesReceived: (receivedMessages) {
+        print(
+            "🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
+        _handleNewMessages(receivedMessages);
+      }, onCmdMessagesReceived: (cmdMessages) {
+        print("📝 Received CMD messages: $cmdMessages");
+        _handleTypingEvents(cmdMessages);
+      }),
     );
 
     AgoraChatService.client.chatManager.addMessageEvent(
@@ -155,11 +269,31 @@ class ConversationController extends GetxController {
     final converted = filtered.map(convertMessage).toList();
     print("📦 Converted ${converted.length} messages to app_msg.Message");
 
-    messages.insertAll(0,converted);
-    print("🧩 Added messages to UI state. Total now: ${messages.length}");
+    app_msg.Message? latestUpdated;
+    int newlyInserted = 0;
+    for (final message in converted.reversed) {
+      final inserted = _upsertMessage(message);
+      if (inserted) {
+        newlyInserted += 1;
+      }
+      latestUpdated = message;
+    }
 
+    final chatController =
+        Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+    if (chatController != null &&
+        _conversation != null &&
+        latestUpdated != null) {
+      chatController.upsertChatThread(_conversation!,
+          latestMessage: latestUpdated);
+    }
 
-    unreadCount.value += converted.length;
+    if (newlyInserted > 0) {
+      print(
+          "🧩 Added $newlyInserted messages to UI state. Total now: ${messages.length}");
+    }
+
+    unreadCount.value += newlyInserted;
     print("📈 Updated unread count to ${unreadCount.value}");
 
     _conversation?.markAllMessagesAsRead().then((_) {
@@ -170,7 +304,6 @@ class ConversationController extends GetxController {
       print("❌ Failed to mark messages as read: $e");
     });
   }
-
 
   void _handleTypingEvents(List<ChatMessage> cmdMessages) {
     final typingMessage = cmdMessages.firstWhereOrNull((m) {
@@ -188,37 +321,48 @@ class ConversationController extends GetxController {
   }
 
   void _updateMessageStatus(String msgId, bool success) {
-    int index = messages.indexWhere((m) => m.id == msgId);
+    final index = messages.indexWhere((m) =>
+        m.id == msgId || (_dedupeKey(m).isNotEmpty && _dedupeKey(m) == msgId));
     if (index != -1) {
-      messages[index] = messages[index].copyWith(
+      final updated = messages[index].copyWith(
         status: success
             ? app_msg.MessageStatus.SUCCESS
             : app_msg.MessageStatus.FAIL,
         timestamp: DateTime.now(),
       );
+      messages[index] = updated;
+      unawaited(messageService.cacheLocalMessage(updated));
     }
   }
 
   Future<void> loadMoreMessages() async {
-
     if (_conversation == null || messages.isEmpty) return;
+
+    await agoraChatService.ensureLoggedInFromStorage();
 
     final oldestMsgId = messages.first.id;
 
-    final olderMessages = await _conversation!.loadMessages(
-      startMsgId: oldestMsgId,
-      loadCount: 20,
-      direction: ChatSearchDirection.Up,
-    );
+    try {
+      final olderMessages = await _conversation!.loadMessages(
+        startMsgId: oldestMsgId,
+        loadCount: 20,
+        direction: ChatSearchDirection.Up,
+      );
 
+      if (olderMessages.isEmpty) {
+        return;
+      }
 
-    final olderConverted = olderMessages.map(convertMessage).toList().reversed.toList();
-    messages.insertAll(0, olderConverted);
+      final olderConverted =
+          olderMessages.map(convertMessage).toList().reversed.toList();
 
+      for (final message in olderConverted.reversed) {
+        _upsertMessage(message);
+      }
+    } catch (e) {
+      print('Failed to load older messages: $e');
+    }
   }
-
-
-
 
   String _sanitizeInput(String input) {
     return input
@@ -227,8 +371,6 @@ class ConversationController extends GetxController {
         .trim();
   }
 
-
-
   ////
   Future<void> sendMessage({
     required String content,
@@ -236,83 +378,122 @@ class ConversationController extends GetxController {
     File? file,
     Map<String, dynamic>? ext,
   }) async {
+    final sanitizedContent = _sanitizeInput(content);
 
-
-   // try {
-      final sanitizedContent = _sanitizeInput(content);
-
-      // 1. Create Agora message based on type
-      late ChatMessage chatMsg;
-
-      switch (type) {
-        case app_msg.MessageType.TXT:
-          chatMsg = ChatMessage.createTxtSendMessage(
-            targetId: channelId,
-            content: sanitizedContent,
-          );
-          break;
-
-        case app_msg.MessageType.IMAGE:
-          if (file == null) throw Exception("Image file required");
-          chatMsg = ChatMessage.createImageSendMessage(
-            targetId: channelId,
-            filePath: file.path,
-            displayName: file.path.split('/').last,
-          );
-          break;
-
-        case app_msg.MessageType.FILE:
-          if (file == null) throw Exception("File required");
-          chatMsg = ChatMessage.createFileSendMessage(
-            targetId: channelId,
-            filePath: file.path,
-            displayName: file.path.split('/').last,
-          );
-          break;
-
-        case app_msg.MessageType.VIDEO:
-          if (file == null) throw Exception("File required");
-          chatMsg = ChatMessage.createVideoSendMessage(
-            targetId: channelId,
-            filePath: file.path,
-            displayName: file.path.split('/').last,
-          );
-          break;
-
-        default:
-          throw UnsupportedError("Unsupported message type: $type");
+    if (_conversation == null) {
+      try {
+        _conversation = await agoraChatService.initConversation(channelId);
+      } catch (e) {
+        showError('Unable to start conversation: $e');
+        return;
       }
-
-      // Optional: attach attributes if provided
-      if (ext != null) {
-        chatMsg.attributes = ext;
-      }
-
-
-      // 2. Create your app message from Agora message's generated ID
-      final appMessage = app_msg.Message(
-        id: chatMsg.msgId,
-        senderId: AgoraChatService.client.currentUserId!,
-        receiverId: channelId, //emulator
-        channelId: channelId,
-        text: sanitizedContent,
-        type: type,
-        status: app_msg.MessageStatus.PROGRESS,
-        direction: app_msg.MessageDirection.SEND,
-        file: file,
-      );
-
-      messages.insert(0, appMessage);
-      await agoraChatService.sendMessage(chatMsg);
-
-      /*
-    } on ChatError catch (e) {
-      print("Error sending message: ${e.description}");
-    } catch (e) {
-      print("Unexpected error in sendMessage: $e");
     }
 
-       */
+    late ChatMessage chatMsg;
+
+    switch (type) {
+      case app_msg.MessageType.TXT:
+        chatMsg = ChatMessage.createTxtSendMessage(
+          targetId: channelId,
+          content: sanitizedContent,
+        );
+        break;
+      case app_msg.MessageType.IMAGE:
+        if (file == null) throw Exception('Image file required');
+        chatMsg = ChatMessage.createImageSendMessage(
+          targetId: channelId,
+          filePath: file.path,
+          displayName: file.path.split('/').last,
+        );
+        break;
+      case app_msg.MessageType.FILE:
+        if (file == null) throw Exception('File required');
+        chatMsg = ChatMessage.createFileSendMessage(
+          targetId: channelId,
+          filePath: file.path,
+          displayName: file.path.split('/').last,
+        );
+        break;
+      case app_msg.MessageType.VIDEO:
+        if (file == null) throw Exception('File required');
+        chatMsg = ChatMessage.createVideoSendMessage(
+          targetId: channelId,
+          filePath: file.path,
+          displayName: file.path.split('/').last,
+        );
+        break;
+      default:
+        throw UnsupportedError('Unsupported message type: $type');
+    }
+
+    final attributes = <String, dynamic>{};
+    if (ext != null) {
+      attributes.addAll(ext);
+    }
+    attributes['localId'] = chatMsg.msgId;
+    chatMsg.attributes = attributes;
+
+    String? senderId = AgoraChatService.client.currentUserId;
+    if (senderId == null) {
+      final refreshed = await agoraChatService.forceRefreshToken();
+      if (refreshed) {
+        await agoraChatService.ensureLoggedInFromStorage();
+        senderId = AgoraChatService.client.currentUserId;
+      } else {
+        final loggedIn = await agoraChatService.ensureLoggedInFromStorage();
+        if (loggedIn) {
+          senderId = AgoraChatService.client.currentUserId;
+        }
+      }
+    }
+
+    if (senderId == null) {
+      showError('Not connected to chat. Please try again.');
+      return;
+    }
+
+    final body = <String, dynamic>{
+      'localId': chatMsg.msgId,
+    };
+    if (file != null) {
+      body['localPath'] = file.path;
+      body['displayName'] = file.path.split('/').last;
+    }
+
+    final appMessage = app_msg.Message(
+      id: chatMsg.msgId,
+      senderId: senderId,
+      receiverId: channelId,
+      channelId: channelId,
+      text: sanitizedContent.isNotEmpty ? sanitizedContent : null,
+      type: type,
+      status: app_msg.MessageStatus.PROGRESS,
+      direction: app_msg.MessageDirection.SEND,
+      image: type == app_msg.MessageType.IMAGE ? file : null,
+      file: type != app_msg.MessageType.IMAGE ? file : null,
+      body: body,
+    );
+
+    await messageService.cacheLocalMessage(appMessage);
+
+    _upsertMessage(appMessage);
+
+    final chatController =
+        Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+    if (chatController != null && _conversation != null) {
+      chatController.upsertChatThread(_conversation!,
+          latestMessage: appMessage);
+    }
+
+    try {
+      await messageService.sendMessage(_conversation!, chatMsg);
+    } on ChatError catch (e) {
+      showError('Failed to send message: ${e.description}');
+      _updateMessageStatus(appMessage.id, false);
+    } catch (e) {
+      showError('Unexpected error while sending message: $e');
+      _updateMessageStatus(appMessage.id, false);
+    }
   }
 
   void onTextInputChanged(String text) {
@@ -359,19 +540,23 @@ class ConversationController extends GetxController {
   }
 
   void showEmojiPicker(TextEditingController controller) {
-    showModalBottomSheet(
-      context: Get.context!,
-      builder: (ctx) => SizedBox(
-        height: 250,
-        child: EmojiPicker(
-          onEmojiSelected: (category, emoji) {
-            final newText = controller.text + emoji.emoji;
-            controller.text = newText;
-            onTextInputChanged(newText);
-          },
-        ),
-      ),
-    );
+    final context = Get.context;
+    if (context == null) {
+      return;
+    }
+
+    if (isEmojiVisible.value) {
+      isEmojiVisible.value = false;
+    } else {
+      FocusScope.of(context).unfocus();
+      isEmojiVisible.value = true;
+    }
+  }
+
+  void hideEmojiPicker() {
+    if (isEmojiVisible.value) {
+      isEmojiVisible.value = false;
+    }
   }
 
   Future<void> toggleRecording() async {
@@ -388,7 +573,6 @@ class ConversationController extends GetxController {
     // Implement your file upload logic here.
     print("Uploading file for message: $messageId");
   }
-
 
   @override
   void onClose() {

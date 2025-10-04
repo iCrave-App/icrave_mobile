@@ -1,124 +1,142 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:icrave_mobile/features/auth/presentation/screens/get_started.dart';
-import 'package:icrave_mobile/features/chat/presentation/anim/pulse_anim.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class VideoToolBar extends StatefulWidget {
-  bool isMuted;
-  bool isSpeaker;
-  VoidCallback onMute;
-  VoidCallback onSwitchCamera;
-  VoidCallback onToggleCamera;
-  VoidCallback onSpeaker;
-  VoidCallback onEndCall;
+class VideoToolBar extends StatelessWidget {
+  const VideoToolBar({
+    super.key,
+    required this.isMuted,
+    required this.isCameraOn,
+    required this.isSpeaker,
+    required this.onMute,
+    required this.onSpeaker,
+    required this.onSwitchCamera,
+    required this.onToggleCamera,
+    required this.onEndCall,
+  });
 
-  VideoToolBar(
-      {super.key,
-        required this.isMuted,
-        required this.isSpeaker,
-        required this.onSwitchCamera,
-        required this.onToggleCamera,
-        required this.onMute,
-        required this.onSpeaker,
-        required this.onEndCall});
+  final bool isMuted;
+  final bool isCameraOn;
+  final bool isSpeaker;
+  final VoidCallback onMute;
+  final VoidCallback onSpeaker;
+  final VoidCallback onSwitchCamera;
+  final VoidCallback onToggleCamera;
+  final VoidCallback onEndCall;
 
-  @override
-  State<VideoToolBar> createState() => _AudioToolBarState();
-}
-
-class _AudioToolBarState extends State<VideoToolBar> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-
-      //    decoration: BoxDecoration(borderRadius: BorderRadius.all(),),
+    return SizedBox(
+    //  height: 160.h,
       child: Stack(
+        alignment: Alignment.bottomCenter,
         children: [
           Positioned(
-              bottom: 40,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 44.h,
-                width: 306.w,
-                padding: EdgeInsets.only(left: 50.w, right: 16.w), // Add horizontal padding
-                decoration: BoxDecoration(
-                  color: CraveColors.white.withOpacity(0.9), // Slightly transparent background
-                  borderRadius: BorderRadius.all(Radius.circular(10.r),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        PhosphorIcons.headphones(PhosphorIconsStyle.light),
-                        color: CraveColors.dark_red,
-                      ),
-                    ),
-
-                    Row(
-                      mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          onPressed: () {},
-                          icon: Icon(
-                            PhosphorIcons.microphone(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: Icon(
-                            PhosphorIcons.cameraRotate(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: Icon(
-                            PhosphorIcons.cameraSlash(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red,
-                          ),
-                        )
-                      ],
-                    ),
-
-                  ],
-                ),
-              )
-          ),
-          Positioned(
-            bottom: 25.h, // Adjust position as needed
+            bottom: 18.h,
             left: 0,
             right: 0,
-            child: _endCallWidget(widget.onEndCall), // Your custom end call widget
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: 8.w),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.35),
+                borderRadius: BorderRadius.circular(24.r),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _actionButton(
+                    icon: isMuted
+                        ? PhosphorIcons.microphoneSlash(PhosphorIconsStyle.fill)
+                        : PhosphorIcons.microphone(PhosphorIconsStyle.light),
+                    label: isMuted ? 'Unmute' : 'Mute',
+                    isActive: isMuted,
+                    onPressed: onMute,
+                  ),
+                  _actionButton(
+                    icon: PhosphorIcons.cameraRotate(PhosphorIconsStyle.light),
+                    label: 'Switch',
+                    onPressed: onSwitchCamera,
+                  ),
+                   Positioned(
+            bottom: 12.h,
+            child: InkResponse(
+              onTap: onEndCall,
+              radius: 44.r,
+              containedInkWell: true,
+              splashColor: CraveColors.reddish_orange.withOpacity(0.3),
+              child: CircleAvatar(
+                backgroundColor: CraveColors.dark_red,
+                radius: 36.r,
+                child: Icon(
+                  PhosphorIcons.phoneDisconnect(PhosphorIconsStyle.fill),
+                  color: Colors.white,
+                  size: 32.sp,
+                ),
+              ),
+            ),
+          ),
+                  _actionButton(
+                    icon: isCameraOn
+                        ? PhosphorIcons.videoCamera(PhosphorIconsStyle.light)
+                        : PhosphorIcons.videoCameraSlash(PhosphorIconsStyle.fill),
+                    label: isCameraOn ? 'Camera off' : 'Camera on',
+                    isActive: !isCameraOn,
+                    onPressed: onToggleCamera,
+                  ),
+                  _actionButton(
+                    icon: isSpeaker
+                        ? PhosphorIcons.speakerHigh(PhosphorIconsStyle.fill)
+                        : PhosphorIcons.speakerHigh(PhosphorIconsStyle.light),
+                    label: isSpeaker ? 'Speaker off' : 'Speaker on',
+                    isActive: isSpeaker,
+                    onPressed: onSpeaker,
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-
-  _endCallWidget(onEnd){
-    return   InkResponse(
-      onTap: onEnd,
-      splashColor: CraveColors.reddish_orange.withOpacity(0.3),
-      borderRadius: BorderRadius.circular(124),
-      child: CircleAvatar(
-        backgroundColor: CraveColors.dark_red,
-        radius: 32.r,
-        child: Icon(
-          PhosphorIcons.phone(PhosphorIconsStyle.regular),
-          color: Colors.white,
+  Widget _actionButton({
+    required PhosphorIconData icon,
+    required String label,
+    required VoidCallback onPressed,
+    bool isActive = false,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkResponse(
+          onTap: onPressed,
+          radius: 25.r,
+          containedInkWell: true,
+          splashColor: CraveColors.reddish_orange.withOpacity(0.2),
+          child: CircleAvatar(
+            radius: 24.r,
+            backgroundColor:
+                isActive ? CraveColors.reddish_orange.withOpacity(0.18) : Colors.white10,
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 24.sp,
+            ),
+          ),
         ),
-      ),
+        SizedBox(height: 6.h),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 11.sp,
+          ),
+        ),
+      ],
     );
   }
 }

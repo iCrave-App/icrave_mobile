@@ -10,7 +10,6 @@ import 'package:icrave_mobile/utils/services/local_storage/secure_storage_servic
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 
 class AuthServiceImpl implements AuthService {
-
   AuthRepo authRepo;
   SecureStorageService secureStorageService;
 
@@ -18,48 +17,46 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<ApiResponse> googleAuth(Map<String, dynamic> payload) async {
-
     Response response = await authRepo.googleAuth(payload);
 
-  return loginSetup(response);
-
+    return loginSetup(response);
   }
 
- Future<ApiResponse> loginSetup(Response response) async{
-
+  Future<ApiResponse> loginSetup(Response response) async {
     int statusCode = response.statusCode ?? 000;
 
     Map<String, dynamic> responseBody = response.data;
 
-    ApiResponse apiResponse=  ApiResponse(
+    ApiResponse apiResponse = ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
         message: response.data["message"],
         data: responseBody["data"]);
 
-    if(apiResponse.isSuccess) {
+    if (apiResponse.isSuccess) {
       TokenData tokens = TokenData.fromJson(apiResponse.data["tokens"]);
 
-      setAuthenticationToken(secureStorageService,tokens.accessToken, tokens.refreshToken);
+      setAuthenticationToken(
+          secureStorageService, tokens.accessToken, tokens.refreshToken);
 
       secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
-
-
     }
     return apiResponse;
   }
 
-
-
   @override
-  Future<ApiResponse> logOut(Map<String, dynamic> payload) async{
-    Response response = await authRepo.logOut(payload);
+  Future<ApiResponse> logOut(
+      // Map<String, dynamic> payload
+      ) async {
+    Response response = await authRepo.logOut(
+        // payload
+        );
 
     int statusCode = response.statusCode ?? 000;
 
     Map<String, dynamic> responseBody = response.data;
 
-    ApiResponse apiResponse=  ApiResponse(
+    ApiResponse apiResponse = ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
         message: response.data["message"],
@@ -69,60 +66,63 @@ class AuthServiceImpl implements AuthService {
 
     secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
 
-
     return apiResponse;
-
   }
 
   @override
-  Future<ApiResponse>  phoneLogin(Map<String, dynamic> payload) async{
-
+  Future<ApiResponse> phoneLogin(Map<String, dynamic> payload) async {
     Response response = await authRepo.phoneLogin(payload);
 
     int statusCode = response.statusCode ?? 000;
 
     Map<String, dynamic> responseBody = response.data;
 
-    return  ApiResponse(
+    return ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
         message: response.data["message"],
         data: responseBody["data"]);
-
   }
 
   @override
-  Future<ApiResponse> refreshToken(Map<String, dynamic> payload) async{
-
+  Future<ApiResponse> refreshToken(Map<String, dynamic> payload) async {
     Response response = await authRepo.refreshToken(payload);
 
     return loginSetup(response);
-
   }
 
   @override
-  Future<ApiResponse>  resendEmailVerification(Map<String, dynamic> payload) async {
+  Future<ApiResponse> resendEmailVerification(
+      Map<String, dynamic> payload) async {
     Response response = await authRepo.resendEmailVerification(payload);
     int statusCode = response.statusCode ?? 000;
 
     Map<String, dynamic> responseBody = response.data;
 
-    return  ApiResponse(
+    return ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
         message: response.data["message"],
         data: responseBody["data"]);
-
   }
 
   @override
-  Future<ApiResponse>  verifyPhone(Map<String, dynamic> payload) async{
+  Future<ApiResponse> verifyPhone(Map<String, dynamic> payload) async {
     Response response = await authRepo.verifyPhone(payload);
     return loginSetup(response);
   }
 
+  @override
+  Future<ApiResponse> updatePushToken(Map<String, dynamic> payload) async {
+    Response response = await authRepo.updatePushToken(payload);
+    int statusCode = response.statusCode ?? 000;
 
+    Map<String, dynamic> responseBody = response.data;
 
-
-
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

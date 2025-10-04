@@ -1,8 +1,22 @@
+import 'dart:convert';
 import 'dart:io';
 
-enum MessageType { TXT, IMAGE, FILE, VOICE, CMD, LOCATION, CUSTOM, COMBINE, VIDEO }
+enum MessageType {
+  TXT,
+  IMAGE,
+  FILE,
+  VOICE,
+  CMD,
+  LOCATION,
+  CUSTOM,
+  COMBINE,
+  VIDEO
+}
+
 enum MessageStatus { CREATE, PROGRESS, SUCCESS, FAIL }
+
 enum ChatType { Chat, GroupChat, ChatRoom }
+
 enum MessageDirection { SEND, RECEIVE }
 
 extension MessageTypeExtension on MessageType {
@@ -42,7 +56,7 @@ class Message {
 
   // Translation support
   final Map<String, String>? translations;
-   List<String>? targetLanguages=[];
+  List<String>? targetLanguages = [];
 
   Message({
     required this.id,
@@ -71,32 +85,88 @@ class Message {
   }) : timestamp = timestamp ?? DateTime.now();
 
   factory Message.fromJson(Map<String, dynamic> json) {
+    Map<String, dynamic> parsedBody = {};
+    final rawBody = json['body'] ?? json['attributes'];
+    if (rawBody is String && rawBody.isNotEmpty) {
+      try {
+        parsedBody = Map<String, dynamic>.from(jsonDecode(rawBody));
+      } catch (_) {
+        parsedBody = {};
+      }
+    } else if (rawBody is Map<String, dynamic>) {
+      parsedBody = Map<String, dynamic>.from(rawBody);
+    }
+
+    String? _resolvePath(dynamic value) {
+      if (value is String && value.isNotEmpty) {
+        return value;
+      }
+      return null;
+    }
+
+    File? _buildFile(dynamic value) {
+      final path = _resolvePath(value);
+      if (path == null) return null;
+      final file = File(path);
+      return file.existsSync() ? file : null;
+    }
+
+    final imageFile = _buildFile(json['image'] ?? json['imagePath']);
+    final attachmentFile = _buildFile(json['file'] ?? json['filePath']);
+    final resolvedAudioPath = _resolvePath(json['audioPath']);
+
+    DateTime _parseTimestamp(dynamic value) {
+      if (value is String && value.isNotEmpty) {
+        return DateTime.tryParse(value) ?? DateTime.now();
+      }
+      if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      }
+      return DateTime.now();
+    }
+
     return Message(
       id: json['id'] as String,
       senderId: json['senderId'] as String,
       receiverId: json['receiverId'] as String,
       channelId: json['channelId'] as String,
-      type: _messageTypeFromString(json['type'] as String),
-      direction: json['direction'] == 'send'
-          ? MessageDirection.SEND
-          : MessageDirection.RECEIVE,
+      type: _messageTypeFromDynamic(json['type']),
+      direction: (() {
+        final dir = json['direction'];
+        if (dir is String) {
+          final lower = dir.toLowerCase();
+          if (lower == 'send' || lower == 'sender' || lower == 'outgoing') {
+            return MessageDirection.SEND;
+          }
+          if (lower == 'rec' || lower == 'receive' || lower == 'incoming') {
+            return MessageDirection.RECEIVE;
+          }
+        }
+        final isSent = json['isSent'];
+        if (isSent is int) {
+          return isSent == 1 ? MessageDirection.SEND : MessageDirection.RECEIVE;
+        }
+        return MessageDirection.RECEIVE;
+      })(),
       text: json['text'] as String?,
-      image: json['image'] != null ? File(json['image'] as String) : null,
-      file: json['file'] != null ? File(json['file'] as String) : null,
-      audioPath: json['audioPath'] as String?,
+      image: imageFile,
+      file: attachmentFile,
+      audioPath: resolvedAudioPath,
       status: _messageStatusFromInt(json['status'] as int?),
-      chatType: _chatTypeFromInt(json['chatType'] as int?),
-      hasRead: json['hasRead'] as bool? ?? false,
-      hasDeliverAck: json['hasDeliverAck'] as bool? ?? false,
-      needGroupAck: json['needGroupAck'] as bool? ?? false,
-      isChatThreadMessage: json['isThread'] as bool? ?? false,
+      chatType: _chatTypeFromDynamic(json['chatType']),
+      hasRead: _boolFromDynamic(json['hasRead']),
+      hasDeliverAck: _boolFromDynamic(json['hasDeliverAck']),
+      needGroupAck: _boolFromDynamic(json['needGroupAck']),
+      isChatThreadMessage: _boolFromDynamic(json['isThread']),
       onlineState: json['onlineState'] as bool? ?? true,
       deliverOnlineOnly: json['deliverOnlineOnly'] as bool? ?? false,
       isContentReplaced: json['isContentReplaced'] as bool? ?? false,
-      body: Map<String, dynamic>.from(json['body'] ?? {}),
-      translations: (json['translations'] as Map<String, dynamic>?)?.cast<String, String>(),
-      targetLanguages: (json['targetLanguages'] as List<dynamic>?)?.cast<String>(),
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      body: parsedBody,
+      translations: (json['translations'] as Map<String, dynamic>?)
+          ?.cast<String, String>(),
+      targetLanguages:
+          (json['targetLanguages'] as List<dynamic>?)?.cast<String>(),
+      timestamp: _parseTimestamp(json['timestamp']),
     );
   }
 
@@ -122,9 +192,28 @@ class Message {
       'deliverOnlineOnly': deliverOnlineOnly,
       'isContentReplaced': isContentReplaced,
       'attributes': body,
+      'body': body,
       'translations': translations,
       'targetLanguages': targetLanguages,
       'timestamp': timestamp.toIso8601String(),
+    };
+  }
+
+  Map<String, dynamic> toDbJson() {
+    return {
+      'id': id,
+      'senderId': senderId,
+      'receiverId': receiverId,
+      'channelId': channelId,
+      'text': text,
+      'type': type.toShortString(),
+      'status': _messageStatusToInt(status),
+      'isSent': direction == MessageDirection.SEND ? 1 : 0,
+      'timestamp': timestamp.toIso8601String(),
+      'body': jsonEncode(body),
+      'imagePath': image?.path,
+      'filePath': file?.path,
+      'audioPath': audioPath,
     };
   }
 
@@ -226,41 +315,88 @@ class Message {
  */
 
   // Conversion helpers
-  static MessageType _messageTypeFromString(String value) {
-    return MessageType.values.firstWhere(
-          (e) => e.toShortString().toLowerCase() == value.toLowerCase(),
-      orElse: () => MessageType.TXT,
-    );
+  static MessageType _messageTypeFromDynamic(dynamic value) {
+    if (value is int) {
+      if (value >= 0 && value < MessageType.values.length) {
+        return MessageType.values[value];
+      }
+    }
+    if (value is String) {
+      return MessageType.values.firstWhere(
+        (e) => e.toShortString().toLowerCase() == value.toLowerCase(),
+        orElse: () => MessageType.TXT,
+      );
+    }
+    return MessageType.TXT;
   }
 
   static int _chatTypeToInt(ChatType type) {
-    return type == ChatType.GroupChat ? 1 :
-    type == ChatType.ChatRoom ? 2 : 0;
+    return type == ChatType.GroupChat
+        ? 1
+        : type == ChatType.ChatRoom
+            ? 2
+            : 0;
   }
 
-  static ChatType _chatTypeFromInt(int? type) {
-    return type == 2 ? ChatType.ChatRoom :
-    type == 1 ? ChatType.GroupChat : ChatType.Chat;
+  static ChatType _chatTypeFromDynamic(dynamic type) {
+    if (type is int) {
+      return type == 2
+          ? ChatType.ChatRoom
+          : type == 1
+              ? ChatType.GroupChat
+              : ChatType.Chat;
+    }
+    if (type is String) {
+      final lower = type.toLowerCase();
+      if (lower.contains('group')) {
+        return ChatType.GroupChat;
+      }
+      if (lower.contains('room')) {
+        return ChatType.ChatRoom;
+      }
+    }
+    return ChatType.Chat;
   }
 
   static int _messageStatusToInt(MessageStatus status) {
     switch (status) {
-      case MessageStatus.CREATE: return 0;
-      case MessageStatus.PROGRESS: return 1;
-      case MessageStatus.SUCCESS: return 2;
-      case MessageStatus.FAIL: return 3;
-      default: return 1;
+      case MessageStatus.CREATE:
+        return 0;
+      case MessageStatus.PROGRESS:
+        return 1;
+      case MessageStatus.SUCCESS:
+        return 2;
+      case MessageStatus.FAIL:
+        return 3;
+      default:
+        return 1;
     }
   }
 
   static MessageStatus _messageStatusFromInt(int? status) {
     switch (status) {
-      case 0: return MessageStatus.CREATE;
-      case 1: return MessageStatus.PROGRESS;
-      case 2: return MessageStatus.SUCCESS;
-      case 3: return MessageStatus.FAIL;
-      default: return MessageStatus.PROGRESS;
+      case 0:
+        return MessageStatus.CREATE;
+      case 1:
+        return MessageStatus.PROGRESS;
+      case 2:
+        return MessageStatus.SUCCESS;
+      case 3:
+        return MessageStatus.FAIL;
+      default:
+        return MessageStatus.PROGRESS;
     }
+  }
+
+  static bool _boolFromDynamic(dynamic value) {
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is String) {
+      final lower = value.toLowerCase();
+      if (lower == 'true' || lower == '1') return true;
+      if (lower == 'false' || lower == '0') return false;
+    }
+    return false;
   }
 
   Message copyWith({

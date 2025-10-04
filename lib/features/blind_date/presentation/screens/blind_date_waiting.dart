@@ -123,9 +123,9 @@ class _BlindDateWaitingState extends State<BlindDateWaiting>
                   ),
                   SizedBox(height: 60.h),
                   CraveButton(
-                    onPressed: () {
-                      // blindDateCtrl.movetoMatches();
-                      NavigationService().push(page: MatchesScreen.path);
+                    onPressed: () async {
+                      await blindDateCtrl.movetoMatches();
+                      // NavigationService().push(page: MatchesScreen.path);
                     },
                     text: "Okay",
                   ),

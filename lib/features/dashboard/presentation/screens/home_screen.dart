@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,11 +7,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
-import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_error_state.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_potential_matches.dart';
@@ -25,6 +26,10 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../notifications/presentation/controller/notifications_controller.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -32,16 +37,19 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  bool _manualSwipeInProgress = false;
+  String? _manualProfileId;
+
   DashboardController dashCtrl = Get.find<DashboardController>();
   final CardSwiperController _swiperController = CardSwiperController();
-
+  final NotificationsController notificationsController =
+      Get.find<NotificationsController>();
+  AuthController authCtrl = Get.find<AuthController>();
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
 
   int _currentMatchIndex = 0;
-
 
   @override
   void initState() {
@@ -61,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     // Start animation when widget is built
     _animationController.forward();
+    dashCtrl.loadMatches();
   }
 
   @override
@@ -87,44 +96,107 @@ class _HomeScreenState extends State<HomeScreen>
           }
 
           if (!dashCtrl.isValidresponse.value) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                const Align(
-                  alignment: Alignment.center,
-                  child: ICraveErrorState(message: "An Error Occurred"),
-                ),
-              ],
+            return RefreshIndicator.adaptive(
+               color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  _buildAppHeader(),
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveErrorState(message: "An Error Occurred"),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // const Align(
+                  //   alignment: Alignment.center,
+                  //   child: ICraveErrorState(message: "An Error Occurred"),
+                  // ),
+                ],
+              ),
             );
           }
 
           if (dashCtrl.potentialMatches!.isEmpty) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                Align(
-                  alignment: Alignment.center,
-                  child: ICraveEmptyState(
-                    height: 240.h,
-                    width: 240.w,
-                    message: "No matches Found",
-                    showButton: true,
+            return RefreshIndicator.adaptive(
+              color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveEmptyState(
+                            height: 240.h,
+                            width: 240.w,
+                            message: "No matches Found",
+                            showButton: true,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  _buildAppHeader(),
+                  // Align(
+                  //   alignment: Alignment.center,
+                  //   child: ICraveEmptyState(
+                  //     height: 240.h,
+                  //     width: 240.w,
+                  //     message: "No matches Found",
+                  //     showButton: true,
+                  //   ),
+                  // ),
+                ],
+              ),
             );
           }
 
-          return Stack(
-            children: [
-              _buildCardStack(),
-              _buildAppHeader(),
-              Positioned(
-                bottom: MediaQuery.of(context).size.height * 0.2,
-                right: 14,
-                child: _buildActionOptions(),
-              ),
-            ],
+          return RefreshIndicator.adaptive(
+             color: CraveColors.dark_red,
+            onRefresh: () async {
+              await dashCtrl.loadMatches();
+            },
+            //  GestureDetector(
+            //     onPanUpdate: (details) {
+            //       // Detect downward swipe at the top of screen for refresh
+            //       if (details.globalPosition.dy < 100 && details.delta.dy > 8) {
+            //         if (!dashCtrl.isLoadingMatches.value) {
+            //           dashCtrl.loadMatches();
+            //           HapticFeedback.lightImpact();
+            //         }
+            //       }
+            //     },
+            child: Stack(
+              children: [
+                // _buildCardStack(),
+                CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverFillRemaining(
+                      child: _buildCardStack(),
+                    ),
+                  ],
+                ),
+                _buildAppHeader(),
+                Positioned(
+                  bottom: MediaQuery.of(context).size.height * 0.2,
+                  right: 14,
+                  child: _buildActionOptions(),
+                ),
+              ],
+            ),
           );
         }),
       ),
@@ -133,16 +205,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildCardStack() {
     return Obx(() => CardSwiper(
-        controller: _swiperController,
+          controller: _swiperController,
           padding: EdgeInsets.zero,
           numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
           cardsCount: dashCtrl.potentialMatches!.length,
           cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
-
             return _buildProfileCard(
-                dashCtrl.potentialMatches![index],
-                percentThresholdX
-            );
+                dashCtrl.potentialMatches![index], percentThresholdX);
           },
           onSwipe: _handleSwipe,
           onEnd: dashCtrl.loadMoreMatches,
@@ -174,14 +243,15 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       color: CraveColors.dark_red,
                     ),
-                    () {}),
+                    () { Get.to(const AppSettingScreen()); }),
                 const SizedBox(width: 16),
                 _buildIconButton(
                     PhosphorIcon(
                       PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
                       color: CraveColors.dark_red,
-                    ),
-                    () {}),
+                    ), () {
+                  notificationsController.fetchNotifications();
+                }),
               ],
             ),
           ],
@@ -202,30 +272,74 @@ class _HomeScreenState extends State<HomeScreen>
     int? currentIndex,
     CardSwiperDirection direction,
   ) async {
+    if (!mounted) {
+      return true;
+    }
+
+    final matches = dashCtrl.potentialMatches;
+    if (matches == null || matches.isEmpty) {
+      return true;
+    }
+
+    final swipedIndex = (previousIndex ?? 0).clamp(0, matches.length - 1);
+    final profile = matches[swipedIndex];
+    final action = _getActionFromDirection(direction);
+
+    _currentMatchIndex = currentIndex ?? swipedIndex;
+
+    if (_manualSwipeInProgress && _manualProfileId == profile.profile.id) {
+      _manualSwipeInProgress = false;
+      _manualProfileId = null;
+      return true;
+    }
+
+    if (action.isEmpty) {
+      return true;
+    }
+
+    unawaited(_processSwipeAction(profile, action, direction));
+
+    HapticFeedback.selectionClick();
+
+    return true;
+  }
+
+
+  Future<void> _processSwipeAction(
+      PotentialMatch profile, String action, CardSwiperDirection direction) async {
     try {
-      if (mounted) {
-        _currentMatchIndex = currentIndex ?? 0;
-        final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
-        final action = _getActionFromDirection(direction);
+      final matchResponse =
+          await dashCtrl.interactMatch(profile.profile.id, action);
 
-        final matchResponse =
-            await dashCtrl.interactMatch(profile.profile.id, action);
+      if (!mounted) {
+        return;
+      }
 
-        if (matchResponse?.isMatch == true &&
-            (direction == CardSwiperDirection.right ||
-                direction == CardSwiperDirection.top)) {
-          NavigationService()
-              .push(page: MatchedScreen.path, arguments: {"profile": profile});
-        }
-
-        // Haptic feedback
-        HapticFeedback.selectionClick();
+      if (matchResponse?.isMatch == true &&
+          (direction == CardSwiperDirection.right ||
+              direction == CardSwiperDirection.top)) {
+        NavigationService()
+            .push(page: MatchedScreen.path, arguments: {"profile": profile});
       }
     } catch (e) {
+      if (!mounted) {
+        return;
+      }
       showError('Failed to process swipe: ${e.toString()}');
-      return false;
     }
-    return true;
+  }
+
+  CardSwiperDirection? _getDirectionFromAction(String action) {
+    switch (action) {
+      case 'like':
+        return CardSwiperDirection.right;
+      case 'dislike':
+        return CardSwiperDirection.left;
+      case 'superlike':
+        return CardSwiperDirection.top;
+      default:
+        return null;
+    }
   }
 
   String _getActionFromDirection(
@@ -297,14 +411,18 @@ class _HomeScreenState extends State<HomeScreen>
                   SizedBox(height: 8.h),
                   Row(
                     children: [
-                      BioContainer(
-                        text: "${profile.distance.toString()} km away",
-                        asset: "${CraveConstants.baseSvg}/map.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: "${profile.distance.toString()} km away",
+                          asset: "${CraveConstants.baseSvg}/map.svg",
+                        ),
                       ),
                       SizedBox(width: 16.w),
-                      BioContainer(
-                        text: profile.profile.address,
-                        asset: "${CraveConstants.baseSvg}/house.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: profile.profile.address,
+                          asset: "${CraveConstants.baseSvg}/house.svg",
+                        ),
                       ),
                     ],
                   ),
@@ -364,13 +482,14 @@ class _HomeScreenState extends State<HomeScreen>
             NavigationService().push(
               page: ConversationScreen.path,
               arguments: {
-                'userData': dashCtrl.potentialMatches![_currentMatchIndex],
+                'userData': dashCtrl.potentialMatches[_currentMatchIndex],
               },
             );
-          }, onClickIcon:  Icon(
-          PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -381,13 +500,12 @@ class _HomeScreenState extends State<HomeScreen>
             color: CraveColors.dark_red,
           ),
           onTap: () {
-
             _handleManualAction('dislike');
-
-          },onClickIcon:  Icon(
-          PhosphorIcons.x(PhosphorIconsStyle.light),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -399,10 +517,11 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           onTap: () {
             _handleManualAction('superlike');
-          }, onClickIcon: Icon(
-          PhosphorIcons.fire(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
         SizedBox(
           height: 3.h,
@@ -414,10 +533,11 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           onTap: () {
             _handleManualAction('like');
-          }, onClickIcon: Icon(
-          PhosphorIcons.heart(PhosphorIconsStyle.fill),
-          color: CraveColors.dark_red,
-        ),
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
         ),
       ],
     );
@@ -433,40 +553,26 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void> _handleManualAction(String action) async {
     try {
-      if (dashCtrl.potentialMatches == null ||
-          dashCtrl.potentialMatches!.isEmpty) {
+      final matches = dashCtrl.potentialMatches;
+      if (matches == null || matches.isEmpty) {
         showError('No more matches.');
         return;
       }
 
-      final profile = dashCtrl.potentialMatches![_currentMatchIndex];
-
-      final matchResponse = await dashCtrl.interactMatch(profile.profile.id, action);
-
-      if (matchResponse?.isMatch == true && (action == 'like' || action == 'superlike')) {
-        NavigationService().push(
-          page: MatchedScreen.path,
-          arguments: {"profile": profile},
-        );
+      final profile = matches[_currentMatchIndex];
+      final direction = _getDirectionFromAction(action);
+      if (direction == null) {
+        return;
       }
 
-      // Then trigger swipe animation
-      switch (action) {
-        case 'like':
-          _swiperController.swipe(CardSwiperDirection.right);
-          break;
-        case 'dislike':
-          _swiperController.swipe(CardSwiperDirection.left);
-          break;
-        case 'superlike':
-          _swiperController.swipe(CardSwiperDirection.top);
-          break;
-      }
+      _manualSwipeInProgress = true;
+      _manualProfileId = profile.profile.id;
+      unawaited(_processSwipeAction(profile, action, direction));
 
+      _swiperController.swipe(direction);
       HapticFeedback.selectionClick();
     } catch (e) {
       showError('Failed to process action: ${e.toString()}');
     }
   }
-
 }

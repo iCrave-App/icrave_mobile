@@ -39,32 +39,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
-    /*
-      NavigationService().push(
-        page: ConversationScreen.path,
-        arguments: {
-          'channel': "DEMO_CHANNEL_ID",
-          //'userData': "" //PotentialMatch(),
-        },
-      );
-
-       */
-
-    /*
-
-      NavigationService().push(
-        page: VideoOngoingScreen.path,
-        arguments: {
-          // 'channel': "DEMO_CHANNEL_ID",
-          //'userData': "" //PotentialMatch(),
-        },
-      );
-
-
-
-       */
-
     super.initState();
   }
 
@@ -87,21 +61,30 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
       body: Obx(() {
-        return ctrl.isLoading.value
-            ? Center(child: HeartBeatAnimation())
-            : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 20.h,
-                    ),
-                    showSearch.value ? Container() : newCraves(),
-                    allMessages(),
-                  ],
-                ),
-              );
+        if (ctrl.loadingData.value || ctrl.isLoading.value) {
+          return Center(child: HeartBeatAnimation());
+        }
+
+        return RefreshIndicator(
+          color: CraveColors.dark_red,
+          onRefresh: () async {
+            await ctrl.loadInitialData();
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 20.h),
+                  showSearch.value ? Container() : newCraves(),
+                  allMessages(),
+                ],
+              ),
+            ),
+          ),
+        );
       }),
     );
   }
@@ -128,13 +111,13 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                                          SizedBox(
-                      height: 140.h,
-                      child: const ICraveEmptyState(
-                        message: "No Matches Yet",
-                        subMessage: "",
-                      ))
-                                        ]))
+                          SizedBox(
+                              height: 140.h,
+                              child: const ICraveEmptyState(
+                                message: "No Matches Yet",
+                                subMessage: "",
+                              ))
+                        ]))
                 : SizedBox(
                     height: 100.h,
                     child: ListView.builder(
@@ -145,6 +128,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Obx(() => ProfileItem(
                               onTap: () {
                                 selectedIndex.value = index;
+                                ctrl.potentialMatches.removeWhere((match) =>
+                                    match.profile.agoraUsername ==
+                                    profile.profile.agoraUsername);
                                 NavigationService().push(
                                   page: ConversationScreen.path,
                                   arguments: {
@@ -189,19 +175,19 @@ class _ChatScreenState extends State<ChatScreen> {
         SizedBox(
           height: 10.h,
         ),
-        Obx(
-          () => SizedBox(
+        Obx(() {
+          final threads = ctrl.chatThreads;
+          return SizedBox(
             height: 220.h,
-            child: ctrl.convThreads.isEmpty || ctrl.potentialMatches.isEmpty
+            child: threads.isEmpty
                 ? const ICraveEmptyState(
                     message: "No Messages Yet",
                     subMessage: "",
                   )
-                :
-            ListView.builder(
-                    itemCount: ctrl.chatThreads.length,
+                : ListView.builder(
+                    itemCount: threads.length,
                     itemBuilder: (context, index) {
-                      Map<String, dynamic> threadData = ctrl.chatThreads[index];
+                      final threadData = threads[index];
                       return messageWidget(
                         conv: threadData["conversation"],
                         pm: threadData['pm'],
@@ -209,9 +195,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         timestamp: threadData['timestamp'],
                         message: threadData['message'],
                       );
-                    }),
-          ),
-        )
+                    },
+                  ),
+          );
+        })
       ],
     );
   }
@@ -228,7 +215,6 @@ class _ChatScreenState extends State<ChatScreen> {
         NavigationService().push(
           page: ConversationScreen.path,
           arguments: {
-
             'userData': pm,
           },
         );
