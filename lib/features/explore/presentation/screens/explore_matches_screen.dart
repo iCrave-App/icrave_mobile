@@ -1,0 +1,354 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_error_state.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_potential_matches.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/view_profile.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/Loader1.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+class ExploreMatchesScreen extends StatefulWidget {
+  String goal;
+
+   ExploreMatchesScreen({super.key, required this.goal});
+
+  @override
+  State<ExploreMatchesScreen> createState() => _ExploreMatchesScreenState();
+}
+
+class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
+    with SingleTickerProviderStateMixin {
+  DashboardController dashCtrl = Get.find<DashboardController>();
+
+  late AnimationController _animationController;
+  late Animation<double> _optionsScaleAnimation;
+
+  @override
+  void initState() {
+
+    super.initState();
+
+  //  dashCtrl.loadMatches();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    _optionsScaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    // Start animation when widget is built
+    _animationController.forward();
+
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Obx(() {
+          if (dashCtrl.isLoadingMatches.value) {
+            return Stack(
+              children: [
+                _buildAppHeader(),
+                Align(
+                  alignment: Alignment.center,
+                  child: HeartBeatAnimation(),
+                ),
+              ],
+            );
+          }
+
+          if (!dashCtrl.isValidresponse.value) {
+            return Stack(
+              children: [
+                _buildAppHeader(),
+                const Align(
+                  alignment: Alignment.center,
+                  child: ICraveErrorState(message: "An Error Occurred"),
+                ),
+              ],
+            );
+          }
+
+          if (dashCtrl.potentialMatches!.isEmpty) {
+            return Stack(
+              children: [
+                _buildAppHeader(),
+                const Align(
+                  alignment: Alignment.center,
+                  child: ICraveEmptyState(message: "No matches Found"),
+                ),
+              ],
+            );
+          }
+
+
+          return Stack(
+            children: [
+              _buildCardStack(),
+              _buildAppHeader(),
+              /*
+              Positioned(
+                bottom: MediaQuery.of(context).size.height * 0.2,
+                right: 14,
+                child: _buildActionOptions(),
+              ),
+
+               */
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildCardStack() {
+    return Obx(() => CardSwiper(
+      padding: EdgeInsets.zero,
+      numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
+      cardsCount: dashCtrl.potentialMatches!.length,
+      cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
+        return _buildProfileCard(dashCtrl.potentialMatches![index], percentThresholdX);
+      },
+      onSwipe: _handleSwipe,
+      onEnd: dashCtrl.loadMoreMatches,
+    ));
+  }
+
+  Widget _buildAppHeader() {
+    print("building app header");
+    return Positioned(
+      top: 0,
+      left: 16,
+      right: 16,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+        InkWell(
+          onTap: (){
+            NavigationService().pop();
+          },
+          child:
+          PhosphorIcon(
+            PhosphorIcons.arrowLeft(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          )
+        ),
+            Row(
+              children: [
+                _buildIconButton(
+                    PhosphorIcon(
+                      PhosphorIcons.sliders(
+                        PhosphorIconsStyle.light,
+                      ),
+                      color: CraveColors.dark_red,
+                    ),
+                        () {}),
+                const SizedBox(width: 16),
+                _buildIconButton(
+                    PhosphorIcon(
+                      PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
+                      color: CraveColors.dark_red,
+                    ),
+                        () {}),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /*
+  Widget _buildActionOptions() {
+    return ScaleTransition(
+      scale: _optionsScaleAnimation,
+      child: options(),
+    );
+  }
+
+   */
+
+  Future<bool> _handleSwipe(
+      int? previousIndex,
+      int? currentIndex,
+      CardSwiperDirection direction,
+      ) async {
+    try {
+      final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
+      final action = _getActionFromDirection(direction);
+
+      final matchResponse =
+      await dashCtrl.interactMatch(profile.profile.id, action);
+
+      if (matchResponse?.isMatch == true &&
+          (direction == CardSwiperDirection.right ||
+              direction == CardSwiperDirection.top)) {
+        NavigationService().push(page: MatchedScreen.path, arguments: profile);
+      }
+
+      // Haptic feedback
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process swipe: ${e.toString()}');
+      return false;
+    }
+    return true;
+  }
+
+  String _getActionFromDirection(CardSwiperDirection direction,) {
+    return switch (direction) {
+      CardSwiperDirection.right => 'like',
+      CardSwiperDirection.left => 'dislike',
+      CardSwiperDirection.top => 'superlike',
+      _ => '',
+    };
+  }
+
+  Widget _buildProfileCard(PotentialMatch profile,int swipeOffset) {
+    return RepaintBoundary(
+      child: Container(
+        height: double.infinity,
+        decoration: BoxDecoration(),
+        child: Stack(
+          children: [
+            // Background Image
+            Positioned.fill(
+              child: CachedNetworkImage(
+                imageUrl: profile.profile.pictures.first.url,
+                fit: BoxFit.cover,
+              ),
+            ),
+            // Gradient Overlay
+            Positioned.fill(
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
+                ),
+              ),
+            ),
+            // Profile Info
+            Positioned(
+              bottom: 0,
+              left: 16,
+              right: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      text: "${profile.profile.firstName}, ",
+                      style: CraveTextStyles.body1(context).copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          color: Colors.white),
+                      children: [
+                        TextSpan(
+                          text: profile.profile.age.toString(),
+                          style: CraveTextStyles.body1(context).copyWith(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 20,
+                              color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    children: [
+                      BioContainer(
+                        text: "${profile.distance.toString()!} km away",
+                        asset: "${CraveConstants.baseSvg}/map.svg",
+                      ),
+                      SizedBox(width: 16.w),
+                      BioContainer(
+                        text: profile.profile.address,
+                        asset: "${CraveConstants.baseSvg}/house.svg",
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    "static bio",
+                    //  profile.profile.!,
+                    style: CraveTextStyles.caption1(context)
+                        .copyWith(color: Colors.white, fontSize: 10.sp),
+                  ),
+                  SizedBox(height: 8.h),
+                  Center(child: ViewProfile(profile))
+                ],
+              ),
+            ),
+
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    AnimatedOpacity(
+                      opacity: swipeOffset > 0 ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child:  Image.asset("${CraveConstants.baseImg}/like.png", ),
+                    ),
+                    AnimatedOpacity(
+                      opacity: swipeOffset< 0 ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child:  Image.asset("${CraveConstants.baseImg}/dislike.png", ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
+    return IconButton(
+      onPressed: onPressed,
+      icon: icon,
+      splashColor: CraveColors.dark_red,
+    );
+  }
+}

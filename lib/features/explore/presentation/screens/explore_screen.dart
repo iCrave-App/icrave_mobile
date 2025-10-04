@@ -1,0 +1,281 @@
+import 'dart:ffi';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
+import 'package:icrave_mobile/features/explore/data/explore.dart';
+import 'package:icrave_mobile/features/explore/presentation/screens/explore_matches_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/app_button.dart';
+import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+
+import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
+
+class ExploreScreen extends StatefulWidget {
+  ExploreScreen({super.key});
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: CraveRoundedAppBar(
+          "Dive In and Explore",
+          subText: "Immerse yourself in new experiences and discoveries.",
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(18.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              roomWidget(),
+              SizedBox(
+                height: 25.h,
+              ),
+              blindDateOptions(20),
+              SizedBox(
+                height: 20.h,
+              ),
+              Text(
+                "Goal-Driven Dating",
+                style: CraveTextStyles.body2(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  //fontSize: 14.sp
+                ),
+              ),
+              SizedBox(
+                height: 4.h,
+              ),
+              Text("Find People with similar Relationship goals",
+                  style: CraveTextStyles.caption2(context)
+                      .copyWith(fontWeight: FontWeight.w400, fontSize: 12.sp)),
+              SizedBox(
+                height: 24.h,
+              ),
+              exploreOptions(),
+            ],
+          ),
+        ));
+  }
+
+  roomWidget() {
+    return SizedBox(
+      height: 200.h,
+      child: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(
+                Radius.circular(100),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(10), // Ensures rounded corners
+              child: Image.asset(
+                "${CraveConstants.baseImg}/room_bg.png",
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: 200.h,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            top: 0,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 27.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    "The Room",
+                    style: CraveTextStyles.title1(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 20,
+                        color: CraveColors.dark_red),
+                  ),
+                  SizedBox(
+                    height: 6.h,
+                  ),
+                  Text(
+                    "Where conversations flow and \nconnections grow.",
+                    softWrap: true,
+                    textAlign: TextAlign.right,
+                    style: CraveTextStyles.caption1(context)
+                        .copyWith(fontWeight: FontWeight.w400, fontSize: 14),
+                  ),
+                  SizedBox(
+                    height: 23.h,
+                  ),
+                  SizedBox(
+                      width: 90.w,
+                      height: 30.h,
+                      child: CraveButton(
+                          onPressed: () {
+                            NavigationService().push(page: RoomScreen.path);
+                          },
+                          text: "Join"))
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  exploreOptions() {
+    return GridView(
+      shrinkWrap: true, // Prevents unbounded height issues
+      physics: NeverScrollableScrollPhysics(), // Disables independent scrolling
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, // 2 items per row (Total: 4)
+        crossAxisSpacing: 10, // Horizontal spacing
+        mainAxisSpacing: 10, // Vertical spacing
+        childAspectRatio: 1, // Square-shaped items
+      ),
+
+      children: [
+        ExploreCard(
+          title: 'Short Term Partner',
+          cravers: 10,
+          asset: '${CraveConstants.baseImg}/hands_clapping.png',
+          onTap: () {
+            Get.to(ExploreMatchesScreen(
+              goal: "st",
+            ));
+          },
+          width: 150.w,
+          height: 150.h,
+        ),
+        ExploreCard(
+          title: 'Long Term Partner',
+          cravers: 20,
+          asset: '${CraveConstants.baseImg}/hands_with_heart.png',
+          onTap: () {
+            Get.to(ExploreMatchesScreen(
+              goal: "lt",
+            ));
+          },
+          width: 200.w,
+          height: 150.h,
+        ),
+        ExploreCard(
+          title: 'New Friends',
+          cravers: 10,
+          asset: '${CraveConstants.baseImg}/handshake.png',
+          onTap: () {
+            Get.to(ExploreMatchesScreen(
+              goal: "Nw",
+            ));
+          },
+          width: 200.w,
+          height: 150.h,
+        ),
+        ExploreCard(
+          width: 155.w,
+          height: 128.h,
+          title: 'Free Tonight',
+          cravers: 30,
+          asset: '${CraveConstants.baseImg}/moon.png',
+          onTap: () {
+            Get.to(ExploreMatchesScreen(
+              goal: "Ft",
+            ));
+          },
+        ),
+      ],
+    );
+  }
+
+  blindDateOptions(int cravers) {
+    return GestureDetector(
+      onTap: () {
+        blindDateCtrl.blindDateNav();
+        // NavigationService().push(page: BlindDateScreen.path);
+      },
+      child: Container(
+        width: double.infinity,
+        height: 136.h,
+        padding: const EdgeInsets.only(top: 18.0, left: 18.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: CraveColors.dark_red.withOpacity(0.2),
+              offset: const Offset(0, 4),
+              blurRadius: 4,
+              spreadRadius: 0,
+            ),
+          ],
+          borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+        ),
+        child: Stack(
+            // clipBehavior: Clip.none,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Blind Date",
+                    style: CraveTextStyles.caption1(context)
+                        .copyWith(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  ),
+                  SizedBox(
+                    height: 6.h,
+                  ),
+                  Row(
+                    children: [
+                      SvgPicture.asset(
+                        "${CraveConstants.baseSvg}/users.svg",
+                        width: 16.w,
+                        height: 16.h,
+                      ),
+                      SizedBox(
+                        width: 4.w,
+                      ),
+                      Text(
+                        "$cravers Cravers",
+                        style: CraveTextStyles.caption1(context).copyWith(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              Positioned(
+                right: 0,
+                bottom: -14,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10.0),
+                  child: Image.asset(
+                    "${CraveConstants.baseImg}/blindDate.png",
+                    width: 218.w, // Make sure width is constrained here
+                    height: 149.h, // Same for height
+                    fit: BoxFit.contain, // This should prevent overflow
+                  ),
+                ),
+              ),
+            ]),
+      ),
+    );
+  }
+}

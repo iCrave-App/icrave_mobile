@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>icrave_mobile</string>
+	<string>Icrave</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -45,5 +45,23 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+    <string>Need photo library access to select images</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Need photo library access to save images</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Need camera access to take photos</string>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>Need microphone access for recording audio</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app needs access to your location to provide accurate services.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>This app needs Bluetooth access to find nearby devices.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>This app uses Bluetooth to connect to nearby devices.</string>
+
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>This app needs access to your location even when the app is in the background.</string>
+
 </dict>
 </plist>

@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/profile_controller.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/non_lib_carousel.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/app_button.dart';
+import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/text_button.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+class ProfileInfoScreen extends StatefulWidget {
+  static const String path = "/profileinfoscreen";
+
+  PotentialMatch potentialMatch;
+
+  ProfileInfoScreen({super.key, required this.potentialMatch});
+
+  @override
+  State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
+}
+
+class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
+  ProfileController profileCtrl = Get.put(ProfileController());
+
+
+
+
+
+  @override
+  Widget build(BuildContext context) {
+
+    String name = widget.potentialMatch.profile.firstName;
+
+    return Scaffold(
+      appBar: CraveAppBar(hasBackButton: true, title: "Meet ${name}"),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(18.0),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Carousel Section
+            ProfileCarouselSlider(
+              carouselHeight: 400.h,
+              imageUrls: widget.potentialMatch.profile.pictures,
+            ),
+            SizedBox(height: 6.h),
+
+            options(),
+
+            SizedBox(height: 18.h),
+            RichText(
+              text: TextSpan(
+                text: "${name}, ",
+                style: CraveTextStyles.body1(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                children: [
+                  TextSpan(
+                    text: "${widget.potentialMatch.profile.age}",
+                    style: CraveTextStyles.body1(context).copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 10.h),
+            Text(
+              // "${user.bio}",
+              "",
+              style: CraveTextStyles.caption1(context)
+                  .copyWith(fontWeight: FontWeight.w400),
+            ),
+            SizedBox(height: 20.h),
+            // Chips Row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                BioContainer(
+                  text: "${widget.potentialMatch.distance} km away",
+                  asset: "${CraveConstants.baseSvg}/map.svg",
+                  color: CraveColors.dark_red,
+                  textColor: CraveColors.dark_red,
+                  opacity: 0.05,
+                ),
+                SizedBox(
+                  width: 8.w,
+                ),
+                BioContainer(
+                  text: widget.potentialMatch.profile.address,
+                  asset: "${CraveConstants.baseSvg}/house.svg",
+                  color: CraveColors.dark_red,
+                  textColor: CraveColors.dark_red,
+                  opacity: 0.05,
+                ),
+              ],
+            ),
+
+            SizedBox(height: 40.h),
+
+            Row(
+              children: [
+                Expanded(
+                    child: Column(
+                  children: [
+                    CraveButton.withIcon(
+                      onPressed: () {
+
+                      },
+                      text: "Share ${name} Profile",
+                      asset: "${CraveConstants.baseSvg}/sharefat.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {
+                        profileCtrl.blockUser(widget.potentialMatch);
+
+                      },
+                      text: "Block ${name}",
+                      asset: "${CraveConstants.baseSvg}/prohibiticon.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
+                )),
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget options() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {
+
+            NavigationService().push(
+              page: ConversationScreen.path,
+              arguments: {
+                'userData': widget.potentialMatch,
+              },
+            );
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+        SizedBox(
+          width: 9.w,
+        ),
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"dislike");
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+        SizedBox(
+          width: 9.w,
+        ),
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"superlike");
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+        SizedBox(
+          width: 9.w,
+        ),
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          opacity: 0.05,
+          color: CraveColors.dark_red,
+          onTap: () {
+            profileCtrl.handleManualAction(widget.potentialMatch,"like");
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+      ],
+    );
+  }
+}

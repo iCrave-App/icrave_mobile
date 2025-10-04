@@ -1,0 +1,268 @@
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
+import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
+import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+
+class ChatController extends GetxController {
+  final MatchesService _apiService = Get.find<MatchesService>();
+  RxList<PotentialMatch> potentialMatches = <PotentialMatch>[].obs;
+  RxList<Map<String, dynamic>> convThreads = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> chatThreads = <Map<String, dynamic>>[].obs;
+  final Map<String, PotentialMatch> _profilesCache = {};
+
+  RxBool loadingData = false.obs;
+  late AgoraChatService agoraChatService;
+
+  var isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    agoraChatService = Get.find<AgoraChatService>();
+    loadInitialData();
+  }
+
+  fetchNewMatches() async {
+    ApiResponse response = await _apiService.loadNewMatches();
+
+    if (response.isSuccess) {
+      final matches = response.data['data']
+          .map<PotentialMatch>((q) => PotentialMatch.fromJson(q))
+          .toList();
+      potentialMatches.value = matches;
+      for (final match in matches) {
+        final id = match.profile.agoraUsername;
+        if (id != null && id.isNotEmpty) {
+          _profilesCache[id] = match;
+        }
+      }
+    } else {
+      showError(response.message ?? "failed to load matches ");
+    }
+  }
+
+  fetchChats() async {
+    print("🔄 [fetchChats] Starting to fetch conversations...");
+
+    try {
+      final loggedIn = await agoraChatService.ensureFreshLogin();
+      if (!loggedIn) {
+        print('⚠️ Unable to login to Agora Chat before fetching conversations');
+        return;
+      }
+
+      List<ChatConversation> conversations =
+          await AgoraChatService.client.chatManager.loadAllConversations();
+
+      print("📥 [fetchChats] Loaded ${conversations.length} conversations.");
+
+      var threads = await Future.wait(
+        conversations.map((conv) async {
+          print("➡️ [fetchChats] Processing conversation: ${conv.id}");
+
+          int unread = await conv.unreadCount();
+          ChatMessage? latestMsg = await conv.latestMessage();
+
+          print("   🔔 Unread Count: $unread");
+          if (latestMsg != null) {
+            print(
+                "   📨 Latest Message: ${latestMsg.msgId} | ${latestMsg.body}");
+          } else {
+            print("   ⚠️ No latest message found.");
+          }
+
+          app_msg.Message? mssg;
+          if (latestMsg != null) {
+            mssg = convertMessage(latestMsg);
+            print("   ✅ Converted Message Preview: ${_buildPreviewText(mssg)}");
+          }
+
+          return {
+            'conversation': conv,
+            'unreadCount': unread,
+            'latestMessage': mssg
+          };
+        }).toList(),
+      );
+
+      convThreads.value = threads;
+      print(
+          "✅ [fetchChats] Successfully updated chatThreads with ${convThreads.length} threads.");
+    } on PlatformException catch (e) {
+      print('❌ [fetchChats] PlatformException: ${e.message}');
+    } catch (e) {
+      print('❌ [fetchChats] Unexpected error: $e');
+    }
+  }
+
+  void mergePotentialMatchesAndChatThreads() {
+    final merged = <Map<String, dynamic>>[];
+    for (final item in convThreads) {
+      final conv = item['conversation'] as ChatConversation;
+      final pm = _profilesCache[conv.id];
+      if (pm == null) continue;
+
+      final latest = item['latestMessage'] as app_msg.Message?;
+      merged.add({
+        ...item,
+        'pm': pm,
+        'message': _buildPreviewText(latest),
+        'isRead': (item['unreadCount'] as int) == 0,
+        'timestamp': latest != null ? formatTimestamp(latest.timestamp) : '',
+      });
+    }
+
+    chatThreads.assignAll(merged); // replaces instead of appending
+    _filterOutChattedProfiles();
+  }
+
+  void _filterOutChattedProfiles() {
+    if (chatThreads.isEmpty || potentialMatches.isEmpty) {
+      return;
+    }
+
+    final chattedIds = chatThreads
+        .map((item) => (item['conversation'] as ChatConversation?)?.id)
+        .whereType<String>()
+        .toSet();
+
+    if (chattedIds.isEmpty) {
+      return;
+    }
+
+    potentialMatches.removeWhere((pm) {
+      final id = pm.profile.agoraUsername;
+      return id != null && chattedIds.contains(id);
+    });
+  }
+
+  void upsertChatThread(ChatConversation conversation,
+      {app_msg.Message? latestMessage, int unreadCount = 0}) {
+    final id = conversation.id;
+    if (id == null || id.isEmpty) {
+      return;
+    }
+
+    final pm = _profilesCache[id];
+    if (pm == null) {
+      return;
+    }
+
+    final threadData = {
+      'conversation': conversation,
+      'pm': pm,
+      'unreadCount': unreadCount,
+      'latestMessage': latestMessage,
+      'message': _buildPreviewText(latestMessage),
+      'isRead': unreadCount == 0,
+      'timestamp':
+          latestMessage != null ? formatTimestamp(latestMessage.timestamp) : '',
+    };
+
+    final idx = chatThreads.indexWhere((item) {
+      final conv = item['conversation'] as ChatConversation?;
+      return conv?.id == id;
+    });
+
+    if (idx >= 0) {
+      chatThreads[idx] = threadData;
+    } else {
+      chatThreads.insert(0, threadData);
+    }
+
+    _filterOutChattedProfiles();
+  }
+
+  loadInitialData() async {
+    loadingData.value = true;
+
+    try {
+      await fetchNewMatches();
+      await fetchChats();
+      mergePotentialMatchesAndChatThreads();
+
+      //filter list here
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      loadingData.value = false;
+    }
+  }
+
+  Future<app_msg.Message> loadLastMessage(ChatConversation conversation) async {
+    ChatMessage? message = await conversation.latestMessage();
+    return convertMessage(message!);
+  }
+
+  void registerMatchProfile(PotentialMatch match) {
+    final key = match.profile.agoraUsername;
+    if (key.isEmpty) {
+      return;
+    }
+
+    _profilesCache[key] = match;
+
+    final existingIndex =
+        potentialMatches.indexWhere((pm) => pm.profile.agoraUsername == key);
+    if (existingIndex == -1) {
+      potentialMatches.add(match);
+    }
+
+    mergePotentialMatchesAndChatThreads();
+  }
+
+  PotentialMatch? findMatchByAgoraUsername(String agoraUsername) {
+    final cached = _profilesCache[agoraUsername];
+    if (cached != null) {
+      return cached;
+    }
+
+    final match = potentialMatches
+        .firstWhereOrNull((pm) => pm.profile.agoraUsername == agoraUsername);
+    if (match != null) {
+      _profilesCache[agoraUsername] = match;
+    }
+    return match;
+  }
+
+  String _buildPreviewText(app_msg.Message? message) {
+    if (message == null) {
+      return 'New match';
+    }
+
+    switch (message.type) {
+      case app_msg.MessageType.TXT:
+        final text = message.text?.trim();
+        return text != null && text.isNotEmpty ? text : 'New match';
+      case app_msg.MessageType.IMAGE:
+        return 'Photo';
+      case app_msg.MessageType.FILE:
+        final name = message.body['displayName'] as String? ??
+            message.body['fileName'] as String?;
+        return name != null && name.isNotEmpty ? name : 'File';
+      case app_msg.MessageType.VIDEO:
+        return 'Video';
+      case app_msg.MessageType.VOICE:
+        return 'Voice note';
+      default:
+        final text = message.text;
+        if (text != null && text.trim().isNotEmpty) {
+          return text.trim();
+        }
+        return 'New match';
+    }
+  }
+}

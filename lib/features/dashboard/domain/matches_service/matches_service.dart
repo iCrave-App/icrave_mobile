@@ -1,0 +1,12 @@
+abstract class MatchesService {
+
+  getMatchPotentials(Map<String, dynamic> queryParameters);
+
+  interactWithMatch(Map<String, dynamic> payload );
+
+  loadNewMatches() {}
+
+  blockUser(Map<String, dynamic> payload);
+
+
+}
