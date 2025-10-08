@@ -481,7 +481,7 @@ class AgoraChatService {
         }
       }
 
-      await client.chatRoomManager.joinChatRoom(roomId);
+      // await client.chatRoomManager.joinChatRoom(roomId);
       _joinedRooms.add(roomId);
 
       log("✅ Successfully joined chat room: $roomId", name: 'AgoraChat');

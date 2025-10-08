@@ -4,7 +4,7 @@ import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.da
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_screen.dart';
-import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart' as pm;
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
@@ -103,10 +103,10 @@ class VoiceCallInvitationController extends GetxController {
     await AgoraChatService.client.chatManager.sendMessage(message);
   }
 
-  PotentialMatch _buildPotentialMatchFromInvite(VoiceCallInvite invite) {
+  pm.PotentialMatch _buildPotentialMatchFromInvite(VoiceCallInvite invite) {
     final chatController =
         Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
-    PotentialMatch? match = chatController?.findMatchByAgoraUsername(
+   pm. PotentialMatch? match = chatController?.findMatchByAgoraUsername(
       invite.callerAgoraUsername,
     );
 
@@ -114,20 +114,20 @@ class VoiceCallInvitationController extends GetxController {
       return match;
     }
 
-    return PotentialMatch(
+    return pm.PotentialMatch(
       id: invite.matchId.isEmpty ? invite.callId : invite.matchId,
       matchUserId: invite.callerUserId,
       interestOverlap: 0,
       matchScore: 0,
       questionCompatibility: 0,
       distance: 0,
-      profile: Profile(
+      profile: pm.Profile(
         id: invite.callerUserId,
         firstName: invite.callerName,
         address: '',
         pictures: invite.callerAvatarUrl != null
             ? [
-                Picture(
+                pm.Picture(
                   url: invite.callerAvatarUrl!,
                   current: true,
                   order: 0,
