@@ -8,6 +8,9 @@ import 'package:icrave_mobile/features/auth/presentation/controllers/auth_contro
 import 'package:icrave_mobile/features/profile/presentation/screens/my_account_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/notification_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/search_settings.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/incognito_mode_settings.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/help_center_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -56,7 +59,10 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                       height: 8.h,
                     ),
                     optionWidget(
-                        PhosphorIcons.listMagnifyingGlass(), "Search Settings"),
+                        PhosphorIcons.listMagnifyingGlass(), "Search Settings",
+                        onTap: () {
+                      Get.to(SearchSettings());
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -68,7 +74,10 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                     SizedBox(
                       height: 8.h,
                     ),
-                    optionWidget(PhosphorIcons.lockKey(), "Incognito Mode"),
+                    optionWidget(PhosphorIcons.lockKey(), "Incognito Mode",
+                        onTap: () {
+                      Get.to(IncognitoModeSettings());
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -103,7 +112,10 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                     SizedBox(
                       height: 8.h,
                     ),
-                    optionWidget(PhosphorIcons.siren(), "Help Center"),
+                    optionWidget(PhosphorIcons.siren(), "Help Center",
+                        onTap: () {
+                      Get.to(HelpCenterScreen());
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),

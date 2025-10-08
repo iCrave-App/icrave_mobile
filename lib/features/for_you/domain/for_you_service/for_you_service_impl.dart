@@ -22,5 +22,32 @@ ForYouRepo forYouRepo;
         message: response.data["message"],
         data: responseBody["data"]);
   }
-  
+
+  @override
+  getUsersWhoLikedMe(Map<String, dynamic> queryParameters) async {
+    Response response = await forYouRepo.getUsersWhoLikedMe(queryParameters);
+
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  getUsersYouLiked(Map<String, dynamic> queryParameters) async {
+    Response response = await forYouRepo.getUsersYouLiked(queryParameters);
+
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

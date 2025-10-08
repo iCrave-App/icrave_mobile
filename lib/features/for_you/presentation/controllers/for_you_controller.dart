@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
+import 'package:icrave_mobile/features/for_you/data/liked_user.dart';
 import 'package:icrave_mobile/features/for_you/domain/for_you_service/for_you_service.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
@@ -9,8 +10,15 @@ class ForYouController extends GetxController {
   RxList<ForYouPotentialMatch> forYouPotentialMatches =
       <ForYouPotentialMatch>[].obs;
   var filteredMatches = <ForYouPotentialMatch>[].obs;
+  
+  // New lists for liked users
+  RxList<LikedUser> usersWhoLikedMe = <LikedUser>[].obs;
+  RxList<LikedUser> usersYouLiked = <LikedUser>[].obs;
+  
   RxBool isValidresponse = true.obs;
   RxBool isLoadingMatches = true.obs;
+  RxBool isLoadingLikedMe = true.obs;
+  RxBool isLoadingYouLiked = true.obs;
   RxBool isFilterActive = false.obs;
   RxnString selectedItem = RxnString(); // nullable string
 
@@ -22,6 +30,8 @@ class ForYouController extends GetxController {
     print("loaddinggg matcesss for you");
     await loadMatches();
     filteredMatches.value = forYouPotentialMatches.value;
+    await loadUsersWhoLikedMe();
+    await loadUsersYouLiked();
   }
 
   void updateFilter(){
@@ -122,5 +132,53 @@ class ForYouController extends GetxController {
     final timestampHex = objectId.substring(0, 8);
     final timestamp = int.parse(timestampHex, radix: 16);
     return DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+  }
+
+  Future<void> loadUsersWhoLikedMe({int limit = 10}) async {
+    try {
+      isLoadingLikedMe.value = true;
+      ApiResponse response = await _apiService.getUsersWhoLikedMe({
+        "page": 1,
+        "limit": limit
+      });
+
+      if (response.isSuccess) {
+        if (response.data['data'] != null) {
+          usersWhoLikedMe.value = (response.data['data'] as List)
+              .map((user) => LikedUser.fromJson(user))
+              .toList();
+        }
+      } else {
+        showError(response.message ?? "Failed to get users who liked you");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      isLoadingLikedMe.value = false;
+    }
+  }
+
+  Future<void> loadUsersYouLiked({int limit = 10}) async {
+    try {
+      isLoadingYouLiked.value = true;
+      ApiResponse response = await _apiService.getUsersYouLiked({
+        "page": 1,
+        "limit": limit
+      });
+
+      if (response.isSuccess) {
+        if (response.data['data'] != null) {
+          usersYouLiked.value = (response.data['data'] as List)
+              .map((user) => LikedUser.fromJson(user))
+              .toList();
+        }
+      } else {
+        showError(response.message ?? "Failed to get users you liked");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      isLoadingYouLiked.value = false;
+    }
   }
 }

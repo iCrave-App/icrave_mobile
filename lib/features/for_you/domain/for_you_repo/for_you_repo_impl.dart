@@ -18,6 +18,26 @@ class ForYouRepoImpl implements ForYouRepo{
     }
   }
 
+  @override
+  getUsersWhoLikedMe(Map<String, dynamic> queryParameters) async {
+    try {
+      return await api.dio!.get(CraveEndpoints.getUsersWhoLikedMe,
+          queryParameters: queryParameters);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  getUsersYouLiked(Map<String, dynamic> queryParameters) async {
+    try {
+      return await api.dio!.get(CraveEndpoints.getUsersYouLiked,
+          queryParameters: queryParameters);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
   // @override
   // loadNewForYouMatches() async {
   //   try {
