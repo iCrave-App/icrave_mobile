@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/file_preview_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/video_message_widget.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/voice_message_widget.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/utilities/file_utils.dart';
@@ -14,10 +18,18 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class MessageBubble extends StatelessWidget {
   final Message message;
+  final String? senderAvatar;
+  final String? senderName;
+  final bool isGroupChat;
   final AudioPlayer _audioPlayer = AudioPlayer();
   late final isSent;
 
-  MessageBubble({required this.message}) {
+  MessageBubble({
+    required this.message,
+    this.senderAvatar,
+    this.senderName,
+    this.isGroupChat = false,
+  }) {
     isSent = message.direction == MessageDirection.SEND;
   }
 
@@ -27,62 +39,68 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget buildMessageBubble(BuildContext context, Message message) {
-    return Row(
-      mainAxisAlignment:
-          isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
-      children: [
-        Flexible(
-          // Add Flexible to prevent overflow
-          child: Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.75,
-              minWidth: MediaQuery.of(context).size.width *
-                  0.30, // Add minimum width for empty states
-            ),
-            decoration: BoxDecoration(
-              color: isSent ? CraveColors.dark_red : Colors.grey[200],
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12.r),
-                topRight: Radius.circular(12.r),
-                bottomLeft: isSent ? Radius.circular(12.r) : Radius.zero,
-                bottomRight: isSent ? Radius.zero : Radius.circular(12.r),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+      child: Row(
+        mainAxisAlignment:
+            isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!isSent && isGroupChat) ..[
+            Padding(
+              padding: EdgeInsets.only(right: 8.w, bottom: 4.h),
+              child: UserAvatarWithStatus(
+                avatarUrl: senderAvatar,
+                isOnline: _isUserOnline(message.senderId),
+                radius: 16,
+                fallbackText: senderName,
               ),
             ),
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            margin: EdgeInsets.symmetric(vertical: 5.h, horizontal: 8.w),
-            child: IntrinsicWidth(
-              // Use IntrinsicWidth for proper column sizing
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (message.chatType == ChatType.GroupChat && !isSent)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: 4.h),
-                      child: Text(
-                        message.senderId,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12.sp,
-                          color: Colors.blueGrey,
+          ],
+          IntrinsicWidth(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: 120.w,
+                maxWidth: MediaQuery.of(context).size.width * 0.75,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: isSent ? CraveColors.dark_red : Colors.grey[200],
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(18.r),
+                    topRight: Radius.circular(18.r),
+                    bottomLeft: isSent ? Radius.circular(18.r) : Radius.circular(4.r),
+                    bottomRight: isSent ? Radius.circular(4.r) : Radius.circular(18.r),
+                  ),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                margin: EdgeInsets.symmetric(vertical: 1.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isGroupChat && !isSent)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 4.h),
+                        child: Text(
+                          senderName ?? message.senderId,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.sp,
+                            color: CraveColors.dark_red,
+                          ),
                         ),
                       ),
-                    ),
-                  Flexible(
-                    // Allow content to expand
-                    child: _buildMessageContent(context, message),
-                  ),
-                  Align(
-                    // Right-align status indicators
-                    alignment: Alignment.centerRight,
-                    child: _buildMessageStatus(message),
-                  ),
-                ],
+                    _buildMessageContent(context, message),
+                    SizedBox(height: 4.h),
+                    _buildMessageStatus(message),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -91,9 +109,12 @@ class MessageBubble extends StatelessWidget {
       case MessageType.IMAGE:
         final localFile = _localFileFor(message, preferImage: true);
         if (localFile != null) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(8.r),
-            child: Image.file(localFile),
+          return GestureDetector(
+            onTap: () => _openFilePreview(localFile, 'image/jpeg'),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8.r),
+              child: Image.file(localFile),
+            ),
           );
         }
         final remotePath = _firstNonEmpty(message.body, const [
@@ -102,11 +123,14 @@ class MessageBubble extends StatelessWidget {
           'remoteUrl',
         ]);
         if (remotePath != null) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(8.r),
-            child: Image.network(remotePath,
-                errorBuilder: (_, __, ___) =>
-                    const Text('Image not available')),
+          return GestureDetector(
+            onTap: () => _openNetworkFilePreview(remotePath, 'image/jpeg'),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8.r),
+              child: Image.network(remotePath,
+                  errorBuilder: (_, __, ___) =>
+                      const Text('Image not available')),
+            ),
           );
         }
         return const Text('Image not available');
@@ -133,28 +157,29 @@ class MessageBubble extends StatelessWidget {
 
         final localFile = _localFileFor(message);
         if (localFile != null) {
-          return _buildLocalFilePreview(
-            context,
-            displayName: displayName,
-            isSent: isSent,
+          return GestureDetector(
+            onTap: () => _openFilePreview(localFile, _getFileType(displayName)),
+            child: _buildLocalFilePreview(
+              context,
+              displayName: displayName,
+              isSent: isSent,
+            ),
           );
         }
 
         return const Text('File not available');
       case MessageType.VOICE:
-        final audioPath = message.audioPath ??
-            _firstNonEmpty(message.body, const ['localPath']);
-        if (audioPath != null && audioPath.isNotEmpty) {
-          return AudioPlayerWidget(audioPath: audioPath);
-        }
-        return const Text('Audio not available');
+        return VoiceMessageWidget(message: message);
 
-      case MessageType.VIDEO: // or MessageType.VIDEO if you add it
+      case MessageType.VIDEO:
         final localFile = _localFileFor(message);
         if (localFile != null) {
-          return VideoMessageWidget(
-            videoFile: localFile,
-            isSent: isSent,
+          return GestureDetector(
+            onTap: () => _openFilePreview(localFile, 'video/mp4'),
+            child: VideoMessageWidget(
+              videoFile: localFile,
+              isSent: isSent,
+            ),
           );
         }
         final remotePath = _firstNonEmpty(message.body, const [
@@ -162,14 +187,17 @@ class MessageBubble extends StatelessWidget {
           'remoteUrl',
         ]);
         if (remotePath != null) {
-          return _buildLocalFilePreview(
-            context,
-            displayName: _firstNonEmpty(message.body, const [
-                  'displayName',
-                  'fileName',
-                ]) ??
-                'Video message',
-            isSent: isSent,
+          return GestureDetector(
+            onTap: () => _openNetworkFilePreview(remotePath, 'video/mp4'),
+            child: _buildLocalFilePreview(
+              context,
+              displayName: _firstNonEmpty(message.body, const [
+                    'displayName',
+                    'fileName',
+                  ]) ??
+                  'Video message',
+              isSent: isSent,
+            ),
           );
         }
         return const Text('Video not available');
@@ -188,27 +216,124 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget _buildMessageStatus(Message message) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Text(
-          DateFormat('HH:mm').format(message.timestamp),
-          style: TextStyle(
-            fontSize: 10,
-            color: message.direction == MessageDirection.SEND
-                ? Colors.white54
-                : Colors.grey,
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            DateFormat('HH:mm').format(message.timestamp),
+            style: TextStyle(
+              fontSize: 11.sp,
+              color: message.direction == MessageDirection.SEND
+                  ? Colors.white70
+                  : Colors.grey[600],
+            ),
           ),
-        ),
-        if (message.direction == MessageDirection.SEND) ...[
-          Icon(
-            message.hasRead ? Icons.done_all : Icons.done,
-            size: 12,
-            color: message.hasRead ? Colors.blue : Colors.white54,
-          ),
-          SizedBox(width: 4.w),
+          if (message.direction == MessageDirection.SEND) ...[
+            SizedBox(width: 4.w),
+            _buildStatusIcon(message),
+          ]
         ],
-      ],
+      ),
+    );
+  }
+
+  Widget _buildStatusIcon(Message message) {
+    if (isGroupChat && message.direction == MessageDirection.SEND) {
+      return GestureDetector(
+        onTap: () => _showReadReceipts(message),
+        child: _getStatusIcon(message),
+      );
+    }
+    return _getStatusIcon(message);
+  }
+
+  Widget _getStatusIcon(Message message) {
+    if (message.hasRead) {
+      return Icon(
+        Icons.done_all,
+        size: 16,
+        color: Colors.green,
+      );
+    } else if (message.hasDeliverAck) {
+      return Icon(
+        Icons.done_all,
+        size: 16,
+        color: Colors.white54,
+      );
+    } else if (message.status == MessageStatus.SUCCESS) {
+      return Icon(
+        Icons.done,
+        size: 16,
+        color: Colors.white54,
+      );
+    } else if (message.status == MessageStatus.PROGRESS) {
+      return Icon(
+        Icons.access_time,
+        size: 14,
+        color: Colors.white54,
+      );
+    } else if (message.status == MessageStatus.FAIL) {
+      return Icon(
+        Icons.warning,
+        size: 14,
+        color: Colors.red,
+      );
+    }
+    return SizedBox.shrink();
+  }
+
+  bool _isUserOnline(String userId) {
+    // Mock online status - replace with actual online status data
+    final onlineUsers = {'user1', 'user3', 'admin'};
+    return onlineUsers.contains(userId);
+  }
+
+  void _showReadReceipts(Message message) {
+    // Mock read receipt data - replace with actual data
+    final readBy = [
+      {'name': 'Alice Johnson', 'time': '10:30 AM', 'avatar': 'https://i.pravatar.cc/150?img=1'},
+      {'name': 'Bob Smith', 'time': '10:32 AM', 'avatar': 'https://i.pravatar.cc/150?img=2'},
+    ];
+    
+    Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Read by ${readBy.length} members',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 16.h),
+            ...readBy.map((reader) => ListTile(
+              leading: CircleAvatar(
+                radius: 20.r,
+                backgroundImage: NetworkImage(reader['avatar']!),
+              ),
+              title: Text(reader['name']!),
+              trailing: Text(
+                reader['time']!,
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 12.sp,
+                ),
+              ),
+            )),
+          ],
+        ),
+      ),
     );
   }
 
@@ -256,6 +381,44 @@ class MessageBubble extends StatelessWidget {
       ),
       onPressed: () => _audioPlayer.play(DeviceFileSource(audioPath)),
     );
+  }
+
+  void _openFilePreview(File file, String fileType) {
+    Get.to(() => FilePreviewScreen(
+      file: file,
+      fileName: file.path.split('/').last,
+      fileType: fileType,
+    ));
+  }
+
+  void _openNetworkFilePreview(String url, String fileType) {
+    Get.to(() => FilePreviewScreen(
+      networkUrl: url,
+      fileName: url.split('/').last,
+      fileType: fileType,
+    ));
+  }
+
+  String _getFileType(String fileName) {
+    final extension = fileName.split('.').last.toLowerCase();
+    switch (extension) {
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        return 'image/$extension';
+      case 'mp4':
+      case 'mov':
+      case 'avi':
+        return 'video/$extension';
+      case 'pdf':
+        return 'application/pdf';
+      case 'doc':
+      case 'docx':
+        return 'application/msword';
+      default:
+        return 'application/octet-stream';
+    }
   }
 }
 

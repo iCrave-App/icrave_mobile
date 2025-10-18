@@ -82,6 +82,7 @@ dependencies:
   json_annotation: ^4.9.0
   firebase_core: ^4.0.0
   firebase_messaging: ^16.0.1
+  photo_view: ^0.15.0
 
 
 

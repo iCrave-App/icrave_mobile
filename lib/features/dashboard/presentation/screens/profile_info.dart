@@ -147,30 +147,6 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
       children: [
         HomeOptionsContainer(
           icon: Icon(
-            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
-            color: CraveColors.dark_red,
-          ),
-          opacity: 0.05,
-          color: CraveColors.dark_red,
-          onTap: () {
-
-            NavigationService().push(
-              page: ConversationScreen.path,
-              arguments: {
-                'userData': widget.potentialMatch,
-              },
-            );
-          },
-          onClickIcon: Icon(
-            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
-            color: CraveColors.dark_red,
-          ),
-        ),
-        SizedBox(
-          width: 9.w,
-        ),
-        HomeOptionsContainer(
-          icon: Icon(
             PhosphorIcons.x(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),

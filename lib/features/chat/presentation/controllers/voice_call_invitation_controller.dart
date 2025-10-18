@@ -6,7 +6,6 @@ import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_s
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
-import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 
 class VoiceCallInvitationController extends GetxController {
@@ -125,18 +124,34 @@ class VoiceCallInvitationController extends GetxController {
         id: invite.callerUserId,
         firstName: invite.callerName,
         address: '',
-        pictures: invite.callerAvatarUrl != null
-            ? [
-                Picture(
-                  url: invite.callerAvatarUrl!,
-                  current: true,
-                  order: 0,
-                ),
-              ]
-            : [],
+        pictures: _buildPictures(invite.callerAvatarUrl),
         agoraUsername: invite.callerAgoraUsername,
         age: invite.callerAge ?? 0,
       ),
     );
+  }
+
+  List<Picture> _buildPictures(String? rawUrl) {
+    final sanitized = _sanitizeImageUrl(rawUrl);
+    if (sanitized == null) {
+      return [];
+    }
+    return [
+      Picture(
+        url: sanitized,
+        current: true,
+        order: 0,
+      ),
+    ];
+  }
+
+  String? _sanitizeImageUrl(String? url) {
+    if (url == null || url.isEmpty) {
+      return null;
+    }
+    if (url.startsWith('http://')) {
+      return url.replaceFirst('http://', 'https://');
+    }
+    return url;
   }
 }

@@ -80,7 +80,10 @@ class EditProfileScreen extends StatelessWidget {
                   height: 16.h,
                 ),
                 settingsChipTiles(
-                    "Personality and Interest", trimmedInterestNames, () {
+                    "Personality and Interest", 
+                    interestNames,
+                    selectedChips: editProfileCtrl.selectedInterestLabels,
+                    () {
                   chipCtrl.selectedChips =
                       editProfileCtrl.selectedInterestLabels;
 
@@ -109,7 +112,9 @@ class EditProfileScreen extends StatelessWidget {
                   height: 16.h,
                 ),
                 settingsChipTiles(
-                    "Physical Appearance", trimmedPhysicalAppearanceListNames,
+                    "Physical Appearance", 
+                    physicalAppearanceListNames,
+                    selectedChips: editProfileCtrl.selectedPhysicalApppearanceLabels,
                     () {
                   chipCtrl.selectedChips =
                       editProfileCtrl.selectedPhysicalApppearanceLabels;
@@ -134,12 +139,14 @@ class EditProfileScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: List.generate(questionsList.length, (index) {
+                    final userAnswer = editProfileCtrl.getUserAnswerForQuestion(questionsList[index].id);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         settingsChipTiles(
                           questionsList[index].question,
                           questionsList[index].options,
+                          selectedChips: userAnswer.isNotEmpty ? [userAnswer] : [],
                           () {
                             chipSelectionCtrl.preference.value = false;
                             Get.to(QuestionScreen(
@@ -347,6 +354,8 @@ Widget photoOption() {
 }
 
 Widget multiLineTextBox() {
+  EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+  
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -368,7 +377,7 @@ Widget multiLineTextBox() {
         child: Stack(
           children: [
             TextField(
-              // controller: _controller,
+              controller: editProfileCtrl.bioController,
               maxLines: 6,
               maxLength: 300,
               decoration: InputDecoration(
@@ -377,20 +386,38 @@ Widget multiLineTextBox() {
                 border: InputBorder.none,
                 counterText: '',
               ),
-              //onChanged: (_) => setState(() {}),
+              onChanged: (text) => editProfileCtrl.updateCharCount(text),
             ),
             Positioned(
               bottom: 0,
               right: 0,
-              child: Text(
-                '300',
+              child: Obx(() => Text(
+                '${editProfileCtrl.bioCharCount.value}/300',
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: Colors.grey[600],
                 ),
-              ),
+              )),
             )
           ],
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: ElevatedButton(
+          onPressed: () => editProfileCtrl.saveBio(),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color.fromRGBO(211, 47, 47, 1),
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+            minimumSize: Size(100.w, 30.h),
+          ),
+          child: Text(
+            'Save',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12.sp,
+            ),
+          ),
         ),
       ),
     ],

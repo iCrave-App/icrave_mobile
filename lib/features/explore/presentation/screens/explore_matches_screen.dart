@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
@@ -35,10 +37,15 @@ class ExploreMatchesScreen extends StatefulWidget {
 
 class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
     with SingleTickerProviderStateMixin {
-  DashboardController dashCtrl = Get.find<DashboardController>();
+  bool _manualSwipeInProgress = false;
+  String? _manualProfileId;
 
+  DashboardController dashCtrl = Get.find<DashboardController>();
+  final CardSwiperController _swiperController = CardSwiperController();
   late AnimationController _animationController;
   late Animation<double> _optionsScaleAnimation;
+
+  int _currentMatchIndex = 0;
 
   @override
   void initState() {
@@ -88,43 +95,83 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
           }
 
           if (!dashCtrl.isValidresponse.value) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                const Align(
-                  alignment: Alignment.center,
-                  child: ICraveErrorState(message: "An Error Occurred"),
-                ),
-              ],
+            return RefreshIndicator.adaptive(
+              color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  _buildAppHeader(),
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveErrorState(message: "An Error Occurred"),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             );
           }
 
           if (dashCtrl.potentialMatches!.isEmpty) {
-            return Stack(
-              children: [
-                _buildAppHeader(),
-                const Align(
-                  alignment: Alignment.center,
-                  child: ICraveEmptyState(message: "No matches Found"),
-                ),
-              ],
+            return RefreshIndicator.adaptive(
+              color: CraveColors.dark_red,
+              onRefresh: () async {
+                await dashCtrl.loadMatches();
+              },
+              child: Stack(
+                children: [
+                  ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height - 100,
+                        child: Center(
+                          child: ICraveEmptyState(
+                            height: 240.h,
+                            width: 240.w,
+                            message: "No matches Found",
+                            showButton: true,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  _buildAppHeader(),
+                ],
+              ),
             );
           }
 
-
-          return Stack(
-            children: [
-              _buildCardStack(),
-              _buildAppHeader(),
-              /*
-              Positioned(
-                bottom: MediaQuery.of(context).size.height * 0.2,
-                right: 14,
-                child: _buildActionOptions(),
-              ),
-
-               */
-            ],
+          return RefreshIndicator.adaptive(
+            color: CraveColors.dark_red,
+            onRefresh: () async {
+              await dashCtrl.loadMatches();
+            },
+            child: Stack(
+              children: [
+                CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverFillRemaining(
+                      child: _buildCardStack(),
+                    ),
+                  ],
+                ),
+                _buildAppHeader(),
+                Positioned(
+                  bottom: MediaQuery.of(context).size.height * 0.2,
+                  right: 14,
+                  child: _buildActionOptions(),
+                ),
+              ],
+            ),
           );
         }),
       ),
@@ -133,11 +180,13 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
 
   Widget _buildCardStack() {
     return Obx(() => CardSwiper(
+      controller: _swiperController,
       padding: EdgeInsets.zero,
       numberOfCardsDisplayed: dashCtrl.potentialMatches!.length,
       cardsCount: dashCtrl.potentialMatches!.length,
       cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
-        return _buildProfileCard(dashCtrl.potentialMatches![index], percentThresholdX);
+        return _buildProfileCard(
+            dashCtrl.potentialMatches![index], percentThresholdX);
       },
       onSwipe: _handleSwipe,
       onEnd: dashCtrl.loadMoreMatches,
@@ -145,7 +194,7 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
   }
 
   Widget _buildAppHeader() {
-    print("building app header");
+    
     return Positioned(
       top: 0,
       left: 16,
@@ -162,35 +211,15 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
           child:
           PhosphorIcon(
             PhosphorIcons.arrowLeft(PhosphorIconsStyle.light),
-            color: CraveColors.dark_red,
+            color: CraveColors.white,
           )
-        ),
-            Row(
-              children: [
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.sliders(
-                        PhosphorIconsStyle.light,
-                      ),
-                      color: CraveColors.dark_red,
-                    ),
-                        () {}),
-                const SizedBox(width: 16),
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
-                      color: CraveColors.dark_red,
-                    ),
-                        () {}),
-              ],
-            ),
+        )
           ],
         ),
       ),
     );
   }
 
-  /*
   Widget _buildActionOptions() {
     return ScaleTransition(
       scale: _optionsScaleAnimation,
@@ -198,33 +227,78 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
     );
   }
 
-   */
-
   Future<bool> _handleSwipe(
-      int? previousIndex,
-      int? currentIndex,
-      CardSwiperDirection direction,
-      ) async {
-    try {
-      final profile = dashCtrl.potentialMatches![currentIndex ?? 0];
-      final action = _getActionFromDirection(direction);
+    int? previousIndex,
+    int? currentIndex,
+    CardSwiperDirection direction,
+  ) async {
+    if (!mounted) {
+      return true;
+    }
 
+    final matches = dashCtrl.potentialMatches;
+    if (matches == null || matches.isEmpty) {
+      return true;
+    }
+
+    final swipedIndex = (previousIndex ?? 0).clamp(0, matches.length - 1);
+    final profile = matches[swipedIndex];
+    final action = _getActionFromDirection(direction);
+
+    _currentMatchIndex = currentIndex ?? swipedIndex;
+
+    if (_manualSwipeInProgress && _manualProfileId == profile.profile.id) {
+      _manualSwipeInProgress = false;
+      _manualProfileId = null;
+      return true;
+    }
+
+    if (action.isEmpty) {
+      return true;
+    }
+
+    unawaited(_processSwipeAction(profile, action, direction));
+
+    HapticFeedback.selectionClick();
+
+    return true;
+  }
+
+  Future<void> _processSwipeAction(
+      PotentialMatch profile, String action, CardSwiperDirection direction) async {
+    try {
       final matchResponse =
-      await dashCtrl.interactMatch(profile.profile.id, action);
+          await dashCtrl.interactMatch(profile.profile.id, action);
+
+      if (!mounted) {
+        return;
+      }
 
       if (matchResponse?.isMatch == true &&
           (direction == CardSwiperDirection.right ||
               direction == CardSwiperDirection.top)) {
-        NavigationService().push(page: MatchedScreen.path, arguments: profile);
+        NavigationService()
+            .push(page: MatchedScreen.path, arguments: {"profile": profile});
       }
-
-      // Haptic feedback
-      HapticFeedback.selectionClick();
     } catch (e) {
+      if (!mounted) {
+        return;
+      }
       showError('Failed to process swipe: ${e.toString()}');
-      return false;
     }
-    return true;
+  }
+
+  CardSwiperDirection? _getDirectionFromAction(String action) {
+    switch (action) {
+      case 'like':
+        return CardSwiperDirection.right;
+      case 'dislike':
+        return CardSwiperDirection.left;
+      case 'superlike':
+        return CardSwiperDirection.top;
+      default:
+        return null;
+    }
   }
 
   String _getActionFromDirection(CardSwiperDirection direction,) {
@@ -294,20 +368,24 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
                   SizedBox(height: 8.h),
                   Row(
                     children: [
-                      BioContainer(
-                        text: "${profile.distance.toString()!} km away",
-                        asset: "${CraveConstants.baseSvg}/map.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: "${profile.distance.toString()} km away",
+                          asset: "${CraveConstants.baseSvg}/map.svg",
+                        ),
                       ),
                       SizedBox(width: 16.w),
-                      BioContainer(
-                        text: profile.profile.address,
-                        asset: "${CraveConstants.baseSvg}/house.svg",
+                      Expanded(
+                        child: BioContainer(
+                          text: profile.profile.address,
+                          asset: "${CraveConstants.baseSvg}/house.svg",
+                        ),
                       ),
                     ],
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    "static bio",
+                    "", //bio comes here
                     //  profile.profile.!,
                     style: CraveTextStyles.caption1(context)
                         .copyWith(color: Colors.white, fontSize: 10.sp),
@@ -344,11 +422,90 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
   }
 
 
+  Widget options() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          onTap: () {
+            _handleManualAction('dislike');
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.x(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+        ),
+        SizedBox(
+          height: 3.h,
+        ),
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          onTap: () {
+            _handleManualAction('superlike');
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+        SizedBox(
+          height: 3.h,
+        ),
+        HomeOptionsContainer(
+          icon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.light),
+            color: CraveColors.dark_red,
+          ),
+          onTap: () {
+            _handleManualAction('like');
+          },
+          onClickIcon: Icon(
+            PhosphorIcons.heart(PhosphorIconsStyle.fill),
+            color: CraveColors.dark_red,
+          ),
+        ),
+      ],
+    );
+  }
+
   _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
     return IconButton(
       onPressed: onPressed,
       icon: icon,
       splashColor: CraveColors.dark_red,
     );
+  }
+
+  Future<void> _handleManualAction(String action) async {
+    try {
+      final matches = dashCtrl.potentialMatches;
+      if (matches == null || matches.isEmpty) {
+        showError('No more matches.');
+        return;
+      }
+
+      final profile = matches[_currentMatchIndex];
+      final direction = _getDirectionFromAction(action);
+      if (direction == null) {
+        return;
+      }
+
+      _manualSwipeInProgress = true;
+      _manualProfileId = profile.profile.id;
+      unawaited(_processSwipeAction(profile, action, direction));
+
+      _swiperController.swipe(direction);
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process action: ${e.toString()}');
+    }
   }
 }

@@ -13,6 +13,7 @@ import 'package:icrave_mobile/features/chat/presentation/controllers/chat_contro
 import 'package:icrave_mobile/features/chat/presentation/widgets/crave_chat_app_bar.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/message_input_bar.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
@@ -99,9 +100,13 @@ class _ConversationScreenState extends State<ConversationScreen>
               child: Obx(() {
                 return ListView.builder(
                   reverse: true,
-                  itemCount: ctrl.messages.length,
+                  itemCount: ctrl.messages.length + (ctrl.isOtherUserTyping.value ? 1 : 0),
                   itemBuilder: (context, index) {
-                    return MessageBubble(message: ctrl.messages[index]);
+                    if (index == 0 && ctrl.isOtherUserTyping.value) {
+                      return TypingIndicator(userName: userData.profile.firstName);
+                    }
+                    final messageIndex = ctrl.isOtherUserTyping.value ? index - 1 : index;
+                    return MessageBubble(message: ctrl.messages[messageIndex]);
                   },
                 );
               }),
@@ -115,14 +120,16 @@ class _ConversationScreenState extends State<ConversationScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MessageInputBar(
+                  Obx(() => MessageInputBar(
                     textController: ctrl.chatController,
                     onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
                     onSend: (text) => ctrl.sendMessage(content: text),
                     onAttach: ctrl.pickFile,
                     onMicTap: ctrl.toggleRecording,
                     onTextChanged: ctrl.onTextInputChanged,
-                  ),
+                    isRecording: ctrl.isRecording.value,
+                    recordingDuration: ctrl.recordingDuration.value,
+                  )),
                   if (shouldShowEmojiPicker)
                     SizedBox(
                       height: 250,

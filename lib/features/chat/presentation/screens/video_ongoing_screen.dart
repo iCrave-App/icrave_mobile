@@ -12,11 +12,20 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 
 class VideoOngoingScreen extends StatelessWidget {
   VideoOngoingScreen({super.key}) {
-    final PotentialMatch userData = Get.arguments['userData'];
-    final bool isInitiator = Get.arguments['isInitiator'] ?? false;
+    final PotentialMatch? userData = Get.arguments?['userData'] as PotentialMatch?;
+    final bool isInitiator = Get.arguments?['isInitiator'] ?? false;
+    final String? callId = Get.arguments?['callId'] as String?;
+    final String? channelName = Get.arguments?['channelName'] as String?;
+    final String? token = Get.arguments?['token'] as String?;
 
-    if (!Get.isRegistered<VideoCallController>()) {
-      Get.put(VideoCallController(userData: userData, isInitiator: isInitiator));
+    if (userData != null && !Get.isRegistered<VideoCallController>()) {
+      Get.put(VideoCallController(
+        userData: userData,
+        isInitiator: isInitiator,
+        initialCallId: callId,
+        overrideChannelName: channelName,
+        overrideToken: token,
+      ));
     }
   }
 
@@ -24,6 +33,18 @@ class VideoOngoingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<VideoCallController>()) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Text(
+            'Call initialization failed',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      );
+    }
+    
     final controller = Get.find<VideoCallController>();
 
     return Scaffold(
@@ -80,6 +101,8 @@ class VideoOngoingScreen extends StatelessWidget {
       if (controller.remoteUids.isEmpty || controller.channelName.isEmpty) {
         return const SizedBox.shrink();
       }
+      
+      try {
 
       return Positioned(
         top: 16.h,
@@ -112,6 +135,9 @@ class VideoOngoingScreen extends StatelessWidget {
               .toList(),
         ),
       );
+      } catch (e) {
+        return const SizedBox.shrink();
+      }
     });
   }
 

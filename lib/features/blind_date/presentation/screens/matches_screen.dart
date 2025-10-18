@@ -11,7 +11,7 @@ import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';
 import '../../../../utils/constants/crave_text_styles.dart';
 import '../../../dashboard/presentation/screens/dashboard.dart';
-import '../../../for_you/presentation/for_you_screen.dart';
+import '../../../for_you/presentation/screens/for_you_screen.dart';
 import '../controllers/blind_date_controller.dart';
 import 'meet_match.dart';
 

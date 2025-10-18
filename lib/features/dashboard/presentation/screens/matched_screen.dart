@@ -13,7 +13,9 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 class MatchedScreen extends StatefulWidget {
   static String path = "/matchedscreen";
 
-  PotentialMatch profile = Get.arguments['profile']!;
+  final PotentialMatch? profile;
+
+  MatchedScreen({Key? key}) : profile = Get.arguments?['profile'], super(key: key);
 
   @override
   _MatchedScreenState createState() => _MatchedScreenState();
@@ -33,8 +35,10 @@ class _MatchedScreenState extends State<MatchedScreen>
   @override
   void initState() {
     super.initState();
-    ctrl  = Get.put(
-    ConversationController(channelId: widget.profile.profile.agoraUsername));
+    if (widget.profile?.profile.agoraUsername != null) {
+      ctrl = Get.put(
+        ConversationController(channelId: widget.profile!.profile.agoraUsername));
+    }
     // Initialize the animation controller
     _controller = AnimationController(
       vsync: this,
@@ -138,7 +142,7 @@ class _MatchedScreenState extends State<MatchedScreen>
           Expanded(
             flex: 1,
             child: MatchedChatField(
-              userName: widget.profile.profile.firstName,
+              userName: widget.profile?.profile.firstName ?? 'User',
               chat: (message) {
                 ctrl.sendMessage(content: message);
               },
@@ -170,17 +174,21 @@ class _MatchedScreenState extends State<MatchedScreen>
                         children: [
                           // Left Circle Image
                           Positioned(
-                            left: 0, // Adjust the horizontal position
+                            left: 0,
                             child: MatchedUserIcon(
-                                imgUrl: Get.find<UserData>()!.pictures.first.url!, userName: "You"),
+                                imgUrl: Get.find<UserData>().pictures.isNotEmpty 
+                                    ? Get.find<UserData>().pictures.first.url ?? ''
+                                    : '',
+                                userName: "You"),
                           ),
                           // Right Circle Image
                           Positioned(
-                            right: 0, // Adjust the horizontal position
+                            right: 0,
                             child: MatchedUserIcon(
-                                imgUrl:
-                                    widget.profile.profile.pictures.first.url,
-                                userName: widget.profile.profile.firstName),
+                                imgUrl: widget.profile?.profile.pictures.isNotEmpty == true
+                                    ? widget.profile!.profile.pictures.first.url ?? ''
+                                    : '',
+                                userName: widget.profile?.profile.firstName ?? 'User'),
                           ),
                         ],
                       ),
@@ -207,7 +215,7 @@ class _MatchedScreenState extends State<MatchedScreen>
               }),
           SizedBox(height: 8.h),
           Text(
-            "You've found a match! Get to know ${widget.profile.profile.firstName}.",
+            "You've found a match! Get to know ${widget.profile?.profile.firstName ?? 'them'}.",
             textAlign: TextAlign.center,
             style: CraveTextStyles.caption1(context).copyWith(
               fontSize: 10.sp,

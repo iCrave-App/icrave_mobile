@@ -10,8 +10,11 @@ import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/chat/domain/models/voice_call_invite.dart';
+import 'package:icrave_mobile/features/chat/domain/models/video_call_invite.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_invitation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_controller.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_controller.dart';
 
 import '../../../../utils/services/backend/api_response_model.dart';
 import 'chat_service.dart';
@@ -27,6 +30,8 @@ class AgoraChatService {
   static const Duration retryDelay = Duration(seconds: 2);
 
   final Set<String> _joinedRooms = <String>{};
+  bool _isChatLoggedIn = false;
+  bool _isReconnectInProgress = false;
 
   AgoraChatService() {
     initializeChat();
@@ -136,9 +141,12 @@ class AgoraChatService {
         },
         onDisconnected: () {
           log("Disconnected from Agora Chat", name: 'AgoraChat');
+          _isChatLoggedIn = false;
+          _scheduleReconnect('connection event handler');
         },
         onConnected: () {
           log("Connected to Agora Chat", name: 'AgoraChat');
+          _isChatLoggedIn = true;
         },
       ),
     );
@@ -154,11 +162,17 @@ class AgoraChatService {
   }
 
   void _handleGlobalCmdMessages(List<ChatMessage> messages) {
-    final invitationController =
+    final voiceInvitationController =
         Get.isRegistered<VoiceCallInvitationController>()
             ? Get.find<VoiceCallInvitationController>()
             : null;
-    if (invitationController == null) {
+    final videoInvitationController =
+        Get.isRegistered<VideoCallInvitationController>()
+            ? Get.find<VideoCallInvitationController>()
+            : null;
+
+    if (voiceInvitationController == null &&
+        videoInvitationController == null) {
       return;
     }
 
@@ -180,16 +194,30 @@ class AgoraChatService {
       switch (body.action) {
         case 'voice_call_invite':
           final invite = VoiceCallInvite.fromMap(attributes);
-          invitationController.handleIncomingInvite(invite);
+          voiceInvitationController?.handleIncomingInvite(invite);
           break;
         case 'voice_call_cancel':
-          invitationController.dismissInvite();
+          voiceInvitationController?.dismissInvite();
           break;
         case 'voice_call_decline':
-          invitationController.dismissInvite();
+          voiceInvitationController?.dismissInvite();
           final callId = attributes['callId']?.toString();
           if (callId != null && Get.isRegistered<VoiceCallController>()) {
             Get.find<VoiceCallController>().handleRemoteDecline(callId);
+          }
+          break;
+        case 'video_call_invite':
+          final invite = VideoCallInvite.fromMap(attributes);
+          videoInvitationController?.handleIncomingInvite(invite);
+          break;
+        case 'video_call_cancel':
+          videoInvitationController?.dismissInvite();
+          break;
+        case 'video_call_decline':
+          videoInvitationController?.dismissInvite();
+          final callId = attributes['callId']?.toString();
+          if (callId != null && Get.isRegistered<VideoCallController>()) {
+            Get.find<VideoCallController>().handleRemoteDecline(callId);
           }
           break;
         default:
@@ -200,12 +228,19 @@ class AgoraChatService {
 
   Future<void> _handleTokenRefresh() async {
     try {
+      log('Token refresh handler triggered', name: 'AgoraChat');
       final user = await _loadStoredUser();
       if (user != null && user.agoraUsername?.isNotEmpty == true) {
+        log(
+          'Refreshing token for Agora user ${user.agoraUsername}',
+          name: 'AgoraChat',
+        );
         final newToken =
             await _refreshAgoraTokenFromBackend(user.agoraUsername!);
 
         if (newToken != null && newToken.isNotEmpty) {
+          log('Applying refreshed token to active session',
+              name: 'AgoraChat');
           await client.renewAgoraToken(newToken);
 
           final updated = user.copyWith(rtmToken: newToken);
@@ -216,6 +251,8 @@ class AgoraChatService {
           log('Failed to obtain refreshed token from backend',
               name: 'AgoraChat');
         }
+      } else {
+        log('Token refresh skipped: no stored Agora user', name: 'AgoraChat');
       }
     } catch (e, stackTrace) {
       log('Error handling token refresh: $e',
@@ -230,15 +267,17 @@ class AgoraChatService {
   Future<void> _signInChatWithRetry(
       String userId, String agoraToken, int attemptCount) async {
     try {
-      if (client.currentUserId == userId) {
-        log("Already logged in as $userId", name: 'AgoraChat');
-        return;
-      }
+      log('Attempting Agora login for $userId (attempt ${attemptCount + 1})',
+          name: 'AgoraChat');
 
       await client.loginWithToken(userId, agoraToken);
       log("Login succeeded, userId: $userId", name: 'AgoraChat');
+      _isChatLoggedIn = true;
     } on ChatError catch (e) {
-      log("Login failed: ${e.code} - ${e.description}", name: 'AgoraChat');
+      log(
+        "Login failed (attempt ${attemptCount + 1}/$maxRetryAttempts): ${e.code} - ${e.description}",
+        name: 'AgoraChat',
+      );
 
       if (e.code == 108 && attemptCount < maxRetryAttempts) {
         log("Token expired, attempting refresh (attempt ${attemptCount + 1}/$maxRetryAttempts)",
@@ -264,6 +303,7 @@ class AgoraChatService {
         await _signInChatWithRetry(userId, agoraToken, attemptCount + 1);
       } else if (e.code == 200) {
         log("User already logged in: $userId", name: 'AgoraChat');
+        _isChatLoggedIn = true;
         return;
       } else if (e.code == 204) {
         // Invalid username or password
@@ -284,6 +324,11 @@ class AgoraChatService {
             name: 'AgoraChat');
         rethrow;
       }
+    } catch (e, stackTrace) {
+      _isChatLoggedIn = false;
+      log('Unexpected error during Agora login: $e',
+          name: 'AgoraChat', stackTrace: stackTrace);
+      rethrow;
     }
   }
 
@@ -301,8 +346,12 @@ class AgoraChatService {
 
   Future<String?> _refreshAgoraTokenFromBackend(String agoraUsername) async {
     try {
+      log('Requesting fresh token for $agoraUsername from backend',
+          name: 'AgoraChat');
       ApiResponse response = await _apiService.fetchRtmToken();
       if (response.isSuccess) {
+        log('Backend token request succeeded with status ${response.statusCode}',
+            name: 'AgoraChat');
         final token = _extractToken(response.data);
         if (token != null && token.isNotEmpty) {
           log('Received refreshed token', name: 'AgoraChat');
@@ -312,6 +361,10 @@ class AgoraChatService {
             name: 'AgoraChat');
         return null;
       } else {
+        log(
+          'Backend token request failed with status ${response.statusCode} and message ${response.message}',
+          name: 'AgoraChat',
+        );
         return null;
       }
       // For now, return null - you need to implement this
@@ -320,6 +373,49 @@ class AgoraChatService {
       log("Error refreshing token from backend: $e", name: 'AgoraChat');
       return null;
     }
+  }
+
+  void _scheduleReconnect(String reason) {
+    if (_isReconnectInProgress) {
+      log('Reconnect already in progress, skipping ($reason)',
+          name: 'AgoraChat');
+      return;
+    }
+
+    _isReconnectInProgress = true;
+    Future.microtask(() async {
+      try {
+        final user = await _loadStoredUser();
+        if (user == null || user.agoraUsername?.isNotEmpty != true) {
+          log('Reconnect aborted: no stored Agora user', name: 'AgoraChat');
+          return;
+        }
+
+        log('Attempting reconnect for ${user.agoraUsername} (reason: $reason)',
+            name: 'AgoraChat');
+
+        String? token = user.rtmToken;
+        if (token == null || token.isEmpty) {
+          token = await _refreshAgoraTokenFromBackend(user.agoraUsername!);
+          if (token != null && token.isNotEmpty) {
+            await _updateStoredToken(token);
+          }
+        }
+
+        if (token == null || token.isEmpty) {
+          log('Reconnect aborted: unable to obtain RTM token',
+              name: 'AgoraChat');
+          return;
+        }
+
+        await _signInChatWithRetry(user.agoraUsername!, token, 0);
+      } catch (e, stackTrace) {
+        log('Reconnect attempt failed: $e',
+            name: 'AgoraChat', stackTrace: stackTrace);
+      } finally {
+        _isReconnectInProgress = false;
+      }
+    });
   }
 
   // void signOutChat() async {
@@ -342,6 +438,7 @@ class AgoraChatService {
 
       await client.logout(true);
       print("Sign out succeeded");
+      _isChatLoggedIn = false;
     } on ChatError catch (e) {
       print("Sign out failed, code: ${e.code}, desc: ${e.description}");
     }
@@ -693,11 +790,11 @@ class AgoraChatService {
   Future<bool> forceRefreshToken() async {
     try {
       final user = await _loadStoredUser();
-      if (user != null && user.agoraUsername?.isNotEmpty == true) {
-        final newToken =
-            await _refreshAgoraTokenFromBackend(user.agoraUsername!);
+    if (user != null && user.agoraUsername?.isNotEmpty == true) {
+      final newToken =
+          await _refreshAgoraTokenFromBackend(user.agoraUsername!);
 
-        if (newToken != null && newToken.isNotEmpty) {
+      if (newToken != null && newToken.isNotEmpty) {
           await client.renewAgoraToken(newToken);
           await _updateStoredToken(newToken);
           await ensureLoggedInFromStorage();

@@ -475,27 +475,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       children: [
         HomeOptionsContainer(
           icon: Icon(
-            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.light),
-            color: CraveColors.dark_red,
-          ),
-          onTap: () {
-            NavigationService().push(
-              page: ConversationScreen.path,
-              arguments: {
-                'userData': dashCtrl.potentialMatches[_currentMatchIndex],
-              },
-            );
-          },
-          onClickIcon: Icon(
-            PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.fill),
-            color: CraveColors.dark_red,
-          ),
-        ),
-        SizedBox(
-          height: 3.h,
-        ),
-        HomeOptionsContainer(
-          icon: Icon(
             PhosphorIcons.x(PhosphorIconsStyle.light),
             color: CraveColors.dark_red,
           ),

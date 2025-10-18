@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
@@ -14,7 +15,7 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 
-import '../../blind_date/presentation/controllers/blind_date_controller.dart';
+import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -29,7 +30,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
-  
   @override
   void initState() {
     List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
@@ -52,26 +52,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: EdgeInsets.only(bottom: 30.h), // Optional bottom spacing
           child: Column(
             children: [
-              // Profile Card
               Container(
                 width: double.infinity,
-                // decoration: BoxDecoration(
-                //   color: CraveColors.white,
-                //   boxShadow: [
-                //     BoxShadow(
-                //       color: Colors.black.withOpacity(0.3),
-                //       blurRadius: 10,
-                //       offset: Offset(0, 4),
-                //     ),
-                //   ],
-                //   borderRadius: BorderRadius.only(
-                //     bottomLeft: Radius.circular(70),
-                //     bottomRight: Radius.circular(70),
-                //   ),
-                // ),
                 child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
+                  padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
                   child: Column(
                     children: [
                       const SizedBox(height: 16),
@@ -83,35 +67,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CircleAvatar(
                             radius: 90.r,
                             backgroundColor: Colors.white,
-                            backgroundImage: userData.pictures.isNotEmpty
-                                ? CachedNetworkImageProvider(
-                                    userData.pictures.first.url,
-                                  )
-                                : null,
-                            child: userData.pictures.isNotEmpty
-                                ? null
-                                : Icon(
-                                    Icons.person,
-                                    size: 64.r,
-                                    color: CraveColors.dark_red.withOpacity(0.6),
-                                  ),
+                            child: ClipOval(
+                              child: _buildProfileImage(userData),
+                            ),
                           ),
                           Positioned(
                             bottom: 0,
                             child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w, vertical: 6.h),
+                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20.r),
                                 gradient: const LinearGradient(
-                                  colors: [
-                                    CraveColors.reddish_orange,
-                                    CraveColors.dark_red
-                                  ],
+                                  colors: [CraveColors.reddish_orange, CraveColors.dark_red],
                                 ),
                               ),
                               child: Text(
-                                "90% Complete",
+                                userData.hasCompletedProfile ? "Profile Complete" : "Profile Incomplete",
                                 style: CraveTextStyles.body1(context).copyWith(
                                   color: CraveColors.white,
                                   fontSize: 14.sp,
@@ -130,84 +101,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       //   style: CraveTextStyles.title1(context),
                       // ),
 
-                      nameAge(userData.firstName, "20"),
+                      nameAge(userData),
 
                       SizedBox(height: 24.h),
-
-                      Text(
-                        "View Profile",
-                        style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Color.fromRGBO(211, 47, 47, 1)),
-                      ),
-
-                      SizedBox(height: 24.h),
-
-                      // Action Buttons
-                      SizedBox(
-                        width: 192.w,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.max,
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            iconOptions(
-                              SvgPicture.asset(
-                                'assets/svgs/settings_icon.svg',
-                                height: 32.h,
-                                width: 32.w,
-                              ),
-                              () {
-                                Get.to(AppSettingScreen());
-                              },
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          iconOptions(
+                            SvgPicture.asset(
+                              'assets/svgs/settings_icon.svg',
+                              height: 32.h,
+                              width: 32.w,
                             ),
-                            iconOptions(
-                              SvgPicture.asset(
-                                'assets/svgs/edit.svg',
-                                height: 32.h,
-                                width: 32.w,
-                              ),
-                              () async {
-                                // showLoading();
-                                await editProfileCtrl
-                                    .loadEditProfile(userData.gender);
-                                // NavigationService().pop();
-                                Get.to(EditProfileScreen());
-                              },
+                            () {
+                              Get.to(AppSettingScreen());
+                            },
+                            'Settings',
+                          ),
+                          SizedBox(
+                            width: 30.w,
+                          ),
+                          iconOptions(
+                            SvgPicture.asset(
+                              'assets/svgs/edit.svg',
+                              height: 32.h,
+                              width: 32.w,
                             ),
-                            iconOptions(
-                              SvgPicture.asset(
-                                'assets/svgs/protected_icon.svg',
-                                height: 32.h,
-                                width: 32.w,
-                              ),
-                              () {},
-                            ),
-                          ],
-                        ),
+                            () async {
+                              // showLoading();
+                              await editProfileCtrl.loadEditProfile(userData.gender);
+                              // NavigationService().pop();
+                              Get.to(EditProfileScreen());
+                            },
+                            'Edit Profile',
+                          )
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
-
               SizedBox(height: 20.h),
               upgradePlan(() {
                 Get.to(SubscriptionPage());
               }),
-
-              SizedBox(height: 30.h),
-
-              Text(
-                "See all features",
-                style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Color.fromRGBO(211, 47, 47, 1)),
-              ),
-
               SizedBox(height: 12.h),
-
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),
                 child: SizedBox(
@@ -219,52 +157,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: () {
                           blindDateCtrl.blindDateNav();
                         },
-                        child: extrasIcon('assets/images/blind_date_icon.png',
-                            'Blind Date 0'),
+                        child: extrasIcon('assets/images/blind_date_icon.png', 'Blind Date'),
                       ),
                       InkWell(
                         onTap: () {
-                            NavigationService().push(page: RoomScreen.path);
-                          },
-                        child: extrasIcon(
-                            'assets/images/the_room_icon.png', 'The Room 0'),
+                          NavigationService().push(page: RoomScreen.path);
+                        },
+                        child: extrasIcon('assets/images/the_room_icon.png', 'The Room'),
                       ),
                     ],
                   ),
                 ),
               ),
-
-              // Crave Premium Section
-              // Column(
-              //   mainAxisAlignment: MainAxisAlignment.center,
-              //   children: [
-              //     Text(
-              //       "Crave Premium",
-              //       style: CraveTextStyles.title1(context)
-              //           .copyWith(color: Colors.black),
-              //     ),
-              //     SizedBox(height: 3.h),
-              //     Text(
-              //       "Level up every action you take on ICRAVE",
-              //       style: CraveTextStyles.b   ody1(context),
-              //     ),
-              //     SizedBox(height: 20.h),
-              //     SizedBox(
-              //       width: 200.w,
-              //       child: CraveButton(
-              //         onPressed: () {},
-              //         text: "Upgrade Now",
-              //       ),
-              //     ),
-              //   ],
-              // ),
-
               SizedBox(height: 17.h),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildProfileImage(UserData userData) {
+    if (userData.pictures.isEmpty) {
+      return _fallbackAvatar(size: 90.r);
+    }
+
+    final sanitized = _sanitizeUrl(userData.pictures.first.url);
+    if (sanitized == null) {
+      return _fallbackAvatar(size: 90.r);
+    }
+
+    return CachedNetworkImage(
+      imageUrl: sanitized,
+      fit: BoxFit.cover,
+      width: 180.r,
+      height: 180.r,
+      errorWidget: (_, __, ___) => _fallbackAvatar(size: 90.r),
+    );
+  }
+
+  Widget _fallbackAvatar({required double size}) {
+    return Container(
+      width: size * 2,
+      height: size * 2,
+      color: CraveColors.dark_red.withOpacity(0.1),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person,
+        size: size,
+        color: CraveColors.dark_red.withOpacity(0.6),
+      ),
+    );
+  }
+
+  String? _sanitizeUrl(String? url) {
+    if (url == null || url.isEmpty) {
+      return null;
+    }
+    if (url.startsWith('http://')) {
+      return url.replaceFirst('http://', 'https://');
+    }
+    return url;
   }
 
   Widget extrasIcon(
@@ -306,7 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget nameAge(String title, String age) {
+  Widget nameAge(UserData userData) {
     return SizedBox(
       width: 133.w,
       child: Column(
@@ -317,14 +270,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$title, $age',
+                '${userData.firstName}, 0',
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
-              SizedBox(width: 4.w),
               Icon(
                 Icons.star, // You can use Icons.verified or a custom icon
                 color: Colors.amber,
@@ -334,7 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           SizedBox(height: 4.h),
           Text(
-            'Joined 20th Jan. 2092',
+            'Joined ${DateFormat('dd-MM-yyyy').format(userData.createdAt.toUtc().add(Duration(hours: 1)))}',
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.w400,
@@ -349,6 +301,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget iconOptions(
     Widget icon,
     VoidCallback onTap,
+    String label,
   ) {
     return GestureDetector(
       onTap: onTap,
@@ -361,15 +314,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: icon,
           ),
+          SizedBox(height: 4.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: CraveColors.dark_red,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-Widget upgradePlan(VoidCallback onTap,
-    {String tierBackgroundImage = 'assets/images/upgrade_planbg.jpg',
-    String tierTitle = 'Free Tier'}) {
+Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/images/gold_bg.jpg', String tierTitle = 'Gold Tier'}) {
   return GestureDetector(
     onTap: onTap,
     child: SizedBox(
@@ -381,8 +340,7 @@ Widget upgradePlan(VoidCallback onTap,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage(
-                      tierBackgroundImage), // Replace with actual asset
+                  image: AssetImage(tierBackgroundImage), // Replace with actual asset
                   fit: BoxFit.cover,
                 ),
                 // borderRadius: BorderRadius.only(
@@ -412,8 +370,7 @@ Widget upgradePlan(VoidCallback onTap,
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10.r),
@@ -421,14 +378,11 @@ Widget upgradePlan(VoidCallback onTap,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check,
-                            color: Color.fromRGBO(211, 47, 47, 1), size: 12),
+                        Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
                         SizedBox(width: 4),
                         Text(
                           'Active',
-                          style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Color.fromRGBO(211, 47, 47, 1)),
+                          style: TextStyle(fontSize: 10.sp, color: Color.fromRGBO(211, 47, 47, 1)),
                         ),
                       ],
                     ),
@@ -447,10 +401,7 @@ Widget upgradePlan(VoidCallback onTap,
               height: 30.h, // Fixed height of the button container
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    Color.fromRGBO(211, 47, 47, 1),
-                    Color.fromRGBO(138, 0, 0, 1)
-                  ], // Your gradient colors
+                  colors: [Color.fromRGBO(211, 47, 47, 1), Color.fromRGBO(138, 0, 0, 1)], // Your gradient colors
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -459,10 +410,7 @@ Widget upgradePlan(VoidCallback onTap,
               child: Center(
                   child: Text(
                 'Upgrade',
-                style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white),
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500, color: Colors.white),
               )),
             ),
           ),

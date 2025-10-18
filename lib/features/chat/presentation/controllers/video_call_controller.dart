@@ -2,25 +2,43 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
 
 class VideoCallController extends GetxController {
-  VideoCallController({required this.userData, required this.isInitiator});
+  VideoCallController({
+    required this.userData,
+    required this.isInitiator,
+    String? initialCallId,
+    String? overrideChannelName,
+    String? overrideToken,
+  }) {
+    _callId = initialCallId;
+    _channelName = overrideChannelName;
+    _token = overrideToken;
+  }
 
-  final PotentialMatch userData;
+  final PotentialMatch? userData;
   final bool isInitiator;
 
   final ChatService _chatService = Get.find<ChatService>();
+  final VideoCallInvitationController? _invitationController =
+      Get.isRegistered<VideoCallInvitationController>()
+          ? Get.find<VideoCallInvitationController>()
+          : null;
 
   late final RtcEngine _agoraEngine;
   final remoteUids = <int>[].obs;
@@ -35,6 +53,7 @@ class VideoCallController extends GetxController {
 
   String? _token;
   String? _channelName;
+  String? _callId;
 
   RtcEngine get engine => _agoraEngine;
   String get channelName => _channelName ?? '';
@@ -65,7 +84,9 @@ class VideoCallController extends GetxController {
   Future<void> _initAgora() async {
     try {
       await _requestPermissions();
-      await _fetchRtcToken(userData.id);
+      if (_token == null || _channelName == null) {
+        await _fetchRtcToken(userData?.id);
+      }
       if (_token == null || _channelName == null) {
         throw Exception('Missing Agora credentials');
       }
@@ -92,6 +113,11 @@ class VideoCallController extends GetxController {
       );
 
       _registerHandlers();
+      if (isInitiator) {
+        _callId =
+            '${DateTime.now().millisecondsSinceEpoch}_${AgoraChatService.client.currentUserId ?? ''}';
+        await _sendCallInvite();
+      }
       await _joinChannel();
       await _agoraEngine.startPreview();
     } catch (e, stackTrace) {
@@ -102,7 +128,11 @@ class VideoCallController extends GetxController {
     }
   }
 
-  Future<void> _fetchRtcToken(String receiverId) async {
+  Future<void> _fetchRtcToken(String? receiverId) async {
+    if (receiverId == null) {
+      throw Exception('Invalid receiver ID');
+    }
+    
     showLoading();
     try {
       final ApiResponse response = await _chatService.fetchRtcToken(receiverId);
@@ -133,6 +163,58 @@ class VideoCallController extends GetxController {
       if (navigator?.canPop() ?? false) {
         navigator!.pop();
       }
+    }
+  }
+
+  Future<void> _sendCallInvite() async {
+    if (!isInitiator) {
+      return;
+    }
+
+    final agoraId = userData?.profile.agoraUsername;
+    if (agoraId == null || agoraId.isEmpty) {
+      return;
+    }
+
+    if ((_channelName ?? '').isEmpty) {
+      return;
+    }
+
+    final caller = Get.isRegistered<UserData>() ? Get.find<UserData>() : null;
+
+    final attributes = {
+      'callId': _callId,
+      'channelName': _channelName,
+      'token': _token,
+      'matchId': userData?.id ?? '',
+      'calleeAgoraUsername': agoraId,
+      'timestamp': DateTime.now().toIso8601String(),
+      'callType': 'video',
+      'caller': {
+        'agoraUsername': caller?.agoraUsername ??
+            AgoraChatService.client.currentUserId ??
+            '',
+        'firstName': caller?.firstName ?? '',
+        'avatar': caller?.pictures.isNotEmpty == true
+            ? caller!.pictures.first.url
+            : null,
+        'age': null,
+        'userId': caller?.id ?? '',
+      },
+    };
+
+    final message = ChatMessage.createCmdSendMessage(
+      targetId: agoraId,
+      action: 'video_call_invite',
+      deliverOnlineOnly: false,
+    );
+    message.attributes = attributes;
+
+    try {
+      await AgoraChatService.client.chatManager.sendMessage(message);
+    } catch (e) {
+      log('Failed to send video call invite: $e',
+          name: 'VideoCallController');
     }
   }
 
@@ -240,6 +322,13 @@ class VideoCallController extends GetxController {
     _agoraEngine.setEnableSpeakerphone(isSpeaker.value);
   }
 
+  void handleRemoteDecline(String callId) {
+    if (_callId == callId && isInitiator && !isRemoteJoined.value) {
+      callState.value = 'Call declined';
+      _scheduleCallEnd();
+    }
+  }
+
   void _startTimer() {
     _stopTimer();
     elapsedTime.value = Duration.zero;
@@ -309,6 +398,9 @@ class VideoCallController extends GetxController {
     if (_hasEnded) return;
     _hasEnded = true;
 
+    final duration = elapsedTime.value;
+    final wasConnected = isRemoteJoined.value;
+    
     _stopTimer();
     _reconnectTimer?.cancel();
 
@@ -324,13 +416,59 @@ class VideoCallController extends GetxController {
       } catch (_) {}
     }();
 
-    final navigator = NavigationService().navigatorKey.currentState;
-    if (navigator?.canPop() ?? false) {
-      navigator!.pop();
+    if (isInitiator && !isRemoteJoined.value && _callId != null && userData?.profile.agoraUsername != null) {
+      _invitationController?.cancelInvite(
+        userData!.profile.agoraUsername,
+        _callId!,
+      );
     }
 
+    _sendCallMessage(duration, wasConnected);
+
+    Get.back();
+    
     if (Get.isRegistered<VideoCallController>()) {
       Get.delete<VideoCallController>();
+    }
+  }
+
+  void _sendCallMessage(Duration duration, bool wasConnected) {
+    try {
+      final minutes = duration.inMinutes;
+      final seconds = duration.inSeconds % 60;
+      final durationText = minutes > 0 ? '${minutes}m ${seconds}s' : '${seconds}s';
+      
+      String messageText;
+      if (wasConnected) {
+        messageText = isInitiator 
+          ? '📹 Video call • $durationText'
+          : '📹 Video call • $durationText';
+      } else {
+        messageText = isInitiator 
+          ? '📹 Missed video call'
+          : '📹 Missed video call';
+      }
+
+      final targetId = userData?.profile.agoraUsername;
+      if (targetId == null || targetId.isEmpty) {
+        return;
+      }
+      
+      final message = ChatMessage.createTxtSendMessage(
+        targetId: targetId,
+        content: messageText,
+      );
+      
+      message.attributes = {
+        'callType': 'video',
+        'duration': duration.inSeconds,
+        'wasConnected': wasConnected,
+        'isCallMessage': true,
+      };
+
+      AgoraChatService.client.chatManager.sendMessage(message);
+    } catch (e) {
+      log('Failed to send call message: $e', name: 'VideoCallController');
     }
   }
 
