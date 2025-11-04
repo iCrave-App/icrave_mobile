@@ -13,16 +13,16 @@ class ProfileRepoImpl implements ProfileRepo {
     try {
       return await api.dio.patch(
         CraveEndpoints.updateUserProfile,
-          data: formData, 
+        data: formData,
         //  options: Options(contentType: 'multipart/form-data')
-          );
+      );
     } on DioError catch (e) {
       return api.handleError(e);
     }
   }
-  
+
   @override
-  deleteUserAccount() async{
+  deleteUserAccount() async {
     try {
       return await api.dio.delete(
         CraveEndpoints.user,
@@ -32,5 +32,66 @@ class ProfileRepoImpl implements ProfileRepo {
     }
   }
 
+  @override
+  loadUserSettings() async {
+    try {
+      return await api.dio.get(CraveEndpoints.userSettings);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 
+  @override
+  resetToDefaults() async {
+    try {
+      return await api.dio.patch(
+          "${CraveEndpoints.userSettings}${CraveEndpoints.resetSettings}");
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  upDateAppSettings(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio.patch(
+          "${CraveEndpoints.userSettings}${CraveEndpoints.appsettings}",
+          data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  updateNotificationSettings(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio.patch(
+          "${CraveEndpoints.userSettings}${CraveEndpoints.notificationSettings}",
+          data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  updatePrivacySettings(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio.patch(
+          "${CraveEndpoints.userSettings}${CraveEndpoints.privacySettings}",
+          data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  updateSearchSettings(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio.patch(
+          "${CraveEndpoints.userSettings}${CraveEndpoints.searchSettings}",
+          data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }

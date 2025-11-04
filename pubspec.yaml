@@ -82,8 +82,8 @@ dependencies:
   json_annotation: ^4.9.0
   firebase_core: ^4.0.0
   firebase_messaging: ^16.0.1
-
-
+  record: ^6.1.2
+  in_app_purchase: ^3.2.3
 
 
 

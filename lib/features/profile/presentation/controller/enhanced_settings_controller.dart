@@ -1,14 +1,18 @@
 import 'package:get/get.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
+import '../../domain/service/profile_service.dart';
+
 class EnhancedSettingsController extends GetxController {
-  final ApiService _apiService = Get.find<ApiService>();
-  
+  // final ApiService _apiService = Get.find<ApiService>();
+  final ProfileService _profileApiService = Get.find<ProfileService>();
   // Settings state
   var userSettings = Rxn<Map<String, dynamic>>();
   var isLoading = false.obs;
-  
+
   // Notification settings
   var pushNotifications = true.obs;
   var emailNotifications = false.obs;
@@ -21,7 +25,7 @@ class EnhancedSettingsController extends GetxController {
     'newLikes': true,
     'offersPromotions': false,
   }.obs;
-  
+
   var emailNotificationTypes = <String, bool>{
     'newMatches': false,
     'messages': false,
@@ -29,19 +33,19 @@ class EnhancedSettingsController extends GetxController {
     'blindDate': false,
     'offersPromotions': false,
   }.obs;
-  
+
   // Privacy settings
   var incognitoMode = false.obs;
   var showOnline = true.obs;
   var showDistance = true.obs;
   var showAge = true.obs;
-  
+
   // Search settings
   var minAge = 18.obs;
   var maxAge = 35.obs;
   var searchRadius = 25.obs;
   var interestedIn = <String>['male', 'female'].obs;
-  
+
   // App settings
   var language = 'en'.obs;
   var units = 'metric'.obs;
@@ -55,15 +59,19 @@ class EnhancedSettingsController extends GetxController {
   }
 
   Future<void> loadUserSettings() async {
+    showLoading();
     try {
       isLoading.value = true;
-      final response = await _apiService.get('/settings');
-      
+      ApiResponse response = await _profileApiService.loadUserSettings();
+      NavigationService().pop();
+      // final response = await _apiService.get('/settings');
+
       if (response.isSuccess && response.data != null) {
         userSettings.value = response.data;
         _updateLocalSettings(response.data);
       }
     } catch (e) {
+      NavigationService().pop();
       showError('Failed to load settings: $e');
     } finally {
       isLoading.value = false;
@@ -74,21 +82,23 @@ class EnhancedSettingsController extends GetxController {
     // Update notification settings
     pushNotifications.value = settings['pushNotifications'] ?? true;
     emailNotifications.value = settings['emailNotifications'] ?? false;
-    
+
     if (settings['pushNotificationTypes'] != null) {
-      notificationTypes.assignAll(Map<String, bool>.from(settings['pushNotificationTypes']));
+      notificationTypes
+          .assignAll(Map<String, bool>.from(settings['pushNotificationTypes']));
     }
-    
+
     if (settings['emailNotificationTypes'] != null) {
-      emailNotificationTypes.assignAll(Map<String, bool>.from(settings['emailNotificationTypes']));
+      emailNotificationTypes.assignAll(
+          Map<String, bool>.from(settings['emailNotificationTypes']));
     }
-    
+
     // Update privacy settings
     incognitoMode.value = settings['incognitoMode'] ?? false;
     showOnline.value = settings['showOnline'] ?? true;
     showDistance.value = settings['showDistance'] ?? true;
     showAge.value = settings['showAge'] ?? true;
-    
+
     // Update search settings
     minAge.value = settings['minAge'] ?? 18;
     maxAge.value = settings['maxAge'] ?? 35;
@@ -96,7 +106,7 @@ class EnhancedSettingsController extends GetxController {
     if (settings['interestedIn'] != null) {
       interestedIn.assignAll(List<String>.from(settings['interestedIn']));
     }
-    
+
     // Update app settings
     language.value = settings['language'] ?? 'en';
     units.value = settings['units'] ?? 'metric';
@@ -105,24 +115,28 @@ class EnhancedSettingsController extends GetxController {
   }
 
   Future<void> updateNotificationSettings() async {
+    showLoading();
     try {
       isLoading.value = true;
-      
+
       final payload = {
         'pushNotifications': pushNotifications.value,
         'emailNotifications': emailNotifications.value,
         'pushNotificationTypes': notificationTypes,
         'emailNotificationTypes': emailNotificationTypes,
       };
-      
-      final response = await _apiService.patch('/settings/notifications', payload);
-      
+
+      ApiResponse response =
+          await _profileApiService.updateNotificationSettings(payload);
+      NavigationService().pop();
+
       if (response.isSuccess) {
         showSuccess('Notification settings updated successfully');
       } else {
         showError(response.message ?? 'Failed to update settings');
       }
     } catch (e) {
+      NavigationService().pop();
       showError('Failed to update notification settings: $e');
     } finally {
       isLoading.value = false;
@@ -132,22 +146,25 @@ class EnhancedSettingsController extends GetxController {
   Future<void> updatePrivacySettings() async {
     try {
       isLoading.value = true;
-      
+
       final payload = {
         'incognitoMode': incognitoMode.value,
         'showOnline': showOnline.value,
         'showDistance': showDistance.value,
         'showAge': showAge.value,
       };
-      
-      final response = await _apiService.patch('/settings/privacy', payload);
-      
+
+      ApiResponse response =
+          await _profileApiService.updatePrivacySettings(payload);
+      NavigationService().pop();
+
       if (response.isSuccess) {
         showSuccess('Privacy settings updated successfully');
       } else {
         showError(response.message ?? 'Failed to update settings');
       }
     } catch (e) {
+      NavigationService().pop();
       showError('Failed to update privacy settings: $e');
     } finally {
       isLoading.value = false;
@@ -157,22 +174,25 @@ class EnhancedSettingsController extends GetxController {
   Future<void> updateSearchSettings() async {
     try {
       isLoading.value = true;
-      
+
       final payload = {
         'minAge': minAge.value,
         'maxAge': maxAge.value,
         'searchRadius': searchRadius.value,
         'interestedIn': interestedIn,
       };
-      
-      final response = await _apiService.patch('/settings/search', payload);
-      
+
+     ApiResponse response =
+          await _profileApiService.updateSearchSettings(payload);
+      NavigationService().pop();
+
       if (response.isSuccess) {
         showSuccess('Search settings updated successfully');
       } else {
         showError(response.message ?? 'Failed to update settings');
       }
     } catch (e) {
+        NavigationService().pop();
       showError('Failed to update search settings: $e');
     } finally {
       isLoading.value = false;
@@ -182,22 +202,25 @@ class EnhancedSettingsController extends GetxController {
   Future<void> updateAppSettings() async {
     try {
       isLoading.value = true;
-      
+
       final payload = {
         'language': language.value,
         'units': units.value,
         'autoPlayVideos': autoPlayVideos.value,
         'soundEffects': soundEffects.value,
       };
-      
-      final response = await _apiService.patch('/settings/app', payload);
-      
+
+      ApiResponse response =
+          await _profileApiService.upDateAppSettings(payload);
+      NavigationService().pop();
+
       if (response.isSuccess) {
         showSuccess('App settings updated successfully');
       } else {
         showError(response.message ?? 'Failed to update settings');
       }
     } catch (e) {
+        NavigationService().pop();
       showError('Failed to update app settings: $e');
     } finally {
       isLoading.value = false;
@@ -225,9 +248,11 @@ class EnhancedSettingsController extends GetxController {
   Future<void> resetToDefaults() async {
     try {
       isLoading.value = true;
-      
-      final response = await _apiService.patch('/settings/reset', {});
-      
+
+       ApiResponse response =
+          await _profileApiService.resetToDefaults();
+      NavigationService().pop();
+
       if (response.isSuccess) {
         await loadUserSettings();
         showSuccess('Settings reset to defaults successfully');
@@ -235,6 +260,7 @@ class EnhancedSettingsController extends GetxController {
         showError(response.message ?? 'Failed to reset settings');
       }
     } catch (e) {
+         NavigationService().pop();
       showError('Failed to reset settings: $e');
     } finally {
       isLoading.value = false;

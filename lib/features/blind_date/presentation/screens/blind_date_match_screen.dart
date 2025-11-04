@@ -5,6 +5,8 @@ import 'package:icrave_mobile/features/blind_date/presentation/controllers/enhan
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../controllers/blind_date_controller.dart';
+
 class BlindDateMatchScreen extends StatelessWidget {
   final Map<String, dynamic> blindDateRequest;
   
@@ -13,6 +15,7 @@ class BlindDateMatchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(EnhancedBlindDateController());
+    final blindDateController = Get.find<BlindDateController>();
     final matches = List<Map<String, dynamic>>.from(blindDateRequest['suggestedMatches'] ?? []);
     
     return Scaffold(
@@ -26,7 +29,7 @@ class BlindDateMatchScreen extends StatelessWidget {
               itemCount: matches.length,
               itemBuilder: (context, index) {
                 final match = matches[index];
-                return _buildMatchCard(controller, match);
+                return _buildMatchCard(controller, match,blindDateController);
               },
             )
       ),
@@ -66,7 +69,7 @@ class BlindDateMatchScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMatchCard(EnhancedBlindDateController controller, Map<String, dynamic> match) {
+  Widget _buildMatchCard(EnhancedBlindDateController controller, Map<String, dynamic> match, BlindDateController blindDateController) {
     final user = match['user'] ?? {};
     final score = match['score'] ?? 0;
     final userId = user['_id'] ?? '';
@@ -201,9 +204,12 @@ class BlindDateMatchScreen extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: ElevatedButton(
-                        onPressed: () => controller.selectBlindDateMatch(
+                        onPressed: () => blindDateController.selectDateMatch(
                           blindDateRequest['_id'],
                           userId,
+                        // controller.selectBlindDateMatch(
+                        //   blindDateRequest['_id'],
+                        //   userId,
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,

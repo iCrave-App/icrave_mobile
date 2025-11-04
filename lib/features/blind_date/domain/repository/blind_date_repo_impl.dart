@@ -154,9 +154,52 @@ class BlindDateRepoImpl implements BlindDateRepo {
   fetchMatchUserProfile(String id, String userId) async {
     try {
       return await api.dio.get(
-        "${CraveEndpoints.blindDate}/$id${CraveEndpoints.fetchMatchUserProfile}/$userId");
+          "${CraveEndpoints.blindDate}/$id${CraveEndpoints.fetchMatchUserProfile}/$userId");
     } on DioError catch (e) {
       return api.handleError(e);
     }
   }
+
+  @override
+  blockUser(String userId, String reason) async {
+    try {
+      return await api.dio.post(CraveEndpoints.blockUser,
+          data: {"targetUserId": userId, "reason": reason});
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  loadBlindDateRequests() {
+   
+    try {
+      return api.dio.get(CraveEndpoints.blindDateRequests);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  reportUser(String userId, String reason) { 
+    try {
+      return api.dio.post(CraveEndpoints.reportUser,
+          data: {"targetUserId": userId, "reason": reason});
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  respondToBlindDateRequest(String blindDateId, bool accept) {
+  try {
+      final endpoint = accept ? 'accept' : 'decline';
+      return api.dio.patch(
+          "${CraveEndpoints.blindDateRequests}/$blindDateId${CraveEndpoints.respondToBlindDateRequest}/$endpoint");
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+ 
 }

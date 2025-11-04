@@ -44,7 +44,10 @@ class _MyAccountSettingsState extends State<MyAccountSettings> {
               height: 12.h,
             ),
             settingsField("Email Address", "${userData.email}",
-                const EmailAddressSettings()),
+                const
+                 EmailAddressSettings()
+                
+                ),
             SizedBox(
               height: 12.h,
             ),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/profile/presentation\controller\enhanced_settings_controller.dart';
+
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_toggle_field.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../controller/enhanced_settings_controller.dart';
 
 class IncognitoModeSettings extends StatelessWidget {
   const IncognitoModeSettings({super.key});

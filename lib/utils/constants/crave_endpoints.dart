@@ -36,7 +36,8 @@ class CraveEndpoints {
   static String states = "$baseUrl/common/data/states";
 
   static String getMatchPotentials = "$baseUrl/match/potentials";
-  static String getForYouMatchPotentials = "$baseUrl/match/potentials?matchType=for-you";
+  static String getForYouMatchPotentials =
+      "$baseUrl/match/potentials?matchType=for-you";
   static String getUsersWhoLikedMe = "$baseUrl/match/liked-me";
   static String getUsersYouLiked = "$baseUrl/match/i-liked";
   static String blockUser = "$baseUrl/match/block";
@@ -55,6 +56,10 @@ class CraveEndpoints {
   static String completeDate = "/complete";
   static String rateDate = "/feedBack";
   static String fetchMatchUserProfile = "/profile";
+  static String blindDateRequests = "$baseUrl/blind-date/requests";
+  static String respondToBlindDateRequest = "/respond";
+  static String shareProfile = "$baseUrl/match/share-profile";
+  static String reportUser = "$baseUrl/match/report";
 
   //notifications
   static String notifications = "$baseUrl/notifications";
@@ -63,9 +68,22 @@ class CraveEndpoints {
 
   //rooms
   static String getRooms = "$baseUrl/chat-rooms?page=1&limit=10";
-  static String joinRoom(String roomId){
+  static String joinRoom(String roomId) {
     return '$baseUrl/chat-rooms/$roomId/join';
   }
 
- 
+  static String userSettings = "$baseUrl/settings";
+  static String notificationSettings = "/notifications";
+  static String privacySettings = "/privacy";
+  static String searchSettings = "/search";
+  static String appsettings = "/app";
+  static String resetSettings = "/reset";
+
+  static String subscriptions = "$baseUrl/payments/subscriptions";
+  static String activeSubscriptions = "/active";
+  static String cancelsubscription = "/cancel";
+
+  static String verifyGooglePlayPurchase =
+      "$baseUrl/payments/verify/google-play";
+  static String verifyAppStorePurchase = "$baseUrl/payments/verify/app-store";
 }

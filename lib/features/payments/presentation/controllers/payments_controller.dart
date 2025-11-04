@@ -1,22 +1,26 @@
 import 'dart:io';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/payments/domain/service/payment_service.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/payments/data/subscription_model.dart';
 
+import '../../../../utils/services/backend/api_response_model.dart';
+
 class PaymentsController extends GetxController {
   final InAppPurchase _inAppPurchase = InAppPurchase.instance;
-  final ApiService _apiService = Get.find<ApiService>();
-  
+  final PaymentService _apiService = Get.find<PaymentService>();
+
   var isLoading = false.obs;
   var subscriptions = <SubscriptionModel>[].obs;
   var activeSubscription = Rxn<SubscriptionModel>();
   var availableProducts = <ProductDetails>[].obs;
-  
+
   final Set<String> _productIds = {
     'icrave_basic_monthly',
-    'icrave_premium_monthly', 
+    'icrave_premium_monthly',
     'icrave_gold_monthly',
   };
 
@@ -39,12 +43,13 @@ class PaymentsController extends GetxController {
   }
 
   Future<void> _loadProducts() async {
-    final ProductDetailsResponse response = await _inAppPurchase.queryProductDetails(_productIds);
-    
+    final ProductDetailsResponse response =
+        await _inAppPurchase.queryProductDetails(_productIds);
+
     if (response.notFoundIDs.isNotEmpty) {
       print('Products not found: ${response.notFoundIDs}');
     }
-    
+
     availableProducts.assignAll(response.productDetails);
   }
 
@@ -54,7 +59,8 @@ class PaymentsController extends GetxController {
     });
   }
 
-  Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchaseDetailsList) async {
+  Future<void> _handlePurchaseUpdates(
+      List<PurchaseDetails> purchaseDetailsList) async {
     for (final PurchaseDetails purchaseDetails in purchaseDetailsList) {
       if (purchaseDetails.status == PurchaseStatus.pending) {
         showLoading();
@@ -62,10 +68,10 @@ class PaymentsController extends GetxController {
         Get.back();
         showError('Purchase failed: ${purchaseDetails.error?.message}');
       } else if (purchaseDetails.status == PurchaseStatus.purchased ||
-                 purchaseDetails.status == PurchaseStatus.restored) {
+          purchaseDetails.status == PurchaseStatus.restored) {
         await _verifyPurchase(purchaseDetails);
       }
-      
+
       if (purchaseDetails.pendingCompletePurchase) {
         await _inAppPurchase.completePurchase(purchaseDetails);
       }
@@ -75,13 +81,13 @@ class PaymentsController extends GetxController {
   Future<void> _verifyPurchase(PurchaseDetails purchaseDetails) async {
     try {
       final plan = _getPlanFromProductId(purchaseDetails.productID);
-      
+
       if (Platform.isAndroid) {
         await _verifyGooglePlayPurchase(purchaseDetails, plan);
       } else if (Platform.isIOS) {
         await _verifyAppStorePurchase(purchaseDetails, plan);
       }
-      
+
       Get.back();
       showSuccess('Subscription activated successfully!');
       await loadSubscriptions();
@@ -91,29 +97,49 @@ class PaymentsController extends GetxController {
     }
   }
 
-  Future<void> _verifyGooglePlayPurchase(PurchaseDetails details, String plan) async {
-    final response = await _apiService.post('/payments/verify/google-play', {
-      'purchaseToken': details.verificationData.serverVerificationData,
-      'productId': details.productID,
-      'packageName': 'com.icrave.app',
-      'plan': plan,
-    });
-
-    if (!response.isSuccess) {
-      throw Exception(response.message);
+  Future<void> _verifyGooglePlayPurchase(
+      PurchaseDetails details, String plan) async {
+    showLoading();
+    try {
+      final requestPayload = {
+        'purchaseToken': details.verificationData.serverVerificationData,
+        'productId': details.productID,
+        'packageName': 'com.icrave.app',
+        'plan': plan,
+      };
+      ApiResponse response =
+          await _apiService.verifyGooglePlayPurchase(requestPayload, plan);
+      NavigationService().pop();
+      if (!response.isSuccess) {
+        throw Exception(response.message);
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError('Failed to verify Google Play purchase: $e');
     }
   }
 
-  Future<void> _verifyAppStorePurchase(PurchaseDetails details, String plan) async {
-    final response = await _apiService.post('/payments/verify/app-store', {
-      'receiptData': details.verificationData.serverVerificationData,
-      'productId': details.productID,
-      'plan': plan,
-      'sandbox': false,
-    });
-
-    if (!response.isSuccess) {
-      throw Exception(response.message);
+  Future<void> _verifyAppStorePurchase(
+      PurchaseDetails details, String plan) async {
+    showLoading();
+    try {
+      final requestPayload = {
+        'receiptData': details.verificationData.serverVerificationData,
+        'productId': details.productID,
+        'plan': plan,
+        'sandbox': false,
+      };
+      ApiResponse response =
+          await _apiService.verifyAppStorePurchase(requestPayload, plan);
+      NavigationService().pop();
+      if (!response.isSuccess) {
+        throw Exception(response.message);
+      }
+    } catch (e, stack) {
+      NavigationService().pop();
+      print(stack);
+      showError('Failed to verify App Store purchase: $e');
     }
   }
 
@@ -132,18 +158,18 @@ class PaymentsController extends GetxController {
   Future<void> loadSubscriptions() async {
     try {
       isLoading.value = true;
-      
-      final response = await _apiService.get('/payments/subscriptions');
+
+      final response = await _apiService.loadSubscriptions();
       if (response.isSuccess && response.data != null) {
         final List<dynamic> data = response.data;
         subscriptions.assignAll(
-          data.map((json) => SubscriptionModel.fromJson(json)).toList()
-        );
-        
+            data.map((json) => SubscriptionModel.fromJson(json)).toList());
+
         // Load active subscription
-        final activeResponse = await _apiService.get('/payments/subscription/active');
+        final activeResponse = await _apiService.loadActiveSubScriptions();
         if (activeResponse.isSuccess && activeResponse.data != null) {
-          activeSubscription.value = SubscriptionModel.fromJson(activeResponse.data);
+          activeSubscription.value =
+              SubscriptionModel.fromJson(activeResponse.data);
         }
       }
     } catch (e) {
@@ -154,13 +180,13 @@ class PaymentsController extends GetxController {
   }
 
   Future<void> cancelSubscription(String subscriptionId, String reason) async {
+    showLoading();
     try {
       isLoading.value = true;
-      
-      final response = await _apiService.patch('/payments/subscription/$subscriptionId/cancel', {
-        'reason': reason,
-      });
-      
+
+      final response =
+          await _apiService.cancelSubScriptions(subscriptionId, reason);
+
       if (response.isSuccess) {
         showSuccess('Subscription cancelled successfully');
         await loadSubscriptions();

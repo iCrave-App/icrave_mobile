@@ -106,7 +106,7 @@ class NotificationsController extends GetxController {
         log('FCM Token: $token');
       }
       
-      // Listen for token refresh
+    
       messaging.onTokenRefresh.listen((newToken) {
         fcmToken.value = newToken;
         log('FCM Token refreshed: $newToken');
@@ -119,7 +119,7 @@ class NotificationsController extends GetxController {
 
  Future<void> _sendTokenToBackend() async {
     try {
-      // Prefer OneSignal Player ID, fallback to FCM token
+   
       String tokenToSend = oneSignalPlayerId.value.isNotEmpty 
           ? oneSignalPlayerId.value 
           : fcmToken.value;

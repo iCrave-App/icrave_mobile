@@ -9,10 +9,11 @@ class RoomsRepoImpl extends RoomsRepo {
   RoomsRepoImpl(this.api);
 
   @override
-  getRooms() async {
+  getRooms(Map<String,dynamic> queryParams) async {
     try {
       return await api.dio!.get(
         CraveEndpoints.getRooms,
+        queryParameters: queryParams
       );
     } on DioError catch (e) {
       return api.handleError(e);
@@ -28,5 +29,35 @@ class RoomsRepoImpl extends RoomsRepo {
     } on DioError catch (e) {
       return api.handleError(e);
     }
+  }
+  
+  @override
+  createRoom(FormData payload) {
+    // TODO: implement createRoom
+    throw UnimplementedError();
+  }
+  
+  @override
+  getChatInfo(String roomId) {
+    // TODO: implement getChatInfo
+    throw UnimplementedError();
+  }
+  
+  @override
+  getChatMemebers(String roomId, Map<String, dynamic> queryParams) {
+    // TODO: implement getChatMemebers
+    throw UnimplementedError();
+  }
+  
+  @override
+  getchatroomCategories() {
+    // TODO: implement getchatroomCategories
+    throw UnimplementedError();
+  }
+  
+  @override
+  leaveChatRoom(String roomId) {
+    // TODO: implement leaveChatRoom
+    throw UnimplementedError();
   }
 }

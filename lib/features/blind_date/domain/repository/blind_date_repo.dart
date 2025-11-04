@@ -18,6 +18,12 @@ abstract class BlindDateRepo {
   completeBlindDate(String id);
   rateDate(String id, Map<String, dynamic> payload);
 
-  fetchMatchUserProfile(String id, String userId); 
-  
+  fetchMatchUserProfile(String id, String userId);
+
+  loadBlindDateRequests();
+  respondToBlindDateRequest(String blindDateId, bool accept);
+  blockUser(String userId, String reaason);
+
+  reportUser(String userId, String reason);
+
 }

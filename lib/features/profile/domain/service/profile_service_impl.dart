@@ -30,9 +30,91 @@ class ProfileServiceImpl implements ProfileService {
 
     int statusCode = response.statusCode ?? 000;
 
-    Map<String, dynamic> responseBody = response.data; 
+    Map<String, dynamic> responseBody = response.data;
 
-      return ApiResponse(
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  loadUserSettings() async {
+    Response response = await profileRepo.loadUserSettings();
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  resetToDefaults() async {
+    Response response = await profileRepo.resetToDefaults();
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = -response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  upDateAppSettings(Map<String, dynamic> payload) async {
+    Response response = await profileRepo.upDateAppSettings(payload);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = -response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  updateNotificationSettings(Map<String, dynamic> payload) async {
+    Response response = await profileRepo.updateNotificationSettings(payload);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = -response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  updatePrivacySettings(Map<String, dynamic> payload) async {
+    Response response = await profileRepo.updatePrivacySettings(payload);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = -response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  updateSearchSettings(Map<String, dynamic> payload) async {
+    Response response = await profileRepo.updateSearchSettings(payload);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = -response.data;
+    return ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
         message: response.data["message"],

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/profile/presentation\controller\enhanced_settings_controller.dart';
+
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
+
+import '../controller/enhanced_settings_controller.dart';
 
 class SearchSettings extends StatelessWidget {
   const SearchSettings({super.key});

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -104,7 +105,7 @@ class EnhancedVoiceCallController extends GetxController {
         _channelName = map['channelName']?.toString();
       }
 
-      if (_token?.isEmpty ?? true || _channelName?.isEmpty ?? true) {
+      if (_token?.isEmpty ?? true || (_channelName?.isEmpty ?? true)) {
         throw Exception('Invalid RTC credentials');
       }
     } catch (e) {

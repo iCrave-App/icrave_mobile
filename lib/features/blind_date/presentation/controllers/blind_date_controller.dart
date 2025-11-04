@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/blind_date/data/date_details.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/controllers/enhanced_blind_date_controller.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/matches_screen.dart';
 import 'package:dio/dio.dart' as DIO;
 import 'package:icrave_mobile/features/blind_date/presentation/screens/terms_and_conditions.dart';
@@ -48,6 +49,8 @@ class BlindDateController extends GetxController {
   RxString? blindDateId;
   Rx<BlindDateDetails?> blindDateDetails = Rx<BlindDateDetails?>(null);
   Rx<MatchUserProfile?> matchUserProfile = Rx<MatchUserProfile?>(null);
+  final EnhancedBlindDateController enhancedBlindDateController =
+      Get.find<EnhancedBlindDateController>();
 
   void onDateTypeSelected(DateType type) {
     selectedDateType.value = type;
@@ -333,6 +336,7 @@ class BlindDateController extends GetxController {
       NavigationService().pop();
       if (response.isSuccess) {
         showSuccess(response.message ?? "Date match accepted successfully");
+        enhancedBlindDateController.loadBlindDateRequests();
         // fetchBlindDateDetails(true);
         return true;
       } else {
@@ -361,6 +365,7 @@ class BlindDateController extends GetxController {
       if (response.isSuccess) {
         showSuccess(response.message ?? "Date match declined successfully");
         // fetchBlindDateDetails(true);
+        enhancedBlindDateController.loadBlindDateRequests();
       } else {
         showError(response.message ?? "Failed to get Physical Appearances");
       }

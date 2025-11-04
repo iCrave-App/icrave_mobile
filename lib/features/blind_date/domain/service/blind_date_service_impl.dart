@@ -32,7 +32,7 @@ class BlindDateServiceImpl implements BlindDateService {
 
     return ApiResponse(
         statusCode: statusCode,
-        error: response.data["error"],
+        error: response.data["error"],                                                                       
         message: response.data["message"],
         data: responseBody["data"]);
   }
@@ -216,4 +216,62 @@ class BlindDateServiceImpl implements BlindDateService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+  
+  @override
+  blockUser(String userId, String reason) async{ 
+    Response response = await blindDateRepo.blockUser(userId, reason);
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+  
+  @override
+  loadBlindDateRequests() async {
+    Response response = await blindDateRepo.loadBlindDateRequests();
+    int statusCode = response.statusCode ?? 000;  
+    Map<String, dynamic> responseBody = response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+  
+  @override
+  reportUser(String userId, String reason)async {
+  Response response = await blindDateRepo.reportUser(userId, reason);
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+  
+  @override
+  respondToBlindDateRequest(String blindDateId, bool accept) async {
+ Response response = await blindDateRepo.respondToBlindDateRequest(blindDateId, accept);
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+  
+
+
+  
 }

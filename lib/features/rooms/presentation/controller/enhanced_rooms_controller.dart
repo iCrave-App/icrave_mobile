@@ -25,33 +25,33 @@ class EnhancedRoomsController extends GetxController {
   }
 
   Future<void> _initializeRooms() async {
-    await getRooms();
+    // await getRooms();
     await _syncJoinedRooms();
   }
 
-  Future<void> getRooms() async {
-    try {
-      isLoading.value = true;
-      errorMessage.value = '';
+  // Future<void> getRooms() async {
+  //   try {
+  //     isLoading.value = true;
+  //     errorMessage.value = '';
       
-      ApiResponse response = await _apiService.getRooms();
+  //     ApiResponse response = await _apiService.getRooms();
       
-      if (response.isSuccess) {
-        log('Rooms response: ${response.data}');
-        chatRoomRes.value = response.data;
-        chatRooms.assignAll(chatRoomRes.value!.data.data);
-      } else {
-        errorMessage.value = response.message ?? 'Failed to load rooms';
-        showError(errorMessage.value);
-      }
-    } catch (e) {
-      errorMessage.value = 'An error occurred: $e';
-      showError(errorMessage.value);
-      log('Error getting rooms: $e');
-    } finally {
-      isLoading.value = false;
-    }
-  }
+  //     if (response.isSuccess) {
+  //       log('Rooms response: ${response.data}');
+  //       chatRoomRes.value = response.data;
+  //       chatRooms.assignAll(chatRoomRes.value!.data.data);
+  //     } else {
+  //       errorMessage.value = response.message ?? 'Failed to load rooms';
+  //       showError(errorMessage.value);
+  //     }
+  //   } catch (e) {
+  //     errorMessage.value = 'An error occurred: $e';
+  //     showError(errorMessage.value);
+  //     log('Error getting rooms: $e');
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   Future<void> _syncJoinedRooms() async {
     try {
@@ -131,60 +131,60 @@ class EnhancedRoomsController extends GetxController {
     }
   }
 
-  Future<bool> createRoom({
-    required String name,
-    required String description,
-    String? category,
-    bool isPrivate = false,
-    int maxMembers = 100,
-  }) async {
-    if (isCreatingRoom.value) return false;
+  // Future<bool> createRoom({
+  //   required String name,
+  //   required String description,
+  //   String? category,
+  //   bool isPrivate = false,
+  //   int maxMembers = 100,
+  // }) async {
+  //   if (isCreatingRoom.value) return false;
 
-    try {
-      isCreatingRoom.value = true;
+  //   try {
+  //     isCreatingRoom.value = true;
       
-      // Create room via API
-      ApiResponse response = await _apiService.createRoom({
-        'name': name,
-        'description': description,
-        'category': category,
-        'isPrivate': isPrivate,
-        'maxMembers': maxMembers,
-      });
+  //     // Create room via API
+  //     ApiResponse response = await _apiService.createRoom({
+  //       'name': name,
+  //       'description': description,
+  //       'category': category,
+  //       'isPrivate': isPrivate,
+  //       'maxMembers': maxMembers,
+  //     });
 
-      if (!response.isSuccess) {
-        showError(response.message ?? 'Failed to create room');
-        return false;
-      }
+  //     if (!response.isSuccess) {
+  //       showError(response.message ?? 'Failed to create room');
+  //       return false;
+  //     }
 
-      final roomData = response.data;
-      final roomId = roomData['id']?.toString();
+  //     final roomData = response.data;
+  //     final roomId = roomData['id']?.toString();
       
-      if (roomId == null) {
-        showError('Invalid room data received');
-        return false;
-      }
+  //     if (roomId == null) {
+  //       showError('Invalid room data received');
+  //       return false;
+  //     }
 
-      // Create room in Agora (this will be handled by backend)
-      // The backend should create the Agora chat room and return the room ID
+  //     // Create room in Agora (this will be handled by backend)
+  //     // The backend should create the Agora chat room and return the room ID
       
-      // Refresh rooms list
-      await getRooms();
+  //     // Refresh rooms list
+  //     await getRooms();
       
-      // Auto-join the created room
-      await joinRoom(roomId);
+  //     // Auto-join the created room
+  //     await joinRoom(roomId);
       
-      showSuccess('Room created successfully');
-      return true;
+  //     showSuccess('Room created successfully');
+  //     return true;
       
-    } catch (e) {
-      log('Error creating room: $e');
-      showError('Failed to create room: $e');
-      return false;
-    } finally {
-      isCreatingRoom.value = false;
-    }
-  }
+  //   } catch (e) {
+  //     log('Error creating room: $e');
+  //     showError('Failed to create room: $e');
+  //     return false;
+  //   } finally {
+  //     isCreatingRoom.value = false;
+  //   }
+  // }
 
   Future<List<String>> getRoomParticipants(String roomId) async {
     try {
@@ -201,7 +201,7 @@ class EnhancedRoomsController extends GetxController {
   }
 
   Future<void> refreshRooms() async {
-    await getRooms();
+    // await getRooms();
     await _syncJoinedRooms();
   }
 

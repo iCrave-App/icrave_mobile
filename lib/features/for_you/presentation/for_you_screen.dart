@@ -131,9 +131,9 @@ class _ForYouScreenState extends State<ForYouScreen> with TickerProviderStateMix
             margin: EdgeInsets.symmetric(horizontal: 18.w),
             child: TabBar(
               controller: _tabController,
-              labelColor: CraveColors.primary,
+              labelColor: CraveColors.red,
               unselectedLabelColor: Colors.grey,
-              indicatorColor: CraveColors.primary,
+              indicatorColor: CraveColors.dark_red,
               tabs: const [
                 Tab(text: "Recommended"),
                 Tab(text: "Liked You"),
@@ -164,7 +164,7 @@ class _ForYouScreenState extends State<ForYouScreen> with TickerProviderStateMix
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [CraveColors.primary, CraveColors.primary.withOpacity(0.8)],
+          colors: [CraveColors.dark_red, CraveColors.dark_red.withOpacity(0.8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -204,7 +204,7 @@ class _ForYouScreenState extends State<ForYouScreen> with TickerProviderStateMix
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: CraveColors.primary,
+              foregroundColor: CraveColors.dark_red,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20.r),
               ),
