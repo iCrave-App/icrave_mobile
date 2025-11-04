@@ -53,7 +53,7 @@ class VoiceOngoingScreen extends StatelessWidget {
 
   Widget _buildMainContent(VoiceCallController controller, BuildContext context) {
     final pictures = controller.userData.profile.pictures;
-    final imageUrl = pictures.isNotEmpty ? pictures.first.url : '';
+    final imageUrl = pictures.isNotEmpty ? _sanitizeUrl(pictures.first.url) : '';
 
     return Center(
       child: Column(
@@ -141,5 +141,15 @@ class VoiceOngoingScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _sanitizeUrl(String url) {
+    if (url.isEmpty) {
+      return url;
+    }
+    if (url.startsWith('http://')) {
+      return url.replaceFirst('http://', 'https://');
+    }
+    return url;
   }
 }

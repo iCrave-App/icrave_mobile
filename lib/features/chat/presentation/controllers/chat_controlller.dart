@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
@@ -27,12 +29,47 @@ class ChatController extends GetxController {
   late AgoraChatService agoraChatService;
 
   var isLoading = false.obs;
+  bool _isFetchingConversations = false;
+  Completer<void>? _conversationRefreshCompleter;
+  ChatEventHandler? _chatEventHandler;
 
   @override
   void onInit() {
     super.onInit();
     agoraChatService = Get.find<AgoraChatService>();
+    _registerChatEventHandler();
     loadInitialData();
+  }
+
+  @override
+  void onClose() {
+    AgoraChatService.client.chatManager
+        .removeEventHandler('chat_controller_conversations');
+    _conversationRefreshCompleter?.complete();
+    _conversationRefreshCompleter = null;
+    super.onClose();
+  }
+
+  void _registerChatEventHandler() {
+    _chatEventHandler = ChatEventHandler(
+      onConversationsUpdate: () async {
+        print('🔁 [ChatController] onConversationsUpdate received.');
+        if (_conversationRefreshCompleter != null &&
+            !_conversationRefreshCompleter!.isCompleted) {
+          _conversationRefreshCompleter!.complete();
+        }
+
+        if (!_isFetchingConversations) {
+          await fetchChats();
+          mergePotentialMatchesAndChatThreads();
+        }
+      },
+    );
+
+    AgoraChatService.client.chatManager.addEventHandler(
+      'chat_controller_conversations',
+      _chatEventHandler!,
+    );
   }
 
   fetchNewMatches() async {
@@ -55,6 +92,12 @@ class ChatController extends GetxController {
   }
 
   fetchChats() async {
+    if (_isFetchingConversations) {
+      print('⏳ [fetchChats] Fetch already in progress, skipping duplicate call.');
+      return;
+    }
+
+    _isFetchingConversations = true;
     print("🔄 [fetchChats] Starting to fetch conversations...");
 
     try {
@@ -64,8 +107,44 @@ class ChatController extends GetxController {
         return;
       }
 
-      List<ChatConversation> conversations =
-          await AgoraChatService.client.chatManager.loadAllConversations();
+      List<ChatConversation> conversations = [];
+      bool fetchedFromServer = false;
+
+      // try {
+
+
+      //   print('🌐 [fetchChats] Fetching conversations from server...');
+      //   conversations = await AgoraChatService.client.chatManager.(pageSize: 50, pageNum: 0);
+      //   fetchedFromServer = true;
+      //   print(
+      //       '🌐 [fetchChats] Server returned ${conversations.length} conversations.');
+
+
+      // }
+try {
+  final res = await AgoraChatService.client.chatManager.fetchConversationsByOptions(
+    options: ConversationFetchOptions(pageSize: 50), // 1..50
+  );
+  conversations = res.data;               // List<ChatConversation>
+  final nextCursor = res.cursor;          // keep for pagination if you want
+  fetchedFromServer = conversations.isNotEmpty;
+} 
+ on ChatError catch (e) {
+        print(
+            '⚠️ [fetchChats] fetchConversationsFromServer failed: ${e.code} - ${e.description}');
+      } catch (e) {
+        print('⚠️ [fetchChats] Unexpected server fetch error: $e');
+      }
+
+      if (!fetchedFromServer || conversations.isEmpty) {
+        if (!fetchedFromServer) {
+          await _waitForConversationRefresh();
+        }
+        conversations =
+            await AgoraChatService.client.chatManager.loadAllConversations();
+        print(
+            '📄 [fetchChats] Loaded ${conversations.length} conversations from local cache.');
+      }
 
       print("📥 [fetchChats] Loaded ${conversations.length} conversations.");
 
@@ -105,6 +184,31 @@ class ChatController extends GetxController {
       print('❌ [fetchChats] PlatformException: ${e.message}');
     } catch (e) {
       print('❌ [fetchChats] Unexpected error: $e');
+    } finally {
+      _isFetchingConversations = false;
+    }
+  }
+
+  Future<void> _waitForConversationRefresh() async {
+    if (_conversationRefreshCompleter != null &&
+        !_conversationRefreshCompleter!.isCompleted) {
+      return _conversationRefreshCompleter!.future;
+    }
+
+    print('⏳ [fetchChats] Waiting for conversation update event...');
+    final completer = Completer<void>();
+    _conversationRefreshCompleter = completer;
+    try {
+      await completer.future.timeout(const Duration(seconds: 3));
+    } on TimeoutException {
+      print('⌛ [fetchChats] Conversation update wait timed out.');
+    } finally {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+      if (identical(_conversationRefreshCompleter, completer)) {
+        _conversationRefreshCompleter = null;
+      }
     }
   }
 

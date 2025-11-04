@@ -10,9 +10,10 @@ import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.da
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
 //import 'package:flutter_sound/flutter_sound.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
-import 'package:icrave_mobile/features/chat/presentation/widgets/crave_chat_app_bar.dart';
-import 'package:icrave_mobile/features/chat/presentation/widgets/message_bubble.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/group_chat_app_bar.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/enhanced_message_bubble.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/message_input_bar.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/enhanced_typing_indicator.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
@@ -24,11 +25,36 @@ class GroupConversationScreen extends StatelessWidget {
   final  String channel= Get.arguments['channel'];
   final  String roomName= Get.arguments['roomName'];
   final  String groupId= Get.arguments['groupId'];
+  final  String roomAvatar= Get.arguments['roomAvatar'] ?? '';
+  final  int memberCount= Get.arguments['memberCount'] ?? 0;
+  final  bool isAdmin= Get.arguments['isAdmin'] ?? false;
 
   
 
 
   GroupConversationScreen({super.key});
+
+  String _getSenderName(String senderId) {
+    // Mock data for group members - replace with actual member data
+    final memberNames = {
+      'user1': 'Alice Johnson',
+      'user2': 'Bob Smith', 
+      'user3': 'Carol Davis',
+      'admin': 'Group Admin',
+    };
+    return memberNames[senderId] ?? senderId;
+  }
+
+  String? _getSenderAvatar(String senderId) {
+    // Mock data for member avatars - replace with actual avatar URLs
+    final memberAvatars = {
+      'user1': 'https://i.pravatar.cc/150?img=1',
+      'user2': 'https://i.pravatar.cc/150?img=2',
+      'user3': 'https://i.pravatar.cc/150?img=3',
+      'admin': 'https://i.pravatar.cc/150?img=4',
+    };
+    return memberAvatars[senderId];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,20 +76,23 @@ class GroupConversationScreen extends StatelessWidget {
    tag: controllerTag, 
     ); 
 
- Get.until((route) {
-      if (route.settings.name != path) {
-        Get.delete<GroupConversationController>(tag: controllerTag);
-      }
-      return true;
-    });
+ // Keep controller alive to preserve messages
+ // Get.until((route) {
+ //   if (route.settings.name != path) {
+ //     Get.delete<GroupConversationController>(tag: controllerTag);
+ //   }
+ //   return true;
+ // });
 
 
 
     return Scaffold(
-     appBar:
-     CraveRoundedAppBar(
-       roomName,
-       subText: "",
+     appBar: GroupChatAppBar(
+       roomName: roomName,
+       roomAvatar: roomAvatar,
+       memberCount: memberCount,
+       groupId: groupId,
+       isAdmin: isAdmin,
      ),
       body: Column(
         children: [
@@ -76,15 +105,32 @@ class GroupConversationScreen extends StatelessWidget {
     return false;
     }, child: Container(),),
           Expanded(
-            child: Obx(() {
-              return ListView.builder(
-                reverse: true,
-                itemCount: ctrl.messages.length,
-                itemBuilder: (context, index) {
-                  return MessageBubble(message: ctrl.messages[index]);
-                },
-              );
-            }),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Obx(() {
+                    return ListView.builder(
+                      reverse: true,
+                      itemCount: ctrl.messages.length,
+                      itemBuilder: (context, index) {
+                        final message = ctrl.messages[index];
+                        return EnhancedMessageBubble(
+                          message: message,
+                          isGroupChat: true,
+                          senderName: _getSenderName(message.senderId),
+                          senderAvatar: _getSenderAvatar(message.senderId),
+                          groupStatus: ctrl.messageStatuses[message.id],
+                          isOnline: ctrl.isUserOnline(message.senderId),
+                        );
+                      },
+                    );
+                  }),
+                ),
+                Obx(() => EnhancedTypingIndicator(
+                  typingText: ctrl.typingStatus.value,
+                )),
+              ],
+            ),
           ),
           MessageInputBar(
             textController: ctrl.chatController,

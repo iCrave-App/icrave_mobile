@@ -7,8 +7,9 @@ import 'package:icrave_mobile/features/profile/presentation/screens/user_attribu
 Widget settingsChipTiles(
   String title,
   List<String> interests,
-  VoidCallback onTap,
-) {
+  VoidCallback onTap, {
+  List<String>? selectedChips,
+}) {
   return GestureDetector(
     onTap: onTap,
     child: Column(
@@ -38,10 +39,11 @@ Widget settingsChipTiles(
               spacing: 8.w,
               runSpacing: 8.h,
               children: interests.map((label) {
+                final isSelected = selectedChips?.contains(label) ?? false;
                 return Container(
                   padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: isSelected ? const Color.fromRGBO(211, 47, 47, 1) : Colors.grey[300],
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Text(
@@ -49,7 +51,7 @@ Widget settingsChipTiles(
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.black,
+                      color: isSelected ? Colors.white : Colors.black,
                     ),
                   ),
                 );

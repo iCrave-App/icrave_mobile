@@ -285,6 +285,9 @@ class AuthController extends GetxController {
         await _secureStorageService.setStringValue(
             CraveConstants.userData, jsonEncode(user.toJson()));
 
+        // Set hasLoggedIn to true for returning users
+        await _secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
+
         // Check if UserData is registered in GetX, delete it if it is
         if (Get.isRegistered<UserData>()) {
           Get.delete<UserData>();

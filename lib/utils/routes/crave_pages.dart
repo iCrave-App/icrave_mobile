@@ -10,6 +10,7 @@ import 'package:icrave_mobile/features/blind_date/presentation/screens/terms_and
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/video_incoming_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
@@ -89,6 +90,8 @@ class CravePages {
 
     GetPage(
         name: VoiceIncomingScreen.path, page: () => VoiceIncomingScreen()),
+    GetPage(
+        name: VideoIncomingScreen.path, page: () => VideoIncomingScreen()),
     GetPage(name: VoiceOngoingScreen.path, page: () => VoiceOngoingScreen()),
  
 

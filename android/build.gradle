@@ -1,3 +1,43 @@
+import java.util.Properties
+
+// Reintroduce Flutter's legacy extra properties map so plugins that have not
+// yet migrated to the new Gradle plugin API (for example geolocator_android)
+// can read compile/target/min SDK configuration without crashing.
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader -> localProperties.load(reader) }
+}
+
+def parseIntProperty = { key, fallback ->
+    def value = localProperties.getProperty(key) ?: fallback
+    return value != null ? value.toInteger() : null
+}
+
+if (!rootProject.ext.has('flutter')) {
+    rootProject.ext.set('flutter', [:])
+}
+
+def flutterConfig = rootProject.ext.flutter
+
+def compileSdk = parseIntProperty('flutter.compileSdkVersion', '35')
+def targetSdk = parseIntProperty('flutter.targetSdkVersion', '35')
+def minSdk = parseIntProperty('flutter.minSdkVersion', '21')
+def ndkVersion = localProperties.getProperty('flutter.ndkVersion')
+
+if (compileSdk != null) {
+    flutterConfig.compileSdkVersion = compileSdk
+}
+if (targetSdk != null) {
+    flutterConfig.targetSdkVersion = targetSdk
+}
+if (minSdk != null) {
+    flutterConfig.minSdkVersion = minSdk
+}
+if (ndkVersion != null && !ndkVersion.isEmpty()) {
+    flutterConfig.ndkVersion = ndkVersion
+}
+
 allprojects {
     repositories {
         google()
@@ -17,5 +57,4 @@ subprojects {
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
-
 

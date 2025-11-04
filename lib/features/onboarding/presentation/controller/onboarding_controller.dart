@@ -256,6 +256,8 @@ class OnboardingController extends GetxController {
           .completeUserProfile(await _completeUserProfileData());
       NavigationService().pop();
       if (response.isSuccess) {
+        // Set hasLoggedIn to true after successful profile completion
+        await _secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
         goToDashboard();
       } else {
         showError(response.message ?? "Profile set-up failed");

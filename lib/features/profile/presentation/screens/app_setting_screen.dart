@@ -56,19 +56,10 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                       height: 8.h,
                     ),
                     optionWidget(
-                        PhosphorIcons.listMagnifyingGlass(), "Search Settings"),
-                    SizedBox(
-                      height: 8.h,
-                    ),
-                    optionWidget(
                         PhosphorIcons.bellSimpleZ(), "Notifications Settings",
                         onTap: () {
                       Get.to(NotificationSettings());
                     }),
-                    SizedBox(
-                      height: 8.h,
-                    ),
-                    optionWidget(PhosphorIcons.lockKey(), "Incognito Mode"),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -103,7 +94,10 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                     SizedBox(
                       height: 8.h,
                     ),
-                    optionWidget(PhosphorIcons.siren(), "Help Center"),
+                    optionWidget(PhosphorIcons.siren(), "Help Center",
+                        onTap: () {
+                      _showHelpCenterDialog(context);
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -129,7 +123,12 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                 // height: 104.h,
                 child: Column(
                   children: [
-                    optionWidget(PhosphorIcons.detective(), "Privacy Policy"),
+                    optionWidget(PhosphorIcons.detective(), "Privacy Policy",
+                        onTap: () {
+                      Get.to(SafetyTipsPage(
+                        title: 'Privacy Policy',
+                      ));
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -152,7 +151,12 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                     SizedBox(
                       height: 8.h,
                     ),
-                    optionWidget(PhosphorIcons.certificate(), "Licences"),
+                    optionWidget(PhosphorIcons.certificate(), "Licences",
+                        onTap: () {
+                      Get.to(SafetyTipsPage(
+                        title: 'Licences',
+                      ));
+                    }),
                     SizedBox(
                       height: 8.h,
                     ),
@@ -172,6 +176,126 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showHelpCenterDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          child: Container(
+            padding: EdgeInsets.all(24.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.r),
+              color: Colors.white,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  PhosphorIcons.headset(),
+                  size: 48.sp,
+                  color: Colors.red,
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  "Help Center",
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  "We're here to help! Contact us through any of the following:",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                _contactItem(PhosphorIcons.envelope(), "Email", "support@icrave.com"),
+                SizedBox(height: 16.h),
+                _contactItem(PhosphorIcons.phone(), "Phone", "+1 (555) 123-4567"),
+                SizedBox(height: 16.h),
+                _contactItem(PhosphorIcons.mapPin(), "Address", "123 Love Street\nRomance City, RC 12345"),
+                SizedBox(height: 24.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color.fromRGBO(211, 47, 47, 1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                    ),
+                    child: Text(
+                      "Close",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _contactItem(PhosphorIconData icon, String title, String info) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: EdgeInsets.all(8.w),
+          decoration: BoxDecoration(
+            color: Colors.red.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(
+            icon,
+            size: 20.sp,
+            color: Colors.red,
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                info,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

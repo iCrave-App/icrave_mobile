@@ -33,7 +33,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: CraveRoundedAppBar(
-          "Dive In and Explore",
+          headerText: "Dive In and Explore",
           subText: "Immerse yourself in new experiences and discoveries.",
         ),
         body: SingleChildScrollView(
@@ -41,11 +41,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              roomWidget(),
+              blindDateOptions(20),
               SizedBox(
                 height: 25.h,
               ),
-              blindDateOptions(20),
+              roomWidget(),
               SizedBox(
                 height: 20.h,
               ),

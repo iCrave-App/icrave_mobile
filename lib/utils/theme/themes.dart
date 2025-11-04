@@ -33,7 +33,7 @@ ThemeData lightTheme(BuildContext context){
     ),
       datePickerTheme: const DatePickerThemeData(backgroundColor: CraveColors.reddish_orange),
       dialogTheme: const DialogTheme(
-        backgroundColor: CraveColors.reddish_orange,
+        backgroundColor: Colors.white,
         // titleTextStyle: const TextStyle(
         //   color: CraveColors.oil_11,
         //   fontSize: 16,
@@ -48,6 +48,11 @@ ThemeData lightTheme(BuildContext context){
         // ),
       ),
       dialogBackgroundColor: Colors.yellow,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: CraveColors.dark_red,
+        ),
+      ),
       radioTheme: RadioThemeData(
           fillColor: WidgetStateProperty.resolveWith<Color?>(
                 (Set<WidgetState> states) {

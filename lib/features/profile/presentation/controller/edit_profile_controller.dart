@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart' as DIO;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as htt;
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
@@ -50,6 +51,8 @@ class EditProfileController extends GetxController {
   // 9 placeholders
 
   final ImagePicker _picker = ImagePicker();
+  final TextEditingController bioController = TextEditingController();
+  final RxInt bioCharCount = 0.obs;
   RxList<String> selectedInterestLabels = <String>[].obs;
   RxList<String> selectedPhysicalApppearanceLabels = <String>[].obs;
 
@@ -86,6 +89,9 @@ class EditProfileController extends GetxController {
       });
       objective.value =user.objective;
       userQuestionResponse =user.onboardingResponses;
+      
+      // Initialize bio controller
+      bioCharCount.value = bioController.text.length;
    
       // Convert to labelNames
       selectedInterestLabels.value = getSelectedInterestNames(
@@ -411,6 +417,26 @@ class EditProfileController extends GetxController {
     );
 
     return imageFiles;
+  }
+
+  String getUserAnswerForQuestion(String? questionId) {
+    if (questionId == null) return "";
+    
+    final response = userQuestionResponse.firstWhere(
+      (r) => r.id == questionId,
+      orElse: () => OnboardingResponse(id: "", category: "", answer: ""),
+    );
+    
+    return response.answer ?? "";
+  }
+
+  void updateCharCount(String text) {
+    bioCharCount.value = text.length;
+  }
+
+  Future<void> saveBio() async {
+    final bioPayload = {'bio': bioController.text.trim()};
+    await updateUserProfile(bioPayload, true);
   }
 
   updatePrefUserData(UserData user) async {

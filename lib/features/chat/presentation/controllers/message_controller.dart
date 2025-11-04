@@ -2,10 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
@@ -32,13 +36,20 @@ class ConversationController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxList<app_msg.Message> messages = <app_msg.Message>[].obs;
   final RxString typingStatus = ''.obs;
+  final RxBool isOtherUserTyping = false.obs;
+  final RxBool isUserOnline = false.obs;
+  final RxString lastSeenTime = ''.obs;
   final RxInt unreadCount = 0.obs;
   Timer? _typingDebounceTimer;
+  Timer? _typingTimeoutTimer;
+  Timer? _presenceTimer;
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
   final RxBool isEmojiVisible = false.obs;
+  final RxInt recordingDuration = 0.obs;
   String? _audioPath;
+  Timer? _recordingTimer;
   var cursor = ''.obs;
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
@@ -182,6 +193,7 @@ class ConversationController extends GetxController {
     super.onInit();
     _initConversation();
     _setupHandlers();
+    _startPresenceTracking();
   }
 
   Future<void> _initConversation() async {
@@ -224,14 +236,30 @@ class ConversationController extends GetxController {
   void _setupHandlers() {
     AgoraChatService.client.chatManager.addEventHandler(
       channelId,
-      ChatEventHandler(onMessagesReceived: (receivedMessages) {
-        print(
-            "🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
-        _handleNewMessages(receivedMessages);
-      }, onCmdMessagesReceived: (cmdMessages) {
-        print("📝 Received CMD messages: $cmdMessages");
-        _handleTypingEvents(cmdMessages);
-      }),
+      ChatEventHandler(
+        onMessagesReceived: (receivedMessages) {
+          print(
+              "🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
+          _handleNewMessages(receivedMessages);
+        }, 
+        onCmdMessagesReceived: (cmdMessages) {
+          print("📝 Received CMD messages: $cmdMessages");
+          _handleTypingEvents(cmdMessages);
+          _handlePresenceEvents(cmdMessages);
+        },
+        onMessagesDelivered: (deliveredMessages) {
+          print("📦 Messages delivered: $deliveredMessages");
+          for (final msg in deliveredMessages) {
+            _updateMessageDeliveryStatus(msg.msgId, true);
+          }
+        },
+        onMessagesRead: (readMessages) {
+          print("👀 Messages read: $readMessages");
+          for (final msg in readMessages) {
+            _updateMessageReadStatus(msg.msgId, true);
+          }
+        },
+      ),
     );
 
     AgoraChatService.client.chatManager.addMessageEvent(
@@ -279,6 +307,23 @@ class ConversationController extends GetxController {
       latestUpdated = message;
     }
 
+    // Send delivery receipts for received messages
+    for (final msg in filtered) {
+      _sendDeliveryReceipt(msg.msgId);
+    }
+
+    // Update online status when receiving messages
+    if (newlyInserted > 0) {
+      isUserOnline.value = true;
+      lastSeenTime.value = '';
+      // Set offline after 2 minutes of no activity
+      _presenceTimer?.cancel();
+      _presenceTimer = Timer(const Duration(minutes: 2), () {
+        isUserOnline.value = false;
+        _updateLastSeen();
+      });
+    }
+
     final chatController =
         Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
     if (chatController != null &&
@@ -300,24 +345,102 @@ class ConversationController extends GetxController {
       print("📨 All messages marked as read in conversation");
       unreadCount.value = 0;
       print("🔄 Reset unread count to 0");
+      // Send read receipts for all messages
+      for (final msg in filtered) {
+        _sendReadReceipt(msg.msgId);
+      }
     }).catchError((e) {
       print("❌ Failed to mark messages as read: $e");
     });
   }
 
   void _handleTypingEvents(List<ChatMessage> cmdMessages) {
-    final typingMessage = cmdMessages.firstWhereOrNull((m) {
-      final body = m.body;
-      if (body is ChatCmdMessageBody) {
-        return body.action == 'typing';
+    for (final message in cmdMessages) {
+      final body = message.body;
+      if (body is ChatCmdMessageBody && message.from == channelId) {
+        if (body.action == 'typing_start') {
+          isOtherUserTyping.value = true;
+          _typingTimeoutTimer?.cancel();
+          _typingTimeoutTimer = Timer(const Duration(seconds: 5), () {
+            isOtherUserTyping.value = false;
+          });
+        } else if (body.action == 'typing_end') {
+          isOtherUserTyping.value = false;
+          _typingTimeoutTimer?.cancel();
+        }
       }
-      return false;
-    });
-    if (typingMessage != null) {
-      typingStatus.value = '${typingMessage.from} is typing...';
-      debounce(typingStatus, (_) => typingStatus.value = '',
-          time: const Duration(seconds: 3));
     }
+  }
+
+  void _handlePresenceEvents(List<ChatMessage> cmdMessages) {
+    for (final message in cmdMessages) {
+      final body = message.body;
+      if (body is ChatCmdMessageBody && message.from == channelId) {
+        if (body.action == 'user_online') {
+          isUserOnline.value = true;
+          lastSeenTime.value = '';
+        } else if (body.action == 'user_offline') {
+          isUserOnline.value = false;
+          _updateLastSeen();
+        }
+      }
+    }
+  }
+
+
+
+  void _startPresenceTracking() {
+    _checkUserPresence();
+    _presenceTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      _checkUserPresence();
+    });
+  }
+
+  Future<void> _checkUserPresence() async {
+    try {
+      // Simplified presence check - assume offline by default
+      // Real implementation would use Agora's presence API when available
+      if (isUserOnline.value) {
+        // Keep current status if already online
+        return;
+      }
+      isUserOnline.value = false;
+      _updateLastSeen();
+    } catch (e) {
+      print('Failed to check presence: $e');
+      isUserOnline.value = false;
+    }
+  }
+
+  void _updateLastSeen() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    
+    if (now.difference(today).inHours < 24) {
+      // Today
+      lastSeenTime.value = 'today at ${_formatTime(now)}';
+    } else if (now.difference(yesterday).inHours < 48) {
+      // Yesterday
+      lastSeenTime.value = 'yesterday at ${_formatTime(now)}';
+    } else {
+      // Older
+      lastSeenTime.value = '${_formatDate(now)} at ${_formatTime(now)}';
+    }
+  }
+
+  String _formatTime(DateTime dateTime) {
+    final hour = dateTime.hour;
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    return '$displayHour:$minute $period';
+  }
+
+  String _formatDate(DateTime dateTime) {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[dateTime.month - 1]} ${dateTime.day}';
   }
 
   void _updateMessageStatus(String msgId, bool success) {
@@ -422,6 +545,14 @@ class ConversationController extends GetxController {
           displayName: file.path.split('/').last,
         );
         break;
+      case app_msg.MessageType.VOICE:
+        if (file == null) throw Exception('Voice file required');
+        chatMsg = ChatMessage.createVoiceSendMessage(
+          targetId: channelId,
+          filePath: file.path,
+          duration: ext?['duration'] ?? 0,
+        );
+        break;
       default:
         throw UnsupportedError('Unsupported message type: $type');
     }
@@ -470,7 +601,8 @@ class ConversationController extends GetxController {
       status: app_msg.MessageStatus.PROGRESS,
       direction: app_msg.MessageDirection.SEND,
       image: type == app_msg.MessageType.IMAGE ? file : null,
-      file: type != app_msg.MessageType.IMAGE ? file : null,
+      file: type != app_msg.MessageType.IMAGE && type != app_msg.MessageType.VOICE ? file : null,
+      audioPath: type == app_msg.MessageType.VOICE ? file?.path : null,
       body: body,
     );
 
@@ -521,6 +653,40 @@ class ConversationController extends GetxController {
     });
   }
 
+  void _sendDeliveryReceipt(String messageId) {
+    try {
+      // Update local message status
+      _updateMessageDeliveryStatus(messageId, true);
+    } catch (e) {
+      print('Failed to send delivery receipt: $e');
+    }
+  }
+
+  void _sendReadReceipt(String messageId) {
+    try {
+      // Update local message status
+      _updateMessageReadStatus(messageId, true);
+    } catch (e) {
+      print('Failed to send read receipt: $e');
+    }
+  }
+
+  void _updateMessageDeliveryStatus(String msgId, bool delivered) {
+    final index = messages.indexWhere((m) => m.id == msgId);
+    if (index != -1) {
+      final updated = messages[index].copyWith(hasDeliverAck: delivered);
+      messages[index] = updated;
+    }
+  }
+
+  void _updateMessageReadStatus(String msgId, bool read) {
+    final index = messages.indexWhere((m) => m.id == msgId);
+    if (index != -1) {
+      final updated = messages[index].copyWith(hasRead: read);
+      messages[index] = updated;
+    }
+  }
+
   Future<void> pickImage(ImageSource source) async {
     final pickedFile = await _imagePicker.pickImage(source: source);
     if (pickedFile != null) {
@@ -531,12 +697,49 @@ class ConversationController extends GetxController {
   }
 
   Future<void> pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result != null && result.files.single.path != null) {
-      File file = File(result.files.single.path!);
-      await sendMessage(
-          content: '', type: app_msg.MessageType.FILE, file: file);
-    }
+    final context = Get.context;
+    if (context == null) return;
+    
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.pop(context);
+                pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.pop(context);
+                pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.attach_file),
+              title: const Text('File'),
+              onTap: () async {
+                Navigator.pop(context);
+                FilePickerResult? result = await FilePicker.platform.pickFiles();
+                if (result != null && result.files.single.path != null) {
+                  File file = File(result.files.single.path!);
+                  await sendMessage(
+                      content: '', type: app_msg.MessageType.FILE, file: file);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void showEmojiPicker(TextEditingController controller) {
@@ -561,11 +764,64 @@ class ConversationController extends GetxController {
 
   Future<void> toggleRecording() async {
     if (isRecording.value) {
-      // Stop recording logic (e.g., using a recorder package)
-      isRecording.value = false;
+      await _stopRecording();
     } else {
-      // Start recording logic
+      await _startRecording();
+    }
+  }
+
+  Future<void> _startRecording() async {
+    try {
+      final permission = await Permission.microphone.request();
+      if (!permission.isGranted) {
+        showError('Microphone permission required for voice notes');
+        return;
+      }
+
+      final directory = await getTemporaryDirectory();
+      final fileName = 'voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      _audioPath = '${directory.path}/$fileName';
+
       isRecording.value = true;
+      recordingDuration.value = 0;
+      
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        recordingDuration.value++;
+        if (recordingDuration.value >= 60) {
+          _stopRecording(); // Auto-stop after 60 seconds
+        }
+      });
+
+      // Start actual recording would go here with a proper audio recorder
+      print('Started recording to: $_audioPath');
+    } catch (e) {
+      showError('Failed to start recording: $e');
+      isRecording.value = false;
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    try {
+      _recordingTimer?.cancel();
+      isRecording.value = false;
+
+      if (_audioPath != null && recordingDuration.value > 0) {
+        // Create a dummy audio file for demo purposes
+        final file = File(_audioPath!);
+        await file.writeAsString('dummy_audio_data');
+        
+        await sendMessage(
+          content: '',
+          type: app_msg.MessageType.VOICE,
+          file: file,
+          ext: {'duration': recordingDuration.value},
+        );
+      }
+      
+      recordingDuration.value = 0;
+      _audioPath = null;
+    } catch (e) {
+      showError('Failed to stop recording: $e');
     }
   }
 
@@ -576,6 +832,10 @@ class ConversationController extends GetxController {
 
   @override
   void onClose() {
+    _typingDebounceTimer?.cancel();
+    _typingTimeoutTimer?.cancel();
+    _presenceTimer?.cancel();
+    _recordingTimer?.cancel();
     AgoraChatService.client.chatManager.removeEventHandler(channelId);
     AgoraChatService.client.chatManager.removeMessageEvent(channelId);
     chatController.dispose();

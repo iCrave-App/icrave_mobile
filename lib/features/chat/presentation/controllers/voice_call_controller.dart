@@ -335,6 +335,9 @@ class VoiceCallController extends GetxController {
     if (_hasEnded) return;
     _hasEnded = true;
 
+    final duration = elapsedTime.value;
+    final wasConnected = isRemoteJoined.value;
+    
     _stopTimer();
     _reconnectTimer?.cancel();
 
@@ -354,13 +357,47 @@ class VoiceCallController extends GetxController {
       );
     }
 
-    final navigator = NavigationService().navigatorKey.currentState;
-    if (navigator?.canPop() ?? false) {
-      navigator!.pop();
-    }
+    _sendCallMessage(duration, wasConnected);
 
+    Get.back();
+    
     if (Get.isRegistered<VoiceCallController>()) {
       Get.delete<VoiceCallController>();
+    }
+  }
+
+  void _sendCallMessage(Duration duration, bool wasConnected) {
+    try {
+      final minutes = duration.inMinutes;
+      final seconds = duration.inSeconds % 60;
+      final durationText = minutes > 0 ? '${minutes}m ${seconds}s' : '${seconds}s';
+      
+      String messageText;
+      if (wasConnected) {
+        messageText = isInitiator 
+          ? '📞 Voice call • $durationText'
+          : '📞 Voice call • $durationText';
+      } else {
+        messageText = isInitiator 
+          ? '📞 Missed voice call'
+          : '📞 Missed voice call';
+      }
+
+      final message = ChatMessage.createTxtSendMessage(
+        targetId: userData.profile.agoraUsername,
+        content: messageText,
+      );
+      
+      message.attributes = {
+        'callType': 'voice',
+        'duration': duration.inSeconds,
+        'wasConnected': wasConnected,
+        'isCallMessage': true,
+      };
+
+      AgoraChatService.client.chatManager.sendMessage(message);
+    } catch (e) {
+      log('Failed to send call message: $e', name: 'VoiceCallController');
     }
   }
 

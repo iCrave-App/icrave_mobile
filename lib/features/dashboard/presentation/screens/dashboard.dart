@@ -7,8 +7,8 @@ import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashbo
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab_bar.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
-import 'package:icrave_mobile/features/for_you/presentation/for_you_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
 import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';

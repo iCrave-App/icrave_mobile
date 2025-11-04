@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:icrave_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class SubscriptionTierDetails extends StatelessWidget {

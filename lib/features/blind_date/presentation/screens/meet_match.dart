@@ -14,7 +14,7 @@ import '../../../../utils/widgets/dialogs.dart';
 import '../../../../utils/widgets/text_button.dart';
 import '../../../dashboard/presentation/controllers/dashboard_controller.dart';
 import '../../../dashboard/presentation/screens/dashboard.dart';
-import '../../../for_you/presentation/for_you_screen.dart';
+import '../../../for_you/presentation/screens/for_you_screen.dart';
 import '../../data/date_details.dart';
 import '../controllers/blind_date_controller.dart';
 

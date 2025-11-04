@@ -9,6 +9,7 @@ class RoomsController extends GetxController {
   var chatRoomRes = Rxn<ChatRoomsResponse>();
   RxList<ChatRoom> chatRooms = <ChatRoom>[].obs;
   final RxBool isJoiningRoom = false.obs;
+  final RxBool isLoading = true.obs;
 
   @override
   void onInit() {
@@ -25,8 +26,8 @@ class RoomsController extends GetxController {
 
   Future<void> getRooms() async {
     try {
+      isLoading.value = true;
       ApiResponse response = await _apiService.getRooms();
-      // Get.back(); 
       if (response.isSuccess) {
         print("printing response");
         print("Rooms response: ${response.data.toString()}");
@@ -37,8 +38,9 @@ class RoomsController extends GetxController {
         showError(response.message ?? "User Detail Retrival failed");
       }
     } catch (e) {
-      //Get.back();
       showError("An error occurred: $e");
+    } finally {
+      isLoading.value = false;
     }
   }
 

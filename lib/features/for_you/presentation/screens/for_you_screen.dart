@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
 import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_profile_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
-import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
+import 'package:icrave_mobile/utils/widgets/crave_chips.dart';
+import 'package:icrave_mobile/utils/widgets/white_button.dart';
 
 class ForYouScreen extends StatefulWidget {
   ForYouScreen({super.key});
@@ -19,117 +23,63 @@ class _ForYouScreenState extends State<ForYouScreen> {
   ForYouController forYouCtrl = Get.find<ForYouController>();
 
   List<String> choices = [
-    "Recommended",
-    "New Comers",
-    "Nearby",
-    "Recently Active",
+    "Likes",
+    "Likes You",
   ];
-
-  // final profiles = [
-  //   ProfileData(
-  //     name: 'Charlie',
-  //     age: 20,
-  //     distance: '30km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9', // Replace with your image
-  //     isSelected: true, // The first card is selected
-  //   ),
-  //   ProfileData(
-  //     name: 'Paul',
-  //     age: 30,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Marian',
-  //     age: 19,
-  //     distance: '100km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Bimbo',
-  //     age: 20,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Paul',
-  //     age: 30,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Marian',
-  //     age: 19,
-  //     distance: '100km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Bimbo',
-  //     age: 20,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Paul',
-  //     age: 30,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Marian',
-  //     age: 19,
-  //     distance: '100km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  //   ProfileData(
-  //     name: 'Bimbo',
-  //     age: 20,
-  //     distance: '20km Away',
-  //     imageUrl:
-  //     'https://images.unsplash.com/photo-1517841905240-472988babdf9',
-  //   ),
-  // ];
 
   @override
   Widget build(BuildContext context) {
-    //var matches = forYouCtrl.forYouPotentialMatches.value;
-
     return Scaffold(
       appBar: CraveRoundedAppBar(
-        "For You",
+        headerText: "For You",
         subText: "Immerse yourself in new experiences and discoveries.",
+        appBarWidget: SizedBox(
+          width: 125.w,
+          height: 30.h,
+          child: CraveWhiteButton(
+              onPressed: () {
+                NavigationService().push(page: BlindDateScreen.path);
+              },
+              text: "Blind Date"),
+        ),
       ),
       body: Container(
         padding: const EdgeInsets.all(18.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 10.h,
+            SizedBox(height: 10.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: choices.map((choice) => 
+                Obx(() => CraveChips(
+                  item: choice,
+                  isSelected: forYouCtrl.selectedItem.value == choice,
+                  onTap: () {
+                    if (forYouCtrl.selectedItem.value == choice) {
+                      forYouCtrl.resetMatches();
+                    } else {
+                      forYouCtrl.selectedItem.value = choice;
+                      forYouCtrl.filterMatches(choice);
+                    }
+                  },
+                ))
+              ).toList(),
             ),
-            RenderCraveChips(itemList: choices),
-            SizedBox(
-              height: 10.h,
-            ),
-            Expanded(child: displayProfiles(forYouCtrl.filteredMatches)),
+            SizedBox(height: 10.h),
+            Expanded(child: Obx(() => displayProfiles(forYouCtrl.filteredMatches))),
           ],
         ),
       ),
     );
   }
+
+
 }
 
+
 Widget displayProfiles(RxList<ForYouPotentialMatch> matches) {
-  return Obx(() => Padding(
+  return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
         child: GridView.builder(
           itemCount: matches.length,
@@ -150,7 +100,7 @@ Widget displayProfiles(RxList<ForYouPotentialMatch> matches) {
                 child: ProfileCard(forYouPotentialMatch: matches[index]));
           },
         ),
-      ));
+      );
 }
 
 class ProfileCard extends StatelessWidget {
@@ -162,6 +112,13 @@ class ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final matchUserData = forYouPotentialMatch.profile;
+    final forYouCtrl = Get.find<ForYouController>();
+    final userData = Get.find<UserData>();
+    
+    final bool isLikesYou = forYouCtrl.selectedItem.value == "Likes You";
+    final bool isPaidUser = userData.accountType == "premium";
+    final bool shouldMask = isLikesYou && !isPaidUser;
+    
     return Stack(
       children: [
         // Image Section
@@ -172,9 +129,35 @@ class ProfileCard extends StatelessWidget {
             matchUserData.pictures.first.url,
             fit: BoxFit.cover,
             width: double.infinity,
-            height: 200, // You can adjust the height as per your needs
+            height: 200,
           ),
         ),
+        // Mask overlay for non-paid users
+        if (shouldMask)
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.0),
+                color: Colors.black.withOpacity(0.8),
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.lock, color: Colors.white, size: 40),
+                    SizedBox(height: 8),
+                    Text(
+                      "Upgrade to Premium",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         // Gradient Overlay
         Container(
           decoration: BoxDecoration(

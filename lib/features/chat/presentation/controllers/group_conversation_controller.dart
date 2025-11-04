@@ -11,11 +11,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
+import 'package:icrave_mobile/features/chat/data/message_status.dart';
 
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
@@ -36,6 +38,8 @@ class GroupConversationController extends GetxController {
   final RxList<app_msg.Message> messages = <app_msg.Message>[].obs;
   final RxString typingStatus = ''.obs;
   final RxInt unreadCount = 0.obs;
+  final RxMap<String, GroupMessageStatus> messageStatuses = <String, GroupMessageStatus>{}.obs;
+  final RxMap<String, bool> onlineMembers = <String, bool>{}.obs;
   Timer? _typingDebounceTimer;
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
@@ -138,6 +142,11 @@ class GroupConversationController extends GetxController {
 
       log("🧹 Assigning ${converted.length} converted messages to observable list.");
       messages.assignAll(converted);
+      
+      // Cache loaded messages locally for persistence
+      for (final message in converted) {
+        await messageService.cacheLocalMessage(message);
+      }
     } catch (e, stacktrace) {
       log("⚠️ Error loading messages: $e");
       log("🔍 Stacktrace:\n$stacktrace");
@@ -166,7 +175,7 @@ class GroupConversationController extends GetxController {
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
-      //  chatType: _mapChatType(msg.chatType),
+      chatType: _mapChatType(msg.chatType),
       status: _mapStatus(msg.status),
       hasRead: msg.hasRead ?? false,
       hasDeliverAck: msg.hasDeliverAck ?? false,
@@ -233,17 +242,25 @@ class GroupConversationController extends GetxController {
 
   void _setupHandlers() {
     log("🔧 Setting up event handlers with key: $handlerKey");
-    // final handlerKey = 'conv_events_$channelId';
     _removeHandlers();
     AgoraChatService.client.chatManager.addEventHandler(
       handlerKey,
-      ChatEventHandler(onMessagesReceived: (receivedMessages) {
-        log("🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
-        _handleNewMessages(receivedMessages);
-      }, onCmdMessagesReceived: (cmdMessages) {
-        log("📝 Received CMD messages: $cmdMessages");
-        _handleTypingEvents(cmdMessages);
-      }),
+      ChatEventHandler(
+        onMessagesReceived: (receivedMessages) {
+          log("🎯 onMessagesReceived fired with ${receivedMessages.length} messages!");
+          _handleNewMessages(receivedMessages);
+        }, 
+        onCmdMessagesReceived: (cmdMessages) {
+          log("📝 Received CMD messages: $cmdMessages");
+          _handleTypingEvents(cmdMessages);
+        },
+        onMessagesRead: (readMessages) {
+          _handleReadReceipts(readMessages);
+        },
+        onMessagesDelivered: (deliveredMessages) {
+          _handleDeliveryReceipts(deliveredMessages);
+        },
+      ),
     );
 
     AgoraChatService.client.chatManager.addMessageEvent(
@@ -258,7 +275,14 @@ class GroupConversationController extends GetxController {
 
     AgoraChatService.client.chatRoomManager.addEventHandler(
       handlerKey,
-      ChatRoomEventHandler(),
+      ChatRoomEventHandler(
+        onMemberJoined: (roomId, participant) {
+          _updateMemberOnlineStatus(participant, true);
+        },
+        onMemberExited: (roomId, participant, reason) {
+          _updateMemberOnlineStatus(participant, false);
+        },
+      ),
     );
   }
 
@@ -303,6 +327,11 @@ class GroupConversationController extends GetxController {
 
     messages.insertAll(0, converted);
     log("🧩 Added messages to UI state. Total now: ${messages.length}");
+    
+    // Cache received messages locally for persistence
+    for (final message in converted) {
+      await messageService.cacheLocalMessage(message);
+    }
 
     unreadCount.value += converted.length;
     log("📈 Updated unread count to ${unreadCount.value}");
@@ -357,7 +386,110 @@ class GroupConversationController extends GetxController {
             : app_msg.MessageStatus.FAIL,
         timestamp: DateTime.now(),
       );
+      
+      // Update group message status
+      final currentStatus = messageStatuses[msgId];
+      if (currentStatus != null) {
+        messageStatuses[msgId] = GroupMessageStatus(
+          messageId: msgId,
+          readReceipts: currentStatus.readReceipts,
+          deliveredTo: currentStatus.deliveredTo,
+          status: success ? MessageDeliveryStatus.sent : MessageDeliveryStatus.failed,
+        );
+      } else {
+        messageStatuses[msgId] = GroupMessageStatus(
+          messageId: msgId,
+          readReceipts: [],
+          deliveredTo: [],
+          status: success ? MessageDeliveryStatus.sent : MessageDeliveryStatus.failed,
+        );
+      }
     }
+  }
+
+  void _handleReadReceipts(List<ChatMessage> readMessages) {
+    for (final msg in readMessages) {
+      final msgId = msg.msgId;
+      final readerId = msg.from ?? '';
+      
+      // Mock member data - replace with actual member lookup
+      final memberName = _getMemberName(readerId);
+      final memberAvatar = _getMemberAvatar(readerId);
+      
+      final receipt = ReadReceipt(
+        userId: readerId,
+        userName: memberName,
+        userAvatar: memberAvatar,
+        readAt: DateTime.now(),
+      );
+      
+      final currentStatus = messageStatuses[msgId];
+      if (currentStatus != null) {
+        final updatedReceipts = List<ReadReceipt>.from(currentStatus.readReceipts);
+        if (!updatedReceipts.any((r) => r.userId == readerId)) {
+          updatedReceipts.add(receipt);
+        }
+        
+        messageStatuses[msgId] = GroupMessageStatus(
+          messageId: msgId,
+          readReceipts: updatedReceipts,
+          deliveredTo: currentStatus.deliveredTo,
+          status: MessageDeliveryStatus.read,
+        );
+      }
+    }
+  }
+
+  void _handleDeliveryReceipts(List<ChatMessage> deliveredMessages) {
+    for (final msg in deliveredMessages) {
+      final msgId = msg.msgId;
+      final deliveredTo = msg.from ?? '';
+      
+      final currentStatus = messageStatuses[msgId];
+      if (currentStatus != null) {
+        final updatedDeliveredTo = List<String>.from(currentStatus.deliveredTo);
+        if (!updatedDeliveredTo.contains(deliveredTo)) {
+          updatedDeliveredTo.add(deliveredTo);
+        }
+        
+        messageStatuses[msgId] = GroupMessageStatus(
+          messageId: msgId,
+          readReceipts: currentStatus.readReceipts,
+          deliveredTo: updatedDeliveredTo,
+          status: MessageDeliveryStatus.delivered,
+        );
+      }
+    }
+  }
+
+  void _updateMemberOnlineStatus(String memberId, bool isOnline) {
+    onlineMembers[memberId] = isOnline;
+  }
+
+  String _getMemberName(String memberId) {
+    // Mock data - replace with actual member lookup
+    final memberNames = {
+      'user1': 'Alice Johnson',
+      'user2': 'Bob Smith',
+      'user3': 'Carol Davis',
+      'admin': 'Group Admin',
+    };
+    return memberNames[memberId] ?? memberId;
+  }
+
+  String? _getMemberAvatar(String memberId) {
+    // Mock data - replace with actual avatar lookup
+    final memberAvatars = {
+      'user1': 'https://i.pravatar.cc/150?img=1',
+      'user2': 'https://i.pravatar.cc/150?img=2',
+      'user3': 'https://i.pravatar.cc/150?img=3',
+      'admin': 'https://i.pravatar.cc/150?img=4',
+    };
+    return memberAvatars[memberId];
+  }
+
+  bool isUserOnline(String userId) {
+    return onlineMembers[userId] ?? false;
   }
 
   Future<void> loadMoreMessages() async {
@@ -413,10 +545,40 @@ class GroupConversationController extends GetxController {
         case app_msg.MessageType.IMAGE:
           if (file == null) throw Exception("Image file required");
           chatMsg = ChatMessage.createImageSendMessage(
-            targetId: channelId,
+            targetId: groupId,
             filePath: file.path,
             displayName: file.path.split('/').last,
-            chatType: ChatType.ChatRoom, // ✅ IMPORTANT
+            chatType: ChatType.ChatRoom,
+          );
+          break;
+
+        case app_msg.MessageType.FILE:
+          if (file == null) throw Exception("File required");
+          chatMsg = ChatMessage.createFileSendMessage(
+            targetId: groupId,
+            filePath: file.path,
+            displayName: file.path.split('/').last,
+            chatType: ChatType.ChatRoom,
+          );
+          break;
+
+        case app_msg.MessageType.VOICE:
+          if (file == null) throw Exception("Voice file required");
+          chatMsg = ChatMessage.createVoiceSendMessage(
+            targetId: groupId,
+            filePath: file.path,
+            duration: ext?['duration'] ?? 0,
+            chatType: ChatType.ChatRoom,
+          );
+          break;
+
+        case app_msg.MessageType.VIDEO:
+          if (file == null) throw Exception("Video file required");
+          chatMsg = ChatMessage.createVideoSendMessage(
+            targetId: groupId,
+            filePath: file.path,
+            displayName: file.path.split('/').last,
+            chatType: ChatType.ChatRoom,
           );
           break;
 
@@ -440,6 +602,10 @@ class GroupConversationController extends GetxController {
       );
 
       messages.insert(0, appMessage);
+      
+      // Cache message locally for persistence
+      await messageService.cacheLocalMessage(appMessage);
+      
       // Send to Agora
       await agoraChatService.sendMessage(chatMsg).catchError((e) {
         log("Agora SendMessage Error: ${e.code} - ${e.description}");
@@ -498,12 +664,62 @@ class GroupConversationController extends GetxController {
   }
 
   Future<void> pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result != null && result.files.single.path != null) {
-      File file = File(result.files.single.path!);
-      await sendMessage(
-          content: '', type: app_msg.MessageType.FILE, file: file);
-    }
+    final context = Get.context;
+    if (context == null) return;
+    
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.pop(context);
+                pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.pop(context);
+                pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.attach_file),
+              title: const Text('Document'),
+              onTap: () async {
+                Navigator.pop(context);
+                FilePickerResult? result = await FilePicker.platform.pickFiles();
+                if (result != null && result.files.single.path != null) {
+                  File file = File(result.files.single.path!);
+                  await sendMessage(
+                      content: '', type: app_msg.MessageType.FILE, file: file);
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam),
+              title: const Text('Video'),
+              onTap: () async {
+                Navigator.pop(context);
+                final pickedFile = await _imagePicker.pickVideo(source: ImageSource.gallery);
+                if (pickedFile != null) {
+                  File videoFile = File(pickedFile.path);
+                  await sendMessage(
+                      content: '', type: app_msg.MessageType.VIDEO, file: videoFile);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void showEmojiPicker(TextEditingController controller) {
@@ -559,6 +775,19 @@ class GroupConversationController extends GetxController {
   //   super.onClose();
   // }
 
+  Future<void> leaveRoom() async {
+    try {
+      showLoading();
+      await agoraChatService.leaveChatRoom(groupId);
+      Get.back(); // Close loading dialog
+      showSuccess('Left room successfully');
+    } catch (e) {
+      Get.back();
+      showError('Failed to leave room: $e');
+      log("⚠️ Error leaving chat room: $e");
+    }
+  }
+
   @override
   void onClose() {
     log("🔚 Closing GroupConversationController");
@@ -566,10 +795,10 @@ class GroupConversationController extends GetxController {
     _typingDebounceTimer?.cancel();
     chatController.dispose();
 
-    // Leave the chat room when controller is disposed
-    agoraChatService.leaveChatRoom(groupId).catchError((e) {
-      log("⚠️ Error leaving chat room: $e");
-    });
+    // Don't leave the chat room automatically - keep messages persistent
+    // agoraChatService.leaveChatRoom(groupId).catchError((e) {
+    //   log("⚠️ Error leaving chat room: $e");
+    // });
 
     super.onClose();
   }

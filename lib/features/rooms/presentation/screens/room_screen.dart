@@ -28,36 +28,28 @@ class RoomScreen extends StatefulWidget {
 class _RoomScreenState extends State<RoomScreen> {
   final roomCtrl = Get.put(RoomsController());
 
-  List<String> rooms = [
-    "For you",
-    "Trending",
-    "Hot Topics",
-    "Football",
-    "Comedy"
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CraveRoundedAppBar(
-        "The Room",
-        subText:
-            "Connect with like-minded individuals, and spark meaningful connections",
+        headerText: "The Room",
+        subText: "Connect with like-minded individuals, and spark meaningful connections",
       ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Column(
             children: [
-              SizedBox(height: 10.h),
-
-             
-              RenderCraveChips(itemList: rooms),
-
               SizedBox(height: 30.h),
-
-            
               Obx(() {
+                if (roomCtrl.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: Color.fromRGBO(211, 47, 47, 1),
+                    ),
+                  );
+                }
+                
                 List<ChatRoom> myRooms = roomCtrl.chatRooms;
 
                 if (myRooms.isEmpty) {
@@ -71,10 +63,7 @@ class _RoomScreenState extends State<RoomScreen> {
 
                 return displayRooms(myRooms);
               }),
-
               SizedBox(height: 90.h),
-
-           
               CraveButton(
                 onPressed: () {
                   NavigationService().push(page: CreateRoom.path);
@@ -109,7 +98,7 @@ class _RoomScreenState extends State<RoomScreen> {
             // print("Joining room");
             // await roomCtrl.joinRoom(room.id);
             // print("Joined room????");
-         await   _handleRoomTap(room);
+            await _handleRoomTap(room);
           }, // Add actual tap handler
           width: 150.w,
           height: 150.h,
@@ -143,6 +132,9 @@ class _RoomScreenState extends State<RoomScreen> {
           'channel': room.id,
           'roomName': room.roomName,
           'groupId': room.groupId,
+          'roomAvatar': room.avatar,
+          'memberCount': room.memberCount,
+          'isAdmin': false, // This should be determined from user's role in the room
         },
       );
     } catch (e) {
@@ -150,15 +142,12 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
-
-    void _cleanupExistingControllers() {
+  void _cleanupExistingControllers() {
     try {
-    
       Get.delete<GroupConversationController>(force: true);
       print(' Cleaned up existing controllers');
     } catch (e) {
       print(' Error cleaning up controllers: $e');
     }
   }
-
 }

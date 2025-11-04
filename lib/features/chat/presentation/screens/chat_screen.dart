@@ -44,11 +44,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    RxBool showSearch = RxBool(false);
-
     return Scaffold(
       appBar: CraveRoundedAppBar(
-        "Let’s Talk",
+        headerText: "Let's Talk",
         subText: "Get real, get connected, and find your perfect crave",
         appBarWidget: SizedBox(
           width: 125.w,
@@ -65,25 +63,30 @@ class _ChatScreenState extends State<ChatScreen> {
           return Center(child: HeartBeatAnimation());
         }
 
-        return RefreshIndicator(
-          color: CraveColors.dark_red,
-          onRefresh: () async {
-            await ctrl.loadInitialData();
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 20.h),
-                  showSearch.value ? Container() : newCraves(),
-                  allMessages(),
-                ],
+        return Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                color: CraveColors.dark_red,
+                onRefresh: () async {
+                  await ctrl.loadInitialData();
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    Container(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical:9.h),
+                        child: newCraves(),
+                      ),
+                    ),
+                    allMessages(),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         );
       }),
     );
@@ -154,38 +157,45 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   allMessages() {
-    return Column(
-      children: [
-        SizedBox(
-          height: 20.h,
-        ),
-        Row(
-          children: [
-            SvgPicture.asset("${CraveConstants.baseSvg}/chat_circle.svg"),
-            SizedBox(
-              width: 6.w,
+    return Container(
+      color: Colors.white,
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Row(
+              children: [
+                SvgPicture.asset("${CraveConstants.baseSvg}/chat_circle.svg"),
+                SizedBox(width: 8.w),
+                Text(
+                  "Recent Chats",
+                  style: CraveTextStyles.body2(context)
+                      .copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
-            Text(
-              "All Messages",
-              style: CraveTextStyles.body2(context)
-                  .copyWith(fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 10.h,
-        ),
-        Obx(() {
-          final threads = ctrl.chatThreads;
-          return SizedBox(
-            height: 220.h,
-            child: threads.isEmpty
-                ? const ICraveEmptyState(
-                    message: "No Messages Yet",
-                    subMessage: "",
+          ),
+          Obx(() {
+            final threads = ctrl.chatThreads;
+            return threads.isEmpty
+                ? Container(
+                    height: 200.h,
+                    child: const Center(
+                      child: ICraveEmptyState(
+                        message: "No Messages Yet",
+                        subMessage: "",
+                      ),
+                    ),
                   )
-                : ListView.builder(
+                : ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
                     itemCount: threads.length,
+                    separatorBuilder: (context, index) => Divider(
+                      height: 1,
+                      color: Colors.grey[200],
+                      indent: 72.w,
+                    ),
                     itemBuilder: (context, index) {
                       final threadData = threads[index];
                       return messageWidget(
@@ -196,10 +206,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         message: threadData['message'],
                       );
                     },
-                  ),
-          );
-        })
-      ],
+                  );
+          })
+        ],
+      ),
     );
   }
 
@@ -210,7 +220,6 @@ class _ChatScreenState extends State<ChatScreen> {
       required String timestamp,
       required String message}) {
     return InkWell(
-      splashColor: CraveColors.dark_red,
       onTap: () {
         NavigationService().push(
           page: ConversationScreen.path,
@@ -220,16 +229,15 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 16.r,
+              radius: 28.r,
               backgroundImage:
                   CachedNetworkImageProvider(pm.profile.pictures.first.url),
             ),
-            SizedBox(width: 12.w),
+            SizedBox(width: 16.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,45 +245,79 @@ class _ChatScreenState extends State<ChatScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        pm.profile.firstName,
-                        style: CraveTextStyles.body1(context).copyWith(
-                          fontSize: 14.sp,
-                          fontWeight:
-                              isRead ? FontWeight.normal : FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          pm.profile.firstName,
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Text(
-                        timestamp,
-                        style: CraveTextStyles.body2(context).copyWith(
-                          fontSize: 12.sp,
-                          color: Colors.grey,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            timestamp,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: isRead ? Colors.grey[500] : CraveColors.dark_red,
+                              fontWeight: isRead ? FontWeight.normal : FontWeight.w500,
+                            ),
+                          ),
+                          if (!isRead) ...[
+                            SizedBox(width: 8.w),
+                            Container(
+                              width: 20.w,
+                              height: 20.h,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: CraveColors.dark_red,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '1',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
                   SizedBox(height: 4.h),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        message,
-                        style: CraveTextStyles.body1(context).copyWith(
-                          fontSize: 12.sp,
-                          color: Colors.grey[600],
-                          fontWeight:
-                              isRead ? FontWeight.normal : FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          message,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: Colors.grey[600],
+                            fontWeight: isRead ? FontWeight.normal : FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
+                      SizedBox(width: 8.w),
                       SvgPicture.asset(
                         isRead
                             ? "${CraveConstants.baseSvg}/Checks.svg"
                             : "${CraveConstants.baseSvg}/Check.svg",
-                        width: 15.w,
-                        height: 15.h,
-                      )
+                        width: 16.w,
+                        height: 16.h,
+                        colorFilter: ColorFilter.mode(
+                          isRead ? Colors.grey[400]! : CraveColors.dark_red,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                     ],
                   ),
                 ],

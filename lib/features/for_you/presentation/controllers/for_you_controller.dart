@@ -75,46 +75,35 @@ class ForYouController extends GetxController {
   }
 
   void filterMatches(
-    //List<ForYouPotentialMatch> matches,
     String? filterType,
   ) {
-     print("Applying filter: $filterType");
-  print("Before filtering: ${forYouPotentialMatches.length} matches");
+    print("Applying filter: $filterType");
+    print("Before filtering: ${forYouPotentialMatches.length} matches");
 
     List<ForYouPotentialMatch> filtered = [
       ...forYouPotentialMatches
-    ]; // clone list to avoid mutating original
+    ];
 
     switch (filterType) {
-      case 'Recommended':
-        filtered.sort((a, b) => b.matchScore.compareTo(a.matchScore));
+      case 'Likes':
+        filtered = filtered.where((match) => 
+          match.matchType == 'like' || match.matchType == 'liked'
+        ).toList();
         break;
 
-      case 'Nearby':
-        filtered.sort((a, b) => a.distance.compareTo(b.distance));
+      case 'Likes You':
+        filtered = filtered.where((match) => 
+          match.matchType == 'likes_you' || match.matchType == 'mutual'
+        ).toList();
         break;
-
-      case 'New Comers':
-        filtered.sort((a, b) =>
-            getMongoIdTimestamp(b.id).compareTo(getMongoIdTimestamp(a.id)));
-        break;
-
-      // case 'recently_active':
-      //   // Needs a `lastActive` field from backend
-      //   filtered.sort((a, b) =>
-      //       (b.profile.lastActive ?? DateTime(0))
-      //           .compareTo(a.profile.lastActive ?? DateTime(0)));
-      //   break;
 
       default:
         break;
     }
 
-     filteredMatches.value = filtered;
+    filteredMatches.value = filtered;
     isFilterActive.value = true;
     print("After filtering: ${filteredMatches.length} matches");
-
- 
   }
 
 // If you want to extract timestamp from MongoDB _id

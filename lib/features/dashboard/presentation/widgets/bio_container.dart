@@ -45,8 +45,6 @@ class BioContainer extends StatelessWidget {
             child: Text(
               text,
               softWrap: true,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: CraveTextStyles.caption1(context)
                   .copyWith(color: textColor ?? Colors.white, fontSize: 10.sp),
             ),
