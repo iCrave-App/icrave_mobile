@@ -148,3 +148,8 @@ build/
 *.apk
 *.dill
 .dart_tool/
+
+# Android release keys
+/android/key.properties
+*.jks
+*.keystore
