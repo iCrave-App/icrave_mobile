@@ -131,13 +131,13 @@ class VoiceCallInvitationController extends GetxController {
     );
   }
 
-  List<Picture> _buildPictures(String? rawUrl) {
+  List<pm.Picture> _buildPictures(String? rawUrl) {
     final sanitized = _sanitizeImageUrl(rawUrl);
     if (sanitized == null) {
       return [];
     }
     return [
-      Picture(
+      pm.Picture(
         url: sanitized,
         current: true,
         order: 0,

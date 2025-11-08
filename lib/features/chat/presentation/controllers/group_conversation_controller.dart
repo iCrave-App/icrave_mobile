@@ -276,17 +276,24 @@ class GroupConversationController extends GetxController {
     AgoraChatService.client.chatRoomManager.addEventHandler(
       handlerKey,
       ChatRoomEventHandler(
-        onMemberJoined: (roomId, participant) {
+        onMemberJoinedFromChatRoom: (roomId, participant,info) {
           _updateMemberOnlineStatus(participant, true);
         },
-        onMemberExited: (roomId, participant, reason) {
-          _updateMemberOnlineStatus(participant, false);
-        },
+
+        onMemberExitedFromChatRoom: (roomId, roomName, participant)  {
+            _updateMemberOnlineStatus(participant, false);},
+        // onMemberJoined:  
+        // (roomId, participant) {
+        //   _updateMemberOnlineStatus(participant, true);
+        // },
+        // onMemberExited: (roomId, participant, reason) {
+        //   _updateMemberOnlineStatus(participant, false);
+        // },
       ),
     );
   }
 
-  void _handleNewMessages(List<ChatMessage> msgs) {
+  void _handleNewMessages(List<ChatMessage> msgs) async{
     log("📥 _handleNewMessages triggered with ${msgs.length} messages");
 
     for (var msg in msgs) {

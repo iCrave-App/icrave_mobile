@@ -46,7 +46,7 @@ class MessageBubble extends StatelessWidget {
             isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!isSent && isGroupChat) ..[
+          if (!isSent && isGroupChat) ...[
             Padding(
               padding: EdgeInsets.only(right: 8.w, bottom: 4.h),
               child: UserAvatarWithStatus(
