@@ -78,8 +78,8 @@ android {
     exclude 'META-INF/LICENSE.txt'
     exclude 'META-INF/NOTICE'
     exclude 'META-INF/NOTICE.txt'
-    exclude '**/x86/**'
-    exclude '**/x86_64/**'
+    //exclude '**/x86/**'
+   // exclude '**/x86_64/**'
   }
 }
 

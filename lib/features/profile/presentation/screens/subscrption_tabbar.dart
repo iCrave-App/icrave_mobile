@@ -7,21 +7,20 @@ import 'package:get/instance_manager.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/black_bg_subscription.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/subscription_tier_detials.dart';
-import 'package:icrave_mobile/features/profile/presentation/widgets/tab_label_decoration.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
-
 Widget customTabBar(SubscriptionController controller) {
   final tabs = ['Free Tier', 'Gold Tier', 'Premium Tier', 'Elite Tier'];
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: 14.w),
     child: Wrap(
-      spacing:7.w,
+      spacing: 7.w,
       runSpacing: 8.h,
       children: List.generate(tabs.length, (index) {
         final isSelected = controller.selectedTab.value == index;
 
         return GestureDetector(
-          onTap: () => controller.switchTab(index),
+          onTap: () {
+            controller.switchTab(index);
+          },
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
             decoration: BoxDecoration(
@@ -42,9 +41,11 @@ Widget customTabBar(SubscriptionController controller) {
   );
 }
 
-Widget subscriptionDetails(SubscriptionController controller) {
+Widget subscriptionDetails(
+  SubscriptionController ctrl,
+) {
   return Obx(() {
-    switch (controller.selectedTab.value) {
+    switch (ctrl.selectedTab.value) {
       case 0:
         return SubscriptionTierDetails(
             tier: 'Free Tier', isActive: true, onTap: () {});
@@ -55,6 +56,8 @@ Widget subscriptionDetails(SubscriptionController controller) {
               Get.to(BlackBgSubscription(
                 title: 'Gold Tier',
                 bgImage: 'assets/images/gold_bg.jpg',
+                features: ctrl.goldFeatures,
+                plans: ctrl.goldPlans,
               ));
             });
       case 2:
@@ -62,18 +65,20 @@ Widget subscriptionDetails(SubscriptionController controller) {
             tier: 'Premium Tier',
             onTap: () {
               Get.to(BlackBgSubscription(
-                title: 'Premium Tier',
-                bgImage: 'assets/images/premium_bg.jpg',
-              ));
+                  title: 'Premium Tier',
+                  bgImage: 'assets/images/premium_bg.jpg',
+                  features: ctrl.premiumFeatures,
+                  plans: ctrl.premiumPlans));
             });
       case 3:
         return SubscriptionTierDetails(
             tier: 'Elite Tier',
             onTap: () {
               Get.to(BlackBgSubscription(
-                title: 'Elite Tier',
-                bgImage: 'assets/images/elite_bg.jpg',
-              ));
+                  title: 'Elite Tier',
+                  bgImage: 'assets/images/elite_bg.jpg',
+                  features: ctrl.eliteFeatures,
+                  plans: ctrl.elitePlans));
             });
       default:
         return Container();

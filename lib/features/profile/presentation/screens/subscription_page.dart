@@ -4,12 +4,15 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/subscrption_tabbar.dart';
+import 'package:icrave_mobile/features/profile/presentation/widgets/black_bg_subscription_widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../utils/services/navigation_service.dart';
 
 class SubscriptionPage extends StatelessWidget {
   final subcontroller = Get.find<SubscriptionController>();
+  
+
 
   @override
   Widget build(BuildContext context) {

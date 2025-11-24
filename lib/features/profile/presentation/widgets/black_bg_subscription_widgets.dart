@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
 class PricingPlan {
   final String title;
   final String subtitle;
@@ -19,37 +18,21 @@ class PricingPlan {
 }
 
 class SelectPlanWidget extends StatefulWidget {
+  final List<PricingPlan> plans;
+
+  const SelectPlanWidget({super.key, required this.plans});
+
   @override
   _SelectPlanWidgetState createState() => _SelectPlanWidgetState();
 }
 
 class _SelectPlanWidgetState extends State<SelectPlanWidget> {
-  final List<PricingPlan> plans = [
-    PricingPlan(
-      title: "Weekly Access",
-      subtitle: "POPULAR",
-      price: "\$100 per Week",
-      tag: "SAVE 80%",
-      selected: true,
-    ),
-    PricingPlan(
-      title: "Monthly Access",
-      subtitle: "BEST VALUE",
-      price: "\$1000 per Week",
-      tag: "",
-    ),
-    PricingPlan(
-      title: "6 - Month Access",
-      subtitle: "RECOMMENDED",
-      price: "\$10,000 per Week",
-      tag: "",
-    ),
-  ];
+  // final List<PricingPlan> plans = wisge
 
   void _selectPlan(int index) {
     setState(() {
-      for (int i = 0; i < plans.length; i++) {
-        plans[i].selected = i == index;
+      for (int i = 0; i < widget.plans.length; i++) {
+        widget.plans[i].selected = i == index;
       }
     });
   }
@@ -68,7 +51,7 @@ class _SelectPlanWidgetState extends State<SelectPlanWidget> {
           ),
         ),
         const SizedBox(height: 12),
-        ...plans.asMap().entries.map(
+        ...widget.plans.asMap().entries.map(
               (entry) => _buildPlanCard(context, entry.value, entry.key),
             ),
       ],
@@ -160,10 +143,9 @@ class _SelectPlanWidgetState extends State<SelectPlanWidget> {
   }
 }
 
-
-
 class TopFeaturesCard extends StatelessWidget {
-  const TopFeaturesCard({super.key});
+  final List<Map<String, dynamic>> features;
+  const TopFeaturesCard({super.key, required this.features});
 
   @override
   Widget build(BuildContext context) {
@@ -186,22 +168,11 @@ class TopFeaturesCard extends StatelessWidget {
             border: Border.all(color: Colors.pink.shade200, width: 1.2),
           ),
           child: Column(
-            children: const [
-              FeatureTile(text: "Unlimited Likes"),
-              FeatureTile(text: "Control your Profile"),
-              FeatureTile(text: "Control who sees you"),
-              FeatureTile(text: "Control who you see"),
-              FeatureTile(text: "See who likes you"),
-              FeatureTile(
-                text: "3 Blind Date per month",
-                subText: "Take a chance on love with our blind date feature.",
-              ),
-              FeatureTile(
-                text: "Exclusive Access to the Room",
-                subText: "Stay updated on exciting and trending topics",
-              ),
-              FeatureTile(text: "Hide Ads"),
-            ],
+            children: features
+                .map((feature) => FeatureTile(
+                      feature["title"],
+                    ))
+                .toList(),
           ),
         ),
       ],
@@ -209,56 +180,44 @@ class TopFeaturesCard extends StatelessWidget {
   }
 }
 
-class FeatureTile extends StatelessWidget {
-  final String text;
-  final String? subText;
-
-  const FeatureTile({
-    Key? key,
-    required this.text,
-    this.subText,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
-      child: Row(
-        crossAxisAlignment:
-            subText == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.check_circle_outline,
-            color: Colors.pink.shade200,
-            size: 20.sp,
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+Widget FeatureTile(String text, {String? subText}) {
+  return Padding(
+    padding: EdgeInsets.symmetric(vertical: 6.h),
+    child: Row(
+      crossAxisAlignment: subText == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.check_circle_outline,
+          color: Colors.pink.shade200,
+          size: 20.sp,
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (subText != null)
                 Text(
-                  text,
+                  subText!,
                   style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 11.sp,
+                    color: Colors.white70,
                   ),
                 ),
-                if (subText != null)
-                  Text(
-                    subText!,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: Colors.white70,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
-
