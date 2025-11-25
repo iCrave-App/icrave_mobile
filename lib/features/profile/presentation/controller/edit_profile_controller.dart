@@ -14,6 +14,9 @@ import 'package:icrave_mobile/features/onboarding/data/interest_list.dart';
 import 'package:icrave_mobile/features/onboarding/data/physical_appearance.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service.dart';
+import 'package:icrave_mobile/features/payment/data/subscription_category.dart';
+import 'package:icrave_mobile/features/payment/data/subscription_response.dart';
+import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
@@ -31,8 +34,11 @@ class EditProfileController extends GetxController {
   var editProfilePhysicalAppearanceList =
       PhysicalAppearanceList(physicalAppearances: []).obs;
 
+//  var paymentPlans =
+//       SubscriptionResponse(, success: null, categories: []).obs;
   final OnboardingService _onboardingApiService = Get.find<OnboardingService>();
   final ProfileService _profileApiService = Get.find<ProfileService>();
+
   Map<String, dynamic> interestPayload = {};
   Map<String, dynamic> physicalAppearancePayload = {};
   Map<String, dynamic> questionPayload = {};
@@ -41,7 +47,7 @@ class EditProfileController extends GetxController {
 
   RxList<Question> editProfileQuestionsList = <Question>[].obs;
 
-  List<OnboardingResponse> userQuestionResponse =  <OnboardingResponse>[].obs;
+  List<OnboardingResponse> userQuestionResponse = <OnboardingResponse>[].obs;
   RxString objective = "".obs;
 
   final double _maxSizeMB = 20.0;
@@ -74,25 +80,25 @@ class EditProfileController extends GetxController {
       userDataPayload.addAll(buildIndexedMap("interests", user.interests));
       userDataPayload.addAll(
           buildIndexedMap("physicalAppearance", user.physicalAppearance));
-          userDataPayload.addAll(buildQuestionPayloadFromResponses(user.onboardingResponses));
+      userDataPayload
+          .addAll(buildQuestionPayloadFromResponses(user.onboardingResponses));
 
       userDataPayload.forEach((key, value) {
         print('Key: $key, Value: $value');
       });
 
-    
       print(user.objective);
       user.onboardingResponses.forEach((res) {
         print(res.id);
         print(res.category);
         print(res.answer);
       });
-      objective.value =user.objective;
-      userQuestionResponse =user.onboardingResponses;
-      
+      objective.value = user.objective;
+      userQuestionResponse = user.onboardingResponses;
+
       // Initialize bio controller
       bioCharCount.value = bioController.text.length;
-   
+
       // Convert to labelNames
       selectedInterestLabels.value = getSelectedInterestNames(
         user.interests,
@@ -143,22 +149,22 @@ class EditProfileController extends GetxController {
     }).toList();
   }
 
-  Map<String, dynamic> buildQuestionPayloadFromResponses(List<OnboardingResponse> responses) {
-  Map<String, dynamic> payload = {};
+  Map<String, dynamic> buildQuestionPayloadFromResponses(
+      List<OnboardingResponse> responses) {
+    Map<String, dynamic> payload = {};
 
-  for (int i = 0; i < responses.length; i++) {
-    final response = responses[i];
+    for (int i = 0; i < responses.length; i++) {
+      final response = responses[i];
 
-    // Only add if answer is not empty
-    if ((response.answer ?? "").trim().isNotEmpty) {
-      payload['answers[$i][questionId]'] = response.id;
-      payload['answers[$i][answer]'] = response.answer;
+      // Only add if answer is not empty
+      if ((response.answer ?? "").trim().isNotEmpty) {
+        payload['answers[$i][questionId]'] = response.id;
+        payload['answers[$i][answer]'] = response.answer;
+      }
     }
+
+    return payload;
   }
-
-  return payload;
-}
-
 
   Map<String, dynamic> buildIndexedMap(String keyName, List<String> values) {
     Map<String, dynamic> result = {};
@@ -211,32 +217,31 @@ class EditProfileController extends GetxController {
   }
 
   Future<void> loadImagesFromUrls(
-    List<String> urls, RxList<XFile?> images) async {
-  if (urls.isEmpty) {
-    print("⚠️ No images found. Skipping loadImagesFromUrls.");
-    return; // just stop, nothing to load
-  }
+      List<String> urls, RxList<XFile?> images) async {
+    if (urls.isEmpty) {
+      print("⚠️ No images found. Skipping loadImagesFromUrls.");
+      return; // just stop, nothing to load
+    }
 
-  for (int i = 0; i < urls.length && i < 9; i++) {
-    try {
-      final xfile = await urlToXFile(urls[i]);
-      
-      // Defensive check: make sure index exists in images list
-      if (i < images.length) {
-        images[i] = xfile;
-      } else {
-        images.add(xfile);
-      }
-    } catch (e) {
-      print("❌ Failed to load image from ${urls[i]}: $e");
-      // you can either skip or assign null
-      if (i < images.length) {
-        images[i] = null;
+    for (int i = 0; i < urls.length && i < 9; i++) {
+      try {
+        final xfile = await urlToXFile(urls[i]);
+
+        // Defensive check: make sure index exists in images list
+        if (i < images.length) {
+          images[i] = xfile;
+        } else {
+          images.add(xfile);
+        }
+      } catch (e) {
+        print("❌ Failed to load image from ${urls[i]}: $e");
+        // you can either skip or assign null
+        if (i < images.length) {
+          images[i] = null;
+        }
       }
     }
   }
-}
-
 
   Future<void> getEditProfileInterests() async {
     // showLoading();
@@ -293,7 +298,8 @@ class EditProfileController extends GetxController {
     }
   }
 
-  Future<void> updateUserProfile(Map<String, dynamic> payload, bool inProfileEditScreen) async {
+  Future<void> updateUserProfile(
+      Map<String, dynamic> payload, bool inProfileEditScreen) async {
     showLoading();
 
     List<DIO.MultipartFile> multiPartImages = await convertImagesToMultipart();
@@ -322,14 +328,14 @@ class EditProfileController extends GetxController {
         print("datttaaaa?????${response.data.toString()}");
         UserData freshUserData = UserData.fromJson(response.data);
         await updatePrefUserData(freshUserData);
-        NavigationService().pop();//close loader
-        if(inProfileEditScreen){
+        NavigationService().pop(); //close loader
+        if (inProfileEditScreen) {
           //dont pop back again
-        }else{
- NavigationService().pop();// go back to edit profile screen
+        } else {
+          NavigationService().pop(); // go back to edit profile screen
         }
-       
-        await loadUserDetails();// fetch updated details
+
+        await loadUserDetails(); // fetch updated details
         showSuccess("User profile updated");
 
         // Get.offNamedUntil(
@@ -421,12 +427,12 @@ class EditProfileController extends GetxController {
 
   String getUserAnswerForQuestion(String? questionId) {
     if (questionId == null) return "";
-    
+
     final response = userQuestionResponse.firstWhere(
       (r) => r.id == questionId,
       orElse: () => OnboardingResponse(id: "", category: "", answer: ""),
     );
-    
+
     return response.answer ?? "";
   }
 
@@ -440,12 +446,12 @@ class EditProfileController extends GetxController {
   }
 
   updatePrefUserData(UserData user) async {
-  //  showLoading();
+    //  showLoading();
 
     try {
       ApiResponse response = await _chatService.fetchRtmToken();
 
-   //   NavigationService().pop();
+      //   NavigationService().pop();
 
       if (response.isSuccess) {
         user.rtmToken = response.data; // Step 1: Update the RTM token
@@ -471,7 +477,7 @@ class EditProfileController extends GetxController {
         showError(response.message ?? "Error Occurred");
       }
     } catch (e) {
-  //    NavigationService().pop();
+      //    NavigationService().pop();
 
       showError("An error occurred: $e");
     }

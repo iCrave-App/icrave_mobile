@@ -40,6 +40,10 @@ import 'package:icrave_mobile/features/onboarding/domain/repository/onboarding_r
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service.dart';
 import 'package:icrave_mobile/features/onboarding/domain/service/onboarding_service_impl.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
+import 'package:icrave_mobile/features/payment/domain/repository/payment_repo.dart';
+import 'package:icrave_mobile/features/payment/domain/repository/payment_repo_impl.dart';
+import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
+import 'package:icrave_mobile/features/payment/domain/service/payment_service_impl.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo_impl.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
@@ -132,6 +136,10 @@ class SplashScreenController extends GetxController {
 
     Get.put<ProfileRepo>(ProfileRepoImpl(api: Get.find<Api>()));
     Get.put<ProfileService>(ProfileServiceImpl(Get.find<ProfileRepo>()));
+
+    Get.put<PaymentRepo>(PaymentRepoImpl( Get.find<Api>()));
+    Get.put<PaymentService>(PaymentServiceImpl(Get.find<PaymentRepo>()));
+
 
     Get.put<NotificationsRepo>(NotificationsRepoImpl(api: Get.find<Api>()));
     Get.put<NotificationService>(

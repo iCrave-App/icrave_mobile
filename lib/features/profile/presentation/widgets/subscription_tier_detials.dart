@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/payment/data/subscription_category.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
+
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class SubscriptionTierDetails extends StatelessWidget {
@@ -33,16 +38,28 @@ class SubscriptionTierDetails extends StatelessWidget {
       {"title": "Blind Date", "available": !isFree},
     ];
   }
-
+ final ctrl = Get.find<SubscriptionController>();
   @override
   Widget build(BuildContext context) {
+    SubscriptionCategory? features ;
+     List<Map<String, dynamic>> f = [];
     if (isGold) {
       tierBackground = 'assets/images/gold_bg.jpg';
+      features = ctrl.goldCategory.value!;
+      f = ctrl.goldFeatures;
     } else if (isPremium) {
       tierBackground = 'assets/images/premium_bg.jpg';
+      features = ctrl.premiumCategory.value!;
+      f = ctrl.premiumFeatures;
     } else if (isElite) {
       tierBackground = 'assets/images/elite_bg.jpg';
+      features = ctrl.eliteCategory.value!;
+      f = ctrl.eliteFeatures;
+    }else{
+      features = ctrl.freeCategory.value!;
+      f = ctrl.freeFeatures;
     }
+
     return SingleChildScrollView(
       // padding: EdgeInsets.all(16.w),
       child: Column(
@@ -68,19 +85,20 @@ class SubscriptionTierDetails extends StatelessWidget {
                 SizedBox(height: 12.h),
 
                 // Feature List
-                Container(
+              Container(
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Column(
-                    children: getFeatures()
+                    children: f
                         .map((feature) => featureTile(feature['title'],
-                            isAvailable: feature['available']))
+                            isAvailable: true))
                         .toList(),
                   ),
-                ),
+              ),
+                
 
                 SizedBox(height: 20.h),
 

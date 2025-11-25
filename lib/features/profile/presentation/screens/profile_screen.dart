@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
@@ -27,6 +28,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   UserData userData = Get.find<UserData>();
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+  SubscriptionController subscriptionCtrl = Get.find<SubscriptionController>();
 
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
@@ -142,7 +144,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              upgradePlan(() {
+              upgradePlan(() async {
+                await subscriptionCtrl.getSubsriptionPlans();
                 Get.to(SubscriptionPage());
               }),
               SizedBox(height: 12.h),

@@ -10,7 +10,9 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 class BlackBgSubscription extends StatelessWidget {
   final String title;
   final String bgImage;
-  const BlackBgSubscription({super.key, required this.title, required this.bgImage});
+  final List<Map<String, dynamic>> features;
+  final List<PricingPlan> plans;
+  const BlackBgSubscription({super.key, required this.title, required this.bgImage, required this.features, required this.plans,});
 
   @override
   Widget build(BuildContext context) {
@@ -57,11 +59,11 @@ class BlackBgSubscription extends StatelessWidget {
                         color: Colors.white,
                         fontWeight: FontWeight.w400)),
                 SizedBox(height: 48.h),
-                SelectPlanWidget(),
+                SelectPlanWidget(plans: plans,),
                 SizedBox(
                   height: 48.h,
                 ),
-                TopFeaturesCard(),
+                TopFeaturesCard(features: features,),
                 SizedBox(
                   height: 48.h,
                 ),
@@ -74,7 +76,7 @@ class BlackBgSubscription extends StatelessWidget {
                 SizedBox(
                   height: 12.h,
                 ),
-                _upgradeButton("Buy Now at \$100", () {}),
+                _upgradeButton("Buy Now", () {}),
                 SizedBox(
                   height: 12.h,
                 ),

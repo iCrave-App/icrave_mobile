@@ -65,5 +65,9 @@ class CraveEndpoints {
     return '$baseUrl/chat-rooms/$roomId/join';
   }
 
+  //payment
+ static String getSubsriptionPlans = "$baseUrl/subscription/plans";
+ static String getSubsriptionStatus = "$baseUrl/subscription/status";
+
  
 }
