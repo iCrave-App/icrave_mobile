@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyD8_It74A_GVYjObzaXPOwFeCSGbCkxuSY',
-    appId: '1:345900488592:android:4a31c17f346f8f82b44515',
+    appId: '1:345900488592:android:5b50bd8caae0216db44515',
     messagingSenderId: '345900488592',
     projectId: 'icrave-b8904',
     storageBucket: 'icrave-b8904.firebasestorage.app',
@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBcj1XRG5Zx71hsYk4WZuYc1bxMZ2ZxFeM',
-    appId: '1:345900488592:ios:090e00f60671a946b44515',
+    appId: '1:345900488592:ios:c77bd9258aecb6edb44515',
     messagingSenderId: '345900488592',
     projectId: 'icrave-b8904',
     storageBucket: 'icrave-b8904.firebasestorage.app',
-    iosBundleId: 'com.example.icraveMobile',
+    iosBundleId: 'com.Icrave.icraveMobile',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -85,4 +85,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'icrave-b8904.firebasestorage.app',
     measurementId: 'G-7ST96GGLQH',
   );
+
 }

@@ -1,4 +1,4 @@
-package com.example.icrave_mobile
+package com.Icrave.icraveMobile
 
 import io.flutter.embedding.android.FlutterActivity
 
