@@ -29,4 +29,17 @@ class RoomsRepoImpl extends RoomsRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  getRoomMembers(String roomId) async {
+    try {
+      return await api.dio!.get(
+        CraveEndpoints.getRoomMembers(roomId),
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }
+
+

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_members_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -16,6 +17,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String roomAvatar;
   final int memberCount;
   final String groupId;
+  final String roomId;
   final bool isAdmin;
 
   const GroupChatAppBar({
@@ -25,6 +27,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.memberCount,
     required this.groupId,
     this.isAdmin = false,
+    required this.roomId,
   }) : super(key: key);
 
   @override
@@ -32,6 +35,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+     final roomCtrl = Get.put(RoomsController());
+
     return AppBar(
       automaticallyImplyLeading: false,
       backgroundColor: Colors.transparent,
@@ -67,7 +72,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           "${CraveConstants.baseSvg}/ArrowLeft.svg",
                           width: 24.w,
                           height: 24.h,
-                          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                          colorFilter: const ColorFilter.mode(
+                              Colors.white, BlendMode.srcIn),
                         ),
                       ),
                     ),
@@ -79,7 +85,9 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.3),
+                                  width: 2),
                             ),
                             child: CircleAvatar(
                               radius: 20.r,
@@ -107,12 +115,15 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                               GetBuilder<GroupConversationController>(
                                 tag: 'group_controller_${groupId}',
                                 builder: (controller) {
-                                  final onlineCount = controller?.onlineMembers.values
-                                      .where((isOnline) => isOnline)
-                                      .length ?? 0;
+                                  final onlineCount = controller
+                                          ?.onlineMembers.values
+                                          .where((isOnline) => isOnline)
+                                          .length ??
+                                      0;
                                   return Text(
                                     '$memberCount members${onlineCount > 0 ? ' • $onlineCount online' : ''}',
-                                    style: CraveTextStyles.caption1(context).copyWith(
+                                    style: CraveTextStyles.caption1(context)
+                                        .copyWith(
                                       fontSize: 12.sp,
                                       color: Colors.white.withOpacity(0.8),
                                     ),
@@ -195,6 +206,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       () => GroupMembersScreen(),
       arguments: {
         'groupId': groupId,
+        'roomId': roomId,
         'roomName': roomName,
         'roomAvatar': roomAvatar,
         'isAdmin': isAdmin,
@@ -287,7 +299,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         title: Text(
           'Leave Room',
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
@@ -394,7 +407,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Clear Messages'),
-        content: const Text('Are you sure you want to clear all messages in this room?'),
+        content: const Text(
+            'Are you sure you want to clear all messages in this room?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -444,8 +458,11 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   int _getOnlineCount() {
     try {
       final controllerTag = 'group_controller_${groupId}';
-      final controller = Get.find<GroupConversationController>(tag: controllerTag);
-      return controller.onlineMembers.values.where((isOnline) => isOnline).length;
+      final controller =
+          Get.find<GroupConversationController>(tag: controllerTag);
+      return controller.onlineMembers.values
+          .where((isOnline) => isOnline)
+          .length;
     } catch (e) {
       return (memberCount * 0.6).round(); // Fallback to mock data
     }

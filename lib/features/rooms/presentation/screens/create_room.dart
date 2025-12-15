@@ -61,8 +61,8 @@ class _CreateRoomState extends State<CreateRoom> {
       appBar:  const OnboardingAppBar(
           height: 150,
           hasBackButton: true,
-          headerText: "Create your own room                          ",
-          subText: "Lorem Ipsum Lorem Ipsum                          ",
+          headerText: "Create your own room",
+          subText: "Set the mood for meaningful conversations, just you and\nyour cravers",
       ),
       body: SafeArea(
         child: Padding(

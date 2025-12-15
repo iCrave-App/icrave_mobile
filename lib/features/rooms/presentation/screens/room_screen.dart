@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/group_members_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
 import 'package:icrave_mobile/features/rooms/data/room.dart';
 import 'package:icrave_mobile/features/rooms/data/rooms_response.dart';
@@ -27,6 +28,8 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   final roomCtrl = Get.put(RoomsController());
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +111,17 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   _handleRoomTap(ChatRoom room) async {
+     
     try {
       print('🏠 Attempting to join room: ${room.roomName} (ID: ${room.id})');
 
       await roomCtrl.joinRoom(room.id);
+      print("${room.id} joined successfully");
+      print("${room.id} joined successfully");
+      print("${room.id} joined successfully");
+      print("${room.id} joined successfully");
 
-      _cleanupExistingControllers();
+    //  _cleanupExistingControllers();
 
       //  print('Selected room: ${room.roomName}');
       // NavigationService().push(

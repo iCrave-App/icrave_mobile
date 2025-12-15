@@ -8,6 +8,7 @@ import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/group_members_controller.dart';
 //import 'package:flutter_sound/flutter_sound.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/group_chat_app_bar.dart';
@@ -15,34 +16,40 @@ import 'package:icrave_mobile/features/chat/presentation/widgets/enhanced_messag
 import 'package:icrave_mobile/features/chat/presentation/widgets/message_input_bar.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/enhanced_typing_indicator.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 
 class GroupConversationScreen extends StatelessWidget {
   static const String path = "/groupconversationscreen";
-  final  String channel= Get.arguments['channel'];
-  final  String roomName= Get.arguments['roomName'];
-  final  String groupId= Get.arguments['groupId'];
-  final  String roomAvatar= Get.arguments['roomAvatar'] ?? '';
-  final  int memberCount= Get.arguments['memberCount'] ?? 0;
-  final  bool isAdmin= Get.arguments['isAdmin'] ?? false;
-
-  
-
+  final String channel = Get.arguments['channel'];
+  final String roomName = Get.arguments['roomName'];
+  final String groupId = Get.arguments['groupId'];
+  final String roomAvatar = Get.arguments['roomAvatar'] ?? '';
+  final int memberCount = Get.arguments['memberCount'] ?? 0;
+  final bool isAdmin = Get.arguments['isAdmin'] ?? false;
 
   GroupConversationScreen({super.key});
 
+  final RoomsController controller = Get.find<RoomsController>();
+
   String _getSenderName(String senderId) {
     // Mock data for group members - replace with actual member data
-    final memberNames = {
-      'user1': 'Alice Johnson',
-      'user2': 'Bob Smith', 
-      'user3': 'Carol Davis',
-      'admin': 'Group Admin',
-    };
-    return memberNames[senderId] ?? senderId;
+    print("getttinggg User name for id: $senderId");
+
+    final member = controller.findMember(senderId);
+    if (member == null) {
+    //  showError("Member not found");
+   
+      return "Unknown";
+    }
+// safe to use member
+    print(member.firstName);
+
+    return member.firstName ?? senderId;
   }
 
   String? _getSenderAvatar(String senderId) {
@@ -58,52 +65,49 @@ class GroupConversationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
- final controllerTag = 'group_controller_${groupId}';
+    final controllerTag = 'group_controller_${groupId}';
 
-
-  try {
+    try {
       Get.delete<GroupConversationController>(tag: controllerTag);
-    } catch (e) {
-      
-
-    }
+    } catch (e) {}
     final GroupConversationController ctrl = Get.put(
-        GroupConversationController(
+      GroupConversationController(
         channelId: channel.replaceAll(" ", "_"),
         groupId: groupId.replaceAll(" ", "_"),
-    ),
-    
-   tag: controllerTag, 
-    ); 
+      ),
+      tag: controllerTag,
+    );
 
- // Keep controller alive to preserve messages
- // Get.until((route) {
- //   if (route.settings.name != path) {
- //     Get.delete<GroupConversationController>(tag: controllerTag);
- //   }
- //   return true;
- // });
-
-
+    // Keep controller alive to preserve messages
+    // Get.until((route) {
+    //   if (route.settings.name != path) {
+    //     Get.delete<GroupConversationController>(tag: controllerTag);
+    //   }
+    //   return true;
+    // });
 
     return Scaffold(
-     appBar: GroupChatAppBar(
-       roomName: roomName,
-       roomAvatar: roomAvatar,
-       memberCount: memberCount,
-       groupId: groupId,
-       isAdmin: isAdmin,
-     ),
+      appBar: GroupChatAppBar(
+        roomName: roomName,
+        roomAvatar: roomAvatar,
+        memberCount: memberCount,
+        //channell holds the room id value
+        roomId: channel,
+        groupId: groupId,
+        isAdmin: isAdmin,
+      ),
       body: Column(
         children: [
-      NotificationListener<ScrollNotification>(
-      onNotification: (scrollNotification) {
-    if (scrollNotification is ScrollUpdateNotification &&
-    scrollNotification.metrics.pixels <= 100) {
-    ctrl.loadMoreMessages();
-    }
-    return false;
-    }, child: Container(),),
+          NotificationListener<ScrollNotification>(
+            onNotification: (scrollNotification) {
+              if (scrollNotification is ScrollUpdateNotification &&
+                  scrollNotification.metrics.pixels <= 100) {
+                ctrl.loadMoreMessages();
+              }
+              return false;
+            },
+            child: Container(),
+          ),
           Expanded(
             child: Column(
               children: [
@@ -127,8 +131,8 @@ class GroupConversationScreen extends StatelessWidget {
                   }),
                 ),
                 Obx(() => EnhancedTypingIndicator(
-                  typingText: ctrl.typingStatus.value,
-                )),
+                      typingText: ctrl.typingStatus.value,
+                    )),
               ],
             ),
           ),
@@ -144,6 +148,4 @@ class GroupConversationScreen extends StatelessWidget {
       ),
     );
   }
-
-
 }

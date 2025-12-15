@@ -64,6 +64,9 @@ class CraveEndpoints {
   static String joinRoom(String roomId){
     return '$baseUrl/chat-rooms/$roomId/join';
   }
+    static String getRoomMembers(String roomId){
+    return "$baseUrl/chat-rooms/$roomId/members?page=1&limit=16";
+  }
 
   //payment
  static String getSubsriptionPlans = "$baseUrl/subscription/plans";

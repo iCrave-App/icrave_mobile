@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_members_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
+import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
 import 'package:icrave_mobile/features/rooms/domain/service/room_management_service.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
@@ -12,8 +14,9 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class GroupMembersScreen extends StatelessWidget {
   static const String path = "/groupmembersscreen";
-  
+
   final String groupId = Get.arguments['groupId'];
+  final String roomId = Get.arguments['roomId'];
   final String roomName = Get.arguments['roomName'];
   final String roomAvatar = Get.arguments['roomAvatar'];
   final bool isAdmin = Get.arguments['isAdmin'] ?? false;
@@ -23,7 +26,8 @@ class GroupMembersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(GroupMembersController(groupId: groupId));
+    final RoomsController controller = Get.find<RoomsController>();
+
 
     return Scaffold(
       appBar: CraveRoundedAppBar(
@@ -61,25 +65,25 @@ class GroupMembersScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 4.h),
                 Obx(() => Text(
-                  '${controller.members.length} members',
-                  style: CraveTextStyles.body2(context).copyWith(
-                    color: Colors.grey[600],
-                  ),
-                )),
+                      '${controller.roomMembers.length} members',
+                      style: CraveTextStyles.body2(context).copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    )),
               ],
             ),
           ),
-          
+
           Divider(height: 1.h, color: Colors.grey[300]),
-          
+
           // Members List
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
                 return const Center(child: CircularProgressIndicator());
               }
-              
-              if (controller.members.isEmpty) {
+
+              if (controller.roomMembers.isEmpty) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -100,11 +104,11 @@ class GroupMembersScreen extends StatelessWidget {
                   ),
                 );
               }
-              
+
               return ListView.builder(
-                itemCount: controller.members.length,
+                itemCount: controller.roomMembers.length,
                 itemBuilder: (context, index) {
-                  final member = controller.members[index];
+                  final member = controller.roomMembers[index];
                   return _buildMemberTile(context, member, controller);
                 },
               );
@@ -149,25 +153,26 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMemberTile(BuildContext context, GroupMember member, GroupMembersController controller) {
+  Widget _buildMemberTile(
+      BuildContext context, ChatRoomMember member, RoomsController controller) {
     return ListTile(
       leading: UserAvatarWithStatus(
-        avatarUrl: member.avatar,
-        isOnline: member.isOnline,
-        radius: 24,
-        fallbackText: member.name,
+        avatarUrl: member.pictures.isNotEmpty ? member.pictures[0].url : null,
+        isOnline: true, // no online status info available from backend
+        radius: 24.r,
+        fallbackText: member.firstName,
       ),
       title: Row(
         children: [
           Expanded(
             child: Text(
-              member.name,
+              "${member.firstName} ${member.lastName ?? ''}",
               style: CraveTextStyles.body1(context).copyWith(
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
-          if (member.isAdmin)
+          if (member.role == 'admin')
             Container(
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
               decoration: BoxDecoration(
@@ -185,37 +190,59 @@ class GroupMembersScreen extends StatelessWidget {
             ),
         ],
       ),
-      subtitle: member.isOnline
-          ? Row(
-              children: [
-                Container(
-                  width: 8.w,
-                  height: 8.h,
-                  decoration: const BoxDecoration(
-                    color: Colors.green,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(width: 6.w),
-                Text(
-                  'Online',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.green,
-                  ),
-                ),
-              ],
-            )
-          : Text(
-              'Last seen ${member.lastSeen}',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: Colors.grey[600],
-              ),
+      //uncommented as no online status info available from backend for now
+      // subtitle: member.isOnline
+      //     ? Row(
+      //         children: [
+      //           Container(
+      //             width: 8.w,
+      //             height: 8.h,
+      //             decoration: const BoxDecoration(
+      //               color: Colors.green,
+      //               shape: BoxShape.circle,
+      //             ),
+      //           ),
+      //           SizedBox(width: 6.w),
+      //           Text(
+      //             'Online',
+      //             style: TextStyle(
+      //               fontSize: 12.sp,
+      //               color: Colors.green,
+      //             ),
+      //           ),
+      //         ],
+      //       )
+      //     : Text(
+      //         'Last seen ${member.lastSeen}',
+      //         style: TextStyle(
+      //           fontSize: 12.sp,
+      //           color: Colors.grey[600],
+      //         ),
+      //       ),
+      subtitle: Row(
+        children: [
+          Container(
+            width: 8.w,
+            height: 8.h,
+            decoration: const BoxDecoration(
+              color: Colors.green,
+              shape: BoxShape.circle,
             ),
-      trailing: (isAdmin && !member.isAdmin && showRemoveOptions)
+          ),
+          SizedBox(width: 6.w),
+          Text(
+            'Online',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: Colors.green,
+            ),
+          ),
+        ],
+      ),
+      trailing: (isAdmin && member.role != "admin" && showRemoveOptions)
           ? PopupMenuButton<String>(
-              onSelected: (value) => _handleMemberAction(context, value, member, controller),
+              onSelected: (value) =>
+                  _handleMemberAction(context, value, member, controller),
               itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'remove',
@@ -285,7 +312,8 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 
-  void _handleMemberAction(BuildContext context, String action, GroupMember member, GroupMembersController controller) {
+  void _handleMemberAction(BuildContext context, String action,
+      ChatRoomMember member, RoomsController controller) {
     switch (action) {
       case 'remove':
         _showRemoveConfirmation(context, member, controller);
@@ -296,12 +324,14 @@ class GroupMembersScreen extends StatelessWidget {
     }
   }
 
-  void _showRemoveConfirmation(BuildContext context, GroupMember member, GroupMembersController controller) {
+  void _showRemoveConfirmation(
+      BuildContext context, ChatRoomMember member, RoomsController controller) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remove Member'),
-        content: Text('Are you sure you want to remove ${member.name} from the room?'),
+        content: Text(
+            'Are you sure you want to remove ${member.firstName} from the room?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -310,7 +340,7 @@ class GroupMembersScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              controller.removeMember(member.id);
+              //  controller.removeMember(member.id);
             },
             child: Text(
               'Remove',
@@ -322,12 +352,13 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 
-  void _showMakeAdminConfirmation(BuildContext context, GroupMember member, GroupMembersController controller) {
+  void _showMakeAdminConfirmation(
+      BuildContext context, ChatRoomMember member, RoomsController controller) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Make Admin'),
-        content: Text('Make ${member.name} an admin of this room?'),
+        content: Text('Make ${member.firstName} an admin of this room?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -336,7 +367,7 @@ class GroupMembersScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              controller.makeAdmin(member.id);
+              // controller.makeAdmin(member.id);
             },
             child: const Text('Confirm'),
           ),
@@ -345,4 +376,3 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 }
-

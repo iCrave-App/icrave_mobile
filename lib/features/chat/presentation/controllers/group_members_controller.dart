@@ -1,30 +1,43 @@
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
+import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
+import 'package:icrave_mobile/features/rooms/data/rooms_response.dart';
 import 'package:icrave_mobile/features/rooms/domain/service/room_management_service.dart';
+import 'package:icrave_mobile/features/rooms/domain/service/rooms_service.dart';
+import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class GroupMembersController extends GetxController {
   final String groupId;
-  
+  final String roomId;
+
   final RxList<GroupMember> members = <GroupMember>[].obs;
+ // final RxList<ChatRoomMember> roomMembers = <ChatRoomMember>[].obs;
   final RxBool isLoading = true.obs;
   late final AgoraChatService _agora;
+  final RoomsService _apiService = Get.find<RoomsService>();
 
-  GroupMembersController({required this.groupId});
+
+  GroupMembersController({required this.groupId, required this.roomId});
 
   @override
   void onInit() {
     super.onInit();
     _agora = Get.find<AgoraChatService>();
     loadMembers();
+   // getRoomMembers(roomId);
   }
 
   Future<void> loadMembers() async {
     try {
+      print("getting rooom members for groupId: $roomId");
+      print("getting rooom members for groupId: $roomId");
+      print("getting rooom members for groupId: $groupId");
+    //  await getRoomMembers(roomId);
       isLoading.value = true;
-      await Future.delayed(const Duration(milliseconds: 500));
-      
+    //  await Future.delayed(const Duration(milliseconds: 500));
+
       // Mock data to avoid Agora SDK error
       final mockMembers = [
         GroupMember(
@@ -50,7 +63,7 @@ class GroupMembersController extends GetxController {
           lastSeen: '',
         ),
       ];
-      
+
       members.assignAll(mockMembers);
     } catch (e) {
       print('Error loading members: $e');
@@ -59,13 +72,15 @@ class GroupMembersController extends GetxController {
     }
   }
 
+ 
+
   Future<void> removeMember(String memberId) async {
     try {
       showLoading();
       await AgoraChatService.client.chatRoomManager
           .removeChatRoomMembers(groupId, [memberId]);
       members.removeWhere((member) => member.id == memberId);
-      
+
       Get.back(); // Close loading dialog
       showSuccess('Member removed successfully');
     } catch (e) {
@@ -110,4 +125,8 @@ class GroupMembersController extends GetxController {
     }
     return url;
   }
+
+
+
+
 }
