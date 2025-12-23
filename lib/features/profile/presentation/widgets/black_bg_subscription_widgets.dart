@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 
 class PricingPlan {
   final String title;
@@ -27,13 +29,23 @@ class SelectPlanWidget extends StatefulWidget {
 }
 
 class _SelectPlanWidgetState extends State<SelectPlanWidget> {
+
+  final SubscriptionController ctrl = Get.find<SubscriptionController>();
   // final List<PricingPlan> plans = wisge
+
+  
+// void _handlePurchase() {
+//   // Implement your purchase logic here using RevenueCat or any other service.
+//   final PricingPlan selectedPlan = widget.plans.firstWhere((plan) => plan.selected);
+// }
 
   void _selectPlan(int index) {
     setState(() {
       for (int i = 0; i < widget.plans.length; i++) {
         widget.plans[i].selected = i == index;
+        print("Selected plan: ${widget.plans[i].title}");
       }
+       ctrl.selectedPlan = widget.plans[index].selected == true ? widget.plans[index] : null;
     });
   }
 
@@ -62,7 +74,7 @@ class _SelectPlanWidgetState extends State<SelectPlanWidget> {
     final isSelected = plan.selected;
 
     return GestureDetector(
-      onTap: () => _selectPlan(index),
+      onTap: () { _selectPlan(index); },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),

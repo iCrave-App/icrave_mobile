@@ -32,8 +32,10 @@ import 'package:icrave_mobile/utils/controllers/crave_connect_controller.dart';
 import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';
 import 'package:icrave_mobile/utils/routes/crave_pages.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/revenue_cat_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'features/notifications/presentation/controller/notifications_controller.dart';
@@ -42,18 +44,49 @@ import 'features/splashscreen/presentation/screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.remove();
+
+  //revenue cat init
+  await Purchases.configure(
+    PurchasesConfiguration(
+      Platform.isAndroid
+          ? 'test_dRGMBNcsPzMoThFHeihPdceoqwF'
+          : 'test_dRGMBNcsPzMoThFHeihPdceoqwF',
+    ),
+  );
+
   // OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   // // Platform.isIOS
   // //     ? OneSignal.initialize("")
-  // //     : 
+  // //     :
   //     OneSignal.initialize("bdffcd16-80b2-43cb-ba4a-6483d6b96b63");
-                                                                                                                                                                                                                                                                                
-  // OneSignal.Notifications.requestPermission(true);
 
+  // OneSignal.Notifications.requestPermission(true);
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  try {
+    final offerings = await Purchases.getOfferings();
+    // use offerings
+
+    final current = offerings.current;
+
+    print(" offerings found");
+    print(" offerings found");
+    print(" offerings found");
+
+    if (current == null) {
+      print("No offerings found");
+      print("No offerings found");
+     
+      return;
+    }
+  } catch (e) {
+    debugPrint("RevenueCat error: $e");
+    // error  
+  }
+
+  FlutterNativeSplash.remove();
+
   runApp(App());
 }
 

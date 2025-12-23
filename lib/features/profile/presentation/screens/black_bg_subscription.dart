@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
+import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/black_bg_subscription_widgets.dart';
+import 'package:icrave_mobile/utils/services/revenue_cat_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class BlackBgSubscription extends StatelessWidget {
@@ -12,10 +14,17 @@ class BlackBgSubscription extends StatelessWidget {
   final String bgImage;
   final List<Map<String, dynamic>> features;
   final List<PricingPlan> plans;
-  const BlackBgSubscription({super.key, required this.title, required this.bgImage, required this.features, required this.plans,});
+  const BlackBgSubscription({
+    super.key,
+    required this.title,
+    required this.bgImage,
+    required this.features,
+    required this.plans,
+  });
 
   @override
   Widget build(BuildContext context) {
+    SubscriptionController subCtrl = Get.find<SubscriptionController>();
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -38,9 +47,9 @@ class BlackBgSubscription extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(top: 64.h),
                   child: GestureDetector(
-                    onTap:(){
-                      Get.back();
-                    } ,
+                      onTap: () {
+                        Get.back();
+                      },
                       child:
                           Icon(PhosphorIcons.xCircle(), color: Colors.white)),
                 ),
@@ -59,11 +68,15 @@ class BlackBgSubscription extends StatelessWidget {
                         color: Colors.white,
                         fontWeight: FontWeight.w400)),
                 SizedBox(height: 48.h),
-                SelectPlanWidget(plans: plans,),
+                SelectPlanWidget(
+                  plans: plans,
+                ),
                 SizedBox(
                   height: 48.h,
                 ),
-                TopFeaturesCard(features: features,),
+                TopFeaturesCard(
+                  features: features,
+                ),
                 SizedBox(
                   height: 48.h,
                 ),
@@ -76,7 +89,9 @@ class BlackBgSubscription extends StatelessWidget {
                 SizedBox(
                   height: 12.h,
                 ),
-                _upgradeButton("Buy Now", () {}),
+                _upgradeButton("Buy Now", () {
+                  subCtrl.handlePurchase();
+                }),
                 SizedBox(
                   height: 12.h,
                 ),
@@ -103,7 +118,7 @@ Widget _upgradeButton(String text, VoidCallback onTap) {
   return Container(
     //width: 144.w,
     //height: double.infinity,
-   // color: const Color.fromRGBO(243, 243, 243, 1),
+    // color: const Color.fromRGBO(243, 243, 243, 1),
     alignment: Alignment.center,
     child: GestureDetector(
       onTap: onTap,

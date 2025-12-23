@@ -1,0 +1,2 @@
+C:/Users/ezeok/Desktop/icrave_/android/app/.cxx/Debug/6d5b5s66/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/ezeok/Desktop/icrave_/android/app/.cxx/Debug/6d5b5s66/armeabi-v7a/CMakeFiles/rebuild_cache.dir
