@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -180,7 +181,7 @@ class AuthController extends GetxController {
 
     if (response.isSuccess) {
       UserData userData = UserData.fromJson(response.data["user"]);
-
+      log("tHIS IS user Data ${userData.toString()}");
       if (userData.hasCompletedProfile) {
         await fetchRTMToken(userData);
       } else {
@@ -286,7 +287,8 @@ class AuthController extends GetxController {
             CraveConstants.userData, jsonEncode(user.toJson()));
 
         // Set hasLoggedIn to true for returning users
-        await _secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, true);
+        await _secureStorageService.setBooleanValue(
+            CraveConstants.hasLoggedIn, true);
 
         // Check if UserData is registered in GetX, delete it if it is
         if (Get.isRegistered<UserData>()) {

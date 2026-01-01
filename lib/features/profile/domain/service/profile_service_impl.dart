@@ -38,4 +38,34 @@ class ProfileServiceImpl implements ProfileService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+
+  @override
+  getNotificationSettings() async {
+    Response response = await profileRepo.getNotificationSettings();
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
+  updateNotificationSettings(Map<String, dynamic> settings) async {
+    Response response = await profileRepo.updateNotificationSettings(settings);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 }

@@ -28,6 +28,20 @@ class _ForYouScreenState extends State<ForYouScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    // Fetch matches when screen is first created
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      forYouCtrl.loadMatches();
+    });
+  }
+
+  Future<void> _refreshMatches() async {
+    forYouCtrl.resetMatches();
+    await forYouCtrl.loadMatches();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CraveRoundedAppBar(
@@ -51,56 +65,139 @@ class _ForYouScreenState extends State<ForYouScreen> {
             SizedBox(height: 10.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: choices.map((choice) => 
-                Obx(() => CraveChips(
-                  item: choice,
-                  isSelected: forYouCtrl.selectedItem.value == choice,
-                  onTap: () {
-                    if (forYouCtrl.selectedItem.value == choice) {
-                      forYouCtrl.resetMatches();
-                    } else {
-                      forYouCtrl.selectedItem.value = choice;
-                      forYouCtrl.filterMatches(choice);
-                    }
-                  },
-                ))
-              ).toList(),
+              children: choices
+                  .map((choice) => Obx(() => CraveChips(
+                        item: choice,
+                        isSelected: forYouCtrl.selectedItem.value == choice,
+                        onTap: () {
+                          if (forYouCtrl.selectedItem.value == choice) {
+                            forYouCtrl.resetMatches();
+                          } else {
+                            forYouCtrl.selectedItem.value = choice;
+                            forYouCtrl.filterMatches(choice);
+                          }
+                        },
+                      )))
+                  .toList(),
             ),
             SizedBox(height: 10.h),
-            Expanded(child: Obx(() => displayProfiles(forYouCtrl.filteredMatches))),
+            Expanded(
+              child: Obx(() {
+                if (forYouCtrl.isLoadingMatches.value) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: CraveColors.dark_red, // iCrave's red color
+                      strokeWidth: 3,
+                    ),
+                  );
+                }
+
+                if (!forYouCtrl.isValidresponse.value) {
+                  return SingleChildScrollView(
+                    physics: AlwaysScrollableScrollPhysics(),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.6,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              size: 60,
+                              color: Colors.grey,
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              "Failed to load matches",
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                            SizedBox(height: 16),
+                            ElevatedButton(
+                              onPressed: _refreshMatches,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: CraveColors.red,
+                              ),
+                              child: Text("Retry"),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: _refreshMatches,
+                  color: CraveColors.dark_red, // Red refresh indicator
+                  child: displayProfiles(forYouCtrl.filteredMatches),
+                );
+              }),
+            ),
           ],
         ),
       ),
     );
   }
-
-
 }
 
-
 Widget displayProfiles(RxList<ForYouPotentialMatch> matches) {
-  return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: GridView.builder(
-          itemCount: matches.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12.0,
-            crossAxisSpacing: 12.0,
+  if (matches.isEmpty) {
+    return ListView(
+      physics: AlwaysScrollableScrollPhysics(),
+      children: [
+        Container(
+          height: 400,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.person_search,
+                  size: 60,
+                  color: Colors.grey,
+                ),
+                SizedBox(height: 16),
+                Text(
+                  "No matches available",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ],
+            ),
           ),
-          itemBuilder: (context, index) {
-            return InkWell(
-                onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => ForYouProfileScreen(
-                              forYouPotentialMatch: matches[index])));
-                },
-                child: ProfileCard(forYouPotentialMatch: matches[index]));
-          },
         ),
-      );
+      ],
+    );
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+    child: GridView.builder(
+      physics: AlwaysScrollableScrollPhysics(),
+      itemCount: matches.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12.0,
+        crossAxisSpacing: 12.0,
+      ),
+      itemBuilder: (context, index) {
+        return InkWell(
+            onTap: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => ForYouProfileScreen(
+                          forYouPotentialMatch: matches[index])));
+            },
+            child: ProfileCard(forYouPotentialMatch: matches[index]));
+      },
+    ),
+  );
 }
 
 class ProfileCard extends StatelessWidget {
@@ -114,11 +211,11 @@ class ProfileCard extends StatelessWidget {
     final matchUserData = forYouPotentialMatch.profile;
     final forYouCtrl = Get.find<ForYouController>();
     final userData = Get.find<UserData>();
-    
+
     final bool isLikesYou = forYouCtrl.selectedItem.value == "Likes You";
     final bool isPaidUser = userData.accountType == "premium";
     final bool shouldMask = isLikesYou && !isPaidUser;
-    
+
     return Stack(
       children: [
         // Image Section
@@ -161,8 +258,7 @@ class ProfileCard extends StatelessWidget {
         // Gradient Overlay
         Container(
           decoration: BoxDecoration(
-            borderRadius:
-                BorderRadius.circular(16.0), // Same radius as the image
+            borderRadius: BorderRadius.circular(16.0),
             gradient: LinearGradient(
               colors: [
                 Colors.transparent,

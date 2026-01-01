@@ -4,4 +4,8 @@ abstract class ProfileService {
   updateUserProfile(FormData formData);
 
   deleteUserAccount();
+  
+  getNotificationSettings();
+  
+  updateNotificationSettings(Map<String, dynamic> settings);
 }

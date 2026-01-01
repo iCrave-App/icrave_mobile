@@ -117,3 +117,17 @@ String formatTimeAgo(String utcString) {
     return "$years year${years == 1 ? '' : 's'} ago";
   }
 }
+
+extension DateTimeExtension on DateTime {
+  int get age {
+    final today = DateTime.now();
+    int age = today.year - this.year;
+    
+    if (today.month < this.month || 
+        (today.month == this.month && today.day < this.day)) {
+      age--;
+    }
+    
+    return age;
+  }
+}

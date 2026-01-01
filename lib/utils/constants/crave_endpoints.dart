@@ -31,6 +31,11 @@ class CraveEndpoints {
   static String userToken = "$baseUrl/users/token";
   static String userRtmToken = "$baseUrl/users/token/rtm";
   static String userRtcToken = "$baseUrl/users/token/rtc";
+  
+  // Notification Settings
+  static String notificationSettings = "$baseUrl/users/notification-settings";
+  static String getNotificationSettings = "$baseUrl/users/notification-settings";
+  static String updateNotificationSettings = "$baseUrl/users/notification-settings";
 
   //common
   static String states = "$baseUrl/common/data/states";

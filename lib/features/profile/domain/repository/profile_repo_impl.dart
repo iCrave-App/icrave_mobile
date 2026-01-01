@@ -32,5 +32,27 @@ class ProfileRepoImpl implements ProfileRepo {
     }
   }
 
+  @override
+  getNotificationSettings() async {
+    try {
+      return await api.dio.get(
+        CraveEndpoints.getNotificationSettings,
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  updateNotificationSettings(Map<String, dynamic> settings) async {
+    try {
+      return await api.dio.patch(
+        CraveEndpoints.updateNotificationSettings,
+        data: settings,
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 
 }

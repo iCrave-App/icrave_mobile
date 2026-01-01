@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
 import 'package:icrave_mobile/features/for_you/domain/for_you_service/for_you_service.dart';
@@ -19,9 +21,9 @@ class ForYouController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
-    print("loaddinggg matcesss for you");
-    await loadMatches();
-    filteredMatches.value = forYouPotentialMatches.value;
+    // log("loaddinggg matcesss for you");
+    // await loadMatches();
+    // filteredMatches.value = forYouPotentialMatches.value;
   }
 
   void updateFilter(){
@@ -45,7 +47,7 @@ class ForYouController extends GetxController {
     };
   }
 
-  loadMatches({limit = 10}) async {
+   Future<void>  loadMatches({limit = 10}) async {
     try {
       ApiResponse response = await _apiService
           .getForYouMatchPotentials(await loadMatchesParameters(limit));

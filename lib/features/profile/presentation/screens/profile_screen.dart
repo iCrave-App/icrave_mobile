@@ -37,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
     print(pictureUrls.length.toString());
     editProfileCtrl.loadImagesFromUrls(pictureUrls, editProfileCtrl.images);
+
     //editProfileCtrl.selectedChips.value = userData.interests;
     super.initState();
   }
@@ -57,7 +58,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Container(
                 width: double.infinity,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
                   child: Column(
                     children: [
                       const SizedBox(height: 16),
@@ -76,15 +78,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Positioned(
                             bottom: 0,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w, vertical: 6.h),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20.r),
                                 gradient: const LinearGradient(
-                                  colors: [CraveColors.reddish_orange, CraveColors.dark_red],
+                                  colors: [
+                                    CraveColors.reddish_orange,
+                                    CraveColors.dark_red
+                                  ],
                                 ),
                               ),
                               child: Text(
-                                userData.hasCompletedProfile ? "Profile Complete" : "Profile Incomplete",
+                                userData.hasCompletedProfile
+                                    ? "Profile Complete"
+                                    : "Profile Incomplete",
                                 style: CraveTextStyles.body1(context).copyWith(
                                   color: CraveColors.white,
                                   fontSize: 14.sp,
@@ -131,7 +139,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             () async {
                               // showLoading();
-                              await editProfileCtrl.loadEditProfile(userData.gender);
+                              await editProfileCtrl
+                                  .loadEditProfile(userData.gender);
                               // NavigationService().pop();
                               Get.to(EditProfileScreen());
                             },
@@ -160,13 +169,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: () {
                           blindDateCtrl.blindDateNav();
                         },
-                        child: extrasIcon('assets/images/blind_date_icon.png', 'Blind Date'),
+                        child: extrasIcon(
+                            'assets/images/blind_date_icon.png', 'Blind Date'),
                       ),
                       InkWell(
                         onTap: () {
                           NavigationService().push(page: RoomScreen.path);
                         },
-                        child: extrasIcon('assets/images/the_room_icon.png', 'The Room'),
+                        child: extrasIcon(
+                            'assets/images/the_room_icon.png', 'The Room'),
                       ),
                     ],
                   ),
@@ -263,6 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget nameAge(UserData userData) {
+    int? userAge = userData.age;
     return SizedBox(
       width: 133.w,
       child: Column(
@@ -273,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${userData.firstName}, 0',
+                '${userData.firstName}, ${userAge}',
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w600,
@@ -331,7 +343,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/images/gold_bg.jpg', String tierTitle = 'Gold Tier'}) {
+Widget upgradePlan(VoidCallback onTap,
+    {String tierBackgroundImage = 'assets/images/gold_bg.jpg',
+    String tierTitle = 'Gold Tier'}) {
   return GestureDetector(
     onTap: onTap,
     child: SizedBox(
@@ -343,7 +357,8 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage(tierBackgroundImage), // Replace with actual asset
+                  image: AssetImage(
+                      tierBackgroundImage), // Replace with actual asset
                   fit: BoxFit.cover,
                 ),
                 // borderRadius: BorderRadius.only(
@@ -373,7 +388,8 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10.r),
@@ -381,11 +397,14 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check, color: Color.fromRGBO(211, 47, 47, 1), size: 12),
+                        Icon(Icons.check,
+                            color: Color.fromRGBO(211, 47, 47, 1), size: 12),
                         SizedBox(width: 4),
                         Text(
                           'Active',
-                          style: TextStyle(fontSize: 10.sp, color: Color.fromRGBO(211, 47, 47, 1)),
+                          style: TextStyle(
+                              fontSize: 10.sp,
+                              color: Color.fromRGBO(211, 47, 47, 1)),
                         ),
                       ],
                     ),
@@ -404,7 +423,10 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
               height: 30.h, // Fixed height of the button container
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color.fromRGBO(211, 47, 47, 1), Color.fromRGBO(138, 0, 0, 1)], // Your gradient colors
+                  colors: [
+                    Color.fromRGBO(211, 47, 47, 1),
+                    Color.fromRGBO(138, 0, 0, 1)
+                  ], // Your gradient colors
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -413,7 +435,10 @@ Widget upgradePlan(VoidCallback onTap, {String tierBackgroundImage = 'assets/ima
               child: Center(
                   child: Text(
                 'Upgrade',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500, color: Colors.white),
+                style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white),
               )),
             ),
           ),

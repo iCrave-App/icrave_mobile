@@ -31,6 +31,10 @@ class UserData {
   String? rtmToken;
   String? rtcToken;
   final String gender;
+    final String? bio;
+  final DateTime? dob;
+  final Location? location;
+  final String? pushToken;
 
   UserData({
     required this.rtmToken,
@@ -62,6 +66,10 @@ class UserData {
     required this.address,
     this.agoraUsername,
     required this.gender,
+       this.bio,
+    this.dob,
+    this.location,
+    this.pushToken,
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
@@ -101,6 +109,10 @@ class UserData {
       gender: json['gender'] ?? '',
       rtmToken: json['rtmToken'] ?? '',
       rtcToken: json['rtcToken'] ?? '',
+       bio: json['bio'],
+      dob: json['dob'] != null ? DateTime.parse(json['dob']) : null,
+      location: json['location'] != null ? Location.fromJson(json['location']) : null,
+      pushToken: json['pushToken'],
     );
   }
 
@@ -135,6 +147,10 @@ class UserData {
             List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
         'address': address,
         'gender': gender,
+          'bio': bio,
+        'dob': dob?.toIso8601String(),
+        'location': location?.toJson(),
+        'pushToken': pushToken,
       };
 
   factory UserData.empty() => UserData(
@@ -167,6 +183,10 @@ class UserData {
         rtmToken: null,
         rtcToken: null,
         gender: '',
+         bio: null,
+        dob: null,
+        location: null,
+        pushToken: null,
       );
 
   UserData copyWith({
@@ -199,6 +219,10 @@ class UserData {
     String? rtmToken,
     String? rtcToken,
     String? gender,
+        String? bio,
+    DateTime? dob,
+    Location? location,
+    String? pushToken,
   }) {
     return UserData(
       id: id ?? this.id,
@@ -230,10 +254,51 @@ class UserData {
       rtmToken: rtmToken ?? this.rtmToken,
       rtcToken: rtcToken ?? this.rtcToken,
       gender: gender ?? this.gender,
+          bio: bio ?? this.bio,
+      dob: dob ?? this.dob,
+      location: location ?? this.location,
+      pushToken: pushToken ?? this.pushToken,
     );
+  }
+
+  int? get age {
+    if (dob == null) return null;
+    
+    final today = DateTime.now();
+    int age = today.year - dob!.year;
+    
+    // Check if birthday hasn't occurred yet this year
+    if (today.month < dob!.month || 
+        (today.month == dob!.month && today.day < dob!.day)) {
+      age--;
+    }
+    
+    return age;
   }
 }
 
+
+class Location {
+  final String type;
+  final List<double> coordinates;
+
+  Location({
+    required this.type,
+    required this.coordinates,
+  });
+
+  factory Location.fromJson(Map<String, dynamic> json) {
+    return Location(
+      type: json['type'] ?? 'Point',
+      coordinates: List<double>.from(json['coordinates']?.map((x) => x.toDouble()) ?? []),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'coordinates': coordinates,
+      };
+}
 /*
 class Location {
   final String type;
