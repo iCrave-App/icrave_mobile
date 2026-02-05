@@ -441,8 +441,9 @@ class EditProfileController extends GetxController {
   }
 
   Future<void> saveBio() async {
-    final bioPayload = {'bio': bioController.text.trim()};
-    await updateUserProfile(bioPayload, true);
+    userDataPayload.addAll({'bio': bioController.text.trim()});
+    //final bioPayload = ;
+    await updateUserProfile(userDataPayload, true);
   }
 
   updatePrefUserData(UserData user) async {

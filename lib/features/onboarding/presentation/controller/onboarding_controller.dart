@@ -268,42 +268,46 @@ class OnboardingController extends GetxController {
     }
   }
 
-  Future<void> getOnboardingQuestions() async {
-    showLoading();
+ Future<void> getOnboardingQuestions() async {
+  try {
+    ApiResponse response = await _apiService.getOnboardingQuestions();
 
-    try {
-      ApiResponse response = await _apiService.getOnboardingQuestions();
-      NavigationService().pop();
-      if (response.isSuccess) {
-        questionsList.value =
-            response.data.map<Question>((q) => Question.fromJson(q)).toList();
-        NavigationService().push(page: OnboardingScreenQuestions.path);
-      } else {
-        showError(response.message ?? "Failed to get Questions");
-      }
-    } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
+    if (response.isSuccess) {
+      questionsList.value =
+          response.data
+              .map<Question>((q) => Question.fromJson(q))
+              .toList();
+    } else {
+      throw Exception(
+          response.message ?? "Failed to get Questions");
     }
+  } catch (e) {
+    rethrow;
   }
+}
 
-  Future<void> getPhysicalAppearances() async {
-    showLoading();
-    try {
-      String gender =
-          await _secureStorageService.getStringValue(CraveConstants.gender);
-      ApiResponse response = await _apiService.getPhysicalAppearances(gender);
-      NavigationService().pop();
-      if (response.isSuccess) {
-        physicalAppearanceList = PhysicalAppearanceList.fromJson(response.data);
-      } else {
-        showError(response.message ?? "Failed to get Physical Appearances");
-      }
-    } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
+
+ Future<void> getPhysicalAppearances() async {
+  try {
+    String gender =
+        await _secureStorageService.getStringValue(CraveConstants.gender);
+
+    ApiResponse response =
+        await _apiService.getPhysicalAppearances(gender);
+
+    if (response.isSuccess) {
+      physicalAppearanceList =
+          PhysicalAppearanceList.fromJson(response.data);
+    } else {
+      throw Exception(
+          response.message ?? "Failed to get Physical Appearances");
     }
+  } catch (e) {
+    
+    rethrow;
   }
+}
+
 
   Future<void> getInterests() async {
     showLoading();
@@ -449,14 +453,29 @@ Map<String, String> distillPhysicalAppearance(List<PhysicalAppearance> physicalA
   }
 
 
-  void goToOnboardingScreenQuestions() {
-    if (selectedList.length < 5) {
-      showError("Please Select at least five Interests");
-    } else {
-      getPhysicalAppearances();
-      getOnboardingQuestions();
-    }
+Future<void> goToOnboardingScreenQuestions() async {
+  if (selectedList.length < 5) {
+    showError("Please Select at least five Interests");
+    return;
   }
+
+  showLoading();
+
+  try {
+    await getPhysicalAppearances();
+    await getOnboardingQuestions();
+
+    NavigationService().pop(); 
+
+    NavigationService()
+        .push(page: OnboardingScreenQuestions.path);
+  } catch (e) {
+    NavigationService().pop(); 
+    showError(e.toString());
+  }
+}
+
+
 
   void goToFileUpload() {
     NavigationService().push(page: PictureUpload.path);
