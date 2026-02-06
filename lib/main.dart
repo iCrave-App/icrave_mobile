@@ -64,26 +64,26 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  try {
-    final offerings = await Purchases.getOfferings();
-    // use offerings
+  // try {
+  //   final offerings = await Purchases.getOfferings();
+  //   // use offerings
 
-    final current = offerings.current;
+  //   final current = offerings.current;
 
-    print(" offerings found");
-    print(" offerings found");
-    print(" offerings found");
+  //   print(" offerings found");
+  //   print(" offerings found");
+  //   print(" offerings found");
 
-    if (current == null) {
-      print("No offerings found");
-      print("No offerings found");
+  //   if (current == null) {
+  //     print("No offerings found");
+  //     print("No offerings found");
      
-      return;
-    }
-  } catch (e) {
-    debugPrint("RevenueCat error: $e");
-    // error  
-  }
+  //     return;
+  //   }
+  // } catch (e) {
+  //   debugPrint("RevenueCat error: $e");
+  //   // error  
+  // }
 
   FlutterNativeSplash.remove();
 

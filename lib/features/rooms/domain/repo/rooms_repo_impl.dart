@@ -19,6 +19,18 @@ class RoomsRepoImpl extends RoomsRepo {
     }
   }
 
+  @override
+  createRoom(String roomId ) async {
+    try {
+      return await api.dio!.post(
+        CraveEndpoints.createRoom,
+        data: {'roomId': roomId},
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
     @override
   joinRoom(String roomId) async {
     try {

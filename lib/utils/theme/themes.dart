@@ -32,21 +32,22 @@ ThemeData lightTheme(BuildContext context){
       titleTextStyle: TextStyle(color: Colors.black),
     ),
       datePickerTheme: const DatePickerThemeData(backgroundColor: CraveColors.reddish_orange),
-      dialogTheme: const DialogTheme(
-        backgroundColor: Colors.white,
-        // titleTextStyle: const TextStyle(
-        //   color: CraveColors.oil_11,
-        //   fontSize: 16,
-        //   fontFamily: 'Inter',
-        //   fontWeight: FontWeight.w700,
-        // ),
-        // contentTextStyle: const TextStyle(
-        //   color: CraveColors.oil_11,
-        //   fontSize: 14,
-        //   fontFamily: 'Inter',
-        //   fontWeight: FontWeight.w400,
-        // ),
-      ),
+     // dialogTheme: const DialogTheme(
+      //   backgroundColor: Colors.white,
+      //   // titleTextStyle: const TextStyle(
+      //   //   color: CraveColors.oil_11,
+      //   //   fontSize: 16,
+      //   //   fontFamily: 'Inter',
+      //   //   fontWeight: FontWeight.w700,
+      //   // ),
+      //   // contentTextStyle: const TextStyle(
+      //   //   color: CraveColors.oil_11,
+      //   //   fontSize: 14,
+      //   //   fontFamily: 'Inter',
+      //   //   fontWeight: FontWeight.w400,
+      //   // ),
+      // ),
+      
       dialogBackgroundColor: Colors.yellow,
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
