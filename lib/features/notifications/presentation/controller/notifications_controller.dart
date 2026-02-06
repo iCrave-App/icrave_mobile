@@ -35,6 +35,7 @@ class NotificationsController extends GetxController {
   final int pageSize = 5;
 
   final RxString oneSignalPlayerId = ''.obs;
+  final RxString oneSignalToken = ''.obs;
   final RxString fcmToken = ''.obs;
   final RxBool isTokenInitialized = false.obs;
 
@@ -49,12 +50,12 @@ class NotificationsController extends GetxController {
     try {
       await _initializeOneSignal();
 
-      await _getOneSignalPlayerId();
-      await _getFCMToken();
+      // await _getOneSignalPlayerId();
+      // await _getFCMToken();
 
-      if (oneSignalPlayerId.value.isNotEmpty || fcmToken.value.isNotEmpty) {
-        await _sendTokenToBackend();
-      }
+      // if (oneSignalPlayerId.value.isNotEmpty || fcmToken.value.isNotEmpty) {
+      //   await _sendTokenToBackend();
+      // }
 
       isTokenInitialized.value = true;
     } catch (e) {
@@ -72,8 +73,10 @@ class NotificationsController extends GetxController {
       OneSignal.User.pushSubscription.addObserver((state) {
         log('OneSignal subscription changed: ${state.current.jsonRepresentation()}');
         if (state.current.id != null) {
+          log('New OneSignal Player ID: ${state.current.id}');
+
           oneSignalPlayerId.value = state.current.id!;
-          _sendTokenToBackend();
+          _getOneSignalPlayerId();
         }
       });
     } catch (e) {
@@ -81,23 +84,28 @@ class NotificationsController extends GetxController {
     }
   }
 
-
- Future<void> _getOneSignalPlayerId() async {
+  Future<void> _getOneSignalPlayerId() async {
     try {
       final playerId = OneSignal.User.pushSubscription.id;
       if (playerId != null && playerId.isNotEmpty) {
         oneSignalPlayerId.value = playerId;
         log('OneSignal Player ID: $playerId');
+        log('OneSignal Token: ${OneSignal.User.pushSubscription.token}');
       } else {
         log('OneSignal Player ID not available yet');
       }
+      if (OneSignal.User.pushSubscription.token != null) {
+        oneSignalToken.value = OneSignal.User.pushSubscription.token!;
+        _sendTokenToBackend();
+      } else {
+        log('OneSignal Token not available yet');
+      }
     } catch (e) {
-      log('Error getting OneSignal Player ID: $e');
+      log('Error getting OneSignal Player ID and token: $e');
     }
   }
 
-
- Future<void> _getFCMToken() async {
+  Future<void> _getFCMToken() async {
     try {
       final messaging = FirebaseMessaging.instance;
       final token = await messaging.getToken();
@@ -105,7 +113,7 @@ class NotificationsController extends GetxController {
         fcmToken.value = token;
         log('FCM Token: $token');
       }
-      
+
       // Listen for token refresh
       messaging.onTokenRefresh.listen((newToken) {
         fcmToken.value = newToken;
@@ -117,13 +125,14 @@ class NotificationsController extends GetxController {
     }
   }
 
- Future<void> _sendTokenToBackend() async {
+  Future<void> _sendTokenToBackend() async {
     try {
       // Prefer OneSignal Player ID, fallback to FCM token
-      String tokenToSend = oneSignalPlayerId.value.isNotEmpty 
-          ? oneSignalPlayerId.value 
-          : fcmToken.value;
-          
+      String tokenToSend = oneSignalToken.value;
+      // oneSignalPlayerId.value.isNotEmpty
+      //     ? oneSignalPlayerId.value
+      //     : fcmToken.value;
+
       if (tokenToSend.isNotEmpty) {
         await authController.updatePushToken(tokenToSend);
         log('Push token sent to backend: $tokenToSend');
@@ -135,8 +144,7 @@ class NotificationsController extends GetxController {
     }
   }
 
-
- Future<void> refreshAndSendPushToken() async {
+  Future<void> refreshAndSendPushToken() async {
     await initializePushNotifications();
   }
 
@@ -148,49 +156,49 @@ class NotificationsController extends GetxController {
     });
 
     OneSignal.Notifications.addForegroundWillDisplayListener((event) {
-  log('OneSignal notification received in foreground');
-  
-  // Option 1: Let it display normally (default behavior - no code needed)
-  
-  // Option 2: Prevent the notification from showing
-  // event.preventDefault();
-  
-  // Option 3: Show a custom in-app notification instead
-  // event.preventDefault();
-  // _showCustomInAppNotification(event.notification);
-  
-  // Option 4: Conditionally show based on app state or notification type
-  // if (shouldShowNotification(event.notification)) {
-  //   // Let it show (do nothing)
-  // } else {
-  //   event.preventDefault();
-  // }
-});
+      log('OneSignal notification received in foreground');
+
+      // Option 1: Let it display normally (default behavior - no code needed)
+
+      // Option 2: Prevent the notification from showing
+      // event.preventDefault();
+
+      // Option 3: Show a custom in-app notification instead
+      // event.preventDefault();
+      // _showCustomInAppNotification(event.notification);
+
+      // Option 4: Conditionally show based on app state or notification type
+      // if (shouldShowNotification(event.notification)) {
+      //   // Let it show (do nothing)
+      // } else {
+      //   event.preventDefault();
+      // }
+    });
   }
-void _showCustomInAppNotification(OSNotification notification) {
-  // Show a custom dialog, snackbar, or banner
-  Get.snackbar(
-    notification.title ?? 'Notification',
-    notification.body ?? '',
-    snackPosition: SnackPosition.TOP,
-    duration: Duration(seconds: 3),
-    onTap: (_) => _handleNotificationTap(notification),
-  );
-}
+
+  void _showCustomInAppNotification(OSNotification notification) {
+    // Show a custom dialog, snackbar, or banner
+    Get.snackbar(
+      notification.title ?? 'Notification',
+      notification.body ?? '',
+      snackPosition: SnackPosition.TOP,
+      duration: Duration(seconds: 3),
+      onTap: (_) => _handleNotificationTap(notification),
+    );
+  }
 
   void _handleNotificationTap(OSNotification notification) {
     try {
       final additionalData = notification.additionalData;
-      
+
       if (additionalData != null) {
-        
         final notificationType = additionalData['type'];
         final notificationId = additionalData['notificationId'];
-        
+
         if (notificationType == 'blindDateRequest') {
           final blindDateId = additionalData['blindDateId'];
           final fromUserId = additionalData['fromUserId'];
-          
+
           if (blindDateId != null && fromUserId != null) {
             dateId.value = blindDateId;
             dateUserId.value = fromUserId;
@@ -203,7 +211,6 @@ void _showCustomInAppNotification(OSNotification notification) {
       log('Error handling notification tap: $e');
     }
   }
-
 
   Future<void> fetchNotifications() async {
     isLoading.value = true;

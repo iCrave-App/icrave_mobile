@@ -153,10 +153,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              upgradePlan(() async {
-                await subscriptionCtrl.getSubsriptionPlans();
-                Get.to(SubscriptionPage());
-              }),
+              // upgradePlan(() async {
+              //   await subscriptionCtrl.getSubsriptionPlans();
+              //   Get.to(SubscriptionPage());
+              // }),
               SizedBox(height: 12.h),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),
