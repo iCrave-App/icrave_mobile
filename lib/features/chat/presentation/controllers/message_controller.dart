@@ -291,8 +291,16 @@ class ConversationController extends GetxController {
     final currentUserId = AgoraChatService.client.currentUserId;
     print("👤 Current User ID: $currentUserId");
 
-    final filtered = msgs.where((m) => m.to == currentUserId).toList();
-    print("✅ Filtered ${filtered.length} message(s) directed to current user");
+    final filtered = msgs.where((m) {
+      if (m.direction == MessageDirection.RECEIVE) {
+        return true;
+      }
+      if (m.conversationId == channelId) {
+        return true;
+      }
+      return currentUserId != null && m.to == currentUserId;
+    }).toList();
+    print("✅ Filtered ${filtered.length} message(s) for this chat");
 
     final converted = filtered.map(convertMessage).toList();
     print("📦 Converted ${converted.length} messages to app_msg.Message");

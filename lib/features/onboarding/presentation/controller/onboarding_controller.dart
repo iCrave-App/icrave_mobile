@@ -465,12 +465,11 @@ Future<void> goToOnboardingScreenQuestions() async {
     await getPhysicalAppearances();
     await getOnboardingQuestions();
 
-    NavigationService().pop(); 
+    hideLoading();
 
-    NavigationService()
-        .push(page: OnboardingScreenQuestions.path);
+    NavigationService().push(page: OnboardingScreenQuestions.path);
   } catch (e) {
-    NavigationService().pop(); 
+    hideLoading();
     showError(e.toString());
   }
 }

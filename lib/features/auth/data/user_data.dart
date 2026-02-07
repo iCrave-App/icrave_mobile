@@ -32,8 +32,8 @@ class UserData {
   String? rtmToken;
   String? rtcToken;
   final String gender;
-    final String? bio;
-  final DateTime? dob;
+  final String? bio;
+
   final Location? location;
   final String? pushToken;
 
@@ -68,8 +68,7 @@ class UserData {
     required this.address,
     this.agoraUsername,
     required this.gender,
-       this.bio,
-    this.dob,
+    this.bio,
     this.location,
     this.pushToken,
   });
@@ -112,9 +111,9 @@ class UserData {
       gender: json['gender'] ?? '',
       rtmToken: json['rtmToken'] ?? '',
       rtcToken: json['rtcToken'] ?? '',
-       bio: json['bio'],
-      dob: json['dob'] != null ? DateTime.parse(json['dob']) : null,
-      location: json['location'] != null ? Location.fromJson(json['location']) : null,
+      bio: json['bio'],
+      location:
+          json['location'] != null ? Location.fromJson(json['location']) : null,
       pushToken: json['pushToken'],
     );
   }
@@ -151,7 +150,7 @@ class UserData {
             List<dynamic>.from(onboardingResponses.map((x) => x.toJson())),
         'address': address,
         'gender': gender,
-          'bio': bio,
+        'bio': bio,
         'dob': dob?.toIso8601String(),
         'location': location?.toJson(),
         'pushToken': pushToken,
@@ -188,8 +187,7 @@ class UserData {
         rtmToken: null,
         rtcToken: null,
         gender: '',
-         bio: null,
-        dob: null,
+        bio: null,
         location: null,
         pushToken: null,
       );
@@ -225,8 +223,7 @@ class UserData {
     String? rtmToken,
     String? rtcToken,
     String? gender,
-        String? bio,
-    DateTime? dob,
+    String? bio,
     Location? location,
     String? pushToken,
   }) {
@@ -261,8 +258,7 @@ class UserData {
       rtmToken: rtmToken ?? this.rtmToken,
       rtcToken: rtcToken ?? this.rtcToken,
       gender: gender ?? this.gender,
-          bio: bio ?? this.bio,
-      dob: dob ?? this.dob,
+      bio: bio ?? this.bio,
       location: location ?? this.location,
       pushToken: pushToken ?? this.pushToken,
     );
@@ -270,20 +266,19 @@ class UserData {
 
   int? get age {
     if (dob == null) return null;
-    
+
     final today = DateTime.now();
     int age = today.year - dob!.year;
-    
+
     // Check if birthday hasn't occurred yet this year
-    if (today.month < dob!.month || 
+    if (today.month < dob!.month ||
         (today.month == dob!.month && today.day < dob!.day)) {
       age--;
     }
-    
+
     return age;
   }
 }
-
 
 class Location {
   final String type;
@@ -297,7 +292,8 @@ class Location {
   factory Location.fromJson(Map<String, dynamic> json) {
     return Location(
       type: json['type'] ?? 'Point',
-      coordinates: List<double>.from(json['coordinates']?.map((x) => x.toDouble()) ?? []),
+      coordinates: List<double>.from(
+          json['coordinates']?.map((x) => x.toDouble()) ?? []),
     );
   }
 

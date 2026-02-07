@@ -15,6 +15,7 @@ import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 
 class VoiceCallController extends GetxController {
   VoiceCallController({
@@ -130,10 +131,7 @@ class VoiceCallController extends GetxController {
       showError('Unable to start call. Please try again.');
       rethrow;
     } finally {
-      final navigator = NavigationService().navigatorKey.currentState;
-      if (navigator?.canPop() ?? false) {
-        navigator!.pop();
-      }
+      hideLoading();
     }
   }
 
@@ -359,7 +357,10 @@ class VoiceCallController extends GetxController {
 
     _sendCallMessage(duration, wasConnected);
 
-    Get.back();
+    NavigationService().pushReplacement(
+      page: ConversationScreen.path,
+      arguments: {'userData': userData},
+    );
     
     if (Get.isRegistered<VoiceCallController>()) {
       Get.delete<VoiceCallController>();

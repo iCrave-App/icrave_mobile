@@ -60,24 +60,21 @@ class VideoToolBar extends StatelessWidget {
                     label: 'Switch',
                     onPressed: onSwitchCamera,
                   ),
-                   Positioned(
-            bottom: 12.h,
-            child: InkResponse(
-              onTap: onEndCall,
-              radius: 44.r,
-              containedInkWell: true,
-              splashColor: CraveColors.reddish_orange.withOpacity(0.3),
-              child: CircleAvatar(
-                backgroundColor: CraveColors.dark_red,
-                radius: 36.r,
-                child: Icon(
-                  PhosphorIcons.phoneDisconnect(PhosphorIconsStyle.fill),
-                  color: Colors.white,
-                  size: 32.sp,
-                ),
-              ),
-            ),
-          ),
+                  InkResponse(
+                    onTap: onEndCall,
+                    radius: 44.r,
+                    containedInkWell: true,
+                    splashColor: CraveColors.reddish_orange.withOpacity(0.3),
+                    child: CircleAvatar(
+                      backgroundColor: CraveColors.dark_red,
+                      radius: 36.r,
+                      child: Icon(
+                        PhosphorIcons.phoneDisconnect(PhosphorIconsStyle.fill),
+                        color: Colors.white,
+                        size: 32.sp,
+                      ),
+                    ),
+                  ),
                   _actionButton(
                     icon: isCameraOn
                         ? PhosphorIcons.videoCamera(PhosphorIconsStyle.light)

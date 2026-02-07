@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 void showLoading() {
-
-  showDialog(
+  Get.dialog(
+    Center(child: HeartBeatAnimation()),
     barrierDismissible: false,
-    context: Get.context!,
-    builder: (ctx) => Center(child: HeartBeatAnimation()),
   );
 }
 
@@ -18,6 +16,12 @@ void showLoading2() {
    Center(child: HeartBeatAnimation()),
     barrierDismissible: false,
   );
+}
+
+void hideLoading() {
+  if (Get.isDialogOpen ?? false) {
+    Get.back();
+  }
 }
 
 

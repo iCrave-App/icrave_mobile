@@ -90,6 +90,7 @@ class VideoOngoingScreen extends StatelessWidget {
               uid: 0,
               sourceType: VideoSourceType.videoSourceCamera,
             ),
+            useFlutterTexture: true,
           ),
         );
       }),
@@ -127,6 +128,7 @@ class VideoOngoingScreen extends StatelessWidget {
                         rtcEngine: controller.engine,
                         canvas: VideoCanvas(uid: uid),
                         connection: RtcConnection(channelId: controller.channelName),
+                        useFlutterTexture: true,
                       ),
                     ),
                   ),

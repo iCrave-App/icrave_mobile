@@ -16,6 +16,7 @@ import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
 
 class VideoCallController extends GetxController {
@@ -159,10 +160,7 @@ class VideoCallController extends GetxController {
       showError('Unable to start video call. Please try again.');
       rethrow;
     } finally {
-      final navigator = NavigationService().navigatorKey.currentState;
-      if (navigator?.canPop() ?? false) {
-        navigator!.pop();
-      }
+      hideLoading();
     }
   }
 
@@ -425,7 +423,14 @@ class VideoCallController extends GetxController {
 
     _sendCallMessage(duration, wasConnected);
 
-    Get.back();
+    if (userData != null) {
+      NavigationService().pushReplacement(
+        page: ConversationScreen.path,
+        arguments: {'userData': userData},
+      );
+    } else {
+      Get.back();
+    }
     
     if (Get.isRegistered<VideoCallController>()) {
       Get.delete<VideoCallController>();
