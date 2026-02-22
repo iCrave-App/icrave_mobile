@@ -49,7 +49,7 @@ Future<void> main() async {
   await Purchases.configure(
     PurchasesConfiguration(
       Platform.isAndroid
-          ? 'test_dRGMBNcsPzMoThFHeihPdceoqwF'
+          ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
           : 'test_dRGMBNcsPzMoThFHeihPdceoqwF',
     ),
   );

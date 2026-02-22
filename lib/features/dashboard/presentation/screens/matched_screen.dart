@@ -176,8 +176,10 @@ class _MatchedScreenState extends State<MatchedScreen>
                           Positioned(
                             left: 0,
                             child: MatchedUserIcon(
-                                imgUrl: Get.find<UserData>().pictures.isNotEmpty 
-                                    ? Get.find<UserData>().pictures.first.url ?? ''
+                                imgUrl: Get.isRegistered<UserData>() &&
+                                        Get.find<UserData>().pictures.isNotEmpty
+                                    ? Get.find<UserData>().pictures.first.url ??
+                                        ''
                                     : '',
                                 userName: "You"),
                           ),

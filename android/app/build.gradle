@@ -25,14 +25,15 @@ android {
   
   namespace "com.Icrave.icraveMobile"
   compileSdk 35
-  ndkVersion flutter.ndkVersion
+  // Use a modern NDK revision recommended for 16 KB page-size compatibility.
+  ndkVersion "28.2.13676358"
 
   defaultConfig {
         applicationId "com.Icrave.icraveMobile"
     minSdk 24
     targetSdk 35
-    versionCode 8
-    versionName "1.0.1"
+    versionCode 10
+    versionName "1.0.2"
     multiDexEnabled true
   }
   
@@ -63,6 +64,7 @@ android {
       signingConfig signingConfigs.release
 
       proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
     }
   }
   
@@ -77,6 +79,14 @@ android {
     exclude 'META-INF/LICENSE.txt'
     exclude 'META-INF/NOTICE'
     exclude 'META-INF/NOTICE.txt'
+    // Exclude unused Agora extensions to reduce size
+    exclude '**/libagora_audio_beauty_extension.so'
+    exclude '**/libagora_segmentation_extension.so'
+    exclude '**/libagora_face_capture_extension.so'
+    exclude '**/libagora_lip_sync_extension.so'
+    exclude '**/libagora_spatial_audio_extension.so'
+    exclude '**/libagora_clear_vision_extension.so'
+    exclude '**/libagora_video_av1_encoder_extension.so'
     //exclude '**/x86/**'
    // exclude '**/x86_64/**'
   }

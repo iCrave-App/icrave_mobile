@@ -174,7 +174,7 @@ class SplashScreenController extends GetxController {
 
     if (userData.isEmpty) {
       clearAccessTokenPreferences(secureStorageService);
-      NavigationService().push(page: MainLogin.path);
+      NavigationService().pushUntil(page: MainLogin.path);
       return;
     }
 
@@ -191,7 +191,7 @@ class SplashScreenController extends GetxController {
       // If parsing fails, clear tokens and navigate to login.
       print("Error parsing user data: $e");
       clearAccessTokenPreferences(secureStorageService);
-      NavigationService().push(page: MainLogin.path);
+      NavigationService().pushUntil(page: MainLogin.path);
       return;
     }
 
@@ -208,10 +208,10 @@ class SplashScreenController extends GetxController {
           user.rtmToken == "" ||
           !user.hasCompletedProfile) {
         clearAccessTokenPreferences(secureStorageService);
-        NavigationService().push(page: MainLogin.path);
+        NavigationService().pushUntil(page: MainLogin.path);
       } else {
         // Get.put(UserData.fromJson(jsonDecode(userData)),permanent: true);
-        NavigationService().push(page: DashboardScreen.path);
+        NavigationService().pushUntil(page: DashboardScreen.path);
       }
     });
   }

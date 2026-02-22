@@ -126,6 +126,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: ListView.builder(
                       itemBuilder: (context, index) {
                         PotentialMatch profile = ctrl.potentialMatches[index];
+                        final imagePath = profile.profile.pictures.isNotEmpty
+                            ? (profile.profile.pictures.first.url ?? '')
+                            : '';
                         return Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6.0),
                           child: Obx(() => ProfileItem(
@@ -142,7 +145,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 );
                               },
                               name: profile.profile.firstName!,
-                              imagePath: profile.profile.pictures.first.url!,
+                              imagePath: imagePath,
                               isSelected: selectedIndex.value == index)),
                         );
                       },
@@ -219,7 +222,10 @@ class _ChatScreenState extends State<ChatScreen> {
       required bool isRead,
       required String timestamp,
       required String message}) {
-    return InkWell(
+      final avatarUrl = pm.profile.pictures.isNotEmpty
+          ? (pm.profile.pictures.first.url ?? '')
+          : '';
+      return InkWell(
       onTap: () {
         NavigationService().push(
           page: ConversationScreen.path,
@@ -234,8 +240,15 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             CircleAvatar(
               radius: 28.r,
+              backgroundColor: CraveColors.dark_red.withOpacity(0.1),
               backgroundImage:
-                  CachedNetworkImageProvider(pm.profile.pictures.first.url),
+                  avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
+              child: avatarUrl.isNotEmpty
+                  ? null
+                  : Icon(
+                      Icons.person,
+                      color: CraveColors.dark_red.withOpacity(0.6),
+                    ),
             ),
             SizedBox(width: 16.w),
             Expanded(

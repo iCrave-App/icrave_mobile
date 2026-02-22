@@ -68,28 +68,36 @@ class ApiErrorHandler {
 
 // Helper function to handle generic errors that don't match specific DioException types
   Response _handleGenericError(DioException e) {
-    if (e.response?.data.runtimeType == String &&
-        (e.error.toString().contains("404") ||
-            e.error.toString().contains("400"))) {
+    final data = e.response?.data;
+    final status = e.response?.statusCode;
+
+    // If backend returns plain text or HTML, avoid Map indexing.
+    if (data is String) {
       return _createResponse(
-        e.response?.data["message"] ??
-            e.response?.data["message"] ??
-            "Oops! Something went wrong. Try again!",
-        errorCode: e.error.toString().contains("404") ? '404' : '400',
-      );
-    } else {
-      return _createResponse(
-        e.response?.data?.isNotEmpty == true
-            ? e.response?.data["message"] ??
-                e.response?.data["message"] ??
-                e.response?.data['response']['description']
-            : "Oops! Something went wrong. Try again!",
-        errorCode: e.response?.data?.isNotEmpty == true
-            ? e.response?.data["errorCode"] ?? e.response?.data["ResponseCode"]
-            : e.response?.statusCode.toString(),
+        data.isNotEmpty ? data : "Oops! Something went wrong. Try again!",
+        errorCode: status?.toString(),
         e: e,
       );
     }
+
+    if (data is Map) {
+      final message = data["message"] ??
+          data["Message"] ??
+          data["error"] ??
+          data["response"]?["description"] ??
+          "Oops! Something went wrong. Try again!";
+
+      final errorCode =
+          data["errorCode"] ?? data["ResponseCode"] ?? status?.toString();
+
+      return _createResponse(message, errorCode: errorCode, e: e);
+    }
+
+    return _createResponse(
+      "Oops! Something went wrong. Try again!",
+      errorCode: status?.toString(),
+      e: e,
+    );
   }
 
   Map<String, dynamic> _apiResponse({dynamic message, dynamic errorCode}) {

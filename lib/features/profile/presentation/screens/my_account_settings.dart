@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,9 @@ import 'package:icrave_mobile/features/profile/presentation/screens/email_addres
 import 'package:icrave_mobile/features/profile/presentation/screens/language.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/delete_account_dialog.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -24,10 +27,42 @@ class MyAccountSettings extends StatefulWidget {
 }
 
 class _MyAccountSettingsState extends State<MyAccountSettings> {
+  final SecureStorageService _secureStorageService = SecureStorageService();
+  UserData? _userData;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUserData();
+  }
+
+  Future<void> _refreshUserData() async {
+    final jsonStr =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
+    if (jsonStr.isEmpty) {
+      return;
+    }
+
+    final user = UserData.fromJson(jsonDecode(jsonStr));
+    if (!mounted) return;
+
+    setState(() {
+      _userData = user;
+    });
+
+    if (Get.isRegistered<UserData>()) {
+      Get.delete<UserData>();
+    }
+    Get.put<UserData>(user);
+  }
+
   @override
   Widget build(BuildContext context) {
     final settingsCtrl = Get.find<SettingsController>();
-    UserData userData = Get.find<UserData>();
+    final userData = _userData ??
+        (Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty());
+    final phoneText =
+        userData.phoneNumber.isNotEmpty ? "+${userData.phoneNumber}" : "";
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "My Account Settings"),
@@ -38,7 +73,7 @@ class _MyAccountSettingsState extends State<MyAccountSettings> {
             SizedBox(
               height: 48.h,
             ),
-            settingsField("Phone Number", "+${userData.phoneNumber}",
+            settingsField("Phone Number", phoneText,
                 const PhoneNumberSettings()),
             SizedBox(
               height: 12.h,

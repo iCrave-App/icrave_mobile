@@ -95,5 +95,6 @@ void clearAccessTokenPreferences(secureStorageService) async {
 
 String channel(String id) {
   final millis = DateTime.now().millisecondsSinceEpoch;
-  return "${Get.find<UserData>()!.id}_${id}_$millis";
+  final userId = Get.isRegistered<UserData>() ? Get.find<UserData>().id : "guest";
+  return "${userId}_${id}_$millis";
 }

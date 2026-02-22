@@ -12,6 +12,7 @@ class MatchedUserIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = imgUrl.trim().isNotEmpty;
     return Container(
       child: Column(
         mainAxisSize: MainAxisSize.min, // Adjusts the column size to fit its children
@@ -29,12 +30,22 @@ class MatchedUserIcon extends StatelessWidget {
             height: 160.h,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              image: DecorationImage(
-                image: CachedNetworkImageProvider(imgUrl),
-                fit: BoxFit.cover, // Ensures the image fills the circle
-              ),
+              image: hasImage
+                  ? DecorationImage(
+                      image: CachedNetworkImageProvider(imgUrl),
+                      fit: BoxFit.cover, // Ensures the image fills the circle
+                    )
+                  : null,
+              color: hasImage ? null : Colors.white24,
               border: Border.all(width: 2, color: Colors.white),
             ),
+            child: hasImage
+                ? null
+                : Icon(
+                    Icons.person,
+                    color: Colors.white70,
+                    size: 48.sp,
+                  ),
           ),
 
         ],

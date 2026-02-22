@@ -11,7 +11,7 @@ Future<void> initializeRevenueCat() async {
   if (Platform.isIOS) {
     apiKey = 'test_dRGMBNcsPzMoThFHeihPdceoqwF';
   } else if (Platform.isAndroid) {
-    apiKey = 'test_dRGMBNcsPzMoThFHeihPdceoqwF';
+    apiKey = 'goog_GihCLCLtbWwXpVfbxZtBURXHeal';
   } else {
     throw UnsupportedError('Platform not supported');
   }

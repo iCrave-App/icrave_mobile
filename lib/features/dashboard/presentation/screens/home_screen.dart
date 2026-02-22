@@ -354,6 +354,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildProfileCard(PotentialMatch profile, int swipeOffset) {
+    final hasPictures = profile.profile.pictures.isNotEmpty;
+    final rawUrl = hasPictures ? profile.profile.pictures.first.url : null;
+    final imageUrl = _sanitizeUrl(rawUrl);
+
     return RepaintBoundary(
       child: Container(
         height: double.infinity,
@@ -362,10 +366,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           children: [
             // Background Image
             Positioned.fill(
-              child: CachedNetworkImage(
-                imageUrl: profile.profile.pictures.first.url,
-                fit: BoxFit.cover,
-              ),
+              child: hasPictures && imageUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(
+                        color: Colors.black12,
+                      ),
+                      errorWidget: (_, __, ___) => _fallbackCardImage(),
+                    )
+                  : _fallbackCardImage(),
             ),
             // Gradient Overlay
             Positioned.fill(
@@ -464,6 +474,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  String? _sanitizeUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('http://')) {
+      return url.replaceFirst('http://', 'https://');
+    }
+    return url;
+  }
+
+  Widget _fallbackCardImage() {
+    return Container(
+      color: Colors.black12,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person,
+        size: 64.sp,
+        color: Colors.white54,
       ),
     );
   }

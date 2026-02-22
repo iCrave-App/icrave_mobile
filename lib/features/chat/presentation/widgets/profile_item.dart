@@ -23,6 +23,7 @@ class ProfileItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = imagePath.trim().isNotEmpty;
     return GestureDetector(
       onTap: onTap,
       child:  Column(
@@ -52,7 +53,15 @@ class ProfileItem extends StatelessWidget {
                           color: CraveColors.dark_red)),
                   child: CircleAvatar(
                     radius: 32.r,
-                    backgroundImage: CachedNetworkImageProvider(imagePath),
+                    backgroundColor: CraveColors.dark_red.withOpacity(0.1),
+                    backgroundImage:
+                        hasImage ? CachedNetworkImageProvider(imagePath) : null,
+                    child: hasImage
+                        ? null
+                        : Icon(
+                            Icons.person,
+                            color: CraveColors.dark_red.withOpacity(0.6),
+                          ),
                   ),
                 ),
                 SizedBox(height: 8.h),

@@ -42,8 +42,8 @@ class GroupConversationScreen extends StatelessWidget {
 
     final member = controller.findMember(senderId);
     if (member == null) {
-    //  showError("Member not found");
-   
+      //  showError("Member not found");
+
       return "Unknown";
     }
 // safe to use member
@@ -77,6 +77,7 @@ class GroupConversationScreen extends StatelessWidget {
       ),
       tag: controllerTag,
     );
+    ctrl.setRoomMembers(controller.roomMembers);
 
     // Keep controller alive to preserve messages
     // Get.until((route) {
@@ -136,13 +137,71 @@ class GroupConversationScreen extends StatelessWidget {
               ],
             ),
           ),
-          MessageInputBar(
-            textController: ctrl.chatController,
-            onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
-            onSend: (text) => ctrl.sendMessage(content: text),
-            onAttach: ctrl.pickFile,
-            onMicTap: ctrl.toggleRecording,
-            onTextChanged: ctrl.onTextInputChanged,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Obx(() {
+                if (!ctrl.showMentions.value) {
+                  return const SizedBox.shrink();
+                }
+                final suggestions = ctrl.mentionSuggestions;
+                return Material(
+                  color: Colors.white,
+                  elevation: 8,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 180),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: suggestions.length,
+                      separatorBuilder: (_, __) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Divider(
+                            height: 2,
+                            color: Colors.grey.shade100.withOpacity(0.8)),
+                      ),
+                      itemBuilder: (context, index) {
+                        final member = suggestions[index];
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ListTile(
+                            dense: true,
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.grey.shade200,
+                              backgroundImage: member.pictures.isNotEmpty
+                                  ? NetworkImage(member.pictures.first.url)
+                                  : null,
+                              child: member.pictures.isNotEmpty
+                                  ? null
+                                  : const Icon(Icons.person),
+                            ),
+                            title: Text(member.firstName),
+                            // subtitle: Text(member.agoraUsername),
+                            onTap: () {
+                              ctrl.insertMention(member);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }),
+              MessageInputBar(
+                textController: ctrl.chatController,
+                onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
+                onSend: (text) {
+                  ctrl.sendMessage(content: text);
+                  ctrl.updateMentionSuggestions('');
+                },
+                onAttach: ctrl.pickFile,
+                onMicTap: ctrl.toggleRecording,
+                onTextChanged: (text) {
+                  ctrl.onTextInputChanged(text);
+                  ctrl.updateMentionSuggestions(text);
+                },
+              ),
+            ],
           ),
         ],
       ),

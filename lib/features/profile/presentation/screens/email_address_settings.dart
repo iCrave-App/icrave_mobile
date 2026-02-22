@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/verify_email.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -15,9 +19,39 @@ class EmailAddressSettings extends StatefulWidget {
 }
 
 class _EmailAddressSettingsState extends State<EmailAddressSettings> {
+  final SecureStorageService _secureStorageService = SecureStorageService();
+  UserData? _userData;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUserData();
+  }
+
+  Future<void> _refreshUserData() async {
+    final jsonStr =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
+    if (jsonStr.isEmpty) {
+      return;
+    }
+
+    final user = UserData.fromJson(jsonDecode(jsonStr));
+    if (!mounted) return;
+
+    setState(() {
+      _userData = user;
+    });
+
+    if (Get.isRegistered<UserData>()) {
+      Get.delete<UserData>();
+    }
+    Get.put<UserData>(user);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final userData = Get.find<UserData>();
+    final userData = _userData ??
+        (Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty());
     final bool verified = userData.isEmailVerified;
 
     return Scaffold(

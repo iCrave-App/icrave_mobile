@@ -9,12 +9,13 @@ import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/subscription_page.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
 
@@ -26,7 +27,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  UserData userData = Get.find<UserData>();
+  UserData userData = UserData.empty();
+  bool _loadedImages = false;
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
   SubscriptionController subscriptionCtrl = Get.find<SubscriptionController>();
 
@@ -34,16 +36,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void initState() {
-    List<String> pictureUrls = userData.pictures.map((pic) => pic.url).toList();
-    print(pictureUrls.length.toString());
-    editProfileCtrl.loadImagesFromUrls(pictureUrls, editProfileCtrl.images);
-
-    //editProfileCtrl.selectedChips.value = userData.interests;
     super.initState();
+    //editProfileCtrl.selectedChips.value = userData.interests;
   }
 
   @override
   Widget build(BuildContext context) {
+    userData = Get.isRegistered<UserData>()
+        ? Get.find<UserData>()
+        : UserData.empty();
+
+    if (!_loadedImages && userData.pictures.isNotEmpty) {
+      _loadedImages = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final pictureUrls = userData.pictures.map((pic) => pic.url).toList();
+        editProfileCtrl.loadImagesFromUrls(pictureUrls, editProfileCtrl.images);
+      });
+    }
     return Scaffold(
       appBar: CraveSettingsRoundedAppBar(
         "My Profile",
@@ -153,10 +162,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              // upgradePlan(() async {
-              //   await subscriptionCtrl.getSubsriptionPlans();
-              //   Get.to(SubscriptionPage());
-              // }),
+              upgradePlan(() async {
+                try {
+                  final paywallResult = await RevenueCatUI.presentPaywall();
+                  if (paywallResult == PaywallResult.purchased) {
+                    // Optionally refresh user/subscription status here
+                  }
+                } catch (e) {
+                  showError("Unable to open paywall. Please try again.");
+                }
+              }),
               SizedBox(height: 12.h),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),

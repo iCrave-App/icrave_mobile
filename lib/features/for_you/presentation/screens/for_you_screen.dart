@@ -210,11 +210,45 @@ class ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final matchUserData = forYouPotentialMatch.profile;
     final forYouCtrl = Get.find<ForYouController>();
-    final userData = Get.find<UserData>();
+    final userData =
+        Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty();
 
     final bool isLikesYou = forYouCtrl.selectedItem.value == "Likes You";
     final bool isPaidUser = userData.accountType == "premium";
     final bool shouldMask = isLikesYou && !isPaidUser;
+
+    final imageUrl = matchUserData.pictures.isNotEmpty
+        ? (matchUserData.pictures.first.url ?? '')
+        : '';
+
+    Widget imageWidget() {
+      if (imageUrl.isEmpty) {
+        return Container(
+          color: Colors.black12,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.person,
+            color: Colors.white54,
+            size: 48,
+          ),
+        );
+      }
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: 200,
+        errorBuilder: (_, __, ___) => Container(
+          color: Colors.black12,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.person,
+            color: Colors.white54,
+            size: 48,
+          ),
+        ),
+      );
+    }
 
     return Stack(
       children: [
@@ -222,12 +256,7 @@ class ProfileCard extends StatelessWidget {
         ClipRRect(
           borderRadius: const BorderRadius.vertical(
               top: Radius.circular(16.0), bottom: Radius.circular(16.0)),
-          child: Image.network(
-            matchUserData.pictures.first.url,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: 200,
-          ),
+          child: imageWidget(),
         ),
         // Mask overlay for non-paid users
         if (shouldMask)

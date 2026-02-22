@@ -32,8 +32,17 @@ class ICraveEmptyState extends StatefulWidget {
 }
 
 class _ICraveEmptyStateState extends State<ICraveEmptyState> {
-    UserData userData = Get.find<UserData>();
-      EditProfileController editProfileCtrl = Get.find<EditProfileController>();
+  late final UserData userData;
+  late final EditProfileController editProfileCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    userData = Get.isRegistered<UserData>()
+        ? Get.find<UserData>()
+        : UserData.empty();
+    editProfileCtrl = Get.find<EditProfileController>();
+  }
   @override
   Widget build(BuildContext context) {
     return Padding(

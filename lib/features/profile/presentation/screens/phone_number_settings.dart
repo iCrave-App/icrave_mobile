@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/instance_manager.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/verify_phone_number.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -16,9 +20,40 @@ class PhoneNumberSettings extends StatefulWidget {
 }
 
 class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
+  final SecureStorageService _secureStorageService = SecureStorageService();
+  UserData? _userData;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUserData();
+  }
+
+  Future<void> _refreshUserData() async {
+    final jsonStr =
+        await _secureStorageService.getStringValue(CraveConstants.userData);
+    if (jsonStr.isEmpty) {
+      return;
+    }
+
+    final user = UserData.fromJson(jsonDecode(jsonStr));
+    if (!mounted) return;
+
+    setState(() {
+      _userData = user;
+    });
+
+    if (Get.isRegistered<UserData>()) {
+      Get.delete<UserData>();
+    }
+    Get.put<UserData>(user);
+  }
+
   @override
   Widget build(BuildContext context) {
     bool verified = true;
+    final userData = _userData ??
+        (Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty());
 
     return Scaffold(
       appBar: CraveAppBar(hasBackButton: true, title: "Phone Number Settings"),
@@ -29,7 +64,7 @@ class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
             SizedBox(
               height: 48.h,
             ),
-            fieldContainer(verified),
+            fieldContainer(verified, userData),
             SizedBox(
               height: 48.h,
             ),
@@ -42,7 +77,7 @@ class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
     );
   }
 
-  Widget fieldContainer(bool verified) {
+  Widget fieldContainer(bool verified, UserData userData) {
     return Container(
       padding: EdgeInsets.fromLTRB(12.w, 16.h, 30.w, 16.h),
       color: Color.fromRGBO(243, 243, 243, 1),
@@ -50,15 +85,16 @@ class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          fieldTitle(),
+          fieldTitle(userData),
           verified ? verifiedStatus() : notVerifiedStatus()
         ],
       ),
     );
   }
 
-  Widget fieldTitle() {
-    UserData userData = Get.find<UserData>();
+  Widget fieldTitle(UserData userData) {
+    final phoneText =
+        userData.phoneNumber.isNotEmpty ? "+${userData.phoneNumber}" : "";
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -70,7 +106,7 @@ class _PhoneNumberSettingsState extends State<PhoneNumberSettings> {
           height: 8.h,
         ),
         Text(
-          "+${userData.phoneNumber}",
+          phoneText,
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14.sp),
         ),
       ],

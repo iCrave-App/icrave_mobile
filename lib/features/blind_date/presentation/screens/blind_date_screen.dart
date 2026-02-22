@@ -35,11 +35,14 @@ class _BlindDateScreenState extends State<BlindDateScreen>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
-  UserData userData = Get.find<UserData>();
+  UserData userData = UserData.empty();
 
   @override
   void initState() {
     super.initState();
+    if (Get.isRegistered<UserData>()) {
+      userData = Get.find<UserData>();
+    }
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 15),

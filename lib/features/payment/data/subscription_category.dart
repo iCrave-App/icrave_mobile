@@ -68,19 +68,30 @@ extension SubscriptionCategoryPlans on SubscriptionCategory {
     final safePlans = plans ?? []; // if null, return empty list
 
     return safePlans.map((p) {
-      final billing = p.billingPeriod.toString().toUpperCase();  
+      final billingRaw = p.billingPeriod?.toString().toLowerCase() ?? '';
+      final billing = billingRaw.contains('week')
+          ? 'weekly'
+          : billingRaw.contains('month')
+              ? 'monthly'
+              : billingRaw.contains('year')
+                  ? 'yearly'
+                  : billingRaw;
       final priceFormatted = "\$${p.price}";
 
       // Detect best value (your rule can change)
-      final bool isBestValue = p.billingPeriod == "monthly";
+      final bool isBestValue = billing == "yearly";
 
       return PricingPlan(
         title: p.name ?? "",
         subtitle: isBestValue ? "BEST VALUE" : p.description ?? " ",
         price: priceFormatted,
-        tag: p.metadata?["tier"] ?? "",
+        tag: isBestValue ? "BEST VALUE" : "",
+        period: billing,
+        rcProductId:
+            (p.revenueCatProductId?.isNotEmpty == true)
+                ? p.revenueCatProductId
+                : p.revenueProductIdentifier,
       );
     }).toList();
   }
 }
-

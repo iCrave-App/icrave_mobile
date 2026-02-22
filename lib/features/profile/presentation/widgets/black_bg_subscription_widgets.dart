@@ -8,6 +8,9 @@ class PricingPlan {
   final String subtitle;
   final String price;
   final String tag;
+  final String? period;
+  final String? rcPackageId;
+  final String? rcProductId;
   bool selected;
 
   PricingPlan({
@@ -15,6 +18,9 @@ class PricingPlan {
     required this.subtitle,
     required this.price,
     required this.tag,
+    this.period,
+    this.rcPackageId,
+    this.rcProductId,
     this.selected = false,
   });
 }

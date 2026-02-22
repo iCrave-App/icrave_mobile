@@ -20,6 +20,8 @@ import 'package:icrave_mobile/features/chat/presentation/screens/conversation_sc
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
+import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
+import 'package:collection/collection.dart';
 
 // controllers/conversation_controller.dart
 
@@ -40,6 +42,10 @@ class GroupConversationController extends GetxController {
   final RxInt unreadCount = 0.obs;
   final RxMap<String, GroupMessageStatus> messageStatuses = <String, GroupMessageStatus>{}.obs;
   final RxMap<String, bool> onlineMembers = <String, bool>{}.obs;
+  final RxList<ChatRoomMember> roomMembers = <ChatRoomMember>[].obs;
+  final RxList<ChatRoomMember> mentionSuggestions = <ChatRoomMember>[].obs;
+  final RxBool showMentions = false.obs;
+  final RxString mentionQuery = ''.obs;
   Timer? _typingDebounceTimer;
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
@@ -48,7 +54,7 @@ class GroupConversationController extends GetxController {
   late String handlerKey;
   var cursor = ''.obs;
   bool _isInitialized = false;
-  UserData userData = Get.find<UserData>();
+  UserData userData = UserData.empty();
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
@@ -64,8 +70,15 @@ class GroupConversationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    if (Get.isRegistered<UserData>()) {
+      userData = Get.find<UserData>();
+    }
     // Don't make onInit async, use a separate method
     _initialize();
+  }
+
+  void setRoomMembers(List<ChatRoomMember> members) {
+    roomMembers.assignAll(members);
   }
 
   Future<void> _initialize() async {
@@ -535,6 +548,7 @@ class GroupConversationController extends GetxController {
   }) async {
     try {
       final sanitized = _sanitizeInput(content);
+      final mentionInfo = _extractMentions(sanitized);
       late ChatMessage chatMsg;
 
       switch (type) {
@@ -593,7 +607,17 @@ class GroupConversationController extends GetxController {
           throw UnsupportedError("Unsupported message type: $type");
       }
 
-      if (ext != null) chatMsg.attributes = ext;
+      final mergedAttributes = <String, dynamic>{};
+      if (ext != null) {
+        mergedAttributes.addAll(ext);
+      }
+      if (mentionInfo.userIds.isNotEmpty) {
+        mergedAttributes['mentions'] = mentionInfo.userIds;
+        mergedAttributes['mentionNames'] = mentionInfo.displayNames;
+      }
+      if (mergedAttributes.isNotEmpty) {
+        chatMsg.attributes = mergedAttributes;
+      }
 
       final appMessage = app_msg.Message(
         id: chatMsg.msgId,
@@ -618,6 +642,14 @@ class GroupConversationController extends GetxController {
         log("Agora SendMessage Error: ${e.code} - ${e.description}");
       });
 
+      if (mentionInfo.members.isNotEmpty) {
+        _notifyMentionedUsers(
+          mentionInfo.members,
+          sanitized,
+          chatMsg.msgId,
+        );
+      }
+
       // Listen for message errors
       ChatClient.getInstance.chatManager.addMessageEvent(
         "sendMessageHandler",
@@ -633,6 +665,139 @@ class GroupConversationController extends GetxController {
       log("Error sending message: ${e.code} - ${e.description}");
     } catch (e) {
       log("Unexpected error in sendMessage: $e");
+    }
+  }
+
+  void updateMentionSuggestions(String text) {
+    final rawCursor = chatController.selection.baseOffset;
+    final cursor = rawCursor < 0
+        ? text.length
+        : rawCursor > text.length
+            ? text.length
+            : rawCursor;
+    final effectiveText = text.substring(0, cursor);
+    final atIndex = effectiveText.lastIndexOf('@');
+
+    if (atIndex == -1) {
+      _clearMentions();
+      return;
+    }
+
+    if (atIndex >= effectiveText.length) {
+      _clearMentions();
+      return;
+    }
+
+    if (atIndex > 0 && !RegExp(r'\s').hasMatch(effectiveText[atIndex - 1])) {
+      _clearMentions();
+      return;
+    }
+
+    final query = effectiveText.substring(atIndex + 1);
+    if (query.contains(RegExp(r'\s'))) {
+      _clearMentions();
+      return;
+    }
+
+    mentionQuery.value = query;
+    final normalizedQuery = _normalizeMentionKey(query);
+    final candidates = roomMembers.where((m) {
+      final nameKey = _normalizeMentionKey(m.firstName);
+      final isSelf =
+          m.agoraUsername == (AgoraChatService.client.currentUserId ?? '');
+      return !isSelf && nameKey.startsWith(normalizedQuery);
+    }).toList();
+
+    mentionSuggestions.assignAll(candidates);
+    showMentions.value = candidates.isNotEmpty;
+  }
+
+  void insertMention(ChatRoomMember member) {
+    final text = chatController.text;
+    final cursor = chatController.selection.baseOffset;
+    final safeCursor = cursor >= 0 ? cursor : text.length;
+    final prefix = text.substring(0, safeCursor);
+    final suffix = text.substring(safeCursor);
+    final atIndex = prefix.lastIndexOf('@');
+    if (atIndex == -1) return;
+
+    final before = prefix.substring(0, atIndex);
+    final mentionText = '@${_normalizeMentionToken(member.firstName)} ';
+    final newText = before + mentionText + suffix.replaceFirst(RegExp(r'^\\s*'), '');
+
+    chatController.text = newText;
+    chatController.selection = TextSelection.fromPosition(
+      TextPosition(offset: (before + mentionText).length),
+    );
+    _clearMentions();
+  }
+
+  void _clearMentions() {
+    mentionQuery.value = '';
+    mentionSuggestions.clear();
+    showMentions.value = false;
+  }
+
+  String _normalizeMentionToken(String name) {
+    return name.replaceAll(RegExp(r'\\s+'), '');
+  }
+
+  String _normalizeMentionKey(String input) {
+    return input.replaceAll(RegExp(r'\\s+'), '').toLowerCase();
+  }
+
+  _MentionInfo _extractMentions(String text) {
+    final regex = RegExp(r'@([A-Za-z0-9_]+)');
+    final matches = regex.allMatches(text);
+    final members = <ChatRoomMember>[];
+    final userIds = <String>[];
+    final displayNames = <String>[];
+
+    for (final m in matches) {
+      final raw = m.group(1) ?? '';
+      final key = _normalizeMentionKey(raw);
+      final member = roomMembers.firstWhereOrNull(
+        (rm) => _normalizeMentionKey(rm.firstName) == key,
+      );
+      if (member != null &&
+          member.agoraUsername != (AgoraChatService.client.currentUserId ?? '') &&
+          !userIds.contains(member.agoraUsername)) {
+        members.add(member);
+        userIds.add(member.agoraUsername);
+        displayNames.add(member.firstName);
+      }
+    }
+
+    return _MentionInfo(
+      members: members,
+      userIds: userIds,
+      displayNames: displayNames,
+    );
+  }
+
+  Future<void> _notifyMentionedUsers(
+    List<ChatRoomMember> members,
+    String text,
+    String messageId,
+  ) async {
+    for (final member in members) {
+      try {
+        final cmdMessage = ChatMessage.createCmdSendMessage(
+          targetId: member.agoraUsername,
+          action: 'group_mention',
+          deliverOnlineOnly: true,
+        );
+        cmdMessage.attributes = {
+          'roomId': groupId,
+          'channelId': channelId,
+          'messageId': messageId,
+          'from': AgoraChatService.client.currentUserId ?? '',
+          'text': text,
+        };
+        await AgoraChatService.client.chatManager.sendMessage(cmdMessage);
+      } catch (e) {
+        log('Failed to notify mention for ${member.agoraUsername}: $e');
+      }
     }
   }
 
@@ -809,4 +974,16 @@ class GroupConversationController extends GetxController {
 
     super.onClose();
   }
+}
+
+class _MentionInfo {
+  final List<ChatRoomMember> members;
+  final List<String> userIds;
+  final List<String> displayNames;
+
+  _MentionInfo({
+    required this.members,
+    required this.userIds,
+    required this.displayNames,
+  });
 }

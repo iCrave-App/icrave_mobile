@@ -12,16 +12,16 @@ class PaymentServiceImpl implements PaymentService {
      Response response = await paymentRepo.getSubsriptionPlans();
 
     int statusCode = response.statusCode ?? 000;
-
-    Map<String, dynamic> responseBody = response.data;
-
-   
+    final body = response.data;
+    final error = body is Map<String, dynamic> ? (body["error"] ?? false) : false;
+    final message = body is Map<String, dynamic> ? body["message"] : null;
 
     return ApiResponse(
-        statusCode: statusCode,
-        error: response.data["error"] ?? false,
-        message: response.data["message"],
-        data: response.data,);
+      statusCode: statusCode,
+      error: error,
+      message: message,
+      data: body,
+    );
   }
   
   @override
