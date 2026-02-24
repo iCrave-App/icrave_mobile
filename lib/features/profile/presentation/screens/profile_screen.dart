@@ -15,6 +15,7 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.da
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
@@ -31,6 +32,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loadedImages = false;
   EditProfileController editProfileCtrl = Get.find<EditProfileController>();
   SubscriptionController subscriptionCtrl = Get.find<SubscriptionController>();
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
 
@@ -42,9 +45,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    userData = Get.isRegistered<UserData>()
-        ? Get.find<UserData>()
-        : UserData.empty();
+    userData =
+        Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty();
 
     if (!_loadedImages && userData.pictures.isNotEmpty) {
       _loadedImages = true;
@@ -166,7 +168,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 try {
                   final paywallResult = await RevenueCatUI.presentPaywall();
                   if (paywallResult == PaywallResult.purchased) {
-                    // Optionally refresh user/subscription status here
+                    await subscriptionAccessCtrl.refresh();
                   }
                 } catch (e) {
                   showError("Unable to open paywall. Please try again.");
@@ -175,27 +177,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: 12.h),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),
-                child: SizedBox(
-                  // width: 192.w, // constrain the total width
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          blindDateCtrl.blindDateNav();
-                        },
-                        child: extrasIcon(
-                            'assets/images/blind_date_icon.png', 'Blind Date'),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          NavigationService().push(page: RoomScreen.path);
-                        },
-                        child: extrasIcon(
-                            'assets/images/the_room_icon.png', 'The Room'),
-                      ),
-                    ],
-                  ),
+                child: Obx(
+                  () => subscriptionAccessCtrl.hasPaidAccess.value
+                      ? SizedBox(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  blindDateCtrl.blindDateNav();
+                                },
+                                child: extrasIcon(
+                                    'assets/images/blind_date_icon.png',
+                                    'Blind Date'),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  NavigationService()
+                                      .push(page: RoomScreen.path);
+                                },
+                                child: extrasIcon(
+                                    'assets/images/the_room_icon.png',
+                                    'The Room'),
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ),
               SizedBox(height: 17.h),

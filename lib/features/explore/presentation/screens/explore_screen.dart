@@ -14,6 +14,7 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 
@@ -28,6 +29,8 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +44,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              blindDateOptions(20),
-              SizedBox(
-                height: 25.h,
-              ),
-              roomWidget(),
-              SizedBox(
-                height: 20.h,
+              Obx(
+                () => subscriptionAccessCtrl.hasPaidAccess.value
+                    ? Column(
+                        children: [
+                          blindDateOptions(20),
+                          SizedBox(height: 25.h),
+                          roomWidget(),
+                          SizedBox(height: 20.h),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
               ),
               Text(
                 "Goal-Driven Dating",

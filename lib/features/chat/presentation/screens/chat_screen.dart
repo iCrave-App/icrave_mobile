@@ -20,6 +20,7 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
@@ -36,6 +37,8 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   ChatController ctrl = Get.put(ChatController());
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
   @override
   void initState() {
@@ -48,14 +51,18 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: CraveRoundedAppBar(
         headerText: "Let's Talk",
         subText: "Get real, get connected, and find your perfect crave",
-        appBarWidget: SizedBox(
-          width: 125.w,
-          height: 30.h,
-          child: CraveWhiteButton(
-              onPressed: () {
-                NavigationService().push(page: RoomScreen.path);
-              },
-              text: "Join Room"),
+        appBarWidget: Obx(
+          () => subscriptionAccessCtrl.hasPaidAccess.value
+              ? SizedBox(
+                  width: 125.w,
+                  height: 30.h,
+                  child: CraveWhiteButton(
+                      onPressed: () {
+                        NavigationService().push(page: RoomScreen.path);
+                      },
+                      text: "Join Room"),
+                )
+              : const SizedBox.shrink(),
         ),
       ),
       body: Obx(() {
@@ -77,7 +84,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     Container(
                       color: Colors.white,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical:9.h),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 9.h),
                         child: newCraves(),
                       ),
                     ),
@@ -222,10 +230,10 @@ class _ChatScreenState extends State<ChatScreen> {
       required bool isRead,
       required String timestamp,
       required String message}) {
-      final avatarUrl = pm.profile.pictures.isNotEmpty
-          ? (pm.profile.pictures.first.url ?? '')
-          : '';
-      return InkWell(
+    final avatarUrl = pm.profile.pictures.isNotEmpty
+        ? (pm.profile.pictures.first.url ?? '')
+        : '';
+    return InkWell(
       onTap: () {
         NavigationService().push(
           page: ConversationScreen.path,
@@ -241,8 +249,9 @@ class _ChatScreenState extends State<ChatScreen> {
             CircleAvatar(
               radius: 28.r,
               backgroundColor: CraveColors.dark_red.withOpacity(0.1),
-              backgroundImage:
-                  avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
+              backgroundImage: avatarUrl.isNotEmpty
+                  ? CachedNetworkImageProvider(avatarUrl)
+                  : null,
               child: avatarUrl.isNotEmpty
                   ? null
                   : Icon(
@@ -275,8 +284,11 @@ class _ChatScreenState extends State<ChatScreen> {
                             timestamp,
                             style: TextStyle(
                               fontSize: 12.sp,
-                              color: isRead ? Colors.grey[500] : CraveColors.dark_red,
-                              fontWeight: isRead ? FontWeight.normal : FontWeight.w500,
+                              color: isRead
+                                  ? Colors.grey[500]
+                                  : CraveColors.dark_red,
+                              fontWeight:
+                                  isRead ? FontWeight.normal : FontWeight.w500,
                             ),
                           ),
                           if (!isRead) ...[
@@ -313,7 +325,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           style: TextStyle(
                             fontSize: 14.sp,
                             color: Colors.grey[600],
-                            fontWeight: isRead ? FontWeight.normal : FontWeight.w500,
+                            fontWeight:
+                                isRead ? FontWeight.normal : FontWeight.w500,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

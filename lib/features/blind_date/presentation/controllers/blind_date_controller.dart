@@ -11,6 +11,7 @@ import '../../../../utils/constants/crave_enums.dart';
 import '../../../../utils/services/backend/api_response_model.dart';
 import '../../../../utils/services/local_storage/secure_storage_service.dart';
 import '../../../../utils/services/navigation_service.dart';
+import '../../../../utils/services/subscription_access_service.dart';
 import '../../../../utils/widgets/dialogs.dart';
 import '../../../auth/data/user_data.dart';
 import '../../../dashboard/data/potential_match.dart' as potential_match;
@@ -84,6 +85,13 @@ class BlindDateController extends GetxController {
   }
 
   blindDateNav() {
+    final hasPaidAccess = Get.isRegistered<SubscriptionAccessService>()
+        ? Get.find<SubscriptionAccessService>().canUseBlindDate
+        : false;
+    if (!hasPaidAccess) {
+      showError("Blind Date is available on Gold only.");
+      return;
+    }
     if (hasCompletedBlindDatesetup == true) {
       NavigationService().push(page: MatchesScreen.path);
     } else {

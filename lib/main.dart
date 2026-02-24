@@ -33,6 +33,7 @@ import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';
 import 'package:icrave_mobile/utils/routes/crave_pages.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/revenue_cat_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -77,12 +78,12 @@ Future<void> main() async {
   //   if (current == null) {
   //     print("No offerings found");
   //     print("No offerings found");
-     
+
   //     return;
   //   }
   // } catch (e) {
   //   debugPrint("RevenueCat error: $e");
-  //   // error  
+  //   // error
   // }
 
   FlutterNativeSplash.remove();
@@ -98,6 +99,8 @@ class App extends StatelessWidget {
   final splashCtrl = Get.put(SplashScreenController(), permanent: true);
   final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
   final blindDateCtril = Get.put(BlindDateController(), permanent: true);
+  final subscriptionAccessCtrl =
+      Get.put(SubscriptionAccessService(), permanent: true);
   final tabBarCtrl = Get.put(SubscriptionController(), permanent: true);
   final settingCtrl = Get.put(SettingsController(), permanent: true);
   final editProfileCtrl = Get.put(EditProfileController(), permanent: true);

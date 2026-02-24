@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
 import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_profile_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/crave_chips.dart';
 import 'package:icrave_mobile/utils/widgets/white_button.dart';
@@ -21,11 +21,8 @@ class ForYouScreen extends StatefulWidget {
 
 class _ForYouScreenState extends State<ForYouScreen> {
   ForYouController forYouCtrl = Get.find<ForYouController>();
-
-  List<String> choices = [
-    "Likes",
-    "Likes You",
-  ];
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
   @override
   void initState() {
@@ -47,14 +44,18 @@ class _ForYouScreenState extends State<ForYouScreen> {
       appBar: CraveRoundedAppBar(
         headerText: "For You",
         subText: "Immerse yourself in new experiences and discoveries.",
-        appBarWidget: SizedBox(
-          width: 125.w,
-          height: 30.h,
-          child: CraveWhiteButton(
-              onPressed: () {
-                NavigationService().push(page: BlindDateScreen.path);
-              },
-              text: "Blind Date"),
+        appBarWidget: Obx(
+          () => subscriptionAccessCtrl.hasPaidAccess.value
+              ? SizedBox(
+                  width: 125.w,
+                  height: 30.h,
+                  child: CraveWhiteButton(
+                      onPressed: () {
+                        NavigationService().push(page: BlindDateScreen.path);
+                      },
+                      text: "Blind Date"),
+                )
+              : const SizedBox.shrink(),
         ),
       ),
       body: Container(
@@ -63,23 +64,33 @@ class _ForYouScreenState extends State<ForYouScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 10.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: choices
-                  .map((choice) => Obx(() => CraveChips(
-                        item: choice,
-                        isSelected: forYouCtrl.selectedItem.value == choice,
-                        onTap: () {
-                          if (forYouCtrl.selectedItem.value == choice) {
-                            forYouCtrl.resetMatches();
-                          } else {
-                            forYouCtrl.selectedItem.value = choice;
-                            forYouCtrl.filterMatches(choice);
-                          }
-                        },
-                      )))
-                  .toList(),
-            ),
+            Obx(() {
+              final choices = subscriptionAccessCtrl.hasPaidAccess.value
+                  ? const ["Likes", "Likes You"]
+                  : const ["Likes"];
+
+              if (!choices.contains(forYouCtrl.selectedItem.value)) {
+                forYouCtrl.selectedItem.value = "Likes";
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: choices
+                    .map((choice) => Obx(() => CraveChips(
+                          item: choice,
+                          isSelected: forYouCtrl.selectedItem.value == choice,
+                          onTap: () {
+                            if (forYouCtrl.selectedItem.value == choice) {
+                              forYouCtrl.resetMatches();
+                            } else {
+                              forYouCtrl.selectedItem.value = choice;
+                              forYouCtrl.filterMatches(choice);
+                            }
+                          },
+                        )))
+                    .toList(),
+              );
+            }),
             SizedBox(height: 10.h),
             Expanded(
               child: Obx(() {
@@ -210,11 +221,10 @@ class ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final matchUserData = forYouPotentialMatch.profile;
     final forYouCtrl = Get.find<ForYouController>();
-    final userData =
-        Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty();
+    final subscriptionAccessCtrl = Get.find<SubscriptionAccessService>();
 
     final bool isLikesYou = forYouCtrl.selectedItem.value == "Likes You";
-    final bool isPaidUser = userData.accountType == "premium";
+    final bool isPaidUser = subscriptionAccessCtrl.canSeeLikes;
     final bool shouldMask = isLikesYou && !isPaidUser;
 
     final imageUrl = matchUserData.pictures.isNotEmpty

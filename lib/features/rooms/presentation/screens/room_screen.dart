@@ -10,8 +10,10 @@ import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.da
 import 'package:icrave_mobile/features/rooms/presentation/widgets/room_card.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -28,15 +30,27 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   final roomCtrl = Get.put(RoomsController());
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
-
+  @override
+  void initState() {
+    super.initState();
+    if (!subscriptionAccessCtrl.canAccessRoom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showError("The Room is available on Gold only.");
+        Get.back();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CraveRoundedAppBar(
         headerText: "The Room",
-        subText: "Connect with like-minded individuals, and spark meaningful connections",
+        subText:
+            "Connect with like-minded individuals, and spark meaningful connections",
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -52,7 +66,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     ),
                   );
                 }
-                
+
                 List<ChatRoom> myRooms = roomCtrl.chatRooms;
 
                 if (myRooms.isEmpty) {
@@ -111,7 +125,6 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   _handleRoomTap(ChatRoom room) async {
-     
     try {
       print('🏠 Attempting to join room: ${room.roomName} (ID: ${room.id})');
 
@@ -121,7 +134,7 @@ class _RoomScreenState extends State<RoomScreen> {
       print("${room.id} joined successfully");
       print("${room.id} joined successfully");
 
-    //  _cleanupExistingControllers();
+      //  _cleanupExistingControllers();
 
       //  print('Selected room: ${room.roomName}');
       // NavigationService().push(
@@ -142,7 +155,8 @@ class _RoomScreenState extends State<RoomScreen> {
           'groupId': room.groupId,
           'roomAvatar': room.avatar,
           'memberCount': room.memberCount,
-          'isAdmin': false, // This should be determined from user's role in the room
+          'isAdmin':
+              false, // This should be determined from user's role in the room
         },
       );
     } catch (e) {
