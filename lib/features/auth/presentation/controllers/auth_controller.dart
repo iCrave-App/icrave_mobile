@@ -4,6 +4,7 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
@@ -254,7 +255,7 @@ class AuthController extends GetxController {
   Future<String?> initializeGoogleAuth() async {
     final GoogleSignIn googleSignIn = GoogleSignIn(
       scopes: ['email', 'profile'],
-      serverClientId: '',
+      serverClientId: CraveConstants.googleServerClientId,
     );
 
     final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
@@ -263,10 +264,55 @@ class AuthController extends GetxController {
       return null;
     }
 
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser.authentication;
+    return googleUser.serverAuthCode;
+  }
 
-    return googleAuth.serverAuthCode;
+  Future<void> appleAuth() async {
+    showLoading();
+    try {
+      final payload = await appleAuthPayload();
+
+      if (payload == null) {
+        NavigationService().pop();
+        showError("Apple Sign In was canceled or failed.");
+        return;
+      }
+
+      ApiResponse response = await _apiService.appleAuth(payload);
+
+      NavigationService().pop();
+
+      if (response.isSuccess) {
+        showSuccess("Apple Sign In successful");
+      } else {
+        showError(response.message ?? "Apple Sign In failed");
+      }
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
+    }
+  }
+
+  Future<Map<String, dynamic>?> appleAuthPayload() async {
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      return {
+        "identityToken": credential.identityToken,
+        "authorizationCode": credential.authorizationCode,
+        if (credential.givenName != null) "firstName": credential.givenName,
+        if (credential.familyName != null) "lastName": credential.familyName,
+        if (credential.email != null) "email": credential.email,
+      };
+    } catch (e) {
+      print('Apple Auth Payload Error: $e');
+      return null;
+    }
   }
 
   fetchRTMToken(UserData user) async {

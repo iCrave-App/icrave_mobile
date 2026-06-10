@@ -22,6 +22,13 @@ class AuthServiceImpl implements AuthService {
     return loginSetup(response);
   }
 
+  @override
+  Future<ApiResponse> appleAuth(Map<String, dynamic> payload) async {
+    Response response = await authRepo.appleAuth(payload);
+
+    return loginSetup(response);
+  }
+
   Future<ApiResponse> loginSetup(Response response) async {
     int statusCode = response.statusCode ?? 000;
 

@@ -39,6 +39,9 @@ class CraveConstants {
   static const String appKey = "411272100#1466490";
 
   static const String oneSignalId = "bdffcd16-80b2-43cb-ba4a-6483d6b96b63";
+
+  // Web Client ID from Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration
+  static const String googleServerClientId = "";
   
   /*
   AGORA_ORG_NAME = "411272100"

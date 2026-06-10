@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
@@ -290,20 +291,24 @@ class SplashScreenController extends GetxController {
 
   Future<void> requestAllPermissions() async {
     final permissions = [
-      Permission.storage,
       Permission.location,
-      Permission.nearbyWifiDevices,
       Permission.microphone,
-      Permission.phone,
+      if (Platform.isAndroid) Permission.storage,
+      if (Platform.isAndroid) Permission.nearbyWifiDevices,
+      if (Platform.isAndroid) Permission.phone,
     ];
 
     for (final permission in permissions) {
-      final status = await permission.status;
-      if (!status.isGranted) {
-        final result = await permission.request();
-        print("${permission.toString()} => $result");
-      } else {
-        print("${permission.toString()} already granted");
+      try {
+        final status = await permission.status;
+        if (!status.isGranted) {
+          final result = await permission.request();
+          print("${permission.toString()} => $result");
+        } else {
+          print("${permission.toString()} already granted");
+        }
+      } catch (e) {
+        print("${permission.toString()} error: $e");
       }
     }
   }

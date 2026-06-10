@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Icrave Mobile</string>
+	<string>Icrave</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -62,6 +62,16 @@
 
     <key>NSLocationAlwaysUsageDescription</key>
     <string>This app needs access to your location even when the app is in the background.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>This app needs access to your location in the foreground and background to provide accurate services.</string>
+
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>This app uses the local network to connect to nearby devices for audio and video calls.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_agora._tcp</string>
+        <string>_agora._udp</string>
+    </array>
 
 </dict>
 </plist>

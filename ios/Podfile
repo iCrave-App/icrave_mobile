@@ -41,4 +41,40 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end
+
+  # Agora and HyphenateChat ship pre-built XCFrameworks with DWARF debug info embedded
+  # in the binary but no separate .dSYM files. Xcode reports "Upload Symbols Failed" for
+  # each one during App Store submission. This script phase runs dsymutil on every
+  # embedded framework after all embed phases complete, extracting dSYMs Xcode can upload.
+  require 'xcodeproj'
+  project_path = File.expand_path('../Runner.xcodeproj', __FILE__)
+  project = Xcodeproj::Project.open(project_path)
+
+  project.targets.select { |t| t.name == 'Runner' }.each do |target|
+    phase_name = 'Generate dSYMs for embedded frameworks'
+
+    # Always remove and re-add so the phase stays at the correct position (end)
+    # even across multiple pod installs.
+    target.build_phases.delete_if { |p| p.respond_to?(:name) && p.name == phase_name }
+
+    phase = target.new_shell_script_build_phase(phase_name)
+    phase.shell_script = <<~'SCRIPT'
+      # Must run after all embed/thin phases. Finds every .framework in the app
+      # bundle and calls dsymutil to extract DWARF info into a .dSYM archive that
+      # Xcode uploads to App Store Connect, silencing "Upload Symbols Failed".
+      find "${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks" \
+        -maxdepth 1 -name "*.framework" 2>/dev/null | while read fw; do
+        name=$(basename "$fw" .framework)
+        binary="$fw/$name"
+        dsym="${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM"
+        if [ -f "$binary" ] && [ ! -d "$dsym" ]; then
+          xcrun dsymutil "$binary" --out "$dsym" 2>/dev/null || true
+        fi
+      done
+    SCRIPT
+    # new_shell_script_build_phase appends to the end — after [CP] Embed Pods
+    # Frameworks and Thin Binary — which is exactly the required order.
+  end
+
+  project.save
 end

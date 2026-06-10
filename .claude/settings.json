@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/roducateltd/.cocoapods/repos/**)",
+      "Bash(xargs cat)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); s=d.get\\('source',{}\\); print\\(s\\)\")",
+      "Bash(find ~/.cocoapods /opt/homebrew/lib/ruby/gems -name \"*.podspec*\" 2>/dev/null | xargs grep -l \"OneSignalXCFramework\" 2>/dev/null | head -3)",
+      "Read(//Users/roducateltd/.cocoapods/**)",
+      "Bash(magick -background none -density 300 assets/app_icon.svg -resize 1024x1024 -background \"#D32F2F\" -flatten assets/app_icon.png)",
+      "Bash(magick -background none -density 300 assets/app_icon_foreground.svg -resize 1024x1024 assets/app_icon_foreground.png)",
+      "Bash(magick -background none -density 300 assets/app_icon_foreground.svg -resize 1024x1024 -type TrueColorAlpha -define png:color-type=6 assets/app_icon_foreground.png)",
+      "Bash(magick -background \"#D32F2F\" -density 300 assets/app_icon.svg -resize 1024x1024 -flatten -type TrueColor -define png:color-type=2 assets/app_icon.png)",
+      "Bash(magick -background \"#D32F2F\" -density 300 assets/app_icon.svg -resize 1024x1024 -flatten -type TrueColor -depth 8 assets/app_icon.png)",
+      "Bash(find ~/.pub-cache -name \"main.dart\" -path \"*/flutter_launcher_icons*\" 2>/dev/null | head -5)",
+      "Read(//Users/roducateltd/.pub-cache/**)",
+      "Bash(dart /Users/roducateltd/.pub-cache/hosted/pub.dev/flutter_launcher_icons-0.14.4/bin/main.dart)",
+      "Bash(magick assets/app_icon_foreground.png -format \"%[pixel:u.p{600,300}]\" info:)",
+      "Bash(magick android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png -format \"%[pixel:u.p{55,30}]\" info:)",
+      "Bash(magick assets/app_icon_foreground.png -format \"Pixel at 580,444: %[pixel:u.p{580,444}]\\\\nPixel at 610,400: %[pixel:u.p{610,400}]\\\\nPixel at 320,250: %[pixel:u.p{320,250}]\" info:)",
+      "Bash(magick assets/app_icon_foreground.png -format '580,444: %[pixel:u.p{580,444}]\\\\n600,700: %[pixel:u.p{600,700}]\\\\n610,600: %[pixel:u.p{610,600}]\\\\n590,500: %[pixel:u.p{590,500}]' info:)",
+      "Bash(magick -background none -density 300 assets/app_icon_foreground.svg -resize 683x683 -gravity center -background none -extent 1024x1024 -type TrueColorAlpha -depth 8 -define png:color-type=6 assets/app_icon_foreground.png)",
+      "Bash(magick assets/app_icon_foreground.png -format 'Center-right \\(gradient flame area\\): %[pixel:u.p{520,350}]\\\\nLower flame: %[pixel:u.p{550,600}]' info:)",
+      "Bash(magick --version)",
+      "Bash(magick -background none -density 300 assets/app_icon.svg -resize 100x100 /tmp/test_main.png)",
+      "Bash(magick /tmp/test_main.png -format \"Gradient area \\(right side\\): %[pixel:u.p{66,55}]\\\\nTop-right: %[pixel:u.p{75,25}]\" info:)"
+    ]
+  }
+}

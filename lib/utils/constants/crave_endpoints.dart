@@ -7,6 +7,7 @@ class CraveEndpoints {
   static String phoneLogin = "$baseUrl/auth/phone/login";
   static String verifyPhone = "$baseUrl/auth/phone/verify";
   static String googleAuth = "$baseUrl/auth/google";
+  static String appleAuth = "$baseUrl/auth/apple";
   static String verifyEmail = "$baseUrl/auth/verify-email";
   static String resendEmailVerification =
       "$baseUrl/auth/resend-verification-email";
