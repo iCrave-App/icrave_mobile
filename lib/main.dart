@@ -51,7 +51,7 @@ Future<void> main() async {
     PurchasesConfiguration(
       Platform.isAndroid
           ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
-          : 'test_dRGMBNcsPzMoThFHeihPdceoqwF',
+          : 'appl_LgnrblaKVOVrMPJDwSkGqBKwZBC',
     ),
   );
 

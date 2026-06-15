@@ -43,6 +43,12 @@ class _SplashScreen2State extends State<SplashScreen2> with SingleTickerProvider
   }
 
   @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,

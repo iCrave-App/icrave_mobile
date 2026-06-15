@@ -309,7 +309,7 @@ class SubscriptionController extends GetxController {
     final customerInfo = await Purchases.purchasePackage(package);
 
     final entitlements = customerInfo.entitlements.active;
-    final hasGold = entitlements.containsKey("gold") || entitlements.containsKey("pro");
+    final hasGold = entitlements.containsKey("gold_tier") || entitlements.containsKey("gold") || entitlements.containsKey("pro");
 
     if (hasGold) {
       Get.offAllNamed('/home');

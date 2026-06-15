@@ -12,6 +12,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		777E38A02FDCD21F005AD73C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 777E389F2FDCD21F005AD73C /* StoreKit.framework */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
@@ -55,6 +56,7 @@
 		738E8872945C0A98AE2BF085 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		777E389F2FDCD21F005AD73C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				18D45EB203C9173E3047F7C9 /* Pods_Runner.framework in Frameworks */,
+				777E38A02FDCD21F005AD73C /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -161,6 +164,7 @@
 		E6A902E24DF722F0E620D05E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				777E389F2FDCD21F005AD73C /* StoreKit.framework */,
 				495A168E65DA3A298E451D26 /* Pods_Runner.framework */,
 				A8A4A81C50102E6B435EA6ED /* Pods_RunnerTests.framework */,
 			);
@@ -202,7 +206,7 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				894C435E487F9B7B8CE3563C /* [CP] Embed Pods Frameworks */,
 				3ED0990393BC7BC4095AB219 /* [CP] Copy Pods Resources */,
-				51E5F6F96A2E7B4C9A805C64 /* Generate dSYMs for embedded frameworks */,
+				0B15CC700178C7D5904632FC /* Generate dSYMs for embedded frameworks */,
 			);
 			buildRules = (
 			);
@@ -275,6 +279,24 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		0B15CC700178C7D5904632FC /* Generate dSYMs for embedded frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Generate dSYMs for embedded frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Must run after all embed/thin phases. Finds every .framework in the app\n# bundle and calls dsymutil to extract DWARF info into a .dSYM archive that\n# Xcode uploads to App Store Connect, silencing \"Upload Symbols Failed\".\nfind \"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks\" \\\n  -maxdepth 1 -name \"*.framework\" 2>/dev/null | while read fw; do\n  name=$(basename \"$fw\" .framework)\n  binary=\"$fw/$name\"\n  dsym=\"${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM\"\n  if [ -f \"$binary\" ] && [ ! -d \"$dsym\" ]; then\n    xcrun dsymutil \"$binary\" --out \"$dsym\" 2>/dev/null || true\n  fi\ndone\n";
+		};
 		1362EBF7ED86A0DE61CA015E /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -330,24 +352,6 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		51E5F6F96A2E7B4C9A805C64 /* Generate dSYMs for embedded frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Generate dSYMs for embedded frameworks";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Must run after all embed/thin phases. Finds every .framework in the app\n# bundle and calls dsymutil to extract DWARF info into a .dSYM archive that\n# Xcode uploads to App Store Connect, silencing \"Upload Symbols Failed\".\nfind \"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks\" \\\n  -maxdepth 1 -name \"*.framework\" 2>/dev/null | while read fw; do\n  name=$(basename \"$fw\" .framework)\n  binary=\"$fw/$name\"\n  dsym=\"${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM\"\n  if [ -f \"$binary\" ] && [ ! -d \"$dsym\" ]; then\n    xcrun dsymutil \"$binary\" --out \"$dsym\" 2>/dev/null || true\n  fi\ndone\n";
-		};
 		7DFC0B36890EFEFE8E65FE7F /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -369,6 +373,24 @@
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
+		};
+		81517D7E96C3D880C8C25FCF /* Generate dSYMs for embedded frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Generate dSYMs for embedded frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Must run after all embed/thin phases. Finds every .framework in the app\n# bundle and calls dsymutil to extract DWARF info into a .dSYM archive that\n# Xcode uploads to App Store Connect, silencing \"Upload Symbols Failed\".\nfind \"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks\" \\\n  -maxdepth 1 -name \"*.framework\" 2>/dev/null | while read fw; do\n  name=$(basename \"$fw\" .framework)\n  binary=\"$fw/$name\"\n  dsym=\"${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM\"\n  if [ -f \"$binary\" ] && [ ! -d \"$dsym\" ]; then\n    xcrun dsymutil \"$binary\" --out \"$dsym\" 2>/dev/null || true\n  fi\ndone\n";
 		};
 		894C435E487F9B7B8CE3563C /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;

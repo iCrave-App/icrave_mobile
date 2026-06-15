@@ -172,31 +172,41 @@ class AuthController extends GetxController {
 
     showLoading();
 
-    // try {
+    try {
+      ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
 
-    ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
+      NavigationService().pop();
 
-    NavigationService().pop();
+      otpController.clear();
 
-    otpController.clear();
+      if (response.isSuccess) {
+        UserData userData = UserData.fromJson(response.data["user"]);
+        log("tHIS IS user Data ${userData.toString()}");
 
-    if (response.isSuccess) {
-      UserData userData = UserData.fromJson(response.data["user"]);
-      log("tHIS IS user Data ${userData.toString()}");
-      if (userData.hasCompletedProfile) {
-        await fetchRTMToken(userData);
+        final tokens = response.data["tokens"];
+        if (tokens != null) {
+          await setAuthenticationToken(
+            _secureStorageService,
+            tokens["accessToken"],
+            tokens["refreshToken"],
+          );
+          await setUpTokens(_secureStorageService);
+        }
+
+        if (userData.hasCompletedProfile) {
+          await fetchRTMToken(userData);
+        } else {
+          NavigationService().push(page: EmailScreen.path);
+        }
+
+        showSuccess("Phone verified successfully");
       } else {
-        NavigationService().push(page: EmailScreen.path);
+        showError(response.message ?? "Verification failed");
       }
-
-      showSuccess("Phone verified successfully");
-    } else {
-      showError(response.message ?? "Verification failed");
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
     }
-    //  } catch (e) {
-    //   NavigationService().pop();
-    //   showError("An error occurred: $e");
-    // }
   }
 
   Future<void> logOut() async {

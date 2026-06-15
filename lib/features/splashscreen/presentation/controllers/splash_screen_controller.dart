@@ -56,6 +56,7 @@ import 'package:icrave_mobile/features/rooms/domain/service/rooms_service_impl.d
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/jwt_decoder.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
@@ -146,7 +147,14 @@ class SplashScreenController extends GetxController {
     Get.put<NotificationService>(
         NotificationServiceImpl(Get.find<NotificationsRepo>()));
     Get.put(NotificationsController());
+    _warmUpServer();
     requestAllPermissions();
+  }
+
+  Future<void> _warmUpServer() async {
+    try {
+      await Dio().get(CraveEndpoints.states);
+    } catch (_) {}
   }
 
   void loadSecondSplash() {

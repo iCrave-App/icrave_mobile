@@ -306,9 +306,10 @@ try {
     }
   }
 
-  Future<app_msg.Message> loadLastMessage(ChatConversation conversation) async {
+  Future<app_msg.Message?> loadLastMessage(ChatConversation conversation) async {
     ChatMessage? message = await conversation.latestMessage();
-    return convertMessage(message!);
+    if (message == null) return null;
+    return convertMessage(message);
   }
 
   void registerMatchProfile(PotentialMatch match) {

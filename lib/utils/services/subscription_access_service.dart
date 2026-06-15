@@ -6,8 +6,9 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 class SubscriptionAccessService extends GetxService {
   // Gold-only monetization for now.
   static const Set<String> _paidEntitlementAliases = {
+    'gold_tier',
     'gold',
-    'pro', // keep compatibility with existing entitlement naming
+    'pro',
   };
 
   static const Set<String> _paidAccountTypeAliases = {

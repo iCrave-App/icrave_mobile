@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -78,14 +80,14 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
                       ),
                       child: CircleAvatar(
-                        radius: 20.r,
+                        radius: math.min(20.r, 20),
                         backgroundColor: Colors.transparent,
                         child: ClipOval(
                           child: _buildAvatar(userData),
                         ),
                       ),
                     ),
-                    SizedBox(width: 12.w),
+                    SizedBox(width: math.min(12.w, 12)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,12 +97,13 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                             userData.profile.firstName,
                             style: CraveTextStyles.body1(context).copyWith(
                               fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
+                              fontSize: math.min(16.sp, 16),
                               color: Colors.white,
+                              height: 1.2,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
-                          SizedBox(height: 2.h),
+                          SizedBox(height: math.min(2.h, 2)),
                           _buildOnlineStatus(context),
                         ],
                       ),
@@ -174,9 +177,10 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         Text(
           "Online",
           style: CraveTextStyles.caption1(context).copyWith(
-            fontSize: 12.sp,
+            fontSize: math.min(12.sp, 12),
             fontWeight: FontWeight.w500,
             color: Colors.white.withOpacity(0.9),
+            height: 1.2,
           ),
         ),
       ],
@@ -191,9 +195,10 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Text(
           text,
           style: CraveTextStyles.caption1(context).copyWith(
-            fontSize: 12.sp,
+            fontSize: math.min(12.sp, 12),
             fontWeight: FontWeight.w400,
             color: Colors.white.withOpacity(0.8),
+            height: 1.2,
           ),
           maxLines: 1,
         ),

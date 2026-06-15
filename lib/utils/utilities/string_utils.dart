@@ -69,9 +69,13 @@ setAuthenticationToken(SecureStorageService prefs ,String? authenticationToken, 
   Map<String, dynamic>? decodedAccessToken= decodeToken(authenticationToken);
   Map<String, dynamic>? decodeRefreshToken= decodeToken(refreshToken);
 
-  await prefs.setStringValue(CraveConstants.accessTokenExpiry, decodedAccessToken!['payload']["exp_date"].toString());
+  if (decodedAccessToken != null) {
+    await prefs.setStringValue(CraveConstants.accessTokenExpiry, decodedAccessToken['payload']["exp_date"].toString());
+  }
 
- await prefs.setStringValue(CraveConstants.refreshTokenExpiry, decodeRefreshToken!['payload']["exp_date"].toString());
+  if (decodeRefreshToken != null) {
+    await prefs.setStringValue(CraveConstants.refreshTokenExpiry, decodeRefreshToken['payload']["exp_date"].toString());
+  }
 
  String refreshExpire= await prefs.getStringValue(CraveConstants.refreshTokenExpiry);
 
