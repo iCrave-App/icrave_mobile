@@ -46,24 +46,20 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
-    <string>Need photo library access to select images</string>
+    <string>iCrave uses your photo library so you can upload and update your profile photos and share images with your matches. For example, you can choose a photo from your library to set as your profile picture.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Need photo library access to save images</string>
+    <string>iCrave saves photos to your library when you download images shared by your matches.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Need camera access to take photos</string>
+    <string>iCrave uses your camera so you can take profile photos. For example, you can take a new photo and set it as your profile picture.</string>
 	<key>NSMicrophoneUsageDescription</key>
-    <string>Need microphone access for recording audio</string>
+    <string>iCrave uses your microphone for voice and video calls with your matches.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>This app needs access to your location to provide accurate services.</string>
-    <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>This app needs Bluetooth access to find nearby devices.</string>
-    <key>NSBluetoothPeripheralUsageDescription</key>
-    <string>This app uses Bluetooth to connect to nearby devices.</string>
+    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
 
     <key>NSLocationAlwaysUsageDescription</key>
-    <string>This app needs access to your location even when the app is in the background.</string>
+    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>This app needs access to your location in the foreground and background to provide accurate services.</string>
+    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
 
     <key>NSLocalNetworkUsageDescription</key>
     <string>This app uses the local network to connect to nearby devices for audio and video calls.</string>

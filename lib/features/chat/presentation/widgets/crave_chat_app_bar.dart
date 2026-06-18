@@ -10,10 +10,12 @@ import 'package:icrave_mobile/features/chat/presentation/controllers/message_con
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -417,18 +419,27 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Block User'),
-        content: Text('Are you sure you want to block ${userData.profile.firstName}?'),
+        content: Text('Are you sure you want to block ${userData.profile.firstName}? They will no longer be able to contact you.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
+              showLoading();
+              try {
+                final service = Get.find<MatchesService>();
+                await service.blockUser({
+                  'targetUserId': userData.matchUserId,
+                  'reason': 'Blocked from chat',
+                });
+              } catch (_) {}
+              hideLoading();
               NavigationService().pop();
             },
-            child: const Text('Block'),
+            child: const Text('Block', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -436,24 +447,56 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _handleReport(BuildContext context) {
+    const reasons = [
+      'Inappropriate content',
+      'Harassment or bullying',
+      'Spam or scam',
+      'Fake profile',
+      'Underage user',
+      'Other',
+    ];
+    String? selected;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Report User'),
-        content: Text('Report ${userData.profile.firstName} for inappropriate behavior?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Report ${userData.profile.firstName}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: reasons.map((reason) => RadioListTile<String>(
+              title: Text(reason, style: const TextStyle(fontSize: 14)),
+              value: reason,
+              groupValue: selected,
+              dense: true,
+              onChanged: (v) => setState(() => selected = v),
+            )).toList(),
           ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              NavigationService().pop();
-            },
-            child: const Text('Report'),
-          ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: selected == null ? null : () async {
+                Navigator.pop(context);
+                showLoading();
+                try {
+                  final service = Get.find<MatchesService>();
+                  await service.reportUser({
+                    'targetUserId': userData.matchUserId,
+                    'reason': selected,
+                  });
+                  showSuccess('Report submitted. We will review it within 24 hours.');
+                } catch (_) {
+                  showError('Failed to submit report. Please try again.');
+                }
+                hideLoading();
+              },
+              child: const Text('Submit Report', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        ),
       ),
     );
   }

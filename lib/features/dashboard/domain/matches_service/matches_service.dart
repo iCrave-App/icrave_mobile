@@ -8,5 +8,7 @@ abstract class MatchesService {
 
   blockUser(Map<String, dynamic> payload);
 
+  reportUser(Map<String, dynamic> payload);
+
 
 }
