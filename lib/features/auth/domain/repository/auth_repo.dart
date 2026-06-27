@@ -9,9 +9,7 @@ abstract class AuthRepo {
     // Map<String, dynamic> payload
   );
 
-  googleAuth(Map<String, dynamic> payload);
-
-  appleAuth(Map<String, dynamic> payload);
+  socialAuth(String endpoint, Map<String, dynamic> payload);
 
   refreshToken(Map<String, dynamic> payload);
 

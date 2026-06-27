@@ -16,6 +16,7 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_t
 import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
@@ -237,69 +238,123 @@ class AuthController extends GetxController {
   }
 
   Future<void> googleAuth() async {
-    showLoading();
     try {
-      final payload = await googleAuthPayload();
+      final googleSignIn = GoogleSignIn(
+        serverClientId: CraveConstants.googleServerClientId,
+        scopes: ['email', 'profile', 'openid'],
+      );
 
-      if (payload == null) {
-        NavigationService().pop();
-        showError("Google authentication was canceled or failed.");
+      final googleUser = await googleSignIn.signIn();
+      if (googleUser == null) return; // user cancelled
+
+      final googleAuthentication = await googleUser.authentication;
+      final accessToken = googleAuthentication.accessToken;
+      if (accessToken == null) {
+        showError("Failed to retrieve Google access token");
         return;
       }
 
-      ApiResponse response = await _apiService.googleAuth(payload);
+      showLoading();
+
+      // Try login; fall back to register for new users
+      ApiResponse response = await _apiService.socialAuth(
+        CraveEndpoints.googleLogin,
+        {'accessToken': accessToken},
+      );
+
+      if (!response.isSuccess) {
+        final nameParts = (googleUser.displayName ?? '').split(' ');
+        response = await _apiService.socialAuth(
+          CraveEndpoints.googleRegister,
+          {
+            'accessToken': accessToken,
+            'firstName': nameParts.isNotEmpty ? nameParts.first : '',
+            'lastName': nameParts.length > 1 ? nameParts.skip(1).join(' ') : '',
+            'pin': '12345',
+          },
+        );
+      }
 
       NavigationService().pop();
 
       if (response.isSuccess) {
-        showSuccess("Google authentication successful");
+        await _handleSocialAuthSuccess(response);
       } else {
-        showError(response.message ?? "Google authentication failed");
+        showError(response.message ?? "Google Sign In failed");
       }
     } catch (e) {
-      NavigationService().pop();
       showError("An error occurred: $e");
     }
   }
 
-  Future<String?> initializeGoogleAuth() async {
-    final GoogleSignIn googleSignIn = GoogleSignIn(
-      scopes: ['email', 'profile'],
-      serverClientId: CraveConstants.googleServerClientId,
-    );
-
-    final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
-
-    if (googleUser == null) {
-      return null;
-    }
-
-    return googleUser.serverAuthCode;
-  }
-
   Future<void> appleAuth() async {
-    showLoading();
     try {
-      final payload = await appleAuthPayload();
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
 
-      if (payload == null) {
-        NavigationService().pop();
-        showError("Apple Sign In was canceled or failed.");
+      final idToken = credential.identityToken;
+      if (idToken == null) {
+        showError("Failed to retrieve Apple Identity Token");
         return;
       }
 
-      ApiResponse response = await _apiService.appleAuth(payload);
+      showLoading();
+
+      // Try login; fall back to register for new users
+      ApiResponse response = await _apiService.socialAuth(
+        CraveEndpoints.appleLogin,
+        {'accessToken': idToken},
+      );
+
+      if (!response.isSuccess) {
+        response = await _apiService.socialAuth(
+          CraveEndpoints.appleRegister,
+          {
+            'accessToken': idToken,
+            'firstName': credential.givenName ?? '',
+            'lastName': credential.familyName ?? '',
+            'pin': '12345',
+          },
+        );
+      }
 
       NavigationService().pop();
 
       if (response.isSuccess) {
-        showSuccess("Apple Sign In successful");
+        await _handleSocialAuthSuccess(response);
       } else {
         showError(response.message ?? "Apple Sign In failed");
       }
     } catch (e) {
-      NavigationService().pop();
       showError("An error occurred: $e");
+    }
+  }
+
+  Future<void> _handleSocialAuthSuccess(ApiResponse response) async {
+    try {
+      UserData userData = UserData.fromJson(response.data["user"]);
+
+      final tokens = response.data["tokens"];
+      if (tokens != null) {
+        await setAuthenticationToken(
+          _secureStorageService,
+          tokens["accessToken"],
+          tokens["refreshToken"],
+        );
+        await setUpTokens(_secureStorageService);
+      }
+
+      if (userData.hasCompletedProfile) {
+        await fetchRTMToken(userData);
+      } else {
+        NavigationService().push(page: EmailScreen.path);
+      }
+    } catch (e) {
+      showError("Failed to complete sign in: $e");
     }
   }
 
@@ -386,23 +441,6 @@ class AuthController extends GetxController {
     return {
       "email": emailController.text.trim(),
     };
-  }
-
-  Future<Map<String, dynamic>?> googleAuthPayload() async {
-    try {
-      final serverAuthCode = await initializeGoogleAuth();
-
-      if (serverAuthCode == null) {
-        return null; // User cancelled or error happened
-      }
-
-      return {
-        "serverAuthCode": serverAuthCode,
-      };
-    } catch (e) {
-      print('Google Auth Payload Error: $e');
-      return null;
-    }
   }
 
   Map<String, dynamic> logOutPayload() {

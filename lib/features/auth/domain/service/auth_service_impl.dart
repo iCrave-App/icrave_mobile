@@ -16,16 +16,8 @@ class AuthServiceImpl implements AuthService {
   AuthServiceImpl(this.authRepo, this.secureStorageService);
 
   @override
-  Future<ApiResponse> googleAuth(Map<String, dynamic> payload) async {
-    Response response = await authRepo.googleAuth(payload);
-
-    return loginSetup(response);
-  }
-
-  @override
-  Future<ApiResponse> appleAuth(Map<String, dynamic> payload) async {
-    Response response = await authRepo.appleAuth(payload);
-
+  Future<ApiResponse> socialAuth(String endpoint, Map<String, dynamic> payload) async {
+    Response response = await authRepo.socialAuth(endpoint, payload);
     return loginSetup(response);
   }
 

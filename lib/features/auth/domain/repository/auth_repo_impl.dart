@@ -13,18 +13,9 @@ class AuthRepoImpl implements AuthRepo {
   AuthRepoImpl(this.api);
 
   @override
-  googleAuth(Map<String, dynamic> payload) async {
+  socialAuth(String endpoint, Map<String, dynamic> payload) async {
     try {
-      return await api.dio!.post(CraveEndpoints.googleAuth, data: payload);
-    } on DioError catch (e) {
-      return api.handleError(e);
-    }
-  }
-
-  @override
-  appleAuth(Map<String, dynamic> payload) async {
-    try {
-      return await api.dio!.post(CraveEndpoints.appleAuth, data: payload);
+      return await api.dio!.post(endpoint, data: payload);
     } on DioError catch (e) {
       return api.handleError(e);
     }
