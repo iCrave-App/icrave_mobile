@@ -44,9 +44,9 @@ class CraveConstants {
   static const String googleServerClientId = "";
 
   // Legal URLs — update these with your live website URLs before resubmitting
-  static const String termsOfServiceUrl = 'https://icrave.com/terms';
-  static const String privacyPolicyUrl = 'https://icrave.com/privacy';
-  static const String cookiesPolicyUrl = 'https://icrave.com/cookies';
+  static const String termsOfServiceUrl = 'https://icraveapp.com/terms';
+  static const String privacyPolicyUrl = 'https://icraveapp.com/privacy';
+  static const String cookiesPolicyUrl = 'https://icraveapp.com/cookies';
   
   /*
   AGORA_ORG_NAME = "411272100"
