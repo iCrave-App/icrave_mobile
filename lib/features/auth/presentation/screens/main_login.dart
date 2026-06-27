@@ -148,20 +148,20 @@ class _SplashScreen2State extends State<MainLogin> {
   setUpLoginOptions() {
     return Column(
       children: [
-        LoginOptionButton(
-            name: "Sign in with Apple",
-            assetName: "${CraveConstants.baseSvg}/apple_ic.svg",
-            action: () {
-              authCtrl.appleAuth();
-            }),
-        SizedBox(height: 12.h),
-        LoginOptionButton(
-            name: "Sign in with Google",
-            assetName: "${CraveConstants.baseSvg}/google_ic.svg",
-            action: () {
-              authCtrl.googleAuth();
-            }),
-        SizedBox(height: 12.h),
+        // LoginOptionButton(
+        //     name: "Sign in with Apple",
+        //     assetName: "${CraveConstants.baseSvg}/apple_ic.svg",
+        //     action: () {
+        //       authCtrl.appleAuth();
+        //     }),
+        // SizedBox(height: 12.h),
+        // LoginOptionButton(
+        //     name: "Sign in with Google",
+        //     assetName: "${CraveConstants.baseSvg}/google_ic.svg",
+        //     action: () {
+        //       authCtrl.googleAuth();
+        //     }),
+        // SizedBox(height: 12.h),
         LoginOptionButton(
             name: "Sign in with Mobile Number",
             assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
