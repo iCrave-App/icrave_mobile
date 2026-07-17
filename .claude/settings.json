@@ -22,7 +22,12 @@
       "Bash(magick assets/app_icon_foreground.png -format 'Center-right \\(gradient flame area\\): %[pixel:u.p{520,350}]\\\\nLower flame: %[pixel:u.p{550,600}]' info:)",
       "Bash(magick --version)",
       "Bash(magick -background none -density 300 assets/app_icon.svg -resize 100x100 /tmp/test_main.png)",
-      "Bash(magick /tmp/test_main.png -format \"Gradient area \\(right side\\): %[pixel:u.p{66,55}]\\\\nTop-right: %[pixel:u.p{75,25}]\" info:)"
+      "Bash(magick /tmp/test_main.png -format \"Gradient area \\(right side\\): %[pixel:u.p{66,55}]\\\\nTop-right: %[pixel:u.p{75,25}]\" info:)",
+      "Bash(pod --version)",
+      "Bash(gem list *)",
+      "Bash(echo 'export LANG=en_US.UTF-8')",
+      "Bash(LANG=en_US.UTF-8 xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Debug -destination 'generic/platform=iOS')",
+      "Bash(grep -v \"^--$\")"
     ]
   }
 }

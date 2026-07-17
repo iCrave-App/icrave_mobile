@@ -52,28 +52,25 @@ class AuthServiceImpl implements AuthService {
   }
 
   @override
-  Future<ApiResponse> logOut(
-      // Map<String, dynamic> payload
-      ) async {
-    Response response = await authRepo.logOut(
-        // payload
-        );
+  Future<ApiResponse> logOut() async {
+    Response response = await authRepo.logOut();
 
-    int statusCode = response.statusCode ?? 000;
-
-    Map<String, dynamic> responseBody = response.data;
-
-    ApiResponse apiResponse = ApiResponse(
-        statusCode: statusCode,
-        error: response.data["error"],
-        message: response.data["message"],
-        data: responseBody["data"]);
+    int statusCode = response.statusCode ?? 0;
 
     clearAccessTokenPreferences(secureStorageService);
-
     secureStorageService.setBooleanValue(CraveConstants.hasLoggedIn, false);
 
-    return apiResponse;
+    // 204 No Content = success with empty body
+    final body = response.data;
+    if (body == null || body == '' || body is! Map<String, dynamic>) {
+      return ApiResponse(statusCode: statusCode, error: false);
+    }
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: body["error"] ?? false,
+        message: body["message"],
+        data: body["data"]);
   }
 
   @override

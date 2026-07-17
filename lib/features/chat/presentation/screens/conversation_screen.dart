@@ -113,6 +113,28 @@ class _ConversationScreenState extends State<ConversationScreen>
             ),
           ),
           Obx(() {
+            if (ctrl.isBlockedByMe.value) {
+              return SafeArea(
+                top: false,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  color: Colors.red.shade50,
+                  child: Row(
+                    children: [
+                      Icon(Icons.block, color: Colors.red.shade700, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'You have blocked ${userData.profile.firstName}. They can no longer message you.',
+                          style: TextStyle(color: Colors.red.shade700, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final shouldShowEmojiPicker =
                 ctrl.isEmojiVisible.value && !_isKeyboardVisible;
             return SafeArea(

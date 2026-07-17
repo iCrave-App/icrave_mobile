@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/payment/data/subscription_category.dart';
-import 'package:icrave_mobile/features/profile/presentation/controller/edit_profile_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
@@ -24,8 +23,6 @@ class SubscriptionTierDetails extends StatelessWidget {
   bool get isPremium => tier.toLowerCase().contains("premium");
   bool get isElite => tier.toLowerCase().contains("elite");
 
-  String tierBackground = 'assets/images/upgrade_planbg.jpg';
-
   List<Map<String, dynamic>> getFeatures() {
     return [
       {"title": "Unlimited Likes", "available": true},
@@ -41,23 +38,34 @@ class SubscriptionTierDetails extends StatelessWidget {
  final ctrl = Get.find<SubscriptionController>();
   @override
   Widget build(BuildContext context) {
-    SubscriptionCategory? features ;
-     List<Map<String, dynamic>> f = [];
+    return GetBuilder<SubscriptionController>(
+      builder: (ctrl) => _buildContent(context, ctrl),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, SubscriptionController ctrl) {
+    SubscriptionCategory? features;
+    List<Map<String, dynamic>> f = [];
+    String tierBackground = 'assets/images/upgrade_planbg.jpg';
     if (isGold) {
       tierBackground = 'assets/images/gold_bg.jpg';
-      features = ctrl.goldCategory.value!;
+      features = ctrl.goldCategory.value;
       f = ctrl.goldFeatures;
     } else if (isPremium) {
       tierBackground = 'assets/images/premium_bg.jpg';
-      features = ctrl.premiumCategory.value!;
+      features = ctrl.premiumCategory.value;
       f = ctrl.premiumFeatures;
     } else if (isElite) {
       tierBackground = 'assets/images/elite_bg.jpg';
-      features = ctrl.eliteCategory.value!;
+      features = ctrl.eliteCategory.value;
       f = ctrl.eliteFeatures;
-    }else{
-      features = ctrl.freeCategory.value!;
+    } else {
+      features = ctrl.freeCategory.value;
       f = ctrl.freeFeatures;
+    }
+
+    if (features == null) {
+      return const Center(child: CircularProgressIndicator());
     }
 
     return SingleChildScrollView(

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
@@ -59,6 +61,8 @@ class SubscriptionAccessService extends GetxService {
   }
 
   bool _computePaidAccess() {
+    // TODO: remove this once iOS IAP products are approved and paywall is re-enabled
+    if (Platform.isIOS) return true;
     final entitlements = activeEntitlements;
     final fromRevenueCat =
         entitlements.any((entry) => _paidEntitlementAliases.contains(entry));

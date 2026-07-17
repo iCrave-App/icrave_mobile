@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
@@ -47,6 +48,7 @@ class ConversationController extends GetxController {
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
   final RxBool isEmojiVisible = false.obs;
+  final RxBool isBlockedByMe = false.obs;
   final RxInt recordingDuration = 0.obs;
   String? _audioPath;
   Timer? _recordingTimer;
@@ -188,9 +190,45 @@ class ConversationController extends GetxController {
     return result;
   }
 
+  static const _blockedUsersKey = 'blocked_users';
+  static const _reportedUsersKey = 'reported_users';
+
+  final RxBool isReportedByMe = false.obs;
+
+  static Future<void> persistBlock(String agoraUsername) async {
+    final prefs = await SharedPreferences.getInstance();
+    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
+    if (!blocked.contains(agoraUsername)) {
+      blocked.add(agoraUsername);
+      await prefs.setStringList(_blockedUsersKey, blocked);
+    }
+  }
+
+  static Future<void> persistReport(String agoraUsername) async {
+    final prefs = await SharedPreferences.getInstance();
+    final reported = prefs.getStringList(_reportedUsersKey) ?? [];
+    if (!reported.contains(agoraUsername)) {
+      reported.add(agoraUsername);
+      await prefs.setStringList(_reportedUsersKey, reported);
+    }
+  }
+
+  Future<void> _loadBlockState() async {
+    final prefs = await SharedPreferences.getInstance();
+    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
+    if (blocked.contains(channelId)) {
+      isBlockedByMe.value = true;
+    }
+    final reported = prefs.getStringList(_reportedUsersKey) ?? [];
+    if (reported.contains(channelId)) {
+      isReportedByMe.value = true;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _loadBlockState();
     _initConversation();
     _setupHandlers();
     _startPresenceTracking();

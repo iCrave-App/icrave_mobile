@@ -1,0 +1,105 @@
+{
+  "identifier" : "F7D3226E-9251-4363-8107-E64D65A22E1B",
+  "nonConsumableProducts" : [
+
+  ],
+  "nonRenewingSubscriptionProducts" : [
+
+  ],
+  "autoRenewableSubscriptionGroups" : [
+    {
+      "id" : "06BDFC3E-09AB-45CC-9EE5-F8AC5ED0758B",
+      "localizations" : [
+        {
+          "description" : "iCrave Gold subscription",
+          "displayName" : "iCrave Gold",
+          "locale" : "en_US"
+        }
+      ],
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1.99",
+          "familySharable" : false,
+          "groupNumber" : 1,
+          "internalID" : "7BC377C8-4FA2-4D36-8982-9F810B01ED56",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Weekly access to iCrave Gold features",
+              "displayName" : "iCrave Gold Weekly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.icrave.icravemobile.gold.weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "iCrave Gold Weekly",
+          "subscriptionGroupID" : "06BDFC3E-09AB-45CC-9EE5-F8AC5ED0758B",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "5.99",
+          "familySharable" : false,
+          "groupNumber" : 1,
+          "internalID" : "9C1A110E-DCBA-4693-BBBC-D1A0FBD6B4B9",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Monthly access to iCrave Gold features",
+              "displayName" : "iCrave Gold Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.icrave.icravemobile.gold.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "iCrave Gold Monthly",
+          "subscriptionGroupID" : "06BDFC3E-09AB-45CC-9EE5-F8AC5ED0758B",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "59.99",
+          "familySharable" : false,
+          "groupNumber" : 1,
+          "internalID" : "CC3E6458-E3E8-48C4-80DE-90932B69500C",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Yearly access to iCrave Gold features",
+              "displayName" : "iCrave Gold Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.icrave.icravemobile.gold.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "iCrave Gold Yearly",
+          "subscriptionGroupID" : "06BDFC3E-09AB-45CC-9EE5-F8AC5ED0758B",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "consumableProducts" : [
+
+  ],
+  "version" : {
+    "formatVersion" : "2.0",
+    "storefront" : "USA"
+  }
+}

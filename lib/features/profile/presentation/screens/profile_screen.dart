@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -187,21 +188,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              upgradePlan(() async {
-                try {
-                  final paywallResult = await RevenueCatUI.presentPaywall();
-                  if (paywallResult == PaywallResult.purchased) {
-                    await subscriptionAccessCtrl.refresh();
+              // TODO: re-enable on iOS once App Store IAP products are approved
+              if (Platform.isAndroid)
+                upgradePlan(() async {
+                  try {
+                    final paywallResult = await RevenueCatUI.presentPaywall();
+                    if (paywallResult == PaywallResult.purchased) {
+                      await subscriptionAccessCtrl.refresh();
+                    }
+                  } catch (e) {
+                    print("❌ Paywall error: $e");
+                    if (e is PurchasesError) {
+                      print("❌ RC error code: ${e.code}");
+                      print("❌ RC underlying: ${e.underlyingErrorMessage}");
+                    }
+                    showError("Unable to open paywall. Please try again.");
                   }
-                } catch (e) {
-                  print("❌ Paywall error: $e");
-                  if (e is PurchasesError) {
-                    print("❌ RC error code: ${e.code}");
-                    print("❌ RC underlying: ${e.underlyingErrorMessage}");
-                  }
-                  showError("Unable to open paywall. Please try again.");
-                }
-              }),
+                }),
               SizedBox(height: 12.h),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),

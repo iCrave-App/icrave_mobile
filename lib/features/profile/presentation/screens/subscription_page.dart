@@ -9,10 +9,19 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../utils/services/navigation_service.dart';
 
-class SubscriptionPage extends StatelessWidget {
-  final subcontroller = Get.find<SubscriptionController>();
-  
+class SubscriptionPage extends StatefulWidget {
+  @override
+  State<SubscriptionPage> createState() => _SubscriptionPageState();
+}
 
+class _SubscriptionPageState extends State<SubscriptionPage> {
+  final subcontroller = Get.find<SubscriptionController>();
+
+  @override
+  void initState() {
+    super.initState();
+    subcontroller.loadPlansIfNeeded();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -58,8 +58,6 @@ Widget subscriptionDetails(
               Get.to(BlackBgSubscription(
                 title: 'Gold Tier',
                 bgImage: 'assets/images/gold_bg.jpg',
-                features: ctrl.goldFeatures,
-                plans: ctrl.goldPlans,
               ));
             });
       default:

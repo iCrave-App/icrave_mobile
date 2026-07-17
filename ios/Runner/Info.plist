@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -24,6 +26,50 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_agora._tcp</string>
+		<string>_agora._udp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>iCrave uses your camera so you can take profile photos. For example, you can take a new photo and set it as your profile picture.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app uses the local network to connect to nearby devices for audio and video calls.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>iCrave uses your microphone for voice and video calls with your matches.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>iCrave saves photos to your library when you download images shared by your matches.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>iCrave uses your photo library so you can upload and update your profile photos and share images with your matches. For example, you can choose a photo from your library to set as your profile picture.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -41,33 +87,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<key>NSPhotoLibraryUsageDescription</key>
-    <string>iCrave uses your photo library so you can upload and update your profile photos and share images with your matches. For example, you can choose a photo from your library to set as your profile picture.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-    <string>iCrave saves photos to your library when you download images shared by your matches.</string>
-    <key>NSCameraUsageDescription</key>
-    <string>iCrave uses your camera so you can take profile photos. For example, you can take a new photo and set it as your profile picture.</string>
-	<key>NSMicrophoneUsageDescription</key>
-    <string>iCrave uses your microphone for voice and video calls with your matches.</string>
-    <key>NSLocationWhenInUseUsageDescription</key>
-    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
-
-    <key>NSLocationAlwaysUsageDescription</key>
-    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
-    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>iCrave uses your location to find compatible matches near you and show how far away potential matches are.</string>
-
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>This app uses the local network to connect to nearby devices for audio and video calls.</string>
-    <key>NSBonjourServices</key>
-    <array>
-        <string>_agora._tcp</string>
-        <string>_agora._udp</string>
-    </array>
-
 </dict>
 </plist>

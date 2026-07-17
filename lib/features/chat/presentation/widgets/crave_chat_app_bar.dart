@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
@@ -268,6 +270,9 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _showMoreOptions(BuildContext context) {
+    final ctrl = Get.isRegistered<ConversationController>()
+        ? Get.find<ConversationController>()
+        : null;
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
@@ -294,14 +299,28 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 _handleBlock(context);
               },
             ),
-            _buildOptionTile(
-              icon: PhosphorIcons.flag,
-              title: 'Report User',
-              onTap: () {
-                Navigator.pop(context);
-                _handleReport(context);
-              },
-            ),
+            ctrl != null
+                ? Obx(() => _buildOptionTile(
+                      icon: PhosphorIcons.flag,
+                      title: ctrl.isReportedByMe.value
+                          ? 'Already Reported'
+                          : 'Report User',
+                      disabled: ctrl.isReportedByMe.value,
+                      onTap: ctrl.isReportedByMe.value
+                          ? () => Navigator.pop(context)
+                          : () {
+                              Navigator.pop(context);
+                              _handleReport(context);
+                            },
+                    ))
+                : _buildOptionTile(
+                    icon: PhosphorIcons.flag,
+                    title: 'Report User',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _handleReport(context);
+                    },
+                  ),
           ],
         ),
       ),
@@ -312,11 +331,13 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     required PhosphorIconData Function(PhosphorIconsStyle) icon,
     required String title,
     required VoidCallback onTap,
+    bool disabled = false,
   }) {
+    final color = disabled ? Colors.grey : CraveColors.dark_red;
     return ListTile(
       leading: PhosphorIcon(
         icon(PhosphorIconsStyle.light),
-        color: CraveColors.dark_red,
+        color: color,
         size: 24.sp,
       ),
       title: Text(
@@ -324,6 +345,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.w500,
+          color: disabled ? Colors.grey : null,
         ),
       ),
       onTap: onTap,
@@ -435,9 +457,22 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   'targetUserId': userData.matchUserId,
                   'reason': 'Blocked from chat',
                 });
-              } catch (_) {}
-              hideLoading();
-              NavigationService().pop();
+                await ConversationController.persistBlock(
+                    userData.profile.agoraUsername);
+                if (Get.isRegistered<ConversationController>()) {
+                  Get.find<ConversationController>().isBlockedByMe.value = true;
+                }
+                if (Get.isRegistered<ChatController>()) {
+                  final chatCtrl = Get.find<ChatController>();
+                  unawaited(chatCtrl.fetchNewMatches());
+                  unawaited(chatCtrl.fetchChats());
+                }
+                NavigationService().pop();
+              } catch (_) {
+                showError("Failed to block user. Please try again.");
+              } finally {
+                hideLoading();
+              }
             },
             child: const Text('Block', style: TextStyle(color: Colors.red)),
           ),
@@ -447,15 +482,16 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _handleReport(BuildContext context) {
+    // (label shown to user, enum value sent to API)
     const reasons = [
-      'Inappropriate content',
-      'Harassment or bullying',
-      'Spam or scam',
-      'Fake profile',
-      'Underage user',
-      'Other',
+      ('Harassment or Bullying', 'harassment_or_bullying'),
+      ('Inappropriate Content', 'inappropriate_content'),
+      ('Spam or Scam', 'spam_or_scam'),
+      ('Fake Profile', 'fake_profile'),
+      ('Underage User', 'underage_user'),
+      ('Other', 'other'),
     ];
-    String? selected;
+    String? selectedValue;
 
     showDialog(
       context: context,
@@ -464,12 +500,12 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
           title: Text('Report ${userData.profile.firstName}'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            children: reasons.map((reason) => RadioListTile<String>(
-              title: Text(reason, style: const TextStyle(fontSize: 14)),
-              value: reason,
-              groupValue: selected,
+            children: reasons.map((r) => RadioListTile<String>(
+              title: Text(r.$1, style: const TextStyle(fontSize: 14)),
+              value: r.$2,
+              groupValue: selectedValue,
               dense: true,
-              onChanged: (v) => setState(() => selected = v),
+              onChanged: (v) => setState(() => selectedValue = v),
             )).toList(),
           ),
           actions: [
@@ -478,20 +514,33 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: selected == null ? null : () async {
+              onPressed: selectedValue == null ? null : () async {
                 Navigator.pop(context);
                 showLoading();
                 try {
                   final service = Get.find<MatchesService>();
                   await service.reportUser({
                     'targetUserId': userData.matchUserId,
-                    'reason': selected,
+                    'reason': selectedValue,
                   });
+                  await ConversationController.persistReport(
+                      userData.profile.agoraUsername);
+                  if (Get.isRegistered<ConversationController>()) {
+                    Get.find<ConversationController>().isReportedByMe.value =
+                        true;
+                  }
+                  if (Get.isRegistered<ChatController>()) {
+                    final chatCtrl = Get.find<ChatController>();
+                    unawaited(chatCtrl.fetchNewMatches());
+                    unawaited(chatCtrl.fetchChats());
+                  }
+                  NavigationService().pop();
                   showSuccess('Report submitted. We will review it within 24 hours.');
                 } catch (_) {
                   showError('Failed to submit report. Please try again.');
+                } finally {
+                  hideLoading();
                 }
-                hideLoading();
               },
               child: const Text('Submit Report', style: TextStyle(color: Colors.red)),
             ),

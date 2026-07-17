@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -35,51 +37,66 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _warmUpBackend();
     _startAnimationSequence();
+  }
+
+  void _warmUpBackend() {
+    HttpClient()
+        .getUrl(Uri.parse(
+            'https://icrave-backend.onrender.com/api/v1/subscription/plans'))
+        .then((req) => req.close())
+        .ignore();
   }
 
   void _startAnimationSequence() async {
     await Future.delayed(const Duration(seconds: 1));
+    if (!mounted) return;
     _pageController.jumpToPage(1);
 
     await Future.delayed(const Duration(milliseconds: 100));
+    if (!mounted) return;
     setState(() => _iconDroppedTo75 = true);
 
     await Future.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
     setState(() => _iconBouncedToCenter = true);
 
     await Future.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
     setState(() => _iconScaled3x = true);
 
     await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
     setState(() {
       _iconExpandedToFull = true;
       _fadeInColoredBackground = true;
     });
+
     await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
     _pageController.jumpToPage(2);
 
     await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
     setState(() => _showPage4Icon = true);
 
     await Future.delayed(const Duration(seconds: 4));
+    if (!mounted) return;
     setState(() => _showPage5Icon = true);
 
     final hasLoggedIn = await _hasLoggedInBefore();
-    if (mounted) {
-      setState(() {
-        _shouldShowGetStartedButton = !hasLoggedIn;
-      });
-    }
+    if (!mounted) return;
+    setState(() => _shouldShowGetStartedButton = !hasLoggedIn);
 
     if (!hasLoggedIn) {
       await Future.delayed(const Duration(seconds: 4));
-      if (mounted) {
-        setState(() => _showGetStarted = true);
-      }
+      if (!mounted) return;
+      setState(() => _showGetStarted = true);
     }
 
     await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
     splashCtrl.loadSecondSplash();
   }
 
