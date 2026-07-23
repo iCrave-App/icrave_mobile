@@ -42,18 +42,19 @@ import 'features/blind_date/presentation/controllers/blind_date_controller.dart'
 import 'features/notifications/presentation/controller/notifications_controller.dart';
 import 'features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'features/splashscreen/presentation/screens/splash_screen.dart';
+import 'utils/services/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  //revenue cat init
-  await Purchases.configure(
-    PurchasesConfiguration(
-      Platform.isAndroid
-          ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
-          : 'test_dRGMBNcsPzMoThFHeihPdceoqwF',
-    ),
-  );
+  // RevenueCat init
+  final rcKey = Platform.isAndroid
+      ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
+      : 'appl_LgnrblaKVOVrMPJDwSkGqBKwZBC';
+  debugPrint('[RC] ▶ Configuring RevenueCat — platform: ${Platform.isIOS ? "iOS" : "Android"}, key: $rcKey');
+  await Purchases.setLogLevel(LogLevel.debug);
+  await Purchases.configure(PurchasesConfiguration(rcKey));
+  debugPrint('[RC] ✅ RevenueCat configured');
 
   // OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   // // Platform.isIOS
@@ -124,6 +125,7 @@ class App extends StatelessWidget {
             child: child!,
           );
         },
+        scaffoldMessengerKey: rootScaffoldMessengerKey,
         debugShowCheckedModeBanner: false,
         title: 'ICRAVE',
         themeMode: controller.themeMode.value,

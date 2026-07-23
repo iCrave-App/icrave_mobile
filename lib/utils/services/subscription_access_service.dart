@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
@@ -6,8 +8,9 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 class SubscriptionAccessService extends GetxService {
   // Gold-only monetization for now.
   static const Set<String> _paidEntitlementAliases = {
+    'gold_tier',
     'gold',
-    'pro', // keep compatibility with existing entitlement naming
+    'pro',
   };
 
   static const Set<String> _paidAccountTypeAliases = {
@@ -58,6 +61,8 @@ class SubscriptionAccessService extends GetxService {
   }
 
   bool _computePaidAccess() {
+    // TODO: remove this once iOS IAP products are approved and paywall is re-enabled
+    if (Platform.isIOS) return true;
     final entitlements = activeEntitlements;
     final fromRevenueCat =
         entitlements.any((entry) => _paidEntitlementAliases.contains(entry));

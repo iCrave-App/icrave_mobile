@@ -32,8 +32,8 @@ android {
         applicationId "com.Icrave.icraveMobile"
     minSdk 24
     targetSdk 35
-    versionCode 10
-    versionName "1.0.2"
+    versionCode flutterVersionCode.toInteger()
+    versionName flutterVersionName
     multiDexEnabled true
   }
   

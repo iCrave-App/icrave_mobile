@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/auth/presentation/widgets/login_option_button.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MainLogin extends StatefulWidget {
   static const String path = "/mainlogin";
@@ -171,54 +172,38 @@ class _SplashScreen2State extends State<MainLogin> {
     );
   }
 
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   termsConditions() {
+    const linkStyle = TextStyle(
+      color: CraveColors.white,
+      decoration: TextDecoration.underline,
+    );
     return RichText(
-      textAlign: TextAlign.start,
+      textAlign: TextAlign.center,
       text: TextSpan(
-        text: 'Your privacy matters. Before signing in, please review our ',
+        text: 'By continuing, you agree to our ',
         style: const TextStyle(color: CraveColors.white, fontSize: 12),
         children: [
           TextSpan(
-            text: 'Terms and Conditions',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
+            text: 'Terms of Service',
+            style: linkStyle,
             recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Terms and Conditions page
-                print('Terms and Conditions clicked');
-              },
+              ..onTap = () => _openUrl(CraveConstants.termsOfServiceUrl),
           ),
-          const TextSpan(text: ', '),
+          const TextSpan(text: ' and '),
           TextSpan(
             text: 'Privacy Policy',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
+            style: linkStyle,
             recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Privacy Policy page
-                print('Privacy Policy clicked');
-              },
+              ..onTap = () => _openUrl(CraveConstants.privacyPolicyUrl),
           ),
-          const TextSpan(text: ', and '),
-          TextSpan(
-            text: 'Cookies Policy',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Cookies Policy page
-                print('Cookies Policy clicked');
-              },
-          ),
-          const TextSpan(
-            text: ' to understand how we protect your data.',
-          ),
+          const TextSpan(text: '.'),
         ],
       ),
     );

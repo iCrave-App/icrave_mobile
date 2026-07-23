@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,10 +13,13 @@ import 'package:icrave_mobile/features/profile/presentation/controller/edit_prof
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
@@ -40,7 +46,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    //editProfileCtrl.selectedChips.value = userData.interests;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshProfile();
+    });
+  }
+
+  Future<void> _refreshProfile() async {
+    final storage = SecureStorageService();
+    final raw = await storage.getStringValue(CraveConstants.userData);
+    if (raw.isNotEmpty) {
+      try {
+        final fresh = UserData.fromJson(jsonDecode(raw));
+        if (Get.isRegistered<UserData>()) Get.delete<UserData>();
+        Get.put<UserData>(fresh);
+      } catch (_) {}
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -61,9 +82,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         subText: "Explore and Manage Your Personal Information",
       ),
       // backgroundColor: Colors.grey[200],
-      body: SingleChildScrollView(
+      body: RefreshIndicator.adaptive(
+        onRefresh: _refreshProfile,
+        child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.only(bottom: 30.h), // Optional bottom spacing
+          padding: EdgeInsets.only(bottom: 30.h),
           child: Column(
             children: [
               Container(
@@ -164,16 +188,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              upgradePlan(() async {
-                try {
-                  final paywallResult = await RevenueCatUI.presentPaywall();
-                  if (paywallResult == PaywallResult.purchased) {
-                    await subscriptionAccessCtrl.refresh();
+              // TODO: re-enable on iOS once App Store IAP products are approved
+              if (Platform.isAndroid)
+                upgradePlan(() async {
+                  try {
+                    final paywallResult = await RevenueCatUI.presentPaywall();
+                    if (paywallResult == PaywallResult.purchased) {
+                      await subscriptionAccessCtrl.refresh();
+                    }
+                  } catch (e) {
+                    print("❌ Paywall error: $e");
+                    if (e is PurchasesError) {
+                      print("❌ RC error code: ${e.code}");
+                      print("❌ RC underlying: ${e.underlyingErrorMessage}");
+                    }
+                    showError("Unable to open paywall. Please try again.");
                   }
-                } catch (e) {
-                  showError("Unable to open paywall. Please try again.");
-                }
-              }),
+                }),
               SizedBox(height: 12.h),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60.0),
@@ -209,6 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: 17.h),
             ],
           ),
+        ),
         ),
       ),
     );

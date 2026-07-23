@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -80,7 +82,7 @@ class CraveRoundedAppBar extends StatelessWidget implements PreferredSizeWidget 
             const Spacer(),
             _buildTitle(context),
             if (subText != null) ...[
-              SizedBox(height: 5.h),
+              SizedBox(height: math.min(5.h, 5)),
               _buildSubtitle(context),
             ],
           ],
@@ -121,9 +123,10 @@ class CraveRoundedAppBar extends StatelessWidget implements PreferredSizeWidget 
     return Text(
       headerText,
       style: CraveTextStyles.headLine1(context).copyWith(
-        fontSize: 20.sp,
+        fontSize: math.min(20.sp, 20),
         fontWeight: FontWeight.w600,
         color: Colors.white,
+        height: 1.2,
       ),
     );
   }
@@ -132,8 +135,10 @@ class CraveRoundedAppBar extends StatelessWidget implements PreferredSizeWidget 
     return Text(
       subText!,
       style: CraveTextStyles.caption1(context).copyWith(
+        fontSize: math.min(12.sp, 12),
         fontWeight: FontWeight.w400,
         color: Colors.white,
+        height: 1.2,
       ),
     );
   }

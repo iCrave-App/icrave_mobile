@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:collection/collection.dart';
 import 'package:icrave_mobile/features/payment/data/subscription_category.dart';
@@ -22,50 +23,77 @@ class SubscriptionController extends GetxController {
 
   final allCategories = <SubscriptionCategory>[].obs;
 
-  late List<Map<String, dynamic>> freeFeatures;
-  late List<Map<String, dynamic>> goldFeatures;
-  late List<Map<String, dynamic>> premiumFeatures;
-  late List<Map<String, dynamic>> eliteFeatures;
+  List<Map<String, dynamic>> freeFeatures = [];
+  List<Map<String, dynamic>> goldFeatures = [];
+  List<Map<String, dynamic>> premiumFeatures = [];
+  List<Map<String, dynamic>> eliteFeatures = [];
 
-  late List<PricingPlan> goldPlans;
-  late List<PricingPlan> premiumPlans;
-  late List<PricingPlan> elitePlans;
+  List<PricingPlan> goldPlans = [];
+  List<PricingPlan> premiumPlans = [];
+  List<PricingPlan> elitePlans = [];
 
-  late PricingPlan? selectedPlan;
+  PricingPlan? selectedPlan;
 
   Offerings? _offerings;
 
 
 
 
+  bool _hasLoaded = false;
+
   @override
   void onInit() {
     super.onInit();
+    _preloadPlans();
+  }
+
+  Future<void> _preloadPlans() async {
+    try {
+      final response = await _paymentApiService.getSubsriptionPlans();
+      if (response.isSuccess) {
+        final normalized = _normalizeSubscriptionJson(response.data);
+        subscriptionResponse = SubscriptionResponse.fromJson(normalized);
+        mapSubscriptionCategories();
+        extractFeaturesAndPlans();
+        _hasLoaded = true;
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> loadPlansIfNeeded() async {
+    if (_hasLoaded) return true;
+    return getSubsriptionPlans(showSpinner: false);
   }
 
 
   Future<bool> loadOfferings({bool showErrors = true}) async {
+    debugPrint('[RC] ▶ loadOfferings() called');
     try {
+      debugPrint('[RC] ⏳ Calling Purchases.getOfferings()...');
       _offerings = await Purchases.getOfferings();
+      debugPrint('[RC] ✅ getOfferings() returned — all offerings: ${_offerings?.all.keys.toList()}');
+      debugPrint('[RC] current offering: ${_offerings?.current?.identifier ?? "NULL"}');
 
       if (_offerings?.current == null) {
-        print("❌ No current offering available");
+        debugPrint('[RC] ❌ No current offering — offerings map is: ${_offerings?.all}');
         if (showErrors) {
-          showError(
-              "Subscription details loaded, but store offerings are unavailable.");
+          showError("Subscription details loaded, but store offerings are unavailable.");
         }
         return false;
       } else {
-        print("✅ Offerings loaded: ${_offerings!.current!.identifier}");
+        final packages = _offerings!.current!.availablePackages;
+        debugPrint('[RC] ✅ Current offering "${_offerings!.current!.identifier}" has ${packages.length} package(s)');
+        for (final p in packages) {
+          debugPrint('[RC]   📦 package: ${p.identifier} | productID: ${p.storeProduct.identifier} | price: ${p.storeProduct.priceString} | type: ${p.packageType}');
+        }
         _applyRevenueCatGoldPlans();
         return true;
       }
     } catch (e) {
-      print("❌ Failed to load offerings: $e");
+      debugPrint('[RC] ❌ getOfferings() threw: $e');
       _offerings = null;
       if (showErrors) {
-        showError(
-            "Subscription details loaded, but store offerings are unavailable.");
+        showError("Subscription details loaded, but store offerings are unavailable.");
       }
       return false;
     }
@@ -73,9 +101,13 @@ class SubscriptionController extends GetxController {
 
   void _applyRevenueCatGoldPlans() {
     final offering = _offerings?.current;
-    if (offering == null) return;
+    if (offering == null) {
+      debugPrint('[RC] _applyRevenueCatGoldPlans: no current offering, skipping');
+      return;
+    }
 
     final packages = offering.availablePackages;
+    debugPrint('[RC] _applyRevenueCatGoldPlans: ${packages.length} packages available');
     if (packages.isEmpty) return;
 
     Package? weekly = packages.firstWhereOrNull(
@@ -129,10 +161,17 @@ class SubscriptionController extends GetxController {
       );
     }
 
+    debugPrint('[RC] _applyRevenueCatGoldPlans: weekly=${weekly?.storeProduct.identifier}, monthly=${monthly?.storeProduct.identifier}, yearly=${yearly?.storeProduct.identifier}');
     if (rcPlans.isNotEmpty) {
+      debugPrint('[RC] ✅ Overriding goldPlans with ${rcPlans.length} RC plan(s)');
+      for (final p in rcPlans) {
+        debugPrint('[RC]   💰 ${p.title} | ${p.price} | period: ${p.period} | rcProductId: ${p.rcProductId}');
+      }
       goldPlans = rcPlans;
       selectedPlan = null;
       update();
+    } else {
+      debugPrint('[RC] ⚠️ No RC plans built — weekly/monthly/yearly all null');
     }
   }
 
@@ -145,9 +184,10 @@ class SubscriptionController extends GetxController {
     if (showSpinner) {
       showLoading();
     }
-    print("Subsription api callll");
+    debugPrint('[RC] ▶ getSubsriptionPlans() called');
     try {
       ApiResponse response = await _paymentApiService.getSubsriptionPlans();
+      debugPrint('[RC] backend response — success: ${response.isSuccess}, status: ${response.statusCode}');
 
       if (response.isSuccess) {
         final normalized = _normalizeSubscriptionJson(response.data);
@@ -164,11 +204,12 @@ class SubscriptionController extends GetxController {
           return false;
         }
 
+        debugPrint('[RC] categories: ${subscriptionResponse.categories?.map((c) => c.slug).toList()}');
+        debugPrint('[RC] goldCategory plans: ${goldCategory.value?.plans?.length ?? 0}');
         extractFeaturesAndPlans();
+        debugPrint('[RC] goldPlans after extract: ${goldPlans.length} — ${goldPlans.map((p) => "${p.title}:${p.price}").toList()}');
         _applyRevenueCatGoldPlans();
-
-        print("Subsription api callll sucesssss");
-        print("Subsription api callll sucesssss");
+        _hasLoaded = true;
 
         if (showSpinner) {
           NavigationService().pop();
@@ -200,6 +241,7 @@ class SubscriptionController extends GetxController {
     goldPlans = goldCategory.value?.extractPricingPlans() ?? [];
     premiumPlans = premiumCategory.value?.extractPricingPlans() ?? [];
     elitePlans = eliteCategory.value?.extractPricingPlans() ?? [];
+    update();
   }
 
   void mapSubscriptionCategories() {
@@ -309,7 +351,7 @@ class SubscriptionController extends GetxController {
     final customerInfo = await Purchases.purchasePackage(package);
 
     final entitlements = customerInfo.entitlements.active;
-    final hasGold = entitlements.containsKey("gold") || entitlements.containsKey("pro");
+    final hasGold = entitlements.containsKey("gold_tier") || entitlements.containsKey("gold") || entitlements.containsKey("pro");
 
     if (hasGold) {
       Get.offAllNamed('/home');
@@ -351,10 +393,14 @@ class SubscriptionController extends GetxController {
   }
 
   Future<bool> ensureSubscriptionReady() async {
+    debugPrint('[RC] ▶ ensureSubscriptionReady() start');
     showLoading();
     final plansOk = await getSubsriptionPlans(showSpinner: false);
+    debugPrint('[RC] backend plans OK: $plansOk');
     final offeringsOk = await loadOfferings(showErrors: false);
+    debugPrint('[RC] RC offerings OK: $offeringsOk');
     NavigationService().pop();
+    debugPrint('[RC] ensureSubscriptionReady() done — goldPlans: ${goldPlans.length}');
     if (!plansOk) {
       showError("Unable to load subscription details. Please try again.");
       return false;

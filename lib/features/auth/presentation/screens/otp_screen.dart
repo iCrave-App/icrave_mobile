@@ -37,6 +37,7 @@ class _OtpState extends State<OtpScreen> {
             OtpModal(
               controller: authCtrl.otpController,
               pinlength: 6,
+              fieldAlignment: MainAxisAlignment.start,
               errorMessage: authCtrl.otpError.value,
               onChanged: (text) {
                 if (text.length == 6) {

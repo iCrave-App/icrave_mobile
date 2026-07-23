@@ -205,11 +205,16 @@ class EditProfileController extends GetxController {
 
   Future<void> loadEditProfile(String gender) async {
     showLoading();
-    await getEditProfileInterests();
-    await getEditProfilePhysicalAppearances(gender);
-    await getEditProfileOnboardingQuestions();
-    await loadUserDetails();
-    NavigationService().pop();
+    try {
+      await getEditProfileInterests();
+      await getEditProfilePhysicalAppearances(gender);
+      await getEditProfileOnboardingQuestions();
+      await loadUserDetails();
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
   }
 
   void setData() {

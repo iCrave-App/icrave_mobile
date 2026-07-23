@@ -35,6 +35,7 @@ class OtpModal extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmit,
       autofocus: true,
+      mainAxisAlignment: fieldAlignment,
       keyboardType: TextInputType.number,
       defaultPinTheme: PinTheme(
         decoration: BoxDecoration(

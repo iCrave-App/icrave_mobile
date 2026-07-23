@@ -51,4 +51,13 @@ class MatchesRepoImpl implements MatchesRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  reportUser(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio!.post(CraveEndpoints.reportUser, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }

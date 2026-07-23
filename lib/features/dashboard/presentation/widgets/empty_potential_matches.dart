@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -54,17 +56,18 @@ class _ICraveEmptyStateState extends State<ICraveEmptyState> {
             width: widget.width,
             height: widget.height,
           ),
-           SizedBox(height: 16.h),
+           SizedBox(height: math.min(16.h, 16)),
           Text(
             widget.message,
             style: CraveTextStyles.body2(context).copyWith(
-              fontSize: 22.sp,
+              fontSize: math.min(22.sp, 22),
               fontWeight: FontWeight.bold,
               color: Colors.grey[700],
+              height: 1.2,
             ),
             textAlign: TextAlign.center,
           ),
-           SizedBox(height: 8.h),
+           SizedBox(height: math.min(8.h, 8)),
           Text(
             widget.subMessage,
             style: CraveTextStyles.caption1(context).copyWith(
@@ -77,7 +80,7 @@ class _ICraveEmptyStateState extends State<ICraveEmptyState> {
           if(widget.showButton)
             Column(
               children: [
-                SizedBox(height: 18.h),
+                SizedBox(height: math.min(18.h, 18)),
                 CraveButton(onPressed: ()async{
      // showLoading();
                               await editProfileCtrl

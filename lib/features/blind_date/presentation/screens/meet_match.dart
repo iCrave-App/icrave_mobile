@@ -270,15 +270,14 @@ class _MeetMatchState extends State<MeetMatch> {
   }
 
   Future<void> _handleManualAction(Matche data, String action) async {
+    showLoading();
     try {
       final matchResponse =
           await dashCtrl.interactMatch(data.profile.id, action);
-      showLoading();
+      NavigationService().pop();
       if (matchResponse == null) {
         return;
       }
-      ;
-      NavigationService().pop();
       if (matchResponse.isMatch == true &&
           (action == 'like' || action == 'superlike')) {
         // blindDateCtrl.goToSendMessageScreen(data);
@@ -289,6 +288,7 @@ class _MeetMatchState extends State<MeetMatch> {
       }
       HapticFeedback.selectionClick();
     } catch (e) {
+      NavigationService().pop();
       showError('Failed to process action: ${e.toString()}');
     }
   }

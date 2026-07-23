@@ -59,10 +59,10 @@ class ApiErrorHandler {
     } else if (e.error is FormatException) {
       return _createResponse(
           'Response format error, please try again!, message: ${e.message ?? ''}');
-    } else if (e.error is NoSuchMethodError) {
-      return _createResponse('An unknown error occurred!');
+    } else if (e.message != null && e.message!.isNotEmpty) {
+      return _createResponse(e.message!);
     } else {
-      return _createResponse('An unknown error occurred!');
+      return _createResponse('Something went wrong. Please try again.');
     }
   }
 

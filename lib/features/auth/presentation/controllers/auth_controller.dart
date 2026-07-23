@@ -4,7 +4,7 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+// import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
@@ -135,28 +135,28 @@ class AuthController extends GetxController {
 
   // API Methods
   Future<void> phoneLogin() async {
-    /*
-    showLoading();
-    Timer(Duration(seconds: 2), (){
-      NavigationService().pop();
-      NavigationService().push(page: OtpScreen.path);
-      showSuccess("OTP sent");
-    });
-    */
     showLoading();
     try {
-      print("Calling api.....");
       ApiResponse response = await _apiService.phoneLogin(_phoneLoginPayload());
-      NavigationService().pop();
+
+      if (!response.isSuccess && (response.statusCode ?? 0) == 0) {
+        // Network/cold-start failure — wait and retry once automatically
+        showSuccess("Server is starting up, retrying…");
+        await Future.delayed(const Duration(seconds: 8));
+        response = await _apiService.phoneLogin(_phoneLoginPayload());
+      }
+
+      hideLoading();
+
       if (response.isSuccess) {
         _verificationKey = response.data["verificationKey"];
         NavigationService().push(page: OtpScreen.path);
       } else {
-        showError(response.message ?? "Login failed");
+        showError(response.message ?? "Login failed. Please try again.");
       }
     } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
+      hideLoading();
+      showError("Unable to connect. Please check your connection and try again.");
     }
   }
 
@@ -172,57 +172,52 @@ class AuthController extends GetxController {
 
     showLoading();
 
-    // try {
+    try {
+      ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
 
-    ApiResponse response = await _apiService.verifyPhone(verifyPhonePayload());
+      NavigationService().pop();
 
-    NavigationService().pop();
+      otpController.clear();
 
-    otpController.clear();
+      if (response.isSuccess) {
+        UserData userData = UserData.fromJson(response.data["user"]);
+        log("tHIS IS user Data ${userData.toString()}");
 
-    if (response.isSuccess) {
-      UserData userData = UserData.fromJson(response.data["user"]);
-      log("tHIS IS user Data ${userData.toString()}");
-      if (userData.hasCompletedProfile) {
-        await fetchRTMToken(userData);
+        final tokens = response.data["tokens"];
+        if (tokens != null) {
+          await setAuthenticationToken(
+            _secureStorageService,
+            tokens["accessToken"],
+            tokens["refreshToken"],
+          );
+          await setUpTokens(_secureStorageService);
+        }
+
+        if (userData.hasCompletedProfile) {
+          await fetchRTMToken(userData);
+        } else {
+          showSuccess("Phone verified successfully");
+          NavigationService().push(page: EmailScreen.path);
+        }
       } else {
-        NavigationService().push(page: EmailScreen.path);
+        showError(response.message ?? "Verification failed");
       }
-
-      showSuccess("Phone verified successfully");
-    } else {
-      showError(response.message ?? "Verification failed");
+    } catch (e) {
+      NavigationService().pop();
+      showError("An error occurred: $e");
     }
-    //  } catch (e) {
-    //   NavigationService().pop();
-    //   showError("An error occurred: $e");
-    // }
   }
 
   Future<void> logOut() async {
     showLoading();
     try {
-      ApiResponse response = await _apiService.logOut();
-      NavigationService().pop();
-      if (response.isSuccess) {
-        showSuccess("Logged out successfully");
-      } else {
-        // showError(response.message ?? "Logout failed");
-        showSuccess("Logged out successfully");
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        clearAccessTokenPreferences(_secureStorageService);
-        GETT.Get.offAll(() => MainLogin());
-      });
+      await _apiService.logOut();
     } catch (e) {
+      print("Logout error (proceeding anyway): $e");
+    } finally {
       NavigationService().pop();
-      // showError("An error occurred: $e");
-      print("An error occurred: $e");
-      showSuccess("Logged out successfully");
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        clearAccessTokenPreferences(_secureStorageService);
-        GETT.Get.offAll(() => MainLogin());
-      });
+      clearAccessTokenPreferences(_secureStorageService);
+      GETT.Get.offAll(() => MainLogin());
     }
   }
 
@@ -267,53 +262,48 @@ class AuthController extends GetxController {
     return googleUser.serverAuthCode;
   }
 
-  Future<void> appleAuth() async {
-    showLoading();
-    try {
-      final payload = await appleAuthPayload();
+  // Future<void> appleAuth() async {
+  //   showLoading();
+  //   try {
+  //     final payload = await appleAuthPayload();
+  //     if (payload == null) {
+  //       NavigationService().pop();
+  //       showError("Apple Sign In was canceled or failed.");
+  //       return;
+  //     }
+  //     ApiResponse response = await _apiService.appleAuth(payload);
+  //     NavigationService().pop();
+  //     if (response.isSuccess) {
+  //       showSuccess("Apple Sign In successful");
+  //     } else {
+  //       showError(response.message ?? "Apple Sign In failed");
+  //     }
+  //   } catch (e) {
+  //     NavigationService().pop();
+  //     showError("An error occurred: $e");
+  //   }
+  // }
 
-      if (payload == null) {
-        NavigationService().pop();
-        showError("Apple Sign In was canceled or failed.");
-        return;
-      }
-
-      ApiResponse response = await _apiService.appleAuth(payload);
-
-      NavigationService().pop();
-
-      if (response.isSuccess) {
-        showSuccess("Apple Sign In successful");
-      } else {
-        showError(response.message ?? "Apple Sign In failed");
-      }
-    } catch (e) {
-      NavigationService().pop();
-      showError("An error occurred: $e");
-    }
-  }
-
-  Future<Map<String, dynamic>?> appleAuthPayload() async {
-    try {
-      final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-      );
-
-      return {
-        "identityToken": credential.identityToken,
-        "authorizationCode": credential.authorizationCode,
-        if (credential.givenName != null) "firstName": credential.givenName,
-        if (credential.familyName != null) "lastName": credential.familyName,
-        if (credential.email != null) "email": credential.email,
-      };
-    } catch (e) {
-      print('Apple Auth Payload Error: $e');
-      return null;
-    }
-  }
+  // Future<Map<String, dynamic>?> appleAuthPayload() async {
+  //   try {
+  //     final credential = await SignInWithApple.getAppleIDCredential(
+  //       scopes: [
+  //         AppleIDAuthorizationScopes.email,
+  //         AppleIDAuthorizationScopes.fullName,
+  //       ],
+  //     );
+  //     return {
+  //       "identityToken": credential.identityToken,
+  //       "authorizationCode": credential.authorizationCode,
+  //       if (credential.givenName != null) "firstName": credential.givenName,
+  //       if (credential.familyName != null) "lastName": credential.familyName,
+  //       if (credential.email != null) "email": credential.email,
+  //     };
+  //   } catch (e) {
+  //     print('Apple Auth Payload Error: $e');
+  //     return null;
+  //   }
+  // }
 
   fetchRTMToken(UserData user) async {
     showLoading();

@@ -1,44 +1,44 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/phone_number_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/black_bg_subscription_widgets.dart';
-import 'package:icrave_mobile/utils/services/revenue_cat_service.dart';
+import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class BlackBgSubscription extends StatelessWidget {
+class BlackBgSubscription extends StatefulWidget {
   final String title;
   final String bgImage;
-  final List<Map<String, dynamic>> features;
-  final List<PricingPlan> plans;
+
   const BlackBgSubscription({
     super.key,
     required this.title,
     required this.bgImage,
-    required this.features,
-    required this.plans,
   });
 
   @override
+  State<BlackBgSubscription> createState() => _BlackBgSubscriptionState();
+}
+
+class _BlackBgSubscriptionState extends State<BlackBgSubscription> {
+  final SubscriptionController subCtrl = Get.find<SubscriptionController>();
+
+  @override
+  void initState() {
+    super.initState();
+    subCtrl.loadPlansIfNeeded();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    SubscriptionController subCtrl = Get.find<SubscriptionController>();
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background Image
-          Image.asset(
-            bgImage,
-            fit: BoxFit.cover,
-          ),
-
-          Container(
-            color: Colors.black.withOpacity(0.8),
-          ),
-
+          Image.asset(widget.bgImage, fit: BoxFit.cover),
+          Container(color: Colors.black.withValues(alpha: 0.8)),
           SingleChildScrollView(
             padding: EdgeInsets.only(left: 24.w, right: 24.w),
             child: Column(
@@ -47,64 +47,90 @@ class BlackBgSubscription extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(top: 64.h),
                   child: GestureDetector(
-                      onTap: () {
-                        Get.back();
-                      },
-                      child:
-                          Icon(PhosphorIcons.xCircle(), color: Colors.white)),
+                    onTap: () => Get.back(),
+                    child: Icon(PhosphorIcons.xCircle(), color: Colors.white),
+                  ),
                 ),
-                SizedBox(
-                  height: 22.h,
-                ),
-                Text(title,
-                    style: TextStyle(
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
-                SizedBox(height: 24.h),
-                Text("Control you cravings and advance your search for love",
-                    style: TextStyle(
-                        fontSize: 14.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w400)),
-                SizedBox(height: 48.h),
-                SelectPlanWidget(
-                  plans: plans,
-                ),
-                SizedBox(
-                  height: 48.h,
-                ),
-                TopFeaturesCard(
-                  features: features,
-                ),
-                SizedBox(
-                  height: 48.h,
-                ),
+                SizedBox(height: 22.h),
                 Text(
-                    "By tapping Buy Now, you agree to our Terms and authorize recurring charges at the same price and package length until you cancel via Play Store settings. ",
+                  widget.title,
+                  style: TextStyle(
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                Text(
+                  "Control your cravings and advance your search for love",
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                SizedBox(height: 48.h),
+                GetBuilder<SubscriptionController>(
+                  builder: (ctrl) {
+                    if (ctrl.goldPlans.isEmpty) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      );
+                    }
+                    return SelectPlanWidget(plans: ctrl.goldPlans);
+                  },
+                ),
+                SizedBox(height: 48.h),
+                GetBuilder<SubscriptionController>(
+                  builder: (ctrl) => TopFeaturesCard(features: ctrl.goldFeatures),
+                ),
+                SizedBox(height: 48.h),
+                RichText(
+                  text: TextSpan(
                     style: TextStyle(
-                        fontSize: 10.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w400)),
-                SizedBox(
-                  height: 12.h,
+                      fontSize: 10.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    children: [
+                      const TextSpan(
+                          text:
+                              'By tapping Buy Now, you agree to our '),
+                      TextSpan(
+                        text: 'Terms of Use',
+                        style: const TextStyle(
+                          decoration: TextDecoration.underline,
+                          color: Colors.white,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => launchUrl(
+                                Uri.parse(CraveConstants.termsOfServiceUrl),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                      ),
+                      const TextSpan(
+                          text:
+                              ' and authorize recurring charges at the same price and package length until you cancel via App Store settings.'),
+                    ],
+                  ),
                 ),
-                _upgradeButton("Buy Now", () {
-                  subCtrl.handlePurchase();
-                }),
-                SizedBox(
-                  height: 12.h,
-                ),
+                SizedBox(height: 12.h),
+                _upgradeButton("Buy Now", () => subCtrl.handlePurchase()),
+                SizedBox(height: 12.h),
                 Center(
-                  child: Text("Cancel Anytime",
-                      style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white)),
+                  child: Text(
+                    "Cancel Anytime",
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-                SizedBox(
-                  height: 22.h,
-                ),
+                SizedBox(height: 22.h),
               ],
             ),
           ),
@@ -116,21 +142,17 @@ class BlackBgSubscription extends StatelessWidget {
 
 Widget _upgradeButton(String text, VoidCallback onTap) {
   return Container(
-    //width: 144.w,
-    //height: double.infinity,
-    // color: const Color.fromRGBO(243, 243, 243, 1),
     alignment: Alignment.center,
     child: GestureDetector(
       onTap: onTap,
       child: Container(
-        //width: 96.w,
         height: 40.h,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [
               Color.fromRGBO(211, 47, 47, 1),
-              Color.fromRGBO(138, 0, 0, 1)
-            ], // Your gradient colors
+              Color.fromRGBO(138, 0, 0, 1),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
