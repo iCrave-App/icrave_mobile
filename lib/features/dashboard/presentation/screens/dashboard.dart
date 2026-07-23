@@ -132,7 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(height: 12.h),
                 CraveTextButton(
                   onPressed: () {
-                    dashboardCtrl.isBlindMatched.value = true;
+                    dashboardCtrl.isBlindMatched.value = false;
                   },
                   text: "No, not interested",
                 ),
