@@ -121,9 +121,9 @@ class DashboardController extends GetxController
         "title": "Explore"
       },
       {
-        "svgPath_off": "/for_you_off.svg",
-        "svgPath_on": "/for_you_on.svg",
-        "title": "For You"
+        "svgPath_off": "/users.svg",
+        "svgPath_on": "/users.svg",
+        "title": "Rooms"
       },
       {
         "svgPath_off": "/chat_off.svg",

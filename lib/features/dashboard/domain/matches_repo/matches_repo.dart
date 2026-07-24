@@ -10,6 +10,10 @@ abstract class MatchesRepo {
 
   reportUser(Map<String, dynamic> payload);
 
+  unmatchUser(Map<String, dynamic> payload);
+
+  getUserProfile(String idOrUsername);
+
   loadNewMatches() {}
 
 

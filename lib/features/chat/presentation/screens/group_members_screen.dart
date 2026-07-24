@@ -11,6 +11,8 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart' as dm;
+import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
 
 class GroupMembersScreen extends StatelessWidget {
   static const String path = "/groupmembersscreen";
@@ -156,6 +158,33 @@ class GroupMembersScreen extends StatelessWidget {
   Widget _buildMemberTile(
       BuildContext context, ChatRoomMember member, RoomsController controller) {
     return ListTile(
+      onTap: () {
+        final matchPictures = member.pictures.map((p) => dm.Picture(
+          url: p.url,
+          current: p.current,
+          order: p.order,
+        )).toList();
+
+        final potentialMatch = dm.PotentialMatch(
+          id: "",
+          matchUserId: member.id,
+          interestOverlap: 0,
+          matchScore: 0,
+          questionCompatibility: 0,
+          distance: 0,
+          profile: dm.Profile(
+            id: member.id,
+            firstName: member.firstName,
+            address: "",
+            pictures: matchPictures,
+            agoraUsername: member.agoraUsername,
+            age: 25,
+            bio: member.bio,
+          ),
+        );
+
+        Get.to(() => ProfileInfoScreen(potentialMatch: potentialMatch));
+      },
       leading: UserAvatarWithStatus(
         avatarUrl: member.pictures.isNotEmpty ? member.pictures[0].url : null,
         isOnline: true, // no online status info available from backend

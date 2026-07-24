@@ -130,12 +130,58 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                       asset: "${CraveConstants.baseSvg}/prohibiticon.svg",
                     ),
                     SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {
+                        _showReportDialog(context);
+                      },
+                      text: "Report ${name}",
+                      asset: "${CraveConstants.baseSvg}/flag.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {
+                        profileCtrl.unmatchUser(widget.potentialMatch);
+                      },
+                      text: "Unmatch ${name}",
+                      asset: "${CraveConstants.baseSvg}/x.svg",
+                    ),
+                    SizedBox(height: 12.h),
                   ],
                 )),
               ],
             ),
           ]),
         ),
+      ),
+    );
+  }
+
+  void _showReportDialog(BuildContext context) {
+    final reasonCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Report ${widget.potentialMatch.profile.firstName}"),
+        content: TextField(
+          controller: reasonCtrl,
+          decoration: const InputDecoration(
+            hintText: "Enter reason for reporting...",
+          ),
+          maxLines: 3,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              profileCtrl.reportUser(widget.potentialMatch, reasonCtrl.text);
+            },
+            child: const Text("Report", style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

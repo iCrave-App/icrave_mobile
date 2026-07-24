@@ -354,7 +354,7 @@ class SubscriptionController extends GetxController {
     final hasGold = entitlements.containsKey("gold_tier") || entitlements.containsKey("gold") || entitlements.containsKey("pro");
 
     if (hasGold) {
-      Get.offAllNamed('/home');
+      Get.offAllNamed(DashboardScreen.path);
     }
   } on PurchasesError catch (e) {
     if (e.code == PurchasesErrorCode.purchaseCancelledError) {

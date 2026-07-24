@@ -71,6 +71,17 @@ class VideoOngoingScreen extends StatelessWidget {
   Widget _buildVideoFeed(VideoCallController controller) {
     return Positioned.fill(
       child: Obx(() {
+        if (controller.remoteUids.isNotEmpty) {
+          return AgoraVideoView(
+            controller: VideoViewController.remote(
+              rtcEngine: controller.engine,
+              canvas: VideoCanvas(uid: controller.remoteUids.first),
+              connection: RtcConnection(channelId: controller.channelName),
+              useFlutterTexture: true,
+            ),
+          );
+        }
+
         if (!controller.isCameraOn.value) {
           return Container(
             color: Colors.black,
@@ -102,41 +113,38 @@ class VideoOngoingScreen extends StatelessWidget {
       if (controller.remoteUids.isEmpty || controller.channelName.isEmpty) {
         return const SizedBox.shrink();
       }
+
+      if (!controller.isCameraOn.value) {
+        return const SizedBox.shrink();
+      }
       
       try {
-
-      return Positioned(
-        top: 16.h,
-        right: 16.w,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: controller.remoteUids
-              .map(
-                (uid) => Container(
-                  margin: EdgeInsets.only(bottom: 12.h),
-                  width: 120.w,
-                  height: 160.h,
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: Colors.white24, width: 1.5),
+        return Positioned(
+          top: 16.h,
+          right: 16.w,
+          child: Container(
+            width: 120.w,
+            height: 160.h,
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: Colors.white24, width: 1.5),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12.r),
+              child: AgoraVideoView(
+                controller: VideoViewController(
+                  rtcEngine: controller.engine,
+                  canvas: const VideoCanvas(
+                    uid: 0,
+                    sourceType: VideoSourceType.videoSourceCamera,
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: AgoraVideoView(
-                      controller: VideoViewController.remote(
-                        rtcEngine: controller.engine,
-                        canvas: VideoCanvas(uid: uid),
-                        connection: RtcConnection(channelId: controller.channelName),
-                        useFlutterTexture: true,
-                      ),
-                    ),
-                  ),
+                  useFlutterTexture: true,
                 ),
-              )
-              .toList(),
-        ),
-      );
+              ),
+            ),
+          ),
+        );
       } catch (e) {
         return const SizedBox.shrink();
       }

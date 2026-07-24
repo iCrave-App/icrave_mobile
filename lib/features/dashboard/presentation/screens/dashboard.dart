@@ -7,7 +7,7 @@ import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashbo
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab_bar.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
-import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
 import '../../../../utils/constants/crave_colors.dart';
@@ -48,7 +48,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: <Widget>[
                 const HomeScreen(),
                 ExploreScreen(),
-                ForYouScreen(),
+                const RoomScreen(),
                 const ChatScreen(),
                 const ProfileScreen()
               ],
