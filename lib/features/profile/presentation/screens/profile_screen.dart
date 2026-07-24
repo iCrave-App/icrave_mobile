@@ -347,11 +347,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: Colors.black87,
                 ),
               ),
-              Icon(
-                Icons.star, // You can use Icons.verified or a custom icon
-                color: Colors.amber,
-                size: 20.sp,
-              ),
+              if (userData.isVerified)
+                Icon(
+                  Icons.verified,
+                  color: Colors.blue,
+                  size: 20.sp,
+                ),
             ],
           ),
           SizedBox(height: 4.h),

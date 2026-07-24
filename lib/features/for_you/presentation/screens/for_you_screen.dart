@@ -336,11 +336,12 @@ class ProfileCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(
-                      Icons.verified,
-                      color: Colors.amber,
-                      size: 18,
-                    ),
+                    if (matchUserData.isVerified)
+                      const Icon(
+                        Icons.verified,
+                        color: Colors.blue,
+                        size: 18,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 4),
