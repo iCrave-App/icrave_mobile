@@ -10,10 +10,9 @@ class RoomsServiceImpl extends RoomsService {
   RoomsServiceImpl(this.roomsRepo);
 
   @override
-  Future<ApiResponse<ChatRoomsResponse>> getRooms() async {
+  Future<ApiResponse<ChatRoomsResponse>> getRooms({int page = 1, int limit = 20, String? categoryId, String? searchTerm}) async {
     try {
-      var response = await roomsRepo.getRooms();
-      //   print("📦 userDetails RESPONSE: ${response.data}");
+      var response = await roomsRepo.getRooms(page: page, limit: limit, categoryId: categoryId, searchTerm: searchTerm);
       int statusCode = response.statusCode ?? 0;
       Map<String, dynamic> responseBody = response.data;
 
@@ -29,6 +28,56 @@ class RoomsServiceImpl extends RoomsService {
       );
     } catch (e, stack) {
       print("❌ ERROR OCCURRED DURING getRoom: $e");
+      print("📍 STACK TRACE: $stack");
+      return ApiResponse(
+        statusCode: 500,
+        error: true,
+        message: "Something went wrong",
+        data: null,
+      );
+    }
+  }
+
+  @override
+  Future<ApiResponse> getCategories() async {
+    try {
+      var response = await roomsRepo.getRoomCategories();
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e, stack) {
+      print("❌ ERROR OCCURRED DURING getCategories: $e");
+      print("📍 STACK TRACE: $stack");
+      return ApiResponse(
+        statusCode: 500,
+        error: true,
+        message: "Something went wrong",
+        data: null,
+      );
+    }
+  }
+
+  @override
+  Future<ApiResponse> createRoom(dynamic data) async {
+    try {
+      var response = await roomsRepo.createRoom(data);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e, stack) {
+      print("❌ ERROR OCCURRED DURING createRoom: $e");
       print("📍 STACK TRACE: $stack");
       return ApiResponse(
         statusCode: 500,

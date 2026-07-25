@@ -130,7 +130,13 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                   SizedBox(height: 12.h),
                   CraveTextButton(
                     onPressed: () {
-                      NavigationService().pop();
+                      if (Get.isRegistered<DashboardController>()) {
+                        final dashCtrl = Get.find<DashboardController>();
+                        dashCtrl.tabIndex.value = 0;
+                        dashCtrl.dashBoardTabController.animateTo(0);
+                      } else {
+                        NavigationService().pop();
+                      }
                     },
                     text: "No Thanks",
                   ),

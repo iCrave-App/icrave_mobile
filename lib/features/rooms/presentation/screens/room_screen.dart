@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/chat/presentation/controllers/group_members_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_conversation_screen.dart';
-import 'package:icrave_mobile/features/rooms/data/room.dart';
 import 'package:icrave_mobile/features/rooms/data/rooms_response.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
-import 'package:icrave_mobile/features/rooms/presentation/widgets/room_card.dart';
+import 'package:icrave_mobile/features/rooms/presentation/widgets/room_list_tile.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
-import 'package:icrave_mobile/utils/widgets/render_crave_chips.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
-
-import '../../../chat/presentation/controllers/group_conversation_controller.dart';
 
 class RoomScreen extends StatefulWidget {
   static String path = "/roomscreen";
@@ -32,6 +26,7 @@ class _RoomScreenState extends State<RoomScreen> {
   final roomCtrl = Get.put(RoomsController());
   final SubscriptionAccessService subscriptionAccessCtrl =
       Get.find<SubscriptionAccessService>();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -41,6 +36,21 @@ class _RoomScreenState extends State<RoomScreen> {
         showError("The Room is available on Gold only.");
         Get.back();
       });
+    }
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      roomCtrl.loadMoreRooms();
     }
   }
 
@@ -52,101 +62,141 @@ class _RoomScreenState extends State<RoomScreen> {
         subText:
             "Connect with like-minded individuals, and spark meaningful connections",
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Column(
-            children: [
-              SizedBox(height: 30.h),
-              Obx(() {
-                if (roomCtrl.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: Color.fromRGBO(211, 47, 47, 1),
-                    ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(height: 12.h),
+            // Category Filter Bar
+            _buildCategoryFilterBar(),
+            SizedBox(height: 12.h),
+            // Rooms List View (Paginated)
+            Expanded(
+              child: RefreshIndicator(
+                color: CraveColors.dark_red,
+                onRefresh: () => roomCtrl.getRooms(refresh: true),
+                child: Obx(() {
+                  if (roomCtrl.isLoading.value) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: CraveColors.dark_red,
+                      ),
+                    );
+                  }
+
+                  List<ChatRoom> rooms = roomCtrl.chatRooms;
+
+                  if (rooms.isEmpty) {
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(height: 100.h),
+                        Center(
+                          child: Text(
+                            "No rooms available in this category",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return ListView.builder(
+                    controller: _scrollController,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: rooms.length + (roomCtrl.isLoadingMore.value ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == rooms.length) {
+                        return Padding(
+                          padding: EdgeInsets.all(16.w),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: CraveColors.dark_red,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        );
+                      }
+
+                      final room = rooms[index];
+                      return RoomListTile(
+                        room: room,
+                        onTap: () => _handleRoomTap(room),
+                      );
+                    },
                   );
-                }
-
-                List<ChatRoom> myRooms = roomCtrl.chatRooms;
-
-                if (myRooms.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      "No rooms available",
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  );
-                }
-
-                return displayRooms(myRooms);
-              }),
-              SizedBox(height: 90.h),
-              CraveButton(
+                }),
+              ),
+            ),
+            // Bottom Create Room Action Button
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: CraveButton(
                 onPressed: () {
                   NavigationService().push(page: CreateRoom.path);
                 },
                 text: "Create your own Room",
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  displayRooms(List<ChatRoom> chatRooms) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // 2 columns
-        mainAxisSpacing: 10, // Vertical spacing between items
-        crossAxisSpacing: 10, // Horizontal spacing between items
-        childAspectRatio: 1, // Square items (adjust based on your design needs)
-      ),
-      itemCount: chatRooms.length, // Essential for finite item count
-      itemBuilder: (context, index) {
-        final room = chatRooms[index];
-        return RoomCard(
-          title: room.roomName,
-          cravers: 10, // Consider making this dynamic if possible
-          iconUrl: room.avatar,
-          onTap: () async {
-            // print("Joining room");
-            // await roomCtrl.joinRoom(room.id);
-            // print("Joined room????");
-            await _handleRoomTap(room);
-          }, // Add actual tap handler
-          width: 150.w,
-          height: 150.h,
-        );
-      },
-    );
+  Widget _buildCategoryFilterBar() {
+    return Obx(() {
+      final categories = roomCtrl.categories;
+      final selectedId = roomCtrl.selectedCategoryId.value;
+
+      return Container(
+        height: 40.h,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: categories.length + 1,
+          separatorBuilder: (context, index) => SizedBox(width: 8.w),
+          itemBuilder: (context, index) {
+            final isAll = index == 0;
+            final isSelected = isAll
+                ? selectedId == null
+                : selectedId == categories[index - 1].id;
+
+            final label = isAll ? "All Rooms" : categories[index - 1].name;
+            final catId = isAll ? null : categories[index - 1].id;
+
+            return ChoiceChip(
+              label: Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.black87,
+                  fontSize: 12.sp,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+              selected: isSelected,
+              selectedColor: CraveColors.dark_red,
+              backgroundColor: Colors.grey[200],
+              showCheckmark: false,
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              onSelected: (selected) {
+                if (selected) {
+                  roomCtrl.filterByCategory(catId);
+                }
+              },
+            );
+          },
+        ),
+      );
+    });
   }
 
   _handleRoomTap(ChatRoom room) async {
     try {
-      print('🏠 Attempting to join room: ${room.roomName} (ID: ${room.id})');
-
       await roomCtrl.joinRoom(room.id);
-      print("${room.id} joined successfully");
-      print("${room.id} joined successfully");
-      print("${room.id} joined successfully");
-      print("${room.id} joined successfully");
-
-      //  _cleanupExistingControllers();
-
-      //  print('Selected room: ${room.roomName}');
-      // NavigationService().push(
-      //   page: GroupConversationScreen.path,
-      //   arguments: {
-      //     'channel': room.id,
-      //     'roomName' : room.roomName,
-      //     'groupId' : room.groupId,
-      //     //'userData': "" //PotentialMatch(),
-      //   },
-      // );
-      // print('Selected room: ${room.roomName}');
       NavigationService().push(
         page: GroupConversationScreen.path,
         arguments: {
@@ -155,21 +205,11 @@ class _RoomScreenState extends State<RoomScreen> {
           'groupId': room.groupId,
           'roomAvatar': room.avatar,
           'memberCount': room.memberCount,
-          'isAdmin':
-              false, // This should be determined from user's role in the room
+          'isAdmin': false,
         },
       );
     } catch (e) {
-      print(' Error joining room: $e');
-    }
-  }
-
-  void _cleanupExistingControllers() {
-    try {
-      Get.delete<GroupConversationController>(force: true);
-      print(' Cleaned up existing controllers');
-    } catch (e) {
-      print(' Error cleaning up controllers: $e');
+      print('Error joining room: $e');
     }
   }
 }

@@ -116,9 +116,9 @@ class DashboardController extends GetxController
         "title": "Crave"
       },
       {
-        "svgPath_off": "/explore_off.svg",
-        "svgPath_on": "/explore_on.svg",
-        "title": "Explore"
+        "svgPath_off": "/CalendarHeart.svg",
+        "svgPath_on": "/CalendarHeart.svg",
+        "title": "Blind Date"
       },
       {
         "svgPath_off": "/users.svg",

@@ -8,6 +8,8 @@ import 'package:icrave_mobile/features/auth/presentation/controllers/auth_contro
 import 'package:icrave_mobile/features/profile/presentation/screens/my_account_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/notification_settings.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/blocked_users_screen.dart';
+import 'package:icrave_mobile/features/for_you/presentation/screens/adjust_preference_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -56,6 +58,14 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                       height: 8.h,
                     ),
                     optionWidget(
+                        PhosphorIcons.slidersHorizontal(), "Discovery Preferences",
+                        onTap: () {
+                      Get.to(() => const AdjustPreferenceScreen());
+                    }),
+                    SizedBox(
+                      height: 8.h,
+                    ),
+                    optionWidget(
                         PhosphorIcons.bellSimpleZ(), "Notifications Settings",
                         onTap: () {
                       Get.to(NotificationSettings());
@@ -90,6 +100,13 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                       Get.to(SafetyTipsPage(
                         title: 'Safety Tips',
                       ));
+                    }),
+                    SizedBox(
+                      height: 8.h,
+                    ),
+                    optionWidget(PhosphorIcons.userSlash(), "Blocked Users",
+                        onTap: () {
+                      Get.to(() => const BlockedUsersScreen());
                     }),
                     SizedBox(
                       height: 8.h,

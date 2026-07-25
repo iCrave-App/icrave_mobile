@@ -69,12 +69,22 @@ class CraveEndpoints {
   static String markAllasRead = "/all";
 
   //rooms
-  static String getRooms = "$baseUrl/chat-rooms?page=1&limit=10";
+  static String getRooms({int page = 1, int limit = 20, String? categoryId, String? searchTerm}) {
+    String url = "$baseUrl/chat-rooms?page=$page&limit=$limit";
+    if (categoryId != null && categoryId.isNotEmpty) {
+      url += "&categoryId=$categoryId";
+    }
+    if (searchTerm != null && searchTerm.isNotEmpty) {
+      url += "&searchTerm=${Uri.encodeComponent(searchTerm)}";
+    }
+    return url;
+  }
+  static String getRoomCategories = "$baseUrl/chat-rooms/category";
   static String createRoom = "$baseUrl/chat-rooms";
   static String joinRoom(String roomId){
     return '$baseUrl/chat-rooms/$roomId/join';
   }
-    static String getRoomMembers(String roomId){
+  static String getRoomMembers(String roomId){
     return "$baseUrl/chat-rooms/$roomId/members?page=1&limit=16";
   }
 
