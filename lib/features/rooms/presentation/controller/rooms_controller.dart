@@ -107,11 +107,11 @@ class RoomsController extends GetxController {
       ApiResponse response = await _apiService.createRoom(formData);
       Get.back();
       if (response.isSuccess) {
-        showSuccess(response.message.isNotEmpty ? response.message : "Room created successfully!");
+        showSuccess(response.message?.isNotEmpty == true ? response.message! : "Room created successfully!");
         await getRooms(refresh: true);
         return true;
       } else {
-        showError(response.message.isNotEmpty ? response.message : "Failed to create room");
+        showError(response.message?.isNotEmpty == true ? response.message! : "Failed to create room");
         return false;
       }
     } catch (e) {
@@ -127,7 +127,7 @@ class RoomsController extends GetxController {
       ApiResponse response = await _apiService.joinRoom(roomId);
       await getRoomMembers(roomId);
       if (response.isSuccess) {
-        showSuccess(response.message.isNotEmpty ? response.message : "Joined room successfully");
+      showSuccess(response.message?.isNotEmpty == true ? response.message! : "Joined room successfully");
       } else {
         print("Failed to join room: ${response.message}");
       }

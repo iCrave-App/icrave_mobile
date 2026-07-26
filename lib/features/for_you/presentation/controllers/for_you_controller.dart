@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' as dio;
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/for_you/data/for_you_potential_match.dart';
 import 'package:icrave_mobile/features/for_you/domain/for_you_service/for_you_service.dart';
@@ -12,7 +12,8 @@ class ForYouController extends GetxController {
   final ForYouService _apiService = Get.find<ForYouService>();
   final Api _api = Get.find<Api>();
 
-  RxList<ForYouPotentialMatch> forYouPotentialMatches = <ForYouPotentialMatch>[].obs;
+  RxList<ForYouPotentialMatch> forYouPotentialMatches =
+      <ForYouPotentialMatch>[].obs;
   var filteredMatches = <ForYouPotentialMatch>[].obs;
   RxBool isValidresponse = true.obs;
   RxBool isLoadingMatches = true.obs;
@@ -59,7 +60,8 @@ class ForYouController extends GetxController {
       if (response.isSuccess) {
         if (response.data['data'] != null) {
           final List<ForYouPotentialMatch> matchesList = response.data['data']
-              .map<ForYouPotentialMatch>((q) => ForYouPotentialMatch.fromJson(q))
+              .map<ForYouPotentialMatch>(
+                  (q) => ForYouPotentialMatch.fromJson(q))
               .toList();
           forYouPotentialMatches.value = matchesList;
           forYouPotentialMatches.shuffle();
@@ -92,7 +94,7 @@ class ForYouController extends GetxController {
       this.maxAge.value = maxAge;
       genderPreference.value = gender;
 
-      final formData = FormData.fromMap({
+      final formData = dio.FormData.fromMap({
         'preferredDistance': distance.toString(),
       });
 
@@ -146,10 +148,10 @@ class ForYouController extends GetxController {
   }
 
   void _removeMatch(String targetUserId) {
-    forYouPotentialMatches.removeWhere((item) =>
-        item.profile.id == targetUserId || item.id == targetUserId);
-    filteredMatches.removeWhere((item) =>
-        item.profile.id == targetUserId || item.id == targetUserId);
+    forYouPotentialMatches.removeWhere(
+        (item) => item.profile.id == targetUserId || item.id == targetUserId);
+    filteredMatches.removeWhere(
+        (item) => item.profile.id == targetUserId || item.id == targetUserId);
   }
 
   void filterMatches(String? filterType) {
@@ -158,13 +160,15 @@ class ForYouController extends GetxController {
     switch (filterType) {
       case 'Likes':
         filtered = filtered
-            .where((match) => match.matchType == 'like' || match.matchType == 'liked')
+            .where((match) =>
+                match.matchType == 'like' || match.matchType == 'liked')
             .toList();
         break;
 
       case 'Likes You':
         filtered = filtered
-            .where((match) => match.matchType == 'likes_you' || match.matchType == 'mutual')
+            .where((match) =>
+                match.matchType == 'likes_you' || match.matchType == 'mutual')
             .toList();
         break;
 

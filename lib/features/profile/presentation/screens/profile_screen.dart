@@ -337,7 +337,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              '${userData.firstName}, ${userData.dob != null ? DateTime.now().year - userData.dob!.year : (userData.age > 0 ? userData.age : '')}',
+              '${userData.firstName}, ${userData.dob != null ? DateTime.now().year - userData.dob!.year : (userData.age! > 0 ? userData.age : '')}',
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.w600,

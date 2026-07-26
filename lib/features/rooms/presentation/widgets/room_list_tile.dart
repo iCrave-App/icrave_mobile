@@ -80,7 +80,7 @@ class RoomListTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         room.roomName,
-                        style: CraveTextStyles.subHeading2(context).copyWith(
+                        style: CraveTextStyles.body1(context).copyWith(
                           fontWeight: FontWeight.bold,
                           fontSize: 15.sp,
                           color: Colors.black87,

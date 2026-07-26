@@ -209,7 +209,7 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				894C435E487F9B7B8CE3563C /* [CP] Embed Pods Frameworks */,
 				3ED0990393BC7BC4095AB219 /* [CP] Copy Pods Resources */,
-				563F9FCB7D732752915D24C2 /* Generate dSYMs for embedded frameworks */,
+				75C498C333E0132595CF83C8 /* Generate dSYMs for embedded frameworks */,
 			);
 			buildRules = (
 			);
@@ -338,25 +338,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		48ED023A17B7660FD1550993 /* Generate dSYMs for embedded frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Generate dSYMs for embedded frameworks";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Must run after all embed/thin phases. Finds every .framework in the app\n# bundle and calls dsymutil to extract DWARF info into a .dSYM archive that\n# Xcode uploads to App Store Connect, silencing \"Upload Symbols Failed\".\nfind \"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks\" \\\n  -maxdepth 1 -name \"*.framework\" 2>/dev/null | while read fw; do\n  name=$(basename \"$fw\" .framework)\n  binary=\"$fw/$name\"\n  dsym=\"${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM\"\n  if [ -f \"$binary\" ] && [ ! -d \"$dsym\" ]; then\n    xcrun dsymutil \"$binary\" --out \"$dsym\" 2>/dev/null || true\n  fi\ndone\n";
-		};
-		563F9FCB7D732752915D24C2 /* Generate dSYMs for embedded frameworks */ = {
+		75C498C333E0132595CF83C8 /* Generate dSYMs for embedded frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -412,6 +394,24 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		8FF9D08708BDDDC08BC4A1CF /* Generate dSYMs for embedded frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Generate dSYMs for embedded frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Must run after all embed/thin phases. Finds every .framework in the app\n# bundle and calls dsymutil to extract DWARF info into a .dSYM archive that\n# Xcode uploads to App Store Connect, silencing \"Upload Symbols Failed\".\nfind \"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Frameworks\" \\\n  -maxdepth 1 -name \"*.framework\" 2>/dev/null | while read fw; do\n  name=$(basename \"$fw\" .framework)\n  binary=\"$fw/$name\"\n  dsym=\"${DWARF_DSYM_FOLDER_PATH}/${name}.framework.dSYM\"\n  if [ -f \"$binary\" ] && [ ! -d \"$dsym\" ]; then\n    xcrun dsymutil \"$binary\" --out \"$dsym\" 2>/dev/null || true\n  fi\ndone\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;

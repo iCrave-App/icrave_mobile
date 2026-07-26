@@ -82,7 +82,7 @@ class _AdjustPreferenceScreenState extends State<AdjustPreferenceScreen> {
           children: [
             Text(
               "Customise Your Crave Feed",
-              style: CraveTextStyles.h6(context).copyWith(
+              style: CraveTextStyles.body1(context).copyWith(
                 fontWeight: FontWeight.bold,
                 color: CraveColors.black,
               ),

@@ -2,6 +2,14 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'rooms_response.g.dart';
 
+GroupCreator? _groupCreatorFromJson(Object? value) {
+  if (value is! Map || value.isEmpty) {
+    return null;
+  }
+
+  return GroupCreator.fromJson(Map<String, dynamic>.from(value));
+}
+
 @JsonSerializable()
 class ChatRoomsResponse {
   final bool error;
@@ -48,7 +56,8 @@ class ChatRoom {
   final int memberCount;
   final bool isMember;
   final Category category;
-  final GroupCreator groupCreator;
+  @JsonKey(fromJson: _groupCreatorFromJson)
+  final GroupCreator? groupCreator;
 
   ChatRoom({
     required this.id,
@@ -60,7 +69,7 @@ class ChatRoom {
     required this.memberCount,
     required this.isMember,
     required this.category,
-    required this.groupCreator,
+    this.groupCreator,
   });
 
   factory ChatRoom.fromJson(Map<String, dynamic> json) =>
