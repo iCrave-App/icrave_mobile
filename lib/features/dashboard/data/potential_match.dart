@@ -83,6 +83,7 @@ class Profile {
   final List<Picture> pictures;
   final int age;
   final String? bio;
+  final bool isVerified;
 
   Profile({
     required this.id,
@@ -92,6 +93,7 @@ class Profile {
     required this.agoraUsername,
     required this.age,
     this.bio,
+    this.isVerified = false,
   });
 
   // From JSON
@@ -106,6 +108,7 @@ class Profile {
           .toList(),
       age: json["age"],
       bio: json["bio"],
+      isVerified: json["isVerified"] ?? false,
     );
   }
 
@@ -119,6 +122,7 @@ class Profile {
       "age": age,
       "agoraUsername": agoraUsername,
       "bio": bio,
+      "isVerified": isVerified,
     };
   }
 
@@ -131,6 +135,7 @@ class Profile {
     List<Picture>? pictures,
     int? age,
     String? bio,
+    bool? isVerified,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -140,6 +145,7 @@ class Profile {
       pictures: pictures ?? this.pictures,
       age: age ?? this.age,
       bio: bio ?? this.bio,
+      isVerified: isVerified ?? this.isVerified,
     );
   }
 

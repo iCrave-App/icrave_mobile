@@ -12,6 +12,7 @@ import 'package:icrave_mobile/features/profile/presentation/screens/blocked_user
 import 'package:icrave_mobile/features/for_you/presentation/screens/adjust_preference_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class AppSettingScreen extends StatefulWidget {
@@ -23,6 +24,20 @@ class AppSettingScreen extends StatefulWidget {
 
 class _AppSettingScreenState extends State<AppSettingScreen> {
   final AuthController authController = Get.find<AuthController>();
+  String _appVersion = '';
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) {
+        setState(() {
+          _appVersion = 'V${info.version}(${info.buildNumber})';
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,7 +119,7 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
                     SizedBox(
                       height: 8.h,
                     ),
-                    optionWidget(PhosphorIcons.userSlash(), "Blocked Users",
+                    optionWidget(PhosphorIcons.userMinus(), "Blocked Users",
                         onTap: () {
                       Get.to(() => const BlockedUsersScreen());
                     }),
@@ -186,9 +201,19 @@ class _AppSettingScreenState extends State<AppSettingScreen> {
               redOutlinedButton("Log Out", () {
                 authController.logOut();
               }),
-              SizedBox(
-                height: 165.h,
-              ),
+              SizedBox(height: 16.h),
+              if (_appVersion.isNotEmpty)
+                Center(
+                  child: Text(
+                    _appVersion,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              SizedBox(height: 149.h),
             ],
           ),
         ),

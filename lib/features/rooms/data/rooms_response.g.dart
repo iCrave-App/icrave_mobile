@@ -44,8 +44,7 @@ ChatRoom _$ChatRoomFromJson(Map<String, dynamic> json) => ChatRoom(
       memberCount: (json['memberCount'] as num).toInt(),
       isMember: json['isMember'] as bool,
       category: Category.fromJson(json['category'] as Map<String, dynamic>),
-      groupCreator:
-          GroupCreator.fromJson(json['groupCreator'] as Map<String, dynamic>),
+      groupCreator: _groupCreatorFromJson(json['groupCreator']),
     );
 
 Map<String, dynamic> _$ChatRoomToJson(ChatRoom instance) => <String, dynamic>{

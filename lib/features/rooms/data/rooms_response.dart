@@ -69,7 +69,7 @@ class ChatRoom {
   final int memberCount;
   final bool isMember;
   final Category category;
-  final GroupCreator groupCreator;
+  final GroupCreator? groupCreator;
 
   ChatRoom({
     required this.id,
@@ -81,7 +81,7 @@ class ChatRoom {
     required this.memberCount,
     required this.isMember,
     required this.category,
-    required this.groupCreator,
+    this.groupCreator,
   });
 
   factory ChatRoom.fromJson(Map<String, dynamic> json) {
@@ -139,7 +139,7 @@ class ChatRoom {
         'memberCount': memberCount,
         'isMember': isMember,
         'category': category.toJson(),
-        'groupCreator': groupCreator.toJson(),
+        'groupCreator': groupCreator?.toJson(),
       };
 }
 
