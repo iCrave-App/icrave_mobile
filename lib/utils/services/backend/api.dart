@@ -1,18 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:flutter/widgets.dart';
-import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api_error_handler.dart';
 import 'package:icrave_mobile/utils/services/backend/auth_Interceptor.dart';
-import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/local_storage/storage_service.dart';
-import 'package:icrave_mobile/utils/services/navigation_service.dart';
-import 'package:icrave_mobile/utils/services/payload_utils.dart';
-import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class Api {
@@ -68,15 +61,22 @@ class Api {
   }
 
   Future<void> setAuthToken(RequestOptions option) async {
-
     String? token = await StorageService().getToken();
 
-    token != null && token != ""
-        ? option.headers = {
-            "Authorization": "Bearer $token",
-            "content-type": "application/json"
-          }
-        : option.headers = {"content-type": "application/json"};
+    if (token != null && token.isNotEmpty) {
+      option.headers["Authorization"] = "Bearer $token";
+    } else {
+      option.headers.remove("Authorization");
+    }
+
+    // Dio adds the multipart boundary when it serializes FormData. Setting
+    // application/json here prevents the create-room upload from being
+    // parsed correctly by the API.
+    if (option.data is FormData) {
+      option.headers.remove(Headers.contentTypeHeader);
+    } else {
+      option.headers[Headers.contentTypeHeader] = Headers.jsonContentType;
+    }
   }
 
   onRequestInterceptors(RequestOptions options,
