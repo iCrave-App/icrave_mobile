@@ -1,8 +1,3 @@
-import 'package:json_annotation/json_annotation.dart';
-
-part 'rooms_response.g.dart';
-
-@JsonSerializable()
 class ChatRoomsResponse {
   final bool error;
   final String message;
@@ -14,13 +9,23 @@ class ChatRoomsResponse {
     required this.data,
   });
 
-  factory ChatRoomsResponse.fromJson(Map<String, dynamic> json) =>
-      _$ChatRoomsResponseFromJson(json);
+  factory ChatRoomsResponse.fromJson(Map<String, dynamic> json) {
+    return ChatRoomsResponse(
+      error: json['error'] ?? false,
+      message: json['message'] ?? '',
+      data: json['data'] != null && json['data'] is Map<String, dynamic>
+          ? ChatRoomsData.fromJson(json['data'])
+          : ChatRoomsData(data: [], metadata: Metadata(total: 0, perPage: 10, page: 1, lastPage: 1)),
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$ChatRoomsResponseToJson(this);
+  Map<String, dynamic> toJson() => {
+        'error': error,
+        'message': message,
+        'data': data.toJson(),
+      };
 }
 
-@JsonSerializable()
 class ChatRoomsData {
   final List<ChatRoom> data;
   final Metadata metadata;
@@ -30,15 +35,31 @@ class ChatRoomsData {
     required this.metadata,
   });
 
-  factory ChatRoomsData.fromJson(Map<String, dynamic> json) =>
-      _$ChatRoomsDataFromJson(json);
+  factory ChatRoomsData.fromJson(Map<String, dynamic> json) {
+    var rawList = json['data'] ?? json['rooms'] ?? [];
+    List<ChatRoom> roomsList = [];
+    if (rawList is List) {
+      roomsList = rawList
+          .where((item) => item != null && item is Map<String, dynamic>)
+          .map((item) => ChatRoom.fromJson(item as Map<String, dynamic>))
+          .toList();
+    }
 
-  Map<String, dynamic> toJson() => _$ChatRoomsDataToJson(this);
+    return ChatRoomsData(
+      data: roomsList,
+      metadata: json['metadata'] != null && json['metadata'] is Map<String, dynamic>
+          ? Metadata.fromJson(json['metadata'])
+          : Metadata(total: roomsList.length, perPage: 20, page: 1, lastPage: 1),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'data': data.map((e) => e.toJson()).toList(),
+        'metadata': metadata.toJson(),
+      };
 }
 
-@JsonSerializable()
 class ChatRoom {
-  @JsonKey(name: '_id')
   final String id;
   final String roomName;
   final String groupId;
@@ -63,15 +84,66 @@ class ChatRoom {
     required this.groupCreator,
   });
 
-  factory ChatRoom.fromJson(Map<String, dynamic> json) =>
-      _$ChatRoomFromJson(json);
+  factory ChatRoom.fromJson(Map<String, dynamic> json) {
+    Category parsedCategory;
+    if (json['category'] is Map<String, dynamic>) {
+      parsedCategory = Category.fromJson(json['category']);
+    } else {
+      parsedCategory = Category(
+        id: json['category']?.toString() ?? '',
+        name: 'General',
+        description: '',
+        isActive: true,
+        createdBy: '',
+        createdAt: '',
+        updatedAt: '',
+      );
+    }
 
-  Map<String, dynamic> toJson() => _$ChatRoomToJson(this);
+    GroupCreator parsedCreator;
+    final rawCreator = json['groupCreator'] ?? json['createdBy'];
+    if (rawCreator is Map<String, dynamic>) {
+      parsedCreator = GroupCreator.fromJson(rawCreator);
+    } else {
+      parsedCreator = GroupCreator(
+        id: rawCreator?.toString() ?? '',
+        firstName: 'Community Leader',
+        bio: '',
+        agoraUsername: 'admin',
+        address: '',
+        pictures: [],
+      );
+    }
+
+    return ChatRoom(
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+      roomName: json['roomName']?.toString() ?? json['name']?.toString() ?? json['groupName']?.toString() ?? 'Chat Room',
+      groupId: json['groupId']?.toString() ?? json['agoraRoomId']?.toString() ?? json['agoraChatGroupId']?.toString() ?? '',
+      avatar: json['avatar']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      roomType: json['roomType']?.toString() ?? 'FREE',
+      memberCount: (json['memberCount'] is num) ? (json['memberCount'] as num).toInt() : 0,
+      isMember: json['isMember'] ?? false,
+      category: parsedCategory,
+      groupCreator: parsedCreator,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'roomName': roomName,
+        'groupId': groupId,
+        'avatar': avatar,
+        'description': description,
+        'roomType': roomType,
+        'memberCount': memberCount,
+        'isMember': isMember,
+        'category': category.toJson(),
+        'groupCreator': groupCreator.toJson(),
+      };
 }
 
-@JsonSerializable()
 class Category {
-  @JsonKey(name: '_id')
   final String id;
   final String name;
   final String description;
@@ -90,15 +162,30 @@ class Category {
     required this.updatedAt,
   });
 
-  factory Category.fromJson(Map<String, dynamic> json) =>
-      _$CategoryFromJson(json);
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? 'Category',
+      description: json['description']?.toString() ?? '',
+      isActive: json['isActive'] ?? true,
+      createdBy: json['createdBy']?.toString() ?? '',
+      createdAt: json['createdAt']?.toString() ?? '',
+      updatedAt: json['updatedAt']?.toString() ?? '',
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$CategoryToJson(this);
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'name': name,
+        'description': description,
+        'isActive': isActive,
+        'createdBy': createdBy,
+        'createdAt': createdAt,
+        'updatedAt': updatedAt,
+      };
 }
 
-@JsonSerializable()
 class GroupCreator {
-  @JsonKey(name: '_id')
   final String id;
   final String firstName;
   final String? bio;
@@ -115,13 +202,36 @@ class GroupCreator {
     required this.pictures,
   });
 
-  factory GroupCreator.fromJson(Map<String, dynamic> json) =>
-      _$GroupCreatorFromJson(json);
+  factory GroupCreator.fromJson(Map<String, dynamic> json) {
+    var rawPics = json['pictures'] ?? [];
+    List<Picture> picsList = [];
+    if (rawPics is List) {
+      picsList = rawPics
+          .where((p) => p != null && p is Map<String, dynamic>)
+          .map((p) => Picture.fromJson(p as Map<String, dynamic>))
+          .toList();
+    }
 
-  Map<String, dynamic> toJson() => _$GroupCreatorToJson(this);
+    return GroupCreator(
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+      firstName: json['firstName']?.toString() ?? 'User',
+      bio: json['bio']?.toString(),
+      agoraUsername: json['agoraUsername']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      pictures: picsList,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'firstName': firstName,
+        'bio': bio,
+        'agoraUsername': agoraUsername,
+        'address': address,
+        'pictures': pictures.map((e) => e.toJson()).toList(),
+      };
 }
 
-@JsonSerializable()
 class Picture {
   final String url;
   final bool current;
@@ -133,13 +243,21 @@ class Picture {
     required this.order,
   });
 
-  factory Picture.fromJson(Map<String, dynamic> json) =>
-      _$PictureFromJson(json);
+  factory Picture.fromJson(Map<String, dynamic> json) {
+    return Picture(
+      url: json['url']?.toString() ?? '',
+      current: json['current'] ?? false,
+      order: (json['order'] is num) ? (json['order'] as num).toInt() : 0,
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$PictureToJson(this);
+  Map<String, dynamic> toJson() => {
+        'url': url,
+        'current': current,
+        'order': order,
+      };
 }
 
-@JsonSerializable()
 class Metadata {
   final int total;
   final int perPage;
@@ -153,8 +271,19 @@ class Metadata {
     required this.lastPage,
   });
 
-  factory Metadata.fromJson(Map<String, dynamic> json) =>
-      _$MetadataFromJson(json);
+  factory Metadata.fromJson(Map<String, dynamic> json) {
+    return Metadata(
+      total: (json['total'] is num) ? (json['total'] as num).toInt() : 0,
+      perPage: (json['perPage'] is num) ? (json['perPage'] as num).toInt() : 10,
+      page: (json['page'] is num) ? (json['page'] as num).toInt() : 1,
+      lastPage: (json['lastPage'] is num) ? (json['lastPage'] as num).toInt() : 1,
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$MetadataToJson(this);
+  Map<String, dynamic> toJson() => {
+        'total': total,
+        'perPage': perPage,
+        'page': page,
+        'lastPage': lastPage,
+      };
 }

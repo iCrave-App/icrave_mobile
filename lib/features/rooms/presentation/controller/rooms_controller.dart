@@ -141,14 +141,19 @@ class RoomsController extends GetxController {
   Future<void> getRoomMembers(String roomId) async {
     try {
       ApiResponse response = await _apiService.getRoomMembers(roomId);
-      chatRoomsMembersResponse = response.data;
-      if (!chatRoomsMembersResponse.error) {
-        roomMembers.assignAll(chatRoomsMembersResponse.data.members);
+      if (response.isSuccess && response.data != null && response.data is ChatRoomMembersResponse) {
+        chatRoomsMembersResponse = response.data as ChatRoomMembersResponse;
+        if (!chatRoomsMembersResponse.error) {
+          roomMembers.assignAll(chatRoomsMembersResponse.data.members);
+        } else {
+          roomMembers.clear();
+        }
       } else {
-        print("Failed to get members: ${chatRoomsMembersResponse.message}");
+        roomMembers.clear();
       }
     } catch (e) {
-      showError("An error occurred: $e");
+      print("Error getting room members: $e");
+      roomMembers.clear();
     }
   }
 
