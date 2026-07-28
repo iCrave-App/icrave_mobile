@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
@@ -47,17 +48,20 @@ class Api {
           onResponse: onResponseInterceptors,
           onError: onErrorInterceptorHandler),
     );
-   _dio.interceptors.add(AuthInterceptor());
-    _dio.interceptors.add(
+    _dio.interceptors.add(AuthInterceptor());
+    if (kDebugMode) {
+      _dio.interceptors.add(
         PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        responseBody: true,
-        responseHeader: false,
-        error: true,
-        compact: true,
-        maxWidth: 90),
-    );
+          requestHeader: false,
+          requestBody: true,
+          responseBody: true,
+          responseHeader: false,
+          error: true,
+          compact: true,
+          maxWidth: 90,
+        ),
+      );
+    }
   }
 
   Future<void> setAuthToken(RequestOptions option) async {
