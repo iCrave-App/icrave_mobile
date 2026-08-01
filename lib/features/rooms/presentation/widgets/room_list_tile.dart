@@ -75,38 +75,34 @@ class RoomListTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        room.roomName,
-                        style: CraveTextStyles.body1(context).copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15.sp,
-                          color: Colors.black87,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                Text(
+                  room.roomName,
+                  style: CraveTextStyles.body1(context).copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15.sp,
+                    color: Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (room.category != null && room.category.name.isNotEmpty) ...[
+                  SizedBox(height: 4.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                    decoration: BoxDecoration(
+                      color: CraveColors.reddish_orange.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      room.category.name,
+                      style: CraveTextStyles.caption1(context).copyWith(
+                        color: CraveColors.dark_red,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (room.category != null && room.category.name.isNotEmpty)
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                        decoration: BoxDecoration(
-                          color: CraveColors.reddish_orange.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Text(
-                          room.category.name,
-                          style: CraveTextStyles.caption1(context).copyWith(
-                            color: CraveColors.dark_red,
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
                 SizedBox(height: 4.h),
                 Text(
                   room.description.isNotEmpty
