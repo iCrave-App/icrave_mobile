@@ -196,18 +196,26 @@ class _RoomScreenState extends State<RoomScreen> {
 
   _handleRoomTap(ChatRoom room) async {
     try {
-      await roomCtrl.joinRoom(room.id);
-      NavigationService().push(
-        page: GroupConversationScreen.path,
-        arguments: {
-          'channel': room.id,
-          'roomName': room.roomName,
-          'groupId': room.groupId,
-          'roomAvatar': room.avatar,
-          'memberCount': room.memberCount,
-          'isAdmin': false,
-        },
-      );
+      bool canEnter = room.isMember;
+      if (!canEnter) {
+        canEnter = await roomCtrl.joinRoom(room.id);
+      }
+
+      if (canEnter) {
+        await NavigationService().push(
+          page: GroupConversationScreen.path,
+          arguments: {
+            'channel': room.id,
+            'roomName': room.roomName,
+            'groupId': room.groupId,
+            'roomAvatar': room.avatar,
+            'memberCount': room.memberCount,
+            'isAdmin': false,
+          },
+        );
+        // Refresh the rooms list to update member counts
+        roomCtrl.getRooms(refresh: true);
+      }
     } catch (e) {
       print('Error joining room: $e');
     }

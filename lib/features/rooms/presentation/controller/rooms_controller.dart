@@ -121,20 +121,23 @@ class RoomsController extends GetxController {
     }
   }
 
-  Future<void> joinRoom(String roomId) async {
+  Future<bool> joinRoom(String roomId) async {
     try {
       showLoading();
       ApiResponse response = await _apiService.joinRoom(roomId);
       await getRoomMembers(roomId);
+      Get.back(); // close loader dialog
       if (response.isSuccess) {
-      showSuccess(response.message?.isNotEmpty == true ? response.message! : "Joined room successfully");
+        showSuccess(response.message?.isNotEmpty == true ? response.message! : "Joined room successfully");
+        return true;
       } else {
-        print("Failed to join room: ${response.message}");
+        showError(response.message ?? "Failed to join room");
+        return false;
       }
     } catch (e) {
+      Get.back(); // close loader dialog
       showError("An error occurred: $e");
-    } finally {
-      Get.back();
+      return false;
     }
   }
 

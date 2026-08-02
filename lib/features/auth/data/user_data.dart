@@ -37,6 +37,9 @@ class UserData {
 
   final Location? location;
   final String? pushToken;
+  final String verificationStatus;
+  final String? verificationSelfie;
+  final int verificationRejectionCount;
 
   UserData({
     required this.rtmToken,
@@ -73,6 +76,9 @@ class UserData {
     this.bio,
     this.location,
     this.pushToken,
+    required this.verificationStatus,
+    this.verificationSelfie,
+    required this.verificationRejectionCount,
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
@@ -118,6 +124,9 @@ class UserData {
       location:
           json['location'] != null ? Location.fromJson(json['location']) : null,
       pushToken: json['pushToken'],
+      verificationStatus: json['verificationStatus'] ?? 'none',
+      verificationSelfie: json['verificationSelfie'],
+      verificationRejectionCount: json['verificationRejectionCount'] ?? 0,
     );
   }
 
@@ -158,6 +167,9 @@ class UserData {
         'dob': dob?.toIso8601String(),
         'location': location?.toJson(),
         'pushToken': pushToken,
+        'verificationStatus': verificationStatus,
+        'verificationSelfie': verificationSelfie,
+        'verificationRejectionCount': verificationRejectionCount,
       };
 
   factory UserData.empty() => UserData(
@@ -195,6 +207,9 @@ class UserData {
         bio: null,
         location: null,
         pushToken: null,
+        verificationStatus: 'none',
+        verificationSelfie: null,
+        verificationRejectionCount: 0,
       );
 
   UserData copyWith({
@@ -232,6 +247,9 @@ class UserData {
     String? bio,
     Location? location,
     String? pushToken,
+    String? verificationStatus,
+    String? verificationSelfie,
+    int? verificationRejectionCount,
   }) {
     return UserData(
       id: id ?? this.id,
@@ -268,6 +286,9 @@ class UserData {
       bio: bio ?? this.bio,
       location: location ?? this.location,
       pushToken: pushToken ?? this.pushToken,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      verificationSelfie: verificationSelfie ?? this.verificationSelfie,
+      verificationRejectionCount: verificationRejectionCount ?? this.verificationRejectionCount,
     );
   }
 

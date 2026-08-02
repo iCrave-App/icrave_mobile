@@ -24,6 +24,8 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
+import 'package:image_picker/image_picker.dart';
+
 import '../../../blind_date/presentation/controllers/blind_date_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -187,6 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
+              _buildLivelinessVerificationCard(),
               SizedBox(height: 20.h),
               // TODO: re-enable on iOS once App Store IAP products are approved
               if (Platform.isAndroid)
@@ -344,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.black87,
               ),
             ),
-            if (userData.isVerified) ...[
+            if (userData.isVerified || userData.verificationStatus == 'approved') ...[
               SizedBox(width: 6.w),
               Icon(
                 Icons.verified,
@@ -354,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ],
         ),
-        if (userData.isVerified) ...[
+        if (userData.isVerified || userData.verificationStatus == 'approved') ...[
           SizedBox(height: 4.h),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -412,6 +415,119 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildLivelinessVerificationCard() {
+    if (userData.isVerified || userData.verificationStatus == 'approved') {
+      return const SizedBox.shrink();
+    }
+
+    String title = "Verify Your Account";
+    String description = "Get a verified badge by snapping a quick selfie to show you're real.";
+    Color cardColor = Colors.blue.shade50;
+    Color borderColor = Colors.blue.shade200;
+    IconData icon = Icons.verified_user_outlined;
+    Color themeColor = Colors.blue.shade700;
+    String buttonText = "Verify Liveliness";
+    bool showButton = true;
+
+    if (userData.verificationStatus == 'pending') {
+      title = "Verification Under Review";
+      description = "Admin is currently reviewing your uploaded photo. We'll notify you soon.";
+      cardColor = Colors.amber.shade50;
+      borderColor = Colors.amber.shade200;
+      icon = Icons.hourglass_empty;
+      themeColor = Colors.amber.shade700;
+      showButton = false;
+    } else if (userData.verificationStatus == 'rejected') {
+      int attemptsLeft = 2 - userData.verificationRejectionCount;
+      title = "Verification Rejected";
+      description = "Your photo verification was rejected by admin. Please snap a clearer photo. Attempts remaining: $attemptsLeft/2.\n(Caution: 2 rejections will result in account suspension).";
+      cardColor = Colors.red.shade50;
+      borderColor = Colors.red.shade200;
+      icon = Icons.error_outline;
+      themeColor = Colors.red.shade700;
+      buttonText = "Re-Upload Selfie";
+      showButton = true;
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: themeColor, size: 24.sp),
+              SizedBox(width: 8.w),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.bold,
+                  color: themeColor,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            description,
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: Colors.black87,
+            ),
+          ),
+          if (showButton) ...[
+            SizedBox(height: 12.h),
+            SizedBox(
+              width: double.infinity,
+              height: 40.h,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: themeColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                icon: const Icon(Icons.camera_alt),
+                label: Text(
+                  buttonText,
+                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+                ),
+                onPressed: _startLivelinessVerificationFlow,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _startLivelinessVerificationFlow() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? file = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.front,
+      );
+
+      if (file == null) return;
+
+      bool success = await editProfileCtrl.uploadVerificationSelfie(file);
+      if (success) {
+        _refreshProfile();
+      }
+    } catch (e) {
+      showError("Failed to open camera: $e");
+    }
   }
 }
 

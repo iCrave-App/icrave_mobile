@@ -359,6 +359,35 @@ class EditProfileController extends GetxController {
     }
   }
 
+  Future<bool> uploadVerificationSelfie(XFile file) async {
+    showLoading();
+    try {
+      DIO.FormData formData = DIO.FormData.fromMap({
+        'image': await DIO.MultipartFile.fromFile(
+          file.path,
+          filename: file.name,
+        ),
+      });
+
+      ApiResponse response = await _profileApiService.verifyLiveliness(formData);
+      NavigationService().pop(); // Close loader
+
+      if (response.isSuccess) {
+        UserData freshUserData = UserData.fromJson(response.data);
+        await updatePrefUserData(freshUserData);
+        showSuccess("Selfie uploaded successfully! Pending admin approval.");
+        return true;
+      } else {
+        showError(response.message ?? "Failed to upload selfie");
+        return false;
+      }
+    } catch (e) {
+      NavigationService().pop(); // Close loader
+      showError("An error occurred during selfie upload: $e");
+      return false;
+    }
+  }
+
   Future<void> selectImage(int index) async {
     try {
       // Pick an image from the gallery

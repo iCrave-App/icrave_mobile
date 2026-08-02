@@ -5,6 +5,8 @@ abstract class ProfileRepo {
 
 updateUserProfile(FormData formData);
 
+verifyLiveliness(FormData formData);
+
 deleteUserAccount();
 
 getNotificationSettings();
