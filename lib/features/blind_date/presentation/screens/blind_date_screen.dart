@@ -20,6 +20,7 @@ import 'package:icrave_mobile/utils/widgets/text_button.dart';
 import 'package:icrave_mobile/utils/widgets/tooltip_painter.dart';
 
 import '../../../auth/data/user_data.dart';
+import '../../../dashboard/presentation/controllers/dashboard_controller.dart';
 
 class BlindDateScreen extends StatefulWidget {
   static const String path = "/blinddatescreen";
@@ -130,7 +131,13 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                   SizedBox(height: 12.h),
                   CraveTextButton(
                     onPressed: () {
-                      NavigationService().pop();
+                      if (Get.isRegistered<DashboardController>()) {
+                        final dashCtrl = Get.find<DashboardController>();
+                        dashCtrl.tabIndex.value = 0;
+                        dashCtrl.dashBoardTabController.animateTo(0);
+                      } else {
+                        NavigationService().pop();
+                      }
                     },
                     text: "No Thanks",
                   ),

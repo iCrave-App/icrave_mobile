@@ -24,6 +24,7 @@ class ChatController extends GetxController {
   RxList<Map<String, dynamic>> convThreads = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> chatThreads = <Map<String, dynamic>>[].obs;
   final Map<String, PotentialMatch> _profilesCache = {};
+  final Set<String> _fetchingOrFailedIds = {};
 
   RxBool loadingData = false.obs;
   late AgoraChatService agoraChatService;
@@ -214,10 +215,17 @@ try {
 
   void mergePotentialMatchesAndChatThreads() {
     final merged = <Map<String, dynamic>>[];
+    final missingIds = <String>[];
+
     for (final item in convThreads) {
       final conv = item['conversation'] as ChatConversation;
       final pm = _profilesCache[conv.id];
-      if (pm == null) continue;
+      if (pm == null) {
+        if (conv.id != null && conv.id.isNotEmpty && !_fetchingOrFailedIds.contains(conv.id)) {
+          missingIds.add(conv.id);
+        }
+        continue;
+      }
 
       final latest = item['latestMessage'] as app_msg.Message?;
       merged.add({
@@ -231,6 +239,39 @@ try {
 
     chatThreads.assignAll(merged); // replaces instead of appending
     _filterOutChattedProfiles();
+
+    if (missingIds.isNotEmpty) {
+      _fetchMissingProfilesAndRemerge(missingIds);
+    }
+  }
+
+  Future<void> _fetchMissingProfilesAndRemerge(List<String> missingIds) async {
+    _fetchingOrFailedIds.addAll(missingIds);
+    for (final id in missingIds) {
+      try {
+        print("🌐 [ChatController] Fetching missing profile for Agora username: $id");
+        ApiResponse response = await _apiService.getUserProfile(id);
+        if (response.isSuccess && response.data != null) {
+          final userJson = response.data;
+          final Map<String, dynamic> matchJson = {
+            "id": "",
+            "matchUserId": userJson["_id"] ?? "",
+            "interestOverlap": 0,
+            "matchScore": 0,
+            "questionCompatibility": 0,
+            "distance": 0,
+            "profile": userJson
+          };
+          final pm = PotentialMatch.fromJson(matchJson);
+          _profilesCache[id] = pm;
+          print("✅ [ChatController] Cached profile for $id: ${pm.profile.firstName}");
+        }
+      } catch (e) {
+        print("❌ [ChatController] Failed to fetch missing profile for $id: $e");
+      }
+    }
+    // Re-run the merge with all cached profiles!
+    mergePotentialMatchesAndChatThreads();
   }
 
   void _filterOutChattedProfiles() {

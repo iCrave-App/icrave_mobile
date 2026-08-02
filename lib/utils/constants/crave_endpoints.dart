@@ -17,6 +17,7 @@ class CraveEndpoints {
   //Profile
 
   static String user = "$baseUrl/users";
+  static String singleUser(String id) => "$user/single/$id";
   static String onboardingInterests = "$baseUrl/users/profile/interests";
   static String onboardingQuestions =
       "$baseUrl/users/profile/onboarding-questions?category=lifestyle";
@@ -45,6 +46,7 @@ class CraveEndpoints {
   static String getForYouMatchPotentials = "$baseUrl/match/potentials?matchType=for-you";
   static String blockUser = "$baseUrl/match/block";
   static String reportUser = "$baseUrl/match/report";
+  static String unmatchUser = "$baseUrl/match/unmatch";
 
   static String interactWithMatch = "$baseUrl/match/interact";
 
@@ -67,12 +69,22 @@ class CraveEndpoints {
   static String markAllasRead = "/all";
 
   //rooms
-  static String getRooms = "$baseUrl/chat-rooms?page=1&limit=10";
+  static String getRooms({int page = 1, int limit = 20, String? categoryId, String? searchTerm}) {
+    String url = "$baseUrl/chat-rooms?page=$page&limit=$limit";
+    if (categoryId != null && categoryId.isNotEmpty) {
+      url += "&categoryId=$categoryId";
+    }
+    if (searchTerm != null && searchTerm.isNotEmpty) {
+      url += "&searchTerm=${Uri.encodeComponent(searchTerm)}";
+    }
+    return url;
+  }
+  static String getRoomCategories = "$baseUrl/chat-rooms/category";
   static String createRoom = "$baseUrl/chat-rooms";
   static String joinRoom(String roomId){
     return '$baseUrl/chat-rooms/$roomId/join';
   }
-    static String getRoomMembers(String roomId){
+  static String getRoomMembers(String roomId){
     return "$baseUrl/chat-rooms/$roomId/members?page=1&limit=16";
   }
 

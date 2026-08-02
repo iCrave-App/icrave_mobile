@@ -9,36 +9,59 @@ class RoomsRepoImpl extends RoomsRepo {
   RoomsRepoImpl(this.api);
 
   @override
-  getRooms() async {
+  getRooms({int page = 1, int limit = 20, String? categoryId, String? searchTerm}) async {
     try {
       return await api.dio!.get(
-        CraveEndpoints.getRooms,
+        CraveEndpoints.getRooms(page: page, limit: limit, categoryId: categoryId, searchTerm: searchTerm),
       );
-    } on DioError catch (e) {
-      return api.handleError(e);
+    } catch (e) {
+      if (e is DioException) {
+        return api.handleError(e);
+      }
+      rethrow;
     }
   }
 
   @override
-  createRoom(String roomId ) async {
+  getRoomCategories() async {
     try {
-      return await api.dio!.post(
-        CraveEndpoints.createRoom,
-        data: {'roomId': roomId},
+      return await api.dio!.get(
+        CraveEndpoints.getRoomCategories,
       );
-    } on DioError catch (e) {
-      return api.handleError(e);
+    } catch (e) {
+      if (e is DioException) {
+        return api.handleError(e);
+      }
+      rethrow;
     }
   }
 
-    @override
+  @override
+  createRoom(dynamic data) async {
+    try {
+      return await api.dio!.post(
+        CraveEndpoints.createRoom,
+        data: data,
+      );
+    } catch (e) {
+      if (e is DioException) {
+        return api.handleError(e);
+      }
+      rethrow;
+    }
+  }
+
+  @override
   joinRoom(String roomId) async {
     try {
       return await api.dio!.post(
         CraveEndpoints.joinRoom(roomId),
       );
-    } on DioError catch (e) {
-      return api.handleError(e);
+    } catch (e) {
+      if (e is DioException) {
+        return api.handleError(e);
+      }
+      rethrow;
     }
   }
 
@@ -48,8 +71,11 @@ class RoomsRepoImpl extends RoomsRepo {
       return await api.dio!.get(
         CraveEndpoints.getRoomMembers(roomId),
       );
-    } on DioError catch (e) {
-      return api.handleError(e);
+    } catch (e) {
+      if (e is DioException) {
+        return api.handleError(e);
+      }
+      rethrow;
     }
   }
 }

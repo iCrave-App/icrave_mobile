@@ -24,6 +24,7 @@ class MainLogin extends StatefulWidget {
 class _SplashScreen2State extends State<MainLogin> {
 
   AuthController authCtrl = Get.find<AuthController>();
+  bool _agreeToEula = false;
 
   final List<String> _images = [
     '${CraveConstants.baseImg}/bg_1.png',
@@ -148,26 +149,62 @@ class _SplashScreen2State extends State<MainLogin> {
   setUpLoginOptions() {
     return Column(
       children: [
-        // LoginOptionButton(
-        //     name: "Sign in with Apple",
-        //     assetName: "${CraveConstants.baseSvg}/apple_ic.svg",
-        //     action: () {
-        //       authCtrl.appleAuth();
-        //     }),
-        // SizedBox(height: 12.h),
-        // LoginOptionButton(
-        //     name: "Sign in with Google",
-        //     assetName: "${CraveConstants.baseSvg}/google_ic.svg",
-        //     action: () {
-        //       authCtrl.googleAuth();
-        //     }),
-        // SizedBox(height: 12.h),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 24.h,
+              width: 24.w,
+              child: Checkbox(
+                value: _agreeToEula,
+                activeColor: CraveColors.vivid_red_orange,
+                checkColor: Colors.white,
+                side: const BorderSide(color: Colors.white, width: 1.5),
+                onChanged: (val) {
+                  setState(() {
+                    _agreeToEula = val ?? false;
+                  });
+                },
+              ),
+            ),
+            SizedBox(width: 8.w),
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  text: 'I agree to the ',
+                  style: TextStyle(color: CraveColors.white, fontSize: 12.sp),
+                  children: [
+                    TextSpan(
+                      text: 'EULA / Terms of Service',
+                      style: TextStyle(
+                        color: CraveColors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => _openUrl(CraveConstants.termsOfServiceUrl),
+                    ),
+                    TextSpan(
+                      text: ' and confirm that posting objectionable content or abusive behavior is strictly prohibited.',
+                      style: TextStyle(color: CraveColors.white, fontSize: 12.sp),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 20.h),
         LoginOptionButton(
-            name: "Sign in with Mobile Number",
-            assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
-            action: () {
-              NavigationService().push(page: GetStarted.path);
-            }),
+          name: "Sign in with Mobile Number",
+          assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
+          action: _agreeToEula
+              ? () {
+                  NavigationService().push(page: GetStarted.path);
+                }
+              : null,
+        ),
       ],
     );
   }

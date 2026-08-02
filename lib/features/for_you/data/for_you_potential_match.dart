@@ -76,6 +76,7 @@ class Profile {
   final String address;
   final List<Picture> pictures;
   final int age;
+  final bool isVerified;
 
   Profile({
     required this.id,
@@ -85,6 +86,7 @@ class Profile {
     required this.address,
     required this.pictures,
     required this.age,
+    this.isVerified = false,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) {
@@ -98,6 +100,7 @@ class Profile {
           .map((item) => Picture.fromJson(item))
           .toList(),
       age: json['age'],
+      isVerified: json['isVerified'] ?? false,
     );
   }
 
@@ -109,6 +112,7 @@ class Profile {
         'address': address,
         'pictures': pictures.map((e) => e.toJson()).toList(),
         'age': age,
+        'isVerified': isVerified,
       };
 
   Profile copyWith({
@@ -119,6 +123,7 @@ class Profile {
     String? address,
     List<Picture>? pictures,
     int? age,
+    bool? isVerified,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -128,6 +133,7 @@ class Profile {
       address: address ?? this.address,
       pictures: pictures ?? this.pictures,
       age: age ?? this.age,
+      isVerified: isVerified ?? this.isVerified,
     );
   }
 }

@@ -60,4 +60,22 @@ class MatchesRepoImpl implements MatchesRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  unmatchUser(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio!.post(CraveEndpoints.unmatchUser, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
+  getUserProfile(String idOrUsername) async {
+    try {
+      return await api.dio!.get(CraveEndpoints.singleUser(idOrUsername));
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }

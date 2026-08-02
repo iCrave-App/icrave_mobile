@@ -10,5 +10,9 @@ abstract class MatchesService {
 
   reportUser(Map<String, dynamic> payload);
 
+  unmatchUser(Map<String, dynamic> payload);
+
+  getUserProfile(String idOrUsername);
+
 
 }

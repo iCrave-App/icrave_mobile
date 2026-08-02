@@ -35,7 +35,7 @@ class SubscriptionAccessService extends GetxService {
 
   bool get canSeeLikes => isPaid;
   bool get canUseBlindDate => isPaid;
-  bool get canAccessRoom => isPaid;
+  bool get canAccessRoom => true;
 
   bool hasEntitlement(String entitlementId) =>
       activeEntitlements.contains(entitlementId.toLowerCase());

@@ -22,15 +22,12 @@ class MatchedScreen extends StatefulWidget {
 }
 
 class _MatchedScreenState extends State<MatchedScreen>
-
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
   late ConversationController ctrl;
-
-
-
+  final TextEditingController _chatFieldController = TextEditingController();
 
   @override
   void initState() {
@@ -68,6 +65,7 @@ class _MatchedScreenState extends State<MatchedScreen>
   @override
   void dispose() {
     _controller.dispose();
+    _chatFieldController.dispose();
     super.dispose();
   }
 
@@ -77,13 +75,13 @@ class _MatchedScreenState extends State<MatchedScreen>
       body: Stack(
         children: [
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.green.withOpacity(0.95),
-                  Colors.black.withOpacity(0.95),
+                  Color.fromRGBO(211, 47, 47, 0.95),
+                  Colors.black,
                 ],
               ),
             ),
@@ -129,26 +127,17 @@ class _MatchedScreenState extends State<MatchedScreen>
     );
   }
 
-  chatWidget() {
-    return Align(
-      alignment: Alignment.center,
-      child: Column(
-        children: [
-          Expanded(
-              flex: 5,
-              child: SizedBox(
-                height: 0.h,
-              )),
-          Expanded(
-            flex: 1,
-            child: MatchedChatField(
-              userName: widget.profile?.profile.firstName ?? 'User',
-              chat: (message) {
-                ctrl.sendMessage(content: message);
-              },
-            ),
-          ),
-        ],
+  Widget chatWidget() {
+    return Positioned(
+      bottom: 40.h,
+      left: 0,
+      right: 0,
+      child: MatchedChatField(
+        userName: widget.profile?.profile.firstName ?? 'User',
+        chatController: _chatFieldController,
+        chat: (message) {
+          ctrl.sendMessage(content: message);
+        },
       ),
     );
   }

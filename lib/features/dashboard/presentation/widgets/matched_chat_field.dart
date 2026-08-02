@@ -8,14 +8,19 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class MatchedChatField extends StatelessWidget {
-  String userName;
-  Function(String) chat;
+  final String userName;
+  final Function(String) chat;
+  final TextEditingController chatController;
 
-  MatchedChatField({super.key, required this.userName, required this.chat});
+  const MatchedChatField({
+    super.key,
+    required this.userName,
+    required this.chat,
+    required this.chatController,
+  });
 
   @override
   Widget build(BuildContext context) {
-    TextEditingController chatController= TextEditingController();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
@@ -27,7 +32,7 @@ class MatchedChatField extends StatelessWidget {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: Colors.white,
-                hintText: 'Send $userName sweet message',
+                hintText: 'Send $userName a sweet message',
                 hintStyle: CraveTextStyles.body1(context).copyWith(
                     fontSize: 14.sp, color: Colors.grey.withOpacity(0.7)),
                 border: OutlineInputBorder(
@@ -54,20 +59,18 @@ class MatchedChatField extends StatelessWidget {
               chat(chatController.text);
               NavigationService().pop();
             },
-            child: Expanded(
-              child: Container(
-                  height: 40.h,
-                  width: 40.w,
-                  decoration: BoxDecoration(
-                      border: Border.all(color: CraveColors.white),
-                      borderRadius: BorderRadius.circular(4.0)),
-                  child: Center(
-                    child: Icon(
-                      PhosphorIcons.paperPlaneRight(PhosphorIconsStyle.fill),
-                      color: CraveColors.white,
-                    ),
-                  )),
-            ),
+            child: Container(
+                height: 40.h,
+                width: 40.w,
+                decoration: BoxDecoration(
+                    border: Border.all(color: CraveColors.white),
+                    borderRadius: BorderRadius.circular(4.0)),
+                child: Center(
+                  child: Icon(
+                    PhosphorIcons.paperPlaneRight(PhosphorIconsStyle.fill),
+                    color: CraveColors.white,
+                  ),
+                )),
           )
         ],
       ),

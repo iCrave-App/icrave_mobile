@@ -438,10 +438,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    "", //bio comes here
-                    //  profile.profile.!,
+                    profile.profile.bio ?? "No bio provided yet.",
                     style: CraveTextStyles.caption1(context)
-                        .copyWith(color: Colors.white, fontSize: 10.sp),
+                        .copyWith(color: Colors.white70, fontSize: 11.sp, fontStyle: FontStyle.italic),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: 8.h),
                   Center(child: ViewProfile(profile))

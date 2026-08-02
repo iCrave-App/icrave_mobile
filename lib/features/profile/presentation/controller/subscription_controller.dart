@@ -3,10 +3,12 @@ import 'package:get/get.dart';
 import 'package:collection/collection.dart';
 import 'package:icrave_mobile/features/payment/data/subscription_category.dart';
 import 'package:icrave_mobile/features/payment/data/subscription_response.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/black_bg_subscription_widgets.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
@@ -348,13 +350,20 @@ class SubscriptionController extends GetxController {
       return;
     }
 
-    final customerInfo = await Purchases.purchasePackage(package);
+    await Purchases.purchase(PurchaseParams.package(package));
 
-    final entitlements = customerInfo.entitlements.active;
-    final hasGold = entitlements.containsKey("gold_tier") || entitlements.containsKey("gold") || entitlements.containsKey("pro");
+    // Refresh the shared access service so isPaid/canUseBlindDate/etc.
+    // reflect the new entitlement immediately, instead of staying stale
+    // until the next app launch.
+    final accessService = Get.find<SubscriptionAccessService>();
+    await accessService.refresh();
 
-    if (hasGold) {
-      Get.offAllNamed('/home');
+    if (accessService.isPaid) {
+      showSuccess("Welcome to Gold! Your subscription is now active.");
+      Get.offAllNamed(DashboardScreen.path);
+    } else {
+      showError(
+          "Purchase completed, but we couldn't confirm your subscription yet. Please try again in a moment.");
     }
   } on PurchasesError catch (e) {
     if (e.code == PurchasesErrorCode.purchaseCancelledError) {

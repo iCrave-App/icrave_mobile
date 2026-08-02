@@ -329,42 +329,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget nameAge(UserData userData) {
-    int? userAge = userData.age;
-    return SizedBox(
-      width: 133.w,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Row(
-            //mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${userData.firstName}, ${userData.dob != null ? DateTime.now().year - userData.dob!.year : ''}',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '${userData.firstName}, ${userData.dob != null ? DateTime.now().year - userData.dob!.year : (userData.age! > 0 ? userData.age : '')}',
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
               ),
+            ),
+            if (userData.isVerified) ...[
+              SizedBox(width: 6.w),
               Icon(
-                Icons.star, // You can use Icons.verified or a custom icon
-                color: Colors.amber,
+                Icons.verified,
+                color: Colors.blue,
                 size: 20.sp,
               ),
             ],
-          ),
+          ],
+        ),
+        if (userData.isVerified) ...[
           SizedBox(height: 4.h),
-          Text(
-            'Joined ${DateFormat('dd-MM-yyyy').format(userData.createdAt.toUtc().add(Duration(hours: 1)))}',
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w400,
-              color: Colors.red.shade700,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.verified_user, color: Colors.blue, size: 14.sp),
+              SizedBox(width: 4.w),
+              Text(
+                "Photo Verified",
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.blue.shade700,
+                ),
+              ),
+            ],
           ),
         ],
-      ),
+        SizedBox(height: 4.h),
+        Text(
+          'Joined ${DateFormat('dd-MM-yyyy').format(userData.createdAt.toUtc().add(const Duration(hours: 1)))}',
+          style: TextStyle(
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w400,
+            color: Colors.red.shade700,
+          ),
+        ),
+      ],
     );
   }
 

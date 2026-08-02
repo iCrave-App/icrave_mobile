@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab_bar.dart';
-import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
-import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
 import '../../../../utils/constants/crave_colors.dart';
@@ -47,8 +47,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               controller: dashboardCtrl.dashBoardTabController,
               children: <Widget>[
                 const HomeScreen(),
-                ExploreScreen(),
-                ForYouScreen(),
+                const BlindDateScreen(),
+                const RoomScreen(),
                 const ChatScreen(),
                 const ProfileScreen()
               ],
@@ -132,7 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(height: 12.h),
                 CraveTextButton(
                   onPressed: () {
-                    dashboardCtrl.isBlindMatched.value = true;
+                    dashboardCtrl.isBlindMatched.value = false;
                   },
                   text: "No, not interested",
                 ),

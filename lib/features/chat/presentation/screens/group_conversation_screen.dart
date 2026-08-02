@@ -37,30 +37,20 @@ class GroupConversationScreen extends StatelessWidget {
   final RoomsController controller = Get.find<RoomsController>();
 
   String _getSenderName(String senderId) {
-    // Mock data for group members - replace with actual member data
-    print("getttinggg User name for id: $senderId");
-
     final member = controller.findMember(senderId);
     if (member == null) {
-      //  showError("Member not found");
-
-      return "Unknown";
+      return senderId;
     }
-// safe to use member
-    print(member.firstName);
-
-    return member.firstName ?? senderId;
+    final name = "${member.firstName ?? ''} ${member.lastName ?? ''}".trim();
+    return name.isNotEmpty ? name : senderId;
   }
 
   String? _getSenderAvatar(String senderId) {
-    // Mock data for member avatars - replace with actual avatar URLs
-    final memberAvatars = {
-      'user1': 'https://i.pravatar.cc/150?img=1',
-      'user2': 'https://i.pravatar.cc/150?img=2',
-      'user3': 'https://i.pravatar.cc/150?img=3',
-      'admin': 'https://i.pravatar.cc/150?img=4',
-    };
-    return memberAvatars[senderId];
+    final member = controller.findMember(senderId);
+    if (member != null && member.pictures.isNotEmpty) {
+      return member.pictures.first.url;
+    }
+    return null;
   }
 
   @override
