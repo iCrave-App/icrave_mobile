@@ -3,6 +3,7 @@ import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onboarding_app_bar.dart';
 import 'package:icrave_mobile/features/rooms/data/rooms_response.dart';
@@ -30,6 +31,7 @@ class _CreateRoomState extends State<CreateRoom> {
 
   RxString nameError = "".obs;
   RxString categoryError = "".obs;
+  RxString avatarError = "".obs;
 
   Category? selectedCategory;
   File? _imageFile;
@@ -49,12 +51,14 @@ class _CreateRoomState extends State<CreateRoom> {
       setState(() {
         _imageFile = File(image.path);
       });
+      avatarError.value = "";
     }
   }
 
   void _submitCreateRoom() async {
     nameError.value = "";
     categoryError.value = "";
+    avatarError.value = "";
 
     final name = nameController.text.trim();
     final description = descriptionController.text.trim();
@@ -69,19 +73,46 @@ class _CreateRoomState extends State<CreateRoom> {
       return;
     }
 
+    if (_imageFile == null) {
+      avatarError.value = "Please select a room avatar";
+      return;
+    }
+
+    final imageSize = await _imageFile!.length();
+    if (imageSize > 5 * 1024 * 1024) {
+      avatarError.value = "Avatar must be smaller than 5 MB";
+      return;
+    }
+
+    final extension = _imageFile!.path.split('.').last.toLowerCase();
+    const supportedImageTypes = {
+      'jpg',
+      'jpeg',
+      'png',
+      'gif',
+      'webp',
+      'heic',
+      'heif'
+    };
+    if (!supportedImageTypes.contains(extension)) {
+      avatarError.value = "Please select a supported image file";
+      return;
+    }
+
+    final mimeSubtype = extension == 'jpg' ? 'jpeg' : extension;
+
     Map<String, dynamic> map = {
       'groupName': name,
       'description': description.isNotEmpty ? description : "A room for $name",
       'categoryId': selectedCategory!.id,
-      'roomType': 'FREE',
+      'roomType': 'free',
     };
 
-    if (_imageFile != null) {
-      map['avatar'] = await dio.MultipartFile.fromFile(
-        _imageFile!.path,
-        filename: 'avatar.jpg',
-      );
-    }
+    map['avatar'] = await dio.MultipartFile.fromFile(
+      _imageFile!.path,
+      filename: 'avatar.$extension',
+      contentType: MediaType('image', mimeSubtype),
+    );
 
     final formData = dio.FormData.fromMap(map);
 
@@ -115,8 +146,10 @@ class _CreateRoomState extends State<CreateRoom> {
                     children: [
                       CircleAvatar(
                         radius: 45.r,
-                        backgroundColor: CraveColors.reddish_orange.withOpacity(0.15),
-                        backgroundImage: _imageFile != null ? FileImage(_imageFile!) : null,
+                        backgroundColor:
+                            CraveColors.reddish_orange.withOpacity(0.15),
+                        backgroundImage:
+                            _imageFile != null ? FileImage(_imageFile!) : null,
                         child: _imageFile == null
                             ? Icon(
                                 Icons.camera_alt,
@@ -151,6 +184,20 @@ class _CreateRoomState extends State<CreateRoom> {
                   ),
                 ),
               ),
+              Obx(() => avatarError.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: EdgeInsets.only(top: 4.h),
+                      child: Center(
+                        child: Text(
+                          avatarError.value,
+                          style: CraveTextStyles.caption1(context).copyWith(
+                            color: Colors.red,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ),
+                    )),
               SizedBox(height: 24.h),
 
               // Room Name
@@ -206,7 +253,9 @@ class _CreateRoomState extends State<CreateRoom> {
                         });
                       },
                       labelText: "Room Category",
-                      errorText: categoryError.value.isEmpty ? null : categoryError.value,
+                      errorText: categoryError.value.isEmpty
+                          ? null
+                          : categoryError.value,
                       dropdownColor: Colors.white,
                       menuHeight: 300,
                     ),

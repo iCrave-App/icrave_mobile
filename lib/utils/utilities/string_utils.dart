@@ -12,79 +12,58 @@ String truncateWithEllipsis(String text, int maxLength) {
   return "${text.substring(0, maxLength)}....";
 }
 
-
 bool isSvg(String assetName) {
   return assetName.endsWith(".svg");
 }
 
-
 Map<String, dynamic>? decodeToken(String token) {
   try {
     Map<String, dynamic> decodedToken = decodeJwt(token);
-
-    print('Header: ${decodedToken['header']}');
-    print('Payload: ${decodedToken['payload']}');
-
     return decodedToken;
   } catch (e) {
-    print('Error: $e');
-
+    return null;
   }
 }
 
-setUpTokens(SecureStorageService secureStorageService) async{
-
+setUpTokens(SecureStorageService secureStorageService) async {
   CraveConstants.accessTokenData =
-  await secureStorageService.getStringValue(CraveConstants.accessToken);
-
-  print("CraveConstants.accessTokenData ${CraveConstants.accessTokenData}");
+      await secureStorageService.getStringValue(CraveConstants.accessToken);
 
   CraveConstants.refreshTokenData =
-  await secureStorageService.getStringValue(CraveConstants.refreshToken);
+      await secureStorageService.getStringValue(CraveConstants.refreshToken);
 
-  print("CraveConstants.refreshTokenData ${CraveConstants.refreshTokenData}");
+  CraveConstants.accessTokenExpiryData = await secureStorageService
+      .getStringValue(CraveConstants.accessTokenExpiry);
 
-  CraveConstants.accessTokenExpiryData  =
-  await secureStorageService.getStringValue(CraveConstants.accessTokenExpiry);
-
-  print("CraveConstants.accessTokenExpiryData ${CraveConstants.accessTokenExpiryData}");
-
-  CraveConstants.refreshTokenExpiryData= await secureStorageService
+  CraveConstants.refreshTokenExpiryData = await secureStorageService
       .getStringValue(CraveConstants.refreshTokenExpiry);
-
-  print("CraveConstants.refreshTokenExpiryData ${CraveConstants.refreshTokenExpiryData}");
-
-
 }
 
-setAuthenticationToken(SecureStorageService prefs ,String? authenticationToken, String? refreshToken) async{
-
-  if(authenticationToken==null || refreshToken ==null) {
+setAuthenticationToken(SecureStorageService prefs, String? authenticationToken,
+    String? refreshToken) async {
+  if (authenticationToken == null || refreshToken == null) {
     throw Exception("Auth Token Exception");
   }
 
   await prefs.setStringValue(CraveConstants.accessToken, authenticationToken!);
   await prefs.setStringValue(CraveConstants.refreshToken, refreshToken!);
 
-  Map<String, dynamic>? decodedAccessToken= decodeToken(authenticationToken);
-  Map<String, dynamic>? decodeRefreshToken= decodeToken(refreshToken);
+  Map<String, dynamic>? decodedAccessToken = decodeToken(authenticationToken);
+  Map<String, dynamic>? decodeRefreshToken = decodeToken(refreshToken);
 
   if (decodedAccessToken != null) {
-    await prefs.setStringValue(CraveConstants.accessTokenExpiry, decodedAccessToken['payload']["exp_date"].toString());
+    await prefs.setStringValue(CraveConstants.accessTokenExpiry,
+        decodedAccessToken['payload']["exp_date"].toString());
   }
 
   if (decodeRefreshToken != null) {
-    await prefs.setStringValue(CraveConstants.refreshTokenExpiry, decodeRefreshToken['payload']["exp_date"].toString());
+    await prefs.setStringValue(CraveConstants.refreshTokenExpiry,
+        decodeRefreshToken['payload']["exp_date"].toString());
   }
-
- String refreshExpire= await prefs.getStringValue(CraveConstants.refreshTokenExpiry);
-
-  print(" await prefs.setStringValue(CraveConstants.refreshTokenExpiry, decodeRefreshToken!['payload']['exp_date;].toString());${refreshExpire}");
 }
 
 void clearAccessTokenPreferences(secureStorageService) async {
-
-  if(Get.isRegistered<AgoraChatService>()){
+  if (Get.isRegistered<AgoraChatService>()) {
     Get.find<AgoraChatService>().signOutChat();
   }
 
@@ -94,11 +73,11 @@ void clearAccessTokenPreferences(secureStorageService) async {
   await secureStorageService.removeValue(CraveConstants.accessTokenExpiry);
   await secureStorageService.removeValue(CraveConstants.refreshTokenExpiry);
   await secureStorageService.removeValue(CraveConstants.userData);
-
 }
 
 String channel(String id) {
   final millis = DateTime.now().millisecondsSinceEpoch;
-  final userId = Get.isRegistered<UserData>() ? Get.find<UserData>().id : "guest";
+  final userId =
+      Get.isRegistered<UserData>() ? Get.find<UserData>().id : "guest";
   return "${userId}_${id}_$millis";
 }

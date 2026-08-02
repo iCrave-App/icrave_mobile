@@ -100,13 +100,13 @@ class ChatRoom {
       );
     }
 
-    GroupCreator parsedCreator;
+    GroupCreator? parsedCreator;
     final rawCreator = json['groupCreator'] ?? json['createdBy'];
-    if (rawCreator is Map<String, dynamic>) {
+    if (rawCreator is Map<String, dynamic> && rawCreator.isNotEmpty) {
       parsedCreator = GroupCreator.fromJson(rawCreator);
-    } else {
+    } else if (rawCreator is String && rawCreator.isNotEmpty) {
       parsedCreator = GroupCreator(
-        id: rawCreator?.toString() ?? '',
+        id: rawCreator,
         firstName: 'Community Leader',
         bio: '',
         agoraUsername: 'admin',
