@@ -142,6 +142,94 @@ class _ConversationScreenState extends State<ConversationScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Obx(() {
+                    if (!ctrl.isIcebreakersVisible.value) return const SizedBox.shrink();
+
+                    return Container(
+                      color: const Color(0xFFF9E8E8),
+                      padding: const EdgeInsets.only(top: 8, bottom: 4, left: 10, right: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    "AI Conversation Spark",
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red[800],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              GestureDetector(
+                                onTap: ctrl.toggleIcebreakersVisibility,
+                                child: Icon(Icons.close, size: 16, color: Colors.red[800]),
+                              )
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          ctrl.isLoadingIcebreakers.value
+                              ? const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8),
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation(Colors.red),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : SizedBox(
+                                  height: 38.h,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: ctrl.icebreakers.length,
+                                    itemBuilder: (context, index) {
+                                      final prompt = ctrl.icebreakers[index];
+                                      return GestureDetector(
+                                        onTap: () {
+                                          ctrl.chatController.text = prompt;
+                                          ctrl.chatController.selection = TextSelection.fromPosition(
+                                            TextPosition(offset: prompt.length),
+                                          );
+                                          ctrl.onTextInputChanged(prompt);
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.only(right: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(18),
+                                            border: Border.all(color: Colors.red[100]!),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              prompt,
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                        ],
+                      ),
+                    );
+                  }),
                   Obx(() => MessageInputBar(
                     textController: ctrl.chatController,
                     onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
@@ -151,6 +239,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                     onTextChanged: ctrl.onTextInputChanged,
                     isRecording: ctrl.isRecording.value,
                     recordingDuration: ctrl.recordingDuration.value,
+                    onAiSparkTap: () => ctrl.fetchIcebreakers(userData.profile.id),
                   )),
                   if (shouldShowEmojiPicker)
                     SizedBox(

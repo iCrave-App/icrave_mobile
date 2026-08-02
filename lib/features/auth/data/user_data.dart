@@ -40,6 +40,8 @@ class UserData {
   final String verificationStatus;
   final String? verificationSelfie;
   final int verificationRejectionCount;
+  final String? voiceBioUrl;
+  final int voiceBioDuration;
 
   UserData({
     required this.rtmToken,
@@ -79,6 +81,8 @@ class UserData {
     required this.verificationStatus,
     this.verificationSelfie,
     required this.verificationRejectionCount,
+    this.voiceBioUrl,
+    this.voiceBioDuration = 0,
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
@@ -127,6 +131,8 @@ class UserData {
       verificationStatus: json['verificationStatus'] ?? 'none',
       verificationSelfie: json['verificationSelfie'],
       verificationRejectionCount: json['verificationRejectionCount'] ?? 0,
+      voiceBioUrl: json['voiceBioUrl'],
+      voiceBioDuration: json['voiceBioDuration'] ?? 0,
     );
   }
 
@@ -170,6 +176,8 @@ class UserData {
         'verificationStatus': verificationStatus,
         'verificationSelfie': verificationSelfie,
         'verificationRejectionCount': verificationRejectionCount,
+        'voiceBioUrl': voiceBioUrl,
+        'voiceBioDuration': voiceBioDuration,
       };
 
   factory UserData.empty() => UserData(
@@ -210,6 +218,8 @@ class UserData {
         verificationStatus: 'none',
         verificationSelfie: null,
         verificationRejectionCount: 0,
+        voiceBioUrl: null,
+        voiceBioDuration: 0,
       );
 
   UserData copyWith({
@@ -250,6 +260,8 @@ class UserData {
     String? verificationStatus,
     String? verificationSelfie,
     int? verificationRejectionCount,
+    String? voiceBioUrl,
+    int? voiceBioDuration,
   }) {
     return UserData(
       id: id ?? this.id,
@@ -289,6 +301,8 @@ class UserData {
       verificationStatus: verificationStatus ?? this.verificationStatus,
       verificationSelfie: verificationSelfie ?? this.verificationSelfie,
       verificationRejectionCount: verificationRejectionCount ?? this.verificationRejectionCount,
+      voiceBioUrl: voiceBioUrl ?? this.voiceBioUrl,
+      voiceBioDuration: voiceBioDuration ?? this.voiceBioDuration,
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
@@ -185,6 +186,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           )
                         ],
                       ),
+                      if (userData.voiceBioUrl != null && userData.voiceBioUrl!.isNotEmpty) ...[
+                        SizedBox(height: 24.h),
+                        VoiceBioPlayerWidget(
+                          url: userData.voiceBioUrl!,
+                          duration: userData.voiceBioDuration,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -635,3 +643,183 @@ Widget upgradePlan(VoidCallback onTap,
     ),
   );
 }
+
+class VoiceBioPlayerWidget extends StatefulWidget {
+  final String url;
+  final int duration;
+  const VoiceBioPlayerWidget({
+    super.key,
+    required this.url,
+    required this.duration,
+  });
+
+  @override
+  State<VoiceBioPlayerWidget> createState() => _VoiceBioPlayerWidgetState();
+}
+
+class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isPlaying = false;
+  Duration _position = Duration.zero;
+  Duration _totalDuration = Duration.zero;
+  Timer? _waveformTimer;
+  final List<double> _barHeights = List.generate(20, (index) => 5.0);
+
+  @override
+  void initState() {
+    super.initState();
+    _totalDuration = Duration(seconds: widget.duration);
+    _audioPlayer.onPositionChanged.listen((p) {
+      if (mounted) {
+        setState(() {
+          _position = p;
+        });
+      }
+    });
+    _audioPlayer.onDurationChanged.listen((d) {
+      if (mounted) {
+        setState(() {
+          _totalDuration = d;
+        });
+      }
+    });
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _isPlaying = false;
+          _position = Duration.zero;
+        });
+        _stopWaveformAnimation();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _waveformTimer?.cancel();
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  void _startWaveformAnimation() {
+    _waveformTimer?.cancel();
+    _waveformTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (mounted) {
+        setState(() {
+          for (int i = 0; i < _barHeights.length; i++) {
+            _barHeights[i] = 5.0 + (15.0 + (i % 3 == 0 ? 10.0 : 0.0)) * (0.2 + (0.8 * (DateTime.now().microsecond % 100) / 100));
+          }
+        });
+      }
+    });
+  }
+
+  void _stopWaveformAnimation() {
+    _waveformTimer?.cancel();
+    if (mounted) {
+      setState(() {
+        _barHeights.fillRange(0, _barHeights.length, 5.0);
+      });
+    }
+  }
+
+  void _togglePlay() async {
+    if (_isPlaying) {
+      await _audioPlayer.pause();
+      setState(() {
+        _isPlaying = false;
+      });
+      _stopWaveformAnimation();
+    } else {
+      await _audioPlayer.play(UrlSource(widget.url));
+      setState(() {
+        _isPlaying = true;
+      });
+      _startWaveformAnimation();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String positionText = "${_position.inMinutes}:${(_position.inSeconds % 60).toString().padLeft(2, '0')}";
+    String durationText = "${_totalDuration.inMinutes}:${(_totalDuration.inSeconds % 60).toString().padLeft(2, '0')}";
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          )
+        ],
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: _togglePlay,
+            child: Container(
+              padding: EdgeInsets.all(10.w),
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _isPlaying ? Icons.pause : Icons.play_arrow,
+                color: Colors.white,
+                size: 24.sp,
+              ),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Voice Bio",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      "$positionText / $durationText",
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(_barHeights.length, (index) {
+                    return Container(
+                      width: 4.w,
+                      height: _barHeights[index].h,
+                      decoration: BoxDecoration(
+                        color: _isPlaying ? Colors.red : Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    );
+                  }),
+                )
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+

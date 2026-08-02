@@ -40,6 +40,21 @@ class ProfileServiceImpl implements ProfileService {
   }
 
   @override
+  uploadVoiceBio(finalFormData) async {
+    Response response = await profileRepo.uploadVoiceBio(finalFormData);
+
+    int statusCode = response.statusCode ?? 000;
+
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
+
+  @override
   deleteUserAccount() async {
     Response response = await profileRepo.deleteUserAccount();
 

@@ -20,7 +20,8 @@ import 'package:icrave_mobile/features/chat/presentation/controllers/chat_contro
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:uuid/uuid.dart';
+import 'package:icrave_mobile/utils/services/backend/api.dart';
+import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 
 // controllers/conversation_controller.dart
 
@@ -53,11 +54,39 @@ class ConversationController extends GetxController {
   String? _audioPath;
   Timer? _recordingTimer;
   var cursor = ''.obs;
+  
+  final RxList<String> icebreakers = <String>[].obs;
+  final RxBool isLoadingIcebreakers = false.obs;
+  final RxBool isIcebreakersVisible = false.obs;
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
 
   ConversationController({required this.channelId}) {
     agoraChatService = Get.find<AgoraChatService>();
+  }
+
+  Future<void> fetchIcebreakers(String receiverId) async {
+    try {
+      isLoadingIcebreakers.value = true;
+      isIcebreakersVisible.value = true;
+      final api = Get.find<Api>();
+      final response = await api.dio.post(
+        CraveEndpoints.generateIcebreakers,
+        data: {'receiverId': receiverId},
+      );
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        final List<dynamic> data = response.data['data'];
+        icebreakers.value = data.map((e) => e.toString()).toList();
+      }
+    } catch (e) {
+      print("Failed to fetch icebreakers: $e");
+    } finally {
+      isLoadingIcebreakers.value = false;
+    }
+  }
+
+  void toggleIcebreakersVisibility() {
+    isIcebreakersVisible.value = !isIcebreakersVisible.value;
   }
 
   String _dedupeKey(app_msg.Message message) {

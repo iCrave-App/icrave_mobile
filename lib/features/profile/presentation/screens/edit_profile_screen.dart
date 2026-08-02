@@ -1,10 +1,12 @@
 import 'dart:io';
-
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
+import 'package:record/record.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/chip_selector_controller.dart';
@@ -69,6 +71,10 @@ class EditProfileScreen extends StatelessWidget {
                   height: 24.h,
                 ),
                 multiLineTextBox(),
+                SizedBox(
+                  height: 16.h,
+                ),
+                voiceGreetingSection(context),
                 SizedBox(
                   height: 16.h,
                 ),
@@ -452,3 +458,301 @@ void editProfileDetails(List<String> interestNames) {
       ),
       transition: Transition.noTransition);
 }
+
+Widget voiceGreetingSection(BuildContext context) {
+  final editProfileCtrl = Get.find<EditProfileController>();
+  
+  return FutureBuilder<UserData?>(
+    future: editProfileCtrl.getUserFromStorage(),
+    builder: (context, snapshot) {
+      final user = snapshot.data;
+      final hasVoiceBio = user?.voiceBioUrl != null && user!.voiceBioUrl!.isNotEmpty;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Voice Greeting",
+            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500, color: Colors.black),
+          ),
+          SizedBox(height: 8.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: Colors.grey[300]!, width: 1),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  hasVoiceBio ? Icons.volume_up : Icons.mic_none,
+                  color: Colors.red,
+                  size: 28.sp,
+                ),
+                SizedBox(width: 16.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hasVoiceBio ? "Voice Intro Attached" : "Add a Voice Greeting",
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        hasVoiceBio
+                            ? "Duration: ${user?.voiceBioDuration}s"
+                            : "Let others hear your voice! Record a 10s intro.",
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    showModalBottomSheet(
+                      context: context,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const VoiceRecorderWidget(),
+                    ).then((_) {
+                      editProfileCtrl.loadUserDetails();
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                  ),
+                  child: Text(
+                    hasVoiceBio ? "Record New" : "Record",
+                    style: TextStyle(color: Colors.white, fontSize: 12.sp),
+                  ),
+                )
+              ],
+            ),
+          )
+        ],
+      );
+    },
+  );
+}
+
+class VoiceRecorderWidget extends StatefulWidget {
+  const VoiceRecorderWidget({super.key});
+
+  @override
+  State<VoiceRecorderWidget> createState() => _VoiceRecorderWidgetState();
+}
+
+class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget> {
+  final _audioRecorder = AudioRecorder();
+  final _audioPlayer = AudioPlayer();
+  bool _isRecording = false;
+  bool _isPlaying = false;
+  int _secondsRecorded = 0;
+  Timer? _timer;
+  String? _recordedFilePath;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _audioRecorder.dispose();
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  void _startRecording() async {
+    try {
+      if (await _audioRecorder.hasPermission()) {
+        final directory = await getTemporaryDirectory();
+        final path = '${directory.path}/voice_bio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+
+        await _audioRecorder.start(
+          const RecordConfig(encoder: AudioEncoder.aacLc),
+          path: path,
+        );
+
+        setState(() {
+          _isRecording = true;
+          _secondsRecorded = 0;
+          _recordedFilePath = null;
+        });
+
+        _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          setState(() {
+            _secondsRecorded++;
+          });
+        });
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Could not start recording: $e");
+    }
+  }
+
+  void _stopRecording() async {
+    _timer?.cancel();
+    final path = await _audioRecorder.stop();
+    setState(() {
+      _isRecording = false;
+      _recordedFilePath = path;
+    });
+  }
+
+  void _playPreview() async {
+    if (_recordedFilePath == null) return;
+    if (_isPlaying) {
+      await _audioPlayer.pause();
+      setState(() {
+        _isPlaying = false;
+      });
+    } else {
+      await _audioPlayer.play(DeviceFileSource(_recordedFilePath!));
+      setState(() {
+        _isPlaying = true;
+      });
+      _audioPlayer.onPlayerComplete.listen((event) {
+        setState(() {
+          _isPlaying = false;
+        });
+      });
+    }
+  }
+
+  void _uploadVoice() async {
+    if (_recordedFilePath == null) return;
+    final editProfileCtrl = Get.find<EditProfileController>();
+    await editProfileCtrl.uploadVoiceBio(_recordedFilePath!, _secondsRecorded);
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40.w,
+            height: 4.h,
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(2.r),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Text(
+            "Record Your Voice Greeting",
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: Colors.black),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            "Introduce yourself in 10-15 seconds. Make it sound fun!",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+          ),
+          SizedBox(height: 32.h),
+          Text(
+            "00:${_secondsRecorded.toString().padLeft(2, '0')}",
+            style: TextStyle(
+              fontSize: 36.sp,
+              fontWeight: FontWeight.bold,
+              color: _isRecording ? Colors.red : Colors.black,
+            ),
+          ),
+          SizedBox(height: 24.h),
+          if (!_isRecording && _recordedFilePath == null)
+            GestureDetector(
+              onTap: _startRecording,
+              child: Container(
+                padding: EdgeInsets.all(20.w),
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.mic,
+                  color: Colors.white,
+                  size: 40.sp,
+                ),
+              ),
+            ),
+          if (_isRecording)
+            GestureDetector(
+              onTap: _stopRecording,
+              child: Container(
+                padding: EdgeInsets.all(20.w),
+                decoration: const BoxDecoration(
+                  color: Colors.black,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.stop,
+                  color: Colors.white,
+                  size: 40.sp,
+                ),
+              ),
+            ),
+          if (!_isRecording && _recordedFilePath != null) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _recordedFilePath = null;
+                      _secondsRecorded = 0;
+                    });
+                  },
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  iconSize: 32.sp,
+                ),
+                GestureDetector(
+                  onTap: _playPreview,
+                  child: Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isPlaying ? Icons.pause : Icons.play_arrow,
+                      color: Colors.white,
+                      size: 32.sp,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: _uploadVoice,
+                  icon: const Icon(Icons.check_circle_outline, color: Colors.green),
+                  iconSize: 32.sp,
+                ),
+              ],
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              "Tap Play to preview or Check to upload",
+              style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+            ),
+          ],
+          SizedBox(height: 24.h),
+        ],
+      ),
+    );
+  }
+}
+

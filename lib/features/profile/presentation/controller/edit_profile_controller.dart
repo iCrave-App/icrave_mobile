@@ -388,6 +388,36 @@ class EditProfileController extends GetxController {
     }
   }
 
+  Future<bool> uploadVoiceBio(String filePath, int duration) async {
+    showLoading();
+    try {
+      DIO.FormData formData = DIO.FormData.fromMap({
+        'file': await DIO.MultipartFile.fromFile(
+          filePath,
+          filename: 'voice_bio.m4a',
+        ),
+        'duration': duration.toString(),
+      });
+
+      ApiResponse response = await _profileApiService.uploadVoiceBio(formData);
+      NavigationService().pop(); // Close loader
+
+      if (response.isSuccess) {
+        UserData freshUserData = UserData.fromJson(response.data);
+        await updatePrefUserData(freshUserData);
+        showSuccess("Voice bio uploaded successfully!");
+        return true;
+      } else {
+        showError(response.message ?? "Failed to upload voice bio");
+        return false;
+      }
+    } catch (e) {
+      NavigationService().pop(); // Close loader
+      showError("An error occurred during voice bio upload: $e");
+      return false;
+    }
+  }
+
   Future<void> selectImage(int index) async {
     try {
       // Pick an image from the gallery

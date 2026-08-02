@@ -32,6 +32,18 @@ class ProfileRepoImpl implements ProfileRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  uploadVoiceBio(formData) async {
+    try {
+      return await api.dio.post(
+        CraveEndpoints.uploadVoiceBio,
+        data: formData,
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
   
   @override
   deleteUserAccount() async{

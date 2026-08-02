@@ -12,6 +12,7 @@ class MessageInputBar extends StatelessWidget {
   final Function(String) onTextChanged;
   final bool isRecording;
   final int recordingDuration;
+  final VoidCallback? onAiSparkTap;
 
   const MessageInputBar({
       required this.textController,
@@ -22,6 +23,7 @@ class MessageInputBar extends StatelessWidget {
       required this.onTextChanged,
       this.isRecording = false,
       this.recordingDuration = 0,
+      this.onAiSparkTap,
   });
 
   @override
@@ -98,6 +100,11 @@ class MessageInputBar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
+                    if (onAiSparkTap != null)
+                      IconButton(
+                        icon: const Icon(Icons.auto_awesome, color: Colors.amber),
+                        onPressed: onAiSparkTap,
+                      ),
                     IconButton(
                       icon: PhosphorIcon(
                           PhosphorIcons.smiley(PhosphorIconsStyle.light),

@@ -70,6 +70,7 @@ class ChatRoom {
   final bool isMember;
   final Category category;
   final GroupCreator? groupCreator;
+  final String? vibeTheme;
 
   ChatRoom({
     required this.id,
@@ -82,6 +83,7 @@ class ChatRoom {
     required this.isMember,
     required this.category,
     this.groupCreator,
+    this.vibeTheme,
   });
 
   factory ChatRoom.fromJson(Map<String, dynamic> json) {
@@ -126,6 +128,7 @@ class ChatRoom {
       isMember: json['isMember'] ?? false,
       category: parsedCategory,
       groupCreator: parsedCreator,
+      vibeTheme: json['vibeTheme']?.toString(),
     );
   }
 
@@ -140,6 +143,7 @@ class ChatRoom {
         'isMember': isMember,
         'category': category.toJson(),
         'groupCreator': groupCreator?.toJson(),
+        'vibeTheme': vibeTheme,
       };
 }
 

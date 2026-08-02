@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 abstract class ProfileService {
   updateUserProfile(FormData formData);
   verifyLiveliness(FormData formData);
+  uploadVoiceBio(FormData formData);
 
   deleteUserAccount();
   

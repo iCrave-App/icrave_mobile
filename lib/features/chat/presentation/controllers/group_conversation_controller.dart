@@ -139,30 +139,47 @@ class GroupConversationController extends GetxController {
         direction: ChatSearchDirection.Up,
       );
 
-      log("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
-      for (var msg in messagesFromServer) {
-        log("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
-      }
+      log("✅ Successfully fetched ${messagesFromServer.length} messages from Agora SDK.");
 
-      final converted = messagesFromServer
-          .map((e) {
-            log("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
-            return _convertMessage(e);
-          })
-          .toList()
-          .reversed
-          .toList();
+      if (messagesFromServer.isNotEmpty) {
+        final converted = messagesFromServer
+            .map((e) {
+              log("📦 Converting ChatMessage to app_msg.Message: ${e.msgId}");
+              return _convertMessage(e);
+            })
+            .toList()
+            .reversed
+            .toList();
 
-      log("🧹 Assigning ${converted.length} converted messages to observable list.");
-      messages.assignAll(converted);
-      
-      // Cache loaded messages locally for persistence
-      for (final message in converted) {
-        await messageService.cacheLocalMessage(message);
+        log("🧹 Assigning ${converted.length} converted messages to observable list.");
+        messages.assignAll(converted);
+
+        // Write-through to SQLite cache for offline access
+        for (final message in converted) {
+          await messageService.cacheLocalMessage(message);
+        }
+      } else {
+        // Agora returned nothing — fall back to local SQLite cache (offline / cold start)
+        log("📦 Agora returned 0 messages. Falling back to local SQLite cache...");
+        final cached = await messageService.getMessages(_conversation);
+        if (cached != null && cached.isNotEmpty) {
+          messages.assignAll(cached);
+          log("✅ Loaded ${cached.length} messages from local SQLite cache.");
+        } else {
+          log("ℹ️ No messages found in SQLite cache either.");
+        }
       }
     } catch (e, stacktrace) {
       log("⚠️ Error loading messages: $e");
       log("🔍 Stacktrace:\n$stacktrace");
+      // On error, attempt local fallback
+      try {
+        final cached = await messageService.getMessages(_conversation);
+        if (cached != null && cached.isNotEmpty) {
+          messages.assignAll(cached);
+          log("🔄 Recovered ${cached.length} messages from local cache after error.");
+        }
+      } catch (_) {}
     }
   }
 

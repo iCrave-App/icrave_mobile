@@ -19,6 +19,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String groupId;
   final String roomId;
   final bool isAdmin;
+  final VoidCallback? onTriviaTap;
 
   const GroupChatAppBar({
     Key? key,
@@ -28,6 +29,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.groupId,
     this.isAdmin = false,
     required this.roomId,
+    this.onTriviaTap,
   }) : super(key: key);
 
   @override
@@ -136,6 +138,13 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const Spacer(),
+                    if (onTriviaTap != null) ...[
+                      _buildActionButton(
+                        onTap: onTriviaTap!,
+                        icon: PhosphorIcons.brain,
+                      ),
+                      SizedBox(width: 8.w),
+                    ],
                     _buildActionButton(
                       onTap: () => _showGroupOptions(context),
                       icon: PhosphorIcons.dotsThreeVertical,

@@ -5,9 +5,11 @@ abstract class ProfileRepo {
 
 updateUserProfile(FormData formData);
 
-verifyLiveliness(FormData formData);
+  verifyLiveliness(FormData formData);
 
-deleteUserAccount();
+  uploadVoiceBio(FormData formData);
+
+  deleteUserAccount();
 
 getNotificationSettings();
 

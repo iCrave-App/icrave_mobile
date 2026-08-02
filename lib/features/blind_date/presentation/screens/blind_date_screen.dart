@@ -1,10 +1,9 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_form.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/speed_date_matching_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/utils.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onbaording_option.dart';
@@ -122,11 +121,43 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 100.h),
-                  CraveButton(
+                   CraveButton(
                     onPressed: () async{
                     await  blindDateCtrl.gotoBlindDateForm(userData);
                     },
                     text: "Let Love Surprise You",
+                  ),
+                  SizedBox(height: 12.h),
+                  Container(
+                    width: double.infinity,
+                    height: 52.h,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Colors.amber, Colors.redAccent],
+                      ),
+                      borderRadius: BorderRadius.circular(26.r),
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Get.to(() => const SpeedDateMatchingScreen());
+                      },
+                      icon: const Icon(Icons.bolt, color: Colors.white),
+                      label: Text(
+                        "Speed Video Dating",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(26.r),
+                        ),
+                      ),
+                    ),
                   ),
                   SizedBox(height: 12.h),
                   CraveTextButton(

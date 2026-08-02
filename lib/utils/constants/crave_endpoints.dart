@@ -28,6 +28,8 @@ class CraveEndpoints {
 
   static String updateUserProfile = "$baseUrl/users/profile/update";
   static String verifyLiveliness = "$baseUrl/users/profile/verify-liveliness";
+  static String uploadVoiceBio = "$baseUrl/users/profile/voice-bio";
+  static String generateIcebreakers = "$baseUrl/chat/icebreakers";
 
   static String updatePushToken = "$baseUrl/users/pushToken";
   static String userProfile = "$baseUrl/users/profile";
