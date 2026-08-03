@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:record/record.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/onboarding/data/question.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/controller/chip_selector_controller.dart';

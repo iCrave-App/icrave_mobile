@@ -395,7 +395,7 @@ class _SpeedDateOngoingScreenState extends State<SpeedDateOngoingScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                     decoration: BoxDecoration(
-                      color: Colors.black50,
+                      color: Colors.black54,
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Row(
@@ -450,7 +450,7 @@ class _SpeedDateOngoingScreenState extends State<SpeedDateOngoingScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             CircleAvatar(
-                              backgroundColor: Colors.black50,
+                              backgroundColor: Colors.black54,
                               radius: 26.r,
                               child: IconButton(
                                 icon: Icon(_isMuted ? Icons.mic_off : Icons.mic, color: Colors.white),
@@ -466,7 +466,7 @@ class _SpeedDateOngoingScreenState extends State<SpeedDateOngoingScreen> {
                               ),
                             ),
                             CircleAvatar(
-                              backgroundColor: Colors.black50,
+                              backgroundColor: Colors.black54,
                               radius: 26.r,
                               child: IconButton(
                                 icon: Icon(_isCameraOn ? Icons.videocam : Icons.videocam_off, color: Colors.white),
