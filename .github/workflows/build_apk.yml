@@ -2,9 +2,9 @@ name: Build & Upload Flutter APK
 
 on:
   push:
-    branches: [ main, master, dev ]
+    branches: [ main, master, dev, dev_v1 ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, dev_v1 ]
   workflow_dispatch:
 
 jobs:
