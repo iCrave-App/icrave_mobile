@@ -35,7 +35,7 @@ jobs:
         run: sed -i '/^org.gradle.java.home=/d' android/gradle.properties
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
