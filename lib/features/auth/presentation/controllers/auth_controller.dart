@@ -10,7 +10,7 @@ import 'package:icrave_mobile/features/chat/domain/service/message_service.dart'
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/auth/domain/service/auth_service.dart';
-import 'package:icrave_mobile/features/onboarding/presentation/screen/email_screen.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/welcome_intro.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/first_name.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/interest_type.dart';
 import 'package:icrave_mobile/features/auth/presentation/screens/otp_screen.dart';
@@ -197,7 +197,7 @@ class AuthController extends GetxController {
           await fetchRTMToken(userData);
         } else {
           showSuccess("Phone verified successfully");
-          NavigationService().push(page: EmailScreen.path);
+          NavigationService().push(page: WelcomeIntro.path);
         }
       } else {
         showError(response.message ?? "Verification failed");

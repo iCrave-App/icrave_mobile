@@ -19,9 +19,9 @@ class MyLocation extends StatelessWidget {
       appBar:  OnboardingAppBar(
         height: 220.h,
         hasBackButton: true,
-        headerText: "Pin your Spot and let your crave find you",
+        headerText: "Pin your spot to find what's nearby",
         subText:
-        "Set your location and let your crave find its way to you! 💕 Whether they’re nearby or a little far, your perfect match could be just around the corner. And don’t worry—your exact location stays our little secret",
+        "Set your location so we can connect you with rooms and cravers nearby. And don't worry—your exact location stays our little secret",
       ),
       body: Padding(
         padding: const EdgeInsets.all(25.0),

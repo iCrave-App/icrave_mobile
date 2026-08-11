@@ -32,6 +32,7 @@ import 'package:icrave_mobile/features/onboarding/presentation/screen/onboarding
 import 'package:icrave_mobile/features/onboarding/presentation/screen/picture_upload.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferences.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/preferred_distance.dart';
+import 'package:icrave_mobile/features/onboarding/presentation/screen/welcome_intro.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/create_room.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
@@ -52,6 +53,7 @@ class CravePages {
     /////////
     GetPage(name: GetStarted.path, page: () => const GetStarted()),
     GetPage(name: OtpScreen.path, page: () => const OtpScreen()),
+    GetPage(name: WelcomeIntro.path, page: () => const WelcomeIntro()),
     GetPage(name: EmailScreen.path, page: () => const EmailScreen()),
     GetPage(name: GenderScreen.path, page: () => GenderScreen()),
     GetPage(name: FirstNameScreen.path, page: () => const FirstNameScreen()),

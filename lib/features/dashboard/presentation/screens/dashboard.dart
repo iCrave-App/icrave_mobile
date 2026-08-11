@@ -46,9 +46,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               physics: const NeverScrollableScrollPhysics(),
               controller: dashboardCtrl.dashBoardTabController,
               children: <Widget>[
+                const RoomScreen(),
                 const HomeScreen(),
                 const BlindDateScreen(),
-                const RoomScreen(),
                 const ChatScreen(),
                 const ProfileScreen()
               ],

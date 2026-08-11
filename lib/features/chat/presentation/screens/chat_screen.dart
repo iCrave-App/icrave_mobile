@@ -50,7 +50,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: CraveRoundedAppBar(
         headerText: "Let's Talk",
-        subText: "Get real, get connected, and find your perfect crave",
+        subText: "Stay connected with your rooms and cravers",
         appBarWidget: Obx(
           () => subscriptionAccessCtrl.hasPaidAccess.value
               ? SizedBox(
