@@ -24,14 +24,14 @@ def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '
 android {
   
   namespace "com.Icrave.icraveMobile"
-  compileSdk 35
+  compileSdk 36
   // Use a modern NDK revision recommended for 16 KB page-size compatibility.
   ndkVersion "28.2.13676358"
 
   defaultConfig {
         applicationId "com.Icrave.icraveMobile"
     minSdk 24
-    targetSdk 35
+    targetSdk 36
     versionCode flutterVersionCode.toInteger()
     versionName flutterVersionName
     multiDexEnabled true
