@@ -1,5 +1,5 @@
 # icrave_Mobile
-Mobile Frontend Repo for the ICrave app
+Mobile Frontend Repo for the ICrave app new
 
 
 # build apk command
