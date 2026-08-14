@@ -36,6 +36,7 @@ class GroupConversationController extends GetxController {
   final TextEditingController chatController = TextEditingController();
   ChatConversation? _conversation;
   final RxBool isLoading = true.obs;
+  final RxBool isLoadingMore = false.obs;
   final RxString errorMessage = ''.obs;
   final RxList<app_msg.Message> messages = <app_msg.Message>[].obs;
   final RxString typingStatus = ''.obs;
@@ -180,6 +181,26 @@ class GroupConversationController extends GetxController {
           log("🔄 Recovered ${cached.length} messages from local cache after error.");
         }
       } catch (_) {}
+    }
+  }
+
+  Future<void> loadMoreMessages() async {
+    if (_conversation == null || isLoadingMore.value) return;
+    try {
+      isLoadingMore.value = true;
+      final olderMessages = await _conversation!.loadMessages(
+        startMsgId: messages.isEmpty ? '' : messages.last.id,
+        loadCount: 20,
+        direction: ChatSearchDirection.Up,
+      );
+      if (olderMessages.isNotEmpty) {
+        final converted = olderMessages.map((e) => _convertMessage(e)).toList().reversed.toList();
+        messages.addAll(converted);
+      }
+    } catch (e) {
+      log("Error loading more messages: $e");
+    } finally {
+      isLoadingMore.value = false;
     }
   }
 

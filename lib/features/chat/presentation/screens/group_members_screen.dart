@@ -50,7 +50,8 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     });
   }
 
-
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: CraveRoundedAppBar(
         headerText: roomName,
