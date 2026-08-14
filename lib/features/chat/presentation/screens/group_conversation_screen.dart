@@ -139,37 +139,48 @@ class _GroupConversationScreenState extends State<GroupConversationScreen> {
           children: [
             if (_showTrivia)
               GroupTriviaWidget(roomId: channel),
-            NotificationListener<ScrollNotification>(
-              onNotification: (scrollNotification) {
-                if (scrollNotification is ScrollUpdateNotification &&
-                    scrollNotification.metrics.pixels <= 100) {
-                  ctrl.loadMoreMessages();
-                }
-                return false;
-              },
-              child: Container(),
-            ),
             Expanded(
               child: Column(
                 children: [
                   Expanded(
-                    child: Obx(() {
-                      return ListView.builder(
-                        reverse: true,
-                        itemCount: ctrl.messages.length,
-                        itemBuilder: (context, index) {
-                          final message = ctrl.messages[index];
-                          return EnhancedMessageBubble(
-                            message: message,
-                            isGroupChat: true,
-                            senderName: _getSenderName(message.senderId),
-                            senderAvatar: _getSenderAvatar(message.senderId),
-                            groupStatus: ctrl.messageStatuses[message.id],
-                            isOnline: ctrl.isUserOnline(message.senderId),
-                          );
-                        },
-                      );
-                    }),
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (scrollNotification) {
+                        if (scrollNotification is ScrollUpdateNotification &&
+                            scrollNotification.metrics.maxScrollExtent > 0 &&
+                            scrollNotification.metrics.pixels >=
+                                scrollNotification.metrics.maxScrollExtent - 100 &&
+                            !ctrl.isLoadingMore.value) {
+                          ctrl.loadMoreMessages();
+                        }
+                        return false;
+                      },
+                      child: Obx(() {
+                        if (ctrl.isLoading.value && ctrl.messages.isEmpty) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        return ListView.builder(
+                          reverse: true,
+                          itemCount: ctrl.messages.length + (ctrl.isLoadingMore.value ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == ctrl.messages.length) {
+                              return const Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Center(child: CircularProgressIndicator()),
+                              );
+                            }
+                            final message = ctrl.messages[index];
+                            return EnhancedMessageBubble(
+                              message: message,
+                              isGroupChat: true,
+                              senderName: _getSenderName(message.senderId),
+                              senderAvatar: _getSenderAvatar(message.senderId),
+                              groupStatus: ctrl.messageStatuses[message.id],
+                              isOnline: ctrl.isUserOnline(message.senderId),
+                            );
+                          },
+                        );
+                      }),
+                    ),
                   ),
                   Obx(() => EnhancedTypingIndicator(
                         typingText: ctrl.typingStatus.value,

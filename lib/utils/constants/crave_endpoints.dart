@@ -55,6 +55,10 @@ class CraveEndpoints {
 
 //blindDate
   static String blindDate = "$baseUrl/blind-date";
+  static String speedDateQueue = "$baseUrl/blind-date/speed/queue";
+  static String speedDateLeave = "$baseUrl/blind-date/speed/leave";
+  static String speedDateReveal = "$baseUrl/blind-date/speed/reveal";
+  static String speedDateSession(String channelId) => "$baseUrl/blind-date/speed/session/$channelId";
   static String viewBlindDateMatchProfile = "/view-match-profile";
   static String selectBlindDateMatch = "/select-match";
   static String acceptBlindDate = "/accept";

@@ -14,21 +14,41 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart' as dm;
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
 
-class GroupMembersScreen extends StatelessWidget {
+class GroupMembersScreen extends StatefulWidget {
   static const String path = "/groupmembersscreen";
-
-  final String groupId = Get.arguments['groupId'];
-  final String roomId = Get.arguments['roomId'];
-  final String roomName = Get.arguments['roomName'];
-  final String roomAvatar = Get.arguments['roomAvatar'];
-  final bool isAdmin = Get.arguments['isAdmin'] ?? false;
-  final bool showRemoveOptions = Get.arguments['showRemoveOptions'] ?? false;
-
-  GroupMembersScreen({super.key});
+  const GroupMembersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final RoomsController controller = Get.find<RoomsController>();
+  State<GroupMembersScreen> createState() => _GroupMembersScreenState();
+}
+
+class _GroupMembersScreenState extends State<GroupMembersScreen> {
+  late final String groupId;
+  late final String roomId;
+  late final String roomName;
+  late final String roomAvatar;
+  late final bool isAdmin;
+  late final bool showRemoveOptions;
+  late final RoomsController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final args = Get.arguments ?? {};
+    groupId = args['groupId'] ?? '';
+    roomId = args['roomId'] ?? groupId;
+    roomName = args['roomName'] ?? '';
+    roomAvatar = args['roomAvatar'] ?? '';
+    isAdmin = args['isAdmin'] ?? false;
+    showRemoveOptions = args['showRemoveOptions'] ?? false;
+
+    controller = Get.find<RoomsController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (roomId.isNotEmpty) {
+        controller.getRoomMembers(roomId);
+      }
+    });
+  }
 
 
     return Scaffold(

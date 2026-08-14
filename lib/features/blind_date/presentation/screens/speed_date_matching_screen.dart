@@ -54,7 +54,7 @@ class _SpeedDateMatchingScreenState extends State<SpeedDateMatchingScreen>
 
   Future<void> _pollQueue() async {
     try {
-      final response = await _api.dio.post(CraveEndpoints.generateIcebreakers.replaceAll('chat/icebreakers', 'blind-date/speed/queue'));
+      final response = await _api.dio.post(CraveEndpoints.speedDateQueue);
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data['data'];
         if (data != null && data['status'] == 'matched') {
@@ -77,7 +77,7 @@ class _SpeedDateMatchingScreenState extends State<SpeedDateMatchingScreen>
     _isCancelled = true;
     _matchingTimer?.cancel();
     try {
-      await _api.dio.post(CraveEndpoints.generateIcebreakers.replaceAll('chat/icebreakers', 'blind-date/speed/leave'));
+      await _api.dio.post(CraveEndpoints.speedDateLeave);
     } catch (_) {}
     if (mounted) {
       Navigator.pop(context);
