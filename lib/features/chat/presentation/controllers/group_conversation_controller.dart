@@ -184,25 +184,6 @@ class GroupConversationController extends GetxController {
     }
   }
 
-  Future<void> loadMoreMessages() async {
-    if (_conversation == null || isLoadingMore.value) return;
-    try {
-      isLoadingMore.value = true;
-      final olderMessages = await _conversation!.loadMessages(
-        startMsgId: messages.isEmpty ? '' : messages.last.id,
-        loadCount: 20,
-        direction: ChatSearchDirection.Up,
-      );
-      if (olderMessages.isNotEmpty) {
-        final converted = olderMessages.map((e) => _convertMessage(e)).toList().reversed.toList();
-        messages.addAll(converted);
-      }
-    } catch (e) {
-      log("Error loading more messages: $e");
-    } finally {
-      isLoadingMore.value = false;
-    }
-  }
 
   app_msg.Message _convertMessage(ChatMessage msg) {
     log("🧪 Converting ChatMessage to app_msg.Message...");
@@ -551,8 +532,9 @@ class GroupConversationController extends GetxController {
   }
 
   Future<void> loadMoreMessages() async {
-    if (_conversation == null || messages.isEmpty) return;
+    if (_conversation == null || messages.isEmpty || isLoadingMore.value) return;
     try {
+      isLoadingMore.value = true;
       final oldestMsgId = messages.first.id;
 
       final olderMessages = await _conversation!.loadMessages(
@@ -567,6 +549,8 @@ class GroupConversationController extends GetxController {
       }
     } catch (e) {
       log("❌ Error loading more messages: $e");
+    } finally {
+      isLoadingMore.value = false;
     }
   }
 
