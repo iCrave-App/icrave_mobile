@@ -133,13 +133,32 @@ class GroupConversationController extends GetxController {
       log("📩 Attempting to load cached messages...");
       log("Conversation ID: ${_conversation!.id}");
 
-      final messagesFromServer = await _conversation!.loadMessages(
+      List<ChatMessage> messagesFromServer = await _conversation!.loadMessages(
         startMsgId: messages.isEmpty ? '' : messages.first.id,
         loadCount: 30,
         direction: ChatSearchDirection.Up,
       );
 
-      log("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
+      log("✅ Successfully fetched ${messagesFromServer.length} messages from local cache.");
+
+      // If local cache is empty (e.g. fresh install or reinstall), fetch cloud history from Agora Chat Server
+      if (messagesFromServer.isEmpty) {
+        log("☁️ Local messages empty. Fetching cloud history from Agora Chat Server...");
+        try {
+          final serverResult = await AgoraChatService.client.chatManager.fetchHistoryMessagesByOption(
+            groupId,
+            _conversation!.type,
+            pageSize: 50,
+          );
+          if (serverResult.data.isNotEmpty) {
+            messagesFromServer = serverResult.data;
+            log("☁️ Successfully fetched ${messagesFromServer.length} messages from Agora Cloud Server.");
+          }
+        } catch (serverErr) {
+          log("⚠️ Could not fetch cloud history: $serverErr");
+        }
+      }
+
       for (var msg in messagesFromServer) {
         log("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
       }

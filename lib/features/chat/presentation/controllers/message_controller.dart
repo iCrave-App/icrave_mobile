@@ -263,7 +263,22 @@ class ConversationController extends GetxController {
       if (cached != null && cached.isNotEmpty) {
         messages.assignAll(_dedupeMessages(cached));
       } else {
-        messages.clear();
+        // If local SQLite cache is empty (e.g. after reinstalling), fetch cloud history from Agora Chat Server
+        try {
+          final serverResult = await AgoraChatService.client.chatManager.fetchHistoryMessagesByOption(
+            channelId,
+            _conversation!.type,
+            pageSize: 50,
+          );
+          if (serverResult.data.isNotEmpty) {
+            final converted = serverResult.data.map(convertMessage).toList();
+            messages.assignAll(_dedupeMessages(converted));
+          } else {
+            messages.clear();
+          }
+        } catch (_) {
+          messages.clear();
+        }
       }
     } catch (e, stacktrace) {
       print('⚠️ Error loading messages: $e');
