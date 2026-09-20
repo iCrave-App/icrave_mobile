@@ -5,7 +5,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_members_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
+import 'package:icrave_mobile/features/rooms/presentation/widgets/live_stage_bottom_sheet.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -136,6 +138,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const Spacer(),
+                    _buildLiveStageButton(context),
+                    SizedBox(width: 8.w),
                     _buildActionButton(
                       onTap: () => _showGroupOptions(context),
                       icon: PhosphorIcons.dotsThreeVertical,
@@ -466,6 +470,173 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     } catch (e) {
       return (memberCount * 0.6).round(); // Fallback to mock data
     }
+  }
+
+  Widget _buildLiveStageButton(BuildContext context) {
+    if (!Get.isRegistered<LiveAudioController>()) {
+      Get.put(LiveAudioController());
+    }
+    final liveCtrl = Get.find<LiveAudioController>();
+
+    return Obx(() {
+      final isThisRoomActive = liveCtrl.isLiveActive.value && liveCtrl.currentRoomId.value == roomId;
+
+      return GestureDetector(
+        onTap: () => _handleLiveStageTap(context),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          decoration: BoxDecoration(
+            gradient: isThisRoomActive
+                ? const LinearGradient(colors: [Color(0xFFFF2A54), Color(0xFFFF6584)])
+                : null,
+            color: isThisRoomActive ? null : Colors.white.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: isThisRoomActive ? Colors.white70 : Colors.white.withOpacity(0.2),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PhosphorIcon(
+                isThisRoomActive ? PhosphorIcons.broadcast(PhosphorIconsStyle.fill) : PhosphorIcons.microphone(PhosphorIconsStyle.bold),
+                color: Colors.white,
+                size: 16.sp,
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                isThisRoomActive ? "STAGE" : "LIVE",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  void _handleLiveStageTap(BuildContext context) {
+    if (!Get.isRegistered<LiveAudioController>()) {
+      Get.put(LiveAudioController());
+    }
+    final liveCtrl = Get.find<LiveAudioController>();
+
+    if (liveCtrl.isLiveActive.value && liveCtrl.currentRoomId.value == roomId) {
+      LiveStageBottomSheet.show(context);
+    } else {
+      _showLiveStageDialog(context, liveCtrl);
+    }
+  }
+
+  void _showLiveStageDialog(BuildContext context, LiveAudioController liveCtrl) {
+    final titleCtrl = TextEditingController(text: "$roomName Live");
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF140D11),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          left: 20.w,
+          right: 20.w,
+          top: 20.h,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2.r),
+                ),
+              ),
+            ),
+            SizedBox(height: 16.h),
+            Row(
+              children: [
+                const Text("🎙️", style: TextStyle(fontSize: 24)),
+                SizedBox(width: 8.w),
+                Text(
+                  "iCrave Live Stage",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              "Broadcast live voice in $roomName for listeners and invite members to speak on mic.",
+              style: TextStyle(color: Colors.white70, fontSize: 13.sp),
+            ),
+            SizedBox(height: 16.h),
+            TextField(
+              controller: titleCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                labelText: "Stage Topic / Title",
+                labelStyle: const TextStyle(color: Colors.white60),
+                hintText: "e.g. Late Night Hangout",
+                hintStyle: const TextStyle(color: Colors.white30),
+                filled: true,
+                fillColor: Colors.white.withOpacity(0.06),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(color: CraveColors.primaryColor.withOpacity(0.4)),
+                ),
+              ),
+            ),
+            SizedBox(height: 20.h),
+            SizedBox(
+              width: double.infinity,
+              height: 48.h,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  final title = titleCtrl.text.trim().isNotEmpty ? titleCtrl.text.trim() : "$roomName Live";
+                  final success = await liveCtrl.startLiveStage(
+                    roomId: roomId,
+                    roomName: roomName,
+                    title: title,
+                  );
+                  if (success && context.mounted) {
+                    LiveStageBottomSheet.show(context);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CraveColors.primaryColor,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+                ),
+                icon: const Icon(Icons.mic, color: Colors.white),
+                label: Text(
+                  "Go Live on Mic",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _leaveRoom() {

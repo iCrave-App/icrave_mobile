@@ -45,6 +45,8 @@ import 'package:icrave_mobile/features/payment/domain/repository/payment_repo.da
 import 'package:icrave_mobile/features/payment/domain/repository/payment_repo_impl.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service_impl.dart';
+import 'package:icrave_mobile/features/explore/domain/service/flash_cravings_service.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo_impl.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
@@ -142,6 +144,9 @@ class SplashScreenController extends GetxController {
     Get.put<PaymentRepo>(PaymentRepoImpl( Get.find<Api>()));
     Get.put<PaymentService>(PaymentServiceImpl(Get.find<PaymentRepo>()));
 
+
+    Get.put<FlashCravingsService>(FlashCravingsServiceImpl(Get.find<Api>()), permanent: true);
+    Get.put<LiveAudioController>(LiveAudioController(), permanent: true);
 
     Get.put<NotificationsRepo>(NotificationsRepoImpl(api: Get.find<Api>()));
     Get.put<NotificationService>(

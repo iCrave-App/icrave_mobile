@@ -16,8 +16,6 @@ import 'package:icrave_mobile/features/chat/presentation/screens/voice_incoming_
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
-import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
-import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/birthday.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/education_bg.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/screen/email_screen.dart';
@@ -41,6 +39,8 @@ import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_
 
 import '../../features/blind_date/presentation/screens/blind_date_accepted.dart';
 import '../../features/blind_date/presentation/screens/match_profile_screen.dart';
+import '../../features/blind_date/presentation/screens/speed_date_roulette_screen.dart';
+import '../../features/explore/presentation/screens/flash_cravings_feed_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/splashscreen/presentation/screens/splash_screen.dart';
 
@@ -115,5 +115,11 @@ class CravePages {
     GetPage(name: NotificationScreen.path, page: () => NotificationScreen()),
     GetPage(name: MatchProfileScreen.path, page: () => MatchProfileScreen()),
     GetPage(name: BlindDateAccepted.path, page: () => BlindDateAccepted()),
+    GetPage(
+        name: FlashCravingsFeedScreen.path,
+        page: () => const FlashCravingsFeedScreen()),
+    GetPage(
+        name: SpeedDateRouletteScreen.path,
+        page: () => const SpeedDateRouletteScreen()),
   ];
 }

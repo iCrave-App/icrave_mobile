@@ -70,6 +70,9 @@ class ChatRoom {
   final bool isMember;
   final Category category;
   final GroupCreator? groupCreator;
+  final bool isLiveStageActive;
+  final String liveStageTitle;
+  final int liveStageListenersCount;
 
   ChatRoom({
     required this.id,
@@ -82,6 +85,9 @@ class ChatRoom {
     required this.isMember,
     required this.category,
     this.groupCreator,
+    this.isLiveStageActive = false,
+    this.liveStageTitle = '',
+    this.liveStageListenersCount = 0,
   });
 
   factory ChatRoom.fromJson(Map<String, dynamic> json) {
@@ -126,6 +132,11 @@ class ChatRoom {
       isMember: json['isMember'] ?? false,
       category: parsedCategory,
       groupCreator: parsedCreator,
+      isLiveStageActive: json['isLiveStageActive'] == true,
+      liveStageTitle: json['liveStageTitle']?.toString() ?? '',
+      liveStageListenersCount: (json['liveStageListenersCount'] is num)
+          ? (json['liveStageListenersCount'] as num).toInt()
+          : 0,
     );
   }
 
@@ -140,6 +151,9 @@ class ChatRoom {
         'isMember': isMember,
         'category': category.toJson(),
         'groupCreator': groupCreator?.toJson(),
+        'isLiveStageActive': isLiveStageActive,
+        'liveStageTitle': liveStageTitle,
+        'liveStageListenersCount': liveStageListenersCount,
       };
 }
 

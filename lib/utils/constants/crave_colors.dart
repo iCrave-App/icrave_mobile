@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class CraveColors{
 
   static const white = Colors.white;
+  static const primaryColor = Color(0xFFFF2A54);
+  static const accentPurple = Color(0xFF9D4EDD);
   static const red= Colors.red;// Predefined Flutter color
   static const reddish_orange = Color(0xFFE26310); // Reddish Orange (100% Opacity)
   static const dark_red = Color(0xFF990000);

@@ -1,10 +1,9 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_form.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/speed_date_roulette_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/utils.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onbaording_option.dart';
@@ -121,12 +120,52 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 100.h),
+                  SizedBox(height: 40.h),
+                  Container(
+                    width: double.infinity,
+                    height: 52.h,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF9D4EDD), Color(0xFFFF2A54)],
+                      ),
+                      borderRadius: BorderRadius.circular(26.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF9D4EDD).withOpacity(0.4),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        NavigationService().push(page: SpeedDateRouletteScreen.path);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(26.r),
+                        ),
+                      ),
+                      icon: const Text("⚡", style: TextStyle(fontSize: 20)),
+                      label: Text(
+                        "3-Min Speed Date Roulette",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 14.h),
                   CraveButton(
                     onPressed: () async{
                     await  blindDateCtrl.gotoBlindDateForm(userData);
                     },
-                    text: "Let Love Surprise You",
+                    text: "Classic Blind Date Form",
                   ),
                   SizedBox(height: 12.h),
                   CraveTextButton(
@@ -141,7 +180,7 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     },
                     text: "No Thanks",
                   ),
-                  SizedBox(height: 50.h),
+                  SizedBox(height: 30.h),
                 ],
               ),
             ),
