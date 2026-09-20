@@ -110,6 +110,7 @@ class LiveAudioController extends GetxController {
 
   // Active Stage Reactive State
   final RxnString activeRoomId = RxnString(null);
+  RxnString get currentRoomId => activeRoomId;
   final RxString activeRoomName = ''.obs;
   final RxString activeStageTitle = ''.obs;
   final RxnString channelName = RxnString(null);

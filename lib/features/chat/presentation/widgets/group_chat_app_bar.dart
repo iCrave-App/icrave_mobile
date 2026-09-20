@@ -479,7 +479,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     final liveCtrl = Get.find<LiveAudioController>();
 
     return Obx(() {
-      final isThisRoomActive = liveCtrl.isLiveActive.value && liveCtrl.currentRoomId.value == roomId;
+      final isThisRoomActive = liveCtrl.isLiveActive.value && liveCtrl.activeRoomId.value == roomId;
 
       return GestureDetector(
         onTap: () => _handleLiveStageTap(context),
@@ -527,7 +527,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     }
     final liveCtrl = Get.find<LiveAudioController>();
 
-    if (liveCtrl.isLiveActive.value && liveCtrl.currentRoomId.value == roomId) {
+    if (liveCtrl.isLiveActive.value && liveCtrl.activeRoomId.value == roomId) {
       LiveStageBottomSheet.show(context);
     } else {
       _showLiveStageDialog(context, liveCtrl);
@@ -610,9 +610,9 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   Navigator.pop(context);
                   final title = titleCtrl.text.trim().isNotEmpty ? titleCtrl.text.trim() : "$roomName Live";
                   final success = await liveCtrl.startLiveStage(
-                    roomId: roomId,
-                    roomName: roomName,
-                    title: title,
+                    roomId,
+                    roomName,
+                    title,
                   );
                   if (success && context.mounted) {
                     LiveStageBottomSheet.show(context);
