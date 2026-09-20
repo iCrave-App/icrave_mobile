@@ -1,19 +1,16 @@
 import 'dart:async';
 import 'dart:developer';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
-import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
-enum SpeedDateState { idle, queueing, matched, callEnded, mutualReveal }
+enum SpeedDateState { idle, queueing, matched, callEnded, mutualReveal, timeout }
 
 class SpeedPartnerInfo {
   final String id;
@@ -51,6 +48,7 @@ class SpeedDateRouletteController extends GetxController {
   final RxString channelId = ''.obs;
   final RxString token = ''.obs;
   final RxInt remainingSeconds = 180.obs;
+  final RxInt searchRemainingSeconds = 45.obs;
   final RxBool isMuted = false.obs;
   final RxBool isSpeakerphone = true.obs;
 
@@ -65,6 +63,7 @@ class SpeedDateRouletteController extends GetxController {
 
   RtcEngine? _agoraEngine;
   Timer? _countdownTimer;
+  Timer? _searchCountdownTimer;
   Timer? _queuePollTimer;
   Timer? _sessionPollTimer;
 
@@ -76,12 +75,13 @@ class SpeedDateRouletteController extends GetxController {
 
   void _cleanup() {
     _countdownTimer?.cancel();
+    _searchCountdownTimer?.cancel();
     _queuePollTimer?.cancel();
     _sessionPollTimer?.cancel();
     _leaveAgora();
   }
 
-  /// Start Speed Dating Queue
+  /// Start Speed Dating Queue with 45-second timeout
   Future<void> startQueue() async {
     state.value = SpeedDateState.queueing;
     hasSubmittedDecision.value = false;
@@ -90,14 +90,36 @@ class SpeedDateRouletteController extends GetxController {
     partnerDecision.value = false;
     currentIcebreakerIndex.value = 0;
     remainingSeconds.value = 180;
+    searchRemainingSeconds.value = 45;
+
+    _cleanup();
+
+    _searchCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (searchRemainingSeconds.value > 0) {
+        searchRemainingSeconds.value -= 1;
+      } else {
+        timer.cancel();
+        _handleQueueTimeout();
+      }
+    });
 
     await _pollQueue();
-    _queuePollTimer?.cancel();
     _queuePollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (state.value == SpeedDateState.queueing) {
         _pollQueue();
       }
     });
+  }
+
+  Future<void> _handleQueueTimeout() async {
+    _queuePollTimer?.cancel();
+    _searchCountdownTimer?.cancel();
+    state.value = SpeedDateState.timeout;
+    try {
+      await _api.dio!.post(CraveEndpoints.speedDateLeave);
+    } catch (e) {
+      log('Error leaving queue on timeout: $e', name: 'SpeedDateRouletteController');
+    }
   }
 
   Future<void> _pollQueue() async {
@@ -108,6 +130,7 @@ class SpeedDateRouletteController extends GetxController {
         final data = responseBody['data'];
         if (data['status'] == 'matched') {
           _queuePollTimer?.cancel();
+          _searchCountdownTimer?.cancel();
           channelId.value = data['channelId'] ?? '';
           token.value = data['token'] ?? '';
           remainingSeconds.value = data['durationSeconds'] ?? 180;
@@ -135,6 +158,7 @@ class SpeedDateRouletteController extends GetxController {
   /// Cancel Queue
   Future<void> cancelQueue() async {
     _queuePollTimer?.cancel();
+    _searchCountdownTimer?.cancel();
     state.value = SpeedDateState.idle;
     try {
       await _api.dio!.post(CraveEndpoints.speedDateLeave);

@@ -120,52 +120,39 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 40.h),
+                  CraveButton(
+                    onPressed: () {
+                      NavigationService().push(page: SpeedDateRouletteScreen.path);
+                    },
+                    text: "3-Min Speed Date Roulette",
+                  ),
+                  SizedBox(height: 12.h),
                   Container(
                     width: double.infinity,
-                    height: 52.h,
+                    height: 48.h,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF9D4EDD), Color(0xFFFF2A54)],
-                      ),
-                      borderRadius: BorderRadius.circular(26.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF9D4EDD).withOpacity(0.4),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(color: Colors.white38, width: 1.2),
+                      color: Colors.white.withOpacity(0.08),
                     ),
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        NavigationService().push(page: SpeedDateRouletteScreen.path);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26.r),
+                          borderRadius: BorderRadius.circular(10.r),
                         ),
                       ),
-                      icon: const Text("⚡", style: TextStyle(fontSize: 20)),
-                      label: Text(
-                        "3-Min Speed Date Roulette",
-                        style: TextStyle(
+                      onPressed: () async {
+                        await blindDateCtrl.gotoBlindDateForm(userData);
+                      },
+                      child: Text(
+                        "Classic Blind Date Form",
+                        style: CraveTextStyles.body2(context).copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 14.h),
-                  CraveButton(
-                    onPressed: () async{
-                    await  blindDateCtrl.gotoBlindDateForm(userData);
-                    },
-                    text: "Classic Blind Date Form",
                   ),
                   SizedBox(height: 12.h),
                   CraveTextButton(

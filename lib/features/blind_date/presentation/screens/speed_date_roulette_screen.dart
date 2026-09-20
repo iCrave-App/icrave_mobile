@@ -3,10 +3,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/controllers/speed_date_roulette_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class SpeedDateRouletteScreen extends StatefulWidget {
@@ -70,6 +73,8 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
             switch (controller.state.value) {
               case SpeedDateState.queueing:
                 return _buildQueueingView(context);
+              case SpeedDateState.timeout:
+                return _buildTimeoutView(context);
               case SpeedDateState.matched:
                 return _buildAudioCallView(context);
               case SpeedDateState.mutualReveal:
@@ -177,13 +182,15 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
             ),
           ),
           SizedBox(height: 10.h),
-          Text(
-            "Finding an active craver for a 3-minute anonymous voice rush...",
-            style: CraveTextStyles.body3(context).copyWith(
-              color: Colors.white70,
-              height: 1.4,
+          Obx(
+            () => Text(
+              "Searching active cravers... (${controller.searchRemainingSeconds.value}s left)",
+              style: CraveTextStyles.body3(context).copyWith(
+                color: Colors.white70,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
           const Spacer(),
 
@@ -197,13 +204,102 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
                 Get.back();
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: Colors.white24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+                side: const BorderSide(color: Colors.white24),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
               ),
               child: const Text("Cancel Queue", style: TextStyle(color: Colors.white70)),
             ),
           ),
           SizedBox(height: 20.h),
+        ],
+      ),
+    );
+  }
+
+  // ================= TIMEOUT STATE =================
+  Widget _buildTimeoutView(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Spacer(),
+          Container(
+            width: 100.w,
+            height: 100.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: CraveColors.primaryColor.withOpacity(0.12),
+              border: Border.all(color: CraveColors.primaryColor.withOpacity(0.4), width: 1.5),
+            ),
+            child: Center(
+              child: Text("🧭", style: TextStyle(fontSize: 44.sp)),
+            ),
+          ),
+          SizedBox(height: 28.h),
+          Text(
+            "No Active Matches Found",
+            style: CraveTextStyles.title1(context).copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 22.sp,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            "We searched for active singles looking for quick 3-minute voice dates, but none are available right this moment.\n\nYou can try searching again or submit your Classic Blind Date Form to get paired asynchronously!",
+            style: CraveTextStyles.body3(context).copyWith(
+              color: Colors.white70,
+              height: 1.4,
+              fontSize: 13.sp,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const Spacer(),
+          CraveButton(
+            onPressed: () {
+              controller.startQueue();
+            },
+            text: "Try Searching Again",
+          ),
+          SizedBox(height: 12.h),
+          Container(
+            width: double.infinity,
+            height: 48.h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(color: Colors.white38, width: 1.2),
+              color: Colors.white.withOpacity(0.08),
+            ),
+            child: TextButton(
+              style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+              ),
+              onPressed: () async {
+                Get.back();
+                final blindCtrl = Get.find<BlindDateController>();
+                final user = Get.isRegistered<UserData>() ? Get.find<UserData>() : UserData.empty();
+                await blindCtrl.gotoBlindDateForm(user);
+              },
+              child: Text(
+                "Use Classic Blind Date Form",
+                style: CraveTextStyles.body2(context).copyWith(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 12.h),
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Go Back", style: TextStyle(color: Colors.white54)),
+          ),
+          SizedBox(height: 16.h),
         ],
       ),
     );

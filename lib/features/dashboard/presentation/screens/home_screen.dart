@@ -12,6 +12,7 @@ import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashbo
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
+import 'package:icrave_mobile/features/explore/presentation/screens/flash_cravings_feed_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_error_state.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/empty_potential_matches.dart';
@@ -236,6 +237,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             Row(
               children: [
+                GestureDetector(
+                  onTap: () {
+                    Get.to(() => const FlashCravingsFeedScreen());
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+                      ),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFF2A54).withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text("🔥", style: TextStyle(fontSize: 13.sp)),
+                        SizedBox(width: 4.w),
+                        Text(
+                          "Flash Cravings",
+                          style: TextStyle(
+                            color: const Color(0xFFFF2A54),
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
                 _buildIconButton(
                     PhosphorIcon(
                       PhosphorIcons.sliders(
@@ -244,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       color: CraveColors.dark_red,
                     ),
                     () { Get.to(const AppSettingScreen()); }),
-                const SizedBox(width: 16),
+                const SizedBox(width: 4),
                 _buildIconButton(
                     PhosphorIcon(
                       PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
