@@ -474,6 +474,10 @@ class AgoraChatService {
   Future<ChatConversation> initConversation(String channelId,
       {bool isGroup = false}) async {
     try {
+      if (channelId.trim().isEmpty) {
+        throw Exception("Invalid chat identifier. Recipient chat ID cannot be empty.");
+      }
+
       if (client.currentUserId == null) {
         final loggedIn = await ensureLoggedInFromStorage();
         if (!loggedIn) {

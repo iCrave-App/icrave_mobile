@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/explore/data/flash_craving_model.dart';
 import 'package:icrave_mobile/features/explore/domain/service/flash_cravings_service.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
@@ -162,6 +163,28 @@ class FlashCravingsController extends GetxController {
           cravings[idx] = updated;
         }
 
+        String targetAgoraUsername = craving.user.agoraUsername;
+        if (targetAgoraUsername.isEmpty && res.data != null && res.data is Map) {
+          final authorData = res.data['author'];
+          if (authorData != null && authorData is Map && authorData['agoraUsername'] != null) {
+            targetAgoraUsername = authorData['agoraUsername'].toString();
+          }
+        }
+
+        if (targetAgoraUsername.isEmpty) {
+          try {
+            if (Get.isRegistered<MatchesService>()) {
+              final matchesService = Get.find<MatchesService>();
+              final profileRes = await matchesService.getUserProfile(craving.user.id);
+              if (profileRes.isSuccess && profileRes.data != null) {
+                targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+              }
+            }
+          } catch (e) {
+            log('Error fetching craving author profile: $e', name: 'FlashCravingsController');
+          }
+        }
+
         // Navigate to Direct Conversation
         final targetUser = PotentialMatch(
           id: craving.user.id,
@@ -179,7 +202,7 @@ class FlashCravingsController extends GetxController {
             pictures: craving.user.avatar.isNotEmpty
                 ? [Picture(url: craving.user.avatar, current: true, order: 0)]
                 : [],
-            agoraUsername: '',
+            agoraUsername: targetAgoraUsername,
             isVerified: true,
           ),
         );

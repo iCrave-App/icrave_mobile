@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
@@ -19,6 +21,7 @@ class SpeedPartnerInfo {
   final String bio;
   final int age;
   final String address;
+  final String agoraUsername;
 
   SpeedPartnerInfo({
     required this.id,
@@ -27,6 +30,7 @@ class SpeedPartnerInfo {
     required this.bio,
     required this.age,
     required this.address,
+    this.agoraUsername = '',
   });
 
   factory SpeedPartnerInfo.fromJson(Map<String, dynamic> json) {
@@ -37,6 +41,7 @@ class SpeedPartnerInfo {
       bio: json['bio'] ?? '',
       age: json['age'] ?? 25,
       address: json['address'] ?? '',
+      agoraUsername: json['agoraUsername']?.toString() ?? '',
     );
   }
 }
@@ -116,7 +121,7 @@ class SpeedDateRouletteController extends GetxController {
     _searchCountdownTimer?.cancel();
     state.value = SpeedDateState.timeout;
     try {
-      await _api.dio!.post(CraveEndpoints.speedDateLeave);
+      await _api.dio.post(CraveEndpoints.speedDateLeave);
     } catch (e) {
       log('Error leaving queue on timeout: $e', name: 'SpeedDateRouletteController');
     }
@@ -124,7 +129,7 @@ class SpeedDateRouletteController extends GetxController {
 
   Future<void> _pollQueue() async {
     try {
-      final response = await _api.dio!.post(CraveEndpoints.speedDateQueue);
+      final response = await _api.dio.post(CraveEndpoints.speedDateQueue);
       final responseBody = response.data;
       if (responseBody != null && responseBody['data'] != null) {
         final data = responseBody['data'];
@@ -161,7 +166,7 @@ class SpeedDateRouletteController extends GetxController {
     _searchCountdownTimer?.cancel();
     state.value = SpeedDateState.idle;
     try {
-      await _api.dio!.post(CraveEndpoints.speedDateLeave);
+      await _api.dio.post(CraveEndpoints.speedDateLeave);
     } catch (e) {
       log('Error leaving queue: $e', name: 'SpeedDateRouletteController');
     }
@@ -170,9 +175,36 @@ class SpeedDateRouletteController extends GetxController {
   /// Join Agora RTC Channel for anonymous audio call
   Future<void> _joinAgoraChannel() async {
     try {
+      final micStatus = await Permission.microphone.request();
+      if (micStatus != PermissionStatus.granted) {
+        log('Microphone permission not granted for speed date', name: 'SpeedDateRouletteController');
+        showError('Microphone permission is required to talk on the 3-minute blind date.');
+        return;
+      }
+
       _agoraEngine = createAgoraRtcEngine();
       await _agoraEngine!.initialize(
         const RtcEngineContext(appId: CraveConstants.agoraAppId),
+      );
+
+      _agoraEngine!.registerEventHandler(
+        RtcEngineEventHandler(
+          onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
+            log('Agora Speed Date Joined channel: ${connection.channelId}', name: 'SpeedDateRouletteController');
+          },
+          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+            log('Partner joined speed date audio: $remoteUid', name: 'SpeedDateRouletteController');
+          },
+          onUserOffline: (RtcConnection connection, int remoteUid, UserOfflineReasonType reason) {
+            log('Partner left speed date audio: $remoteUid', name: 'SpeedDateRouletteController');
+          },
+          onError: (ErrorCodeType err, String msg) {
+            log('Agora Speed Date Error: $err - $msg', name: 'SpeedDateRouletteController');
+          },
+          onLeaveChannel: (RtcConnection connection, RtcStats stats) {
+            log('Left speed date channel', name: 'SpeedDateRouletteController');
+          },
+        ),
       );
 
       await _agoraEngine!.enableAudio();
@@ -185,6 +217,9 @@ class SpeedDateRouletteController extends GetxController {
         role: ClientRoleType.clientRoleBroadcaster,
       );
 
+      await _agoraEngine!.muteLocalAudioStream(false);
+      await _agoraEngine!.setEnableSpeakerphone(isSpeakerphone.value);
+
       await _agoraEngine!.joinChannel(
         token: token.value,
         channelId: channelId.value,
@@ -192,6 +227,7 @@ class SpeedDateRouletteController extends GetxController {
         options: const ChannelMediaOptions(
           channelProfile: ChannelProfileType.channelProfileCommunication,
           clientRoleType: ClientRoleType.clientRoleBroadcaster,
+          publishMicrophoneTrack: true,
           autoSubscribeAudio: true,
         ),
       );
@@ -217,7 +253,7 @@ class SpeedDateRouletteController extends GetxController {
     _sessionPollTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
       if (channelId.value.isEmpty || state.value == SpeedDateState.idle) return;
       try {
-        final response = await _api.dio!.get(CraveEndpoints.speedDateSession(channelId.value));
+        final response = await _api.dio.get(CraveEndpoints.speedDateSession(channelId.value));
         final responseBody = response.data;
         if (responseBody != null && responseBody['data'] != null) {
           final data = responseBody['data'];
@@ -278,7 +314,7 @@ class SpeedDateRouletteController extends GetxController {
 
     try {
       showLoading();
-      final response = await _api.dio!.post(
+      final response = await _api.dio.post(
         CraveEndpoints.speedDateReveal,
         data: {
           'channelId': channelId.value,
@@ -325,7 +361,7 @@ class SpeedDateRouletteController extends GetxController {
     await _leaveAgora();
 
     try {
-      await _api.dio!.post(CraveEndpoints.speedDateLeave);
+      await _api.dio.post(CraveEndpoints.speedDateLeave);
     } catch (e) {
       log('Error leaving session: $e', name: 'SpeedDateRouletteController');
     }
@@ -334,8 +370,23 @@ class SpeedDateRouletteController extends GetxController {
   }
 
   /// Start direct conversation with newly unlocked mutual match
-  void startDirectChat() {
+  Future<void> startDirectChat() async {
     if (partner.value == null) return;
+
+    String targetAgoraUsername = partner.value!.agoraUsername;
+    if (targetAgoraUsername.isEmpty) {
+      try {
+        if (Get.isRegistered<MatchesService>()) {
+          final matchesService = Get.find<MatchesService>();
+          final profileRes = await matchesService.getUserProfile(partner.value!.id);
+          if (profileRes.isSuccess && profileRes.data != null) {
+            targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+          }
+        }
+      } catch (e) {
+        log('Error fetching partner agora profile: $e', name: 'SpeedDateRouletteController');
+      }
+    }
 
     final targetUser = PotentialMatch(
       id: partner.value!.id,
@@ -353,7 +404,7 @@ class SpeedDateRouletteController extends GetxController {
         pictures: partner.value!.avatar.isNotEmpty
             ? [Picture(url: partner.value!.avatar, current: true, order: 0)]
             : [],
-        agoraUsername: '',
+        agoraUsername: targetAgoraUsername,
         isVerified: true,
       ),
     );

@@ -58,6 +58,7 @@ class FlashCravingUser {
   final int age;
   final String? gender;
   final String? address;
+  final String agoraUsername;
 
   FlashCravingUser({
     required this.id,
@@ -66,6 +67,7 @@ class FlashCravingUser {
     required this.age,
     this.gender,
     this.address,
+    this.agoraUsername = '',
   });
 
   factory FlashCravingUser.fromJson(Map<String, dynamic> json) {
@@ -79,6 +81,7 @@ class FlashCravingUser {
       age: json['age'] ?? 25,
       gender: json['gender'],
       address: json['address'],
+      agoraUsername: json['agoraUsername']?.toString() ?? '',
     );
   }
 }

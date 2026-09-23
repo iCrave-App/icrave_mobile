@@ -1,22 +1,41 @@
 import 'dart:async';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
-import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
-import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
-import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
-import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+
+enum ChatSortFilter {
+  recent,
+  unread,
+  closeby,
+  online,
+  chatRequests,
+}
+
+extension ChatSortFilterExtension on ChatSortFilter {
+  String get label {
+    switch (this) {
+      case ChatSortFilter.recent:
+        return 'Recent';
+      case ChatSortFilter.unread:
+        return 'Unread';
+      case ChatSortFilter.closeby:
+        return 'Closeby';
+      case ChatSortFilter.online:
+        return 'Online';
+      case ChatSortFilter.chatRequests:
+        return 'Chat requests';
+    }
+  }
+}
 
 class ChatController extends GetxController {
   final MatchesService _apiService = Get.find<MatchesService>();
@@ -26,6 +45,10 @@ class ChatController extends GetxController {
   final Map<String, PotentialMatch> _profilesCache = {};
   final Set<String> _fetchingOrFailedIds = {};
 
+  final RxString searchQuery = ''.obs;
+  final Rx<ChatSortFilter> selectedSortFilter = ChatSortFilter.recent.obs;
+  final RxSet<String> starredThreadIds = <String>{}.obs;
+
   RxBool loadingData = false.obs;
   late AgoraChatService agoraChatService;
 
@@ -33,6 +56,88 @@ class ChatController extends GetxController {
   bool _isFetchingConversations = false;
   Completer<void>? _conversationRefreshCompleter;
   ChatEventHandler? _chatEventHandler;
+
+  List<Map<String, dynamic>> get filteredChatThreads {
+    final query = searchQuery.value.trim().toLowerCase();
+    List<Map<String, dynamic>> list = chatThreads.where((thread) {
+      if (query.isEmpty) return true;
+      final pm = thread['pm'] as PotentialMatch?;
+      final name = pm?.profile.firstName.toLowerCase() ?? '';
+      final msg = (thread['message'] as String? ?? '').toLowerCase();
+      final addr = pm?.profile.address.toLowerCase() ?? '';
+      return name.contains(query) || msg.contains(query) || addr.contains(query);
+    }).toList();
+
+    switch (selectedSortFilter.value) {
+      case ChatSortFilter.unread:
+        list = list.where((t) => (t['unreadCount'] as int? ?? 0) > 0 || !(t['isRead'] as bool? ?? true)).toList();
+        break;
+      case ChatSortFilter.closeby:
+        list.sort((a, b) {
+          final distA = (a['pm'] as PotentialMatch?)?.distance ?? 999999;
+          final distB = (b['pm'] as PotentialMatch?)?.distance ?? 999999;
+          return distA.compareTo(distB);
+        });
+        break;
+      case ChatSortFilter.online:
+        // Prioritize active or matches with recent messages
+        list.sort((a, b) {
+          final isReadA = a['isRead'] as bool? ?? false;
+          final isReadB = b['isRead'] as bool? ?? false;
+          return (isReadA == isReadB) ? 0 : (isReadA ? 1 : -1);
+        });
+        break;
+      case ChatSortFilter.chatRequests:
+        // Matches or threads with no replies or only 1 message
+        list = list.where((t) {
+          final unread = t['unreadCount'] as int? ?? 0;
+          return unread > 0 || t['latestMessage'] == null;
+        }).toList();
+        break;
+      case ChatSortFilter.recent:
+        // Default sorting: keep default timestamp order or prioritize starred
+        break;
+    }
+
+    // Secondary sort: place starred threads first within current filter
+    if (starredThreadIds.isNotEmpty) {
+      list.sort((a, b) {
+        final convA = a['conversation'] as ChatConversation?;
+        final convB = b['conversation'] as ChatConversation?;
+        final isStarredA = convA != null && starredThreadIds.contains(convA.id);
+        final isStarredB = convB != null && starredThreadIds.contains(convB.id);
+        if (isStarredA && !isStarredB) return -1;
+        if (!isStarredA && isStarredB) return 1;
+        return 0;
+      });
+    }
+
+    return list;
+  }
+
+  void toggleStarThread(String conversationId) {
+    if (starredThreadIds.contains(conversationId)) {
+      starredThreadIds.remove(conversationId);
+    } else {
+      starredThreadIds.add(conversationId);
+    }
+  }
+
+  bool isThreadStarred(String conversationId) {
+    return starredThreadIds.contains(conversationId);
+  }
+
+  void setSortFilter(ChatSortFilter filter) {
+    selectedSortFilter.value = filter;
+  }
+
+  void updateSearchQuery(String query) {
+    searchQuery.value = query;
+  }
+
+  void clearSearchQuery() {
+    searchQuery.value = '';
+  }
 
   @override
   void onInit() {

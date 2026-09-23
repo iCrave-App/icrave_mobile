@@ -235,6 +235,12 @@ class ConversationController extends GetxController {
   }
 
   Future<void> _initConversation() async {
+    if (channelId.trim().isEmpty) {
+      isLoading.value = false;
+      print('🚫 Cannot init conversation with empty channelId.');
+      return;
+    }
+
     try {
       isLoading.value = true;
       _conversation = await agoraChatService.initConversation(channelId);
@@ -247,6 +253,13 @@ class ConversationController extends GetxController {
       errorMessage.value = 'Failed to initialize chat: ${e.message}';
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void updateChannelId(String newChannelId) {
+    if (newChannelId.trim().isNotEmpty && channelId != newChannelId) {
+      channelId = newChannelId;
+      _initConversation();
     }
   }
 
@@ -563,6 +576,11 @@ class ConversationController extends GetxController {
     Map<String, dynamic>? ext,
   }) async {
     final sanitizedContent = _sanitizeInput(content);
+
+    if (channelId.trim().isEmpty) {
+      showError('Unable to send message: recipient chat ID is not available.');
+      return;
+    }
 
     if (_conversation == null) {
       try {
