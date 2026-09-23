@@ -255,7 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: CraveColors.dark_red.withValues(alpha: 0.35),
+                    color: CraveColors.dark_red.withOpacity(0.35),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -288,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   border: Border.all(color: Colors.white, width: 2.5),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
+                      color: Colors.black.withOpacity(0.2),
                       blurRadius: 6,
                     ),
                   ],
@@ -384,7 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           borderRadius: BorderRadius.circular(20.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withOpacity(0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -436,7 +436,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: CraveColors.dark_red.withValues(alpha: 0.08),
+              color: CraveColors.dark_red.withOpacity(0.08),
               shape: BoxShape.circle,
             ),
             child: PhosphorIcon(
@@ -471,12 +471,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: const Color(0xFF00B2FF).withValues(alpha: 0.5),
+            color: const Color(0xFF00B2FF).withOpacity(0.5),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00B2FF).withValues(alpha: 0.15),
+              color: const Color(0xFF00B2FF).withOpacity(0.15),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -487,7 +487,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: const Color(0xFF00B2FF).withValues(alpha: 0.15),
+                color: const Color(0xFF00B2FF).withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.verified_user, color: const Color(0xFF00B2FF), size: 22.sp),
@@ -555,7 +555,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           boxShadow: [
             BoxShadow(
               color: (isVip ? const Color(0xFFF59E0B) : CraveColors.dark_red)
-                  .withValues(alpha: 0.35),
+                  .withOpacity(0.35),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -566,7 +566,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
+                color: Colors.white.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
               child: PhosphorIcon(
@@ -639,7 +639,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -710,10 +710,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: CraveColors.dark_red.withValues(alpha: 0.08),
+                color: CraveColors.dark_red.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(
-                  color: CraveColors.dark_red.withValues(alpha: 0.25),
+                  color: CraveColors.dark_red.withOpacity(0.25),
                 ),
               ),
               child: Row(
@@ -831,7 +831,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withOpacity(0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -883,12 +883,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       width: size * 2,
       height: size * 2,
-      color: CraveColors.dark_red.withValues(alpha: 0.1),
+      color: CraveColors.dark_red.withOpacity(0.1),
       alignment: Alignment.center,
       child: Icon(
         Icons.person,
         size: size,
-        color: CraveColors.dark_red.withValues(alpha: 0.6),
+        color: CraveColors.dark_red.withOpacity(0.6),
       ),
     );
   }

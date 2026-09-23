@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2A54).withValues(alpha: 0.3),
+                          color: const Color(0xFFFF2A54).withOpacity(0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -493,7 +493,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         height: 3.5.h,
                         margin: EdgeInsets.symmetric(horizontal: 2.w),
                         decoration: BoxDecoration(
-                          color: isCurrent ? Colors.white : Colors.white.withValues(alpha: 0.35),
+                          color: isCurrent ? Colors.white : Colors.white.withOpacity(0.35),
                           borderRadius: BorderRadius.circular(4.r),
                           boxShadow: const [
                             BoxShadow(
@@ -560,10 +560,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.black.withValues(alpha: 0.92),
-                        Colors.black.withValues(alpha: 0.55),
+                        Colors.black.withOpacity(0.92),
+                        Colors.black.withOpacity(0.55),
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.25),
+                        Colors.black.withOpacity(0.25),
                       ],
                       stops: const [0.0, 0.32, 0.62, 1.0],
                       begin: Alignment.bottomCenter,
@@ -606,7 +606,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF2A54).withValues(alpha: 0.3),
+                              color: const Color(0xFFFF2A54).withOpacity(0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -802,8 +802,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFF59E0B),
                 size: 20.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFF59E0B).withOpacity(0.35),
               onTap: _handleUndo,
             ),
             // 2. Pass (Dislike)
@@ -814,8 +814,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFFF3B30),
                 size: 26.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFFF3B30).withValues(alpha: 0.4),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFFF3B30).withOpacity(0.4),
               onTap: () => _handleManualAction('dislike'),
             ),
             // 3. Super Crave
@@ -826,8 +826,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFFF8A00),
                 size: 22.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFFF8A00).withValues(alpha: 0.4),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFFF8A00).withOpacity(0.4),
               onTap: () => _handleManualAction('superlike'),
             ),
             // 4. Crave (Hero Action)
@@ -845,7 +845,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               boxShadow: [
                 BoxShadow(
-                  color: CraveColors.dark_red.withValues(alpha: 0.55),
+                  color: CraveColors.dark_red.withOpacity(0.55),
                   blurRadius: 16,
                   spreadRadius: 2,
                   offset: const Offset(0, 4),
@@ -861,8 +861,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: Colors.white,
                 size: 20.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: Colors.white.withValues(alpha: 0.25),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: Colors.white.withOpacity(0.25),
               onTap: _handleProfileInfo,
             ),
           ],
@@ -897,7 +897,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               : null,
           boxShadow: boxShadow ?? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: Colors.black.withOpacity(0.35),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
