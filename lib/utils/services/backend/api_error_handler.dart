@@ -18,8 +18,7 @@ class ApiErrorHandler {
           return _createResponse('Connection timed out.', e: e);
         case DioExceptionType.receiveTimeout:
         case DioExceptionType.sendTimeout:
-          return _createResponse(
-              'Connection timed out!. Try again later',
+          return _createResponse('Connection timed out!. Try again later',
               e: e);
         case DioExceptionType.connectionError:
           return _createResponse('Please check your network connection!', e: e);
@@ -59,10 +58,10 @@ class ApiErrorHandler {
     } else if (e.error is FormatException) {
       return _createResponse(
           'Response format error, please try again!, message: ${e.message ?? ''}');
-    } else if (e.error is NoSuchMethodError) {
-      return _createResponse('An unknown error occurred!');
+    } else if (e.message != null && e.message!.isNotEmpty) {
+      return _createResponse(e.message!);
     } else {
-      return _createResponse('An unknown error occurred!');
+      return _createResponse('Something went wrong. Please try again.');
     }
   }
 
@@ -81,11 +80,12 @@ class ApiErrorHandler {
     }
 
     if (data is Map) {
-      final message = data["message"] ??
+      final rawMessage = data["message"] ??
           data["Message"] ??
           data["error"] ??
           data["response"]?["description"] ??
           "Oops! Something went wrong. Try again!";
+      final message = _normalizeMessage(rawMessage);
 
       final errorCode =
           data["errorCode"] ?? data["ResponseCode"] ?? status?.toString();
@@ -98,6 +98,27 @@ class ApiErrorHandler {
       errorCode: status?.toString(),
       e: e,
     );
+  }
+
+  String _normalizeMessage(dynamic message) {
+    if (message is Iterable) {
+      final messages = message
+          .map((item) => item.toString().trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+      return messages.isEmpty
+          ? "Oops! Something went wrong. Try again!"
+          : messages.join('\n');
+    }
+
+    if (message is Map) {
+      return message.values.map((value) => value.toString()).join('\n');
+    }
+
+    final normalized = message?.toString().trim() ?? '';
+    return normalized.isEmpty
+        ? "Oops! Something went wrong. Try again!"
+        : normalized;
   }
 
   Map<String, dynamic> _apiResponse({dynamic message, dynamic errorCode}) {

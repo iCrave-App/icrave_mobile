@@ -522,10 +522,11 @@ Future<void> goToOnboardingScreenQuestions() async {
       List<Placemark> placemarks =
           await placemarkFromCoordinates(position.latitude, position.longitude);
 
+      if (placemarks.isEmpty) return null;
       Placemark place = placemarks.first;
       return '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
     } catch (e) {
-      showError("'No address available'");
+      showError("No address available");
     }
   }
 

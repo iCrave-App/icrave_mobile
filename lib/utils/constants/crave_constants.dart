@@ -39,6 +39,14 @@ class CraveConstants {
   static const String appKey = "411272100#1466490";
 
   static const String oneSignalId = "bdffcd16-80b2-43cb-ba4a-6483d6b96b63";
+
+  // Web Client ID from Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration
+  static const String googleServerClientId = "";
+
+  // Legal URLs — update these with your live website URLs before resubmitting
+  static const String termsOfServiceUrl = 'https://icraveapp.com/terms';
+  static const String privacyPolicyUrl = 'https://icraveapp.com/privacy';
+  static const String cookiesPolicyUrl = 'https://icraveapp.com/cookies';
   
   /*
   AGORA_ORG_NAME = "411272100"

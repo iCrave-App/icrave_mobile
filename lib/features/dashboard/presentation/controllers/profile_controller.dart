@@ -68,6 +68,55 @@ class ProfileController extends GetxController {
       showError('Failed to process action: ${e.toString()}');
     }
   }
+
+  unmatchUser(PotentialMatch potentialMatch) async {
+    showLoading();
+
+    Map<String, dynamic> matchInfo = {
+      "targetUserId": potentialMatch.matchUserId,
+    };
+
+    try {
+      ApiResponse response = await _apiService.unmatchUser(matchInfo);
+
+      if (response.isSuccess) {
+        NavigationService().pop();
+        dashboardCtrl.loadMatches();
+        showSuccess(response.message ?? "Unmatched successfully");
+      } else {
+        showError(response.message ?? "Failed to unmatch user");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
+  }
+
+  reportUser(PotentialMatch potentialMatch, String reason) async {
+    showLoading();
+
+    Map<String, dynamic> matchInfo = {
+      "targetUserId": potentialMatch.matchUserId,
+      "reason": reason
+    };
+
+    try {
+      ApiResponse response = await _apiService.reportUser(matchInfo);
+
+      if (response.isSuccess) {
+        NavigationService().pop();
+        dashboardCtrl.loadMatches();
+        showSuccess("User reported successfully");
+      } else {
+        showError(response.message ?? "Failed to report user");
+      }
+    } catch (e) {
+      showError("An error occurred: $e");
+    } finally {
+      NavigationService().pop();
+    }
+  }
 }
 
 

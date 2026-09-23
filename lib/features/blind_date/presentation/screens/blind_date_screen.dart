@@ -1,10 +1,9 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/controllers/blind_date_controller.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_form.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/speed_date_roulette_screen.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/utils.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/gender_icon_container.dart';
 import 'package:icrave_mobile/features/onboarding/presentation/widget/onbaording_option.dart';
@@ -20,6 +19,7 @@ import 'package:icrave_mobile/utils/widgets/text_button.dart';
 import 'package:icrave_mobile/utils/widgets/tooltip_painter.dart';
 
 import '../../../auth/data/user_data.dart';
+import '../../../dashboard/presentation/controllers/dashboard_controller.dart';
 
 class BlindDateScreen extends StatefulWidget {
   static const String path = "/blinddatescreen";
@@ -120,21 +120,54 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 100.h),
                   CraveButton(
-                    onPressed: () async{
-                    await  blindDateCtrl.gotoBlindDateForm(userData);
+                    onPressed: () {
+                      NavigationService().push(page: SpeedDateRouletteScreen.path);
                     },
-                    text: "Let Love Surprise You",
+                    text: "3-Min Speed Date Roulette",
+                  ),
+                  SizedBox(height: 12.h),
+                  Container(
+                    width: double.infinity,
+                    height: 48.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(color: Colors.white38, width: 1.2),
+                      color: Colors.white.withOpacity(0.08),
+                    ),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                      ),
+                      onPressed: () async {
+                        await blindDateCtrl.gotoBlindDateForm(userData);
+                      },
+                      child: Text(
+                        "Classic Blind Date Form",
+                        style: CraveTextStyles.body2(context).copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                   SizedBox(height: 12.h),
                   CraveTextButton(
                     onPressed: () {
-                      NavigationService().pop();
+                      if (Get.isRegistered<DashboardController>()) {
+                        final dashCtrl = Get.find<DashboardController>();
+                        dashCtrl.tabIndex.value = 0;
+                        dashCtrl.dashBoardTabController.animateTo(0);
+                      } else {
+                        NavigationService().pop();
+                      }
                     },
                     text: "No Thanks",
                   ),
-                  SizedBox(height: 50.h),
+                  SizedBox(height: 30.h),
                 ],
               ),
             ),

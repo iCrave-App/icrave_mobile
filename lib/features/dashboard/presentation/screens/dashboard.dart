@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/chat_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab_bar.dart';
-import 'package:icrave_mobile/features/explore/presentation/screens/explore_screen.dart';
-import 'package:icrave_mobile/features/for_you/presentation/screens/for_you_screen.dart';
+import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
+import 'package:icrave_mobile/features/rooms/presentation/widgets/live_pulse_floating_player.dart';
 import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';
 import '../../../../utils/constants/crave_text_styles.dart';
@@ -46,14 +47,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
               physics: const NeverScrollableScrollPhysics(),
               controller: dashboardCtrl.dashBoardTabController,
               children: <Widget>[
+                const RoomScreen(),
                 const HomeScreen(),
-                ExploreScreen(),
-                ForYouScreen(),
+                const BlindDateScreen(),
                 const ChatScreen(),
                 const ProfileScreen()
               ],
             ),
           ),
+        ),
+        Positioned(
+          left: 16.w,
+          right: 16.w,
+          bottom: 95.h,
+          child: const LivePulseFloatingPlayer(),
         ),
         if (dashboardCtrl.isBlindMatched.value) showBlindMatched()
       ],
@@ -132,7 +139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(height: 12.h),
                 CraveTextButton(
                   onPressed: () {
-                    dashboardCtrl.isBlindMatched.value = true;
+                    dashboardCtrl.isBlindMatched.value = false;
                   },
                   text: "No, not interested",
                 ),

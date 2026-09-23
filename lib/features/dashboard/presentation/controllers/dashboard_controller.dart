@@ -111,19 +111,19 @@ class DashboardController extends GetxController
   List<Map<String, dynamic>> getBottomTabs() {
     return [
       {
+        "svgPath_off": "/users.svg",
+        "svgPath_on": "/users.svg",
+        "title": "Rooms"
+      },
+      {
         "svgPath_off": "/crave_off.svg",
         "svgPath_on": "/crave_on.svg",
         "title": "Crave"
       },
       {
-        "svgPath_off": "/explore_off.svg",
-        "svgPath_on": "/explore_on.svg",
-        "title": "Explore"
-      },
-      {
-        "svgPath_off": "/for_you_off.svg",
-        "svgPath_on": "/for_you_on.svg",
-        "title": "For You"
+        "svgPath_off": "/CalendarHeart.svg",
+        "svgPath_on": "/CalendarHeart.svg",
+        "title": "Blind Date"
       },
       {
         "svgPath_off": "/chat_off.svg",

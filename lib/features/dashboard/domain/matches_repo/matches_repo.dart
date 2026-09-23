@@ -6,7 +6,13 @@ abstract class MatchesRepo {
 
   interactWithMatch(Map<String, dynamic> payload );
 
-  blockUser(Map<String, dynamic> payload );
+  blockUser(Map<String, dynamic> payload);
+
+  reportUser(Map<String, dynamic> payload);
+
+  unmatchUser(Map<String, dynamic> payload);
+
+  getUserProfile(String idOrUsername);
 
   loadNewMatches() {}
 

@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/features/auth/presentation/widgets/login_option_button.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MainLogin extends StatefulWidget {
   static const String path = "/mainlogin";
@@ -23,6 +24,7 @@ class MainLogin extends StatefulWidget {
 class _SplashScreen2State extends State<MainLogin> {
 
   AuthController authCtrl = Get.find<AuthController>();
+  bool _agreeToEula = false;
 
   final List<String> _images = [
     '${CraveConstants.baseImg}/bg_1.png',
@@ -147,81 +149,98 @@ class _SplashScreen2State extends State<MainLogin> {
   setUpLoginOptions() {
     return Column(
       children: [
-        LoginOptionButton(
-            name: "Sign in with Google",
-            assetName: "${CraveConstants.baseSvg}/google_ic.svg",
-            action: () {
-              authCtrl.googleAuth();
-            }),
-        SizedBox(
-          height: 12.h,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 24.h,
+              width: 24.w,
+              child: Checkbox(
+                value: _agreeToEula,
+                activeColor: CraveColors.vivid_red_orange,
+                checkColor: Colors.white,
+                side: const BorderSide(color: Colors.white, width: 1.5),
+                onChanged: (val) {
+                  setState(() {
+                    _agreeToEula = val ?? false;
+                  });
+                },
+              ),
+            ),
+            SizedBox(width: 8.w),
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  text: 'I agree to the ',
+                  style: TextStyle(color: CraveColors.white, fontSize: 12.sp),
+                  children: [
+                    TextSpan(
+                      text: 'EULA / Terms of Service',
+                      style: TextStyle(
+                        color: CraveColors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => _openUrl(CraveConstants.termsOfServiceUrl),
+                    ),
+                    TextSpan(
+                      text: ' and confirm that posting objectionable content or abusive behavior is strictly prohibited.',
+                      style: TextStyle(color: CraveColors.white, fontSize: 12.sp),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
+        SizedBox(height: 20.h),
         LoginOptionButton(
-            name: "Sign in with Facebook",
-            assetName: "${CraveConstants.baseSvg}/facebook_ic.svg",
-            action: () {}),
-        SizedBox(
-          height: 12.h,
+          name: "Sign in with Mobile Number",
+          assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
+          action: _agreeToEula
+              ? () {
+                  NavigationService().push(page: GetStarted.path);
+                }
+              : null,
         ),
-        LoginOptionButton(
-            name: "Sign in with Mobile Number",
-            assetName: "${CraveConstants.baseSvg}/phone_ic.svg",
-            action: () {
-              NavigationService().push(page: GetStarted.path);
-              
-            })
       ],
     );
   }
 
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   termsConditions() {
+    const linkStyle = TextStyle(
+      color: CraveColors.white,
+      decoration: TextDecoration.underline,
+    );
     return RichText(
-      textAlign: TextAlign.start,
+      textAlign: TextAlign.center,
       text: TextSpan(
-        text: 'Your privacy matters. Before signing in, please review our ',
+        text: 'By continuing, you agree to our ',
         style: const TextStyle(color: CraveColors.white, fontSize: 12),
         children: [
           TextSpan(
-            text: 'Terms and Conditions',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
+            text: 'Terms of Service',
+            style: linkStyle,
             recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Terms and Conditions page
-                print('Terms and Conditions clicked');
-              },
+              ..onTap = () => _openUrl(CraveConstants.termsOfServiceUrl),
           ),
-          const TextSpan(text: ', '),
+          const TextSpan(text: ' and '),
           TextSpan(
             text: 'Privacy Policy',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
+            style: linkStyle,
             recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Privacy Policy page
-                print('Privacy Policy clicked');
-              },
+              ..onTap = () => _openUrl(CraveConstants.privacyPolicyUrl),
           ),
-          const TextSpan(text: ', and '),
-          TextSpan(
-            text: 'Cookies Policy',
-            style: const TextStyle(
-              color: CraveColors.white,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle navigation to Cookies Policy page
-                print('Cookies Policy clicked');
-              },
-          ),
-          const TextSpan(
-            text: ' to understand how we protect your data.',
-          ),
+          const TextSpan(text: '.'),
         ],
       ),
     );

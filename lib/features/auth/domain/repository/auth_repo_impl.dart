@@ -22,6 +22,15 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
+  appleAuth(Map<String, dynamic> payload) async {
+    try {
+      return await api.dio!.post(CraveEndpoints.appleAuth, data: payload);
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
+  @override
   logOut(
       // Map<String, dynamic> payload
       ) async {

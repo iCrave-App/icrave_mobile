@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
@@ -44,6 +45,8 @@ import 'package:icrave_mobile/features/payment/domain/repository/payment_repo.da
 import 'package:icrave_mobile/features/payment/domain/repository/payment_repo_impl.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service.dart';
 import 'package:icrave_mobile/features/payment/domain/service/payment_service_impl.dart';
+import 'package:icrave_mobile/features/explore/domain/service/flash_cravings_service.dart';
+import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo_impl.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
@@ -55,6 +58,7 @@ import 'package:icrave_mobile/features/rooms/domain/service/rooms_service_impl.d
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/splashscreen/presentation/screens/splash_screen2.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
+import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/jwt_decoder.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
@@ -141,11 +145,21 @@ class SplashScreenController extends GetxController {
     Get.put<PaymentService>(PaymentServiceImpl(Get.find<PaymentRepo>()));
 
 
+    Get.put<FlashCravingsService>(FlashCravingsServiceImpl(Get.find<Api>()), permanent: true);
+    Get.put<LiveAudioController>(LiveAudioController(), permanent: true);
+
     Get.put<NotificationsRepo>(NotificationsRepoImpl(api: Get.find<Api>()));
     Get.put<NotificationService>(
         NotificationServiceImpl(Get.find<NotificationsRepo>()));
     Get.put(NotificationsController());
+    _warmUpServer();
     requestAllPermissions();
+  }
+
+  Future<void> _warmUpServer() async {
+    try {
+      await Dio().get(CraveEndpoints.states);
+    } catch (_) {}
   }
 
   void loadSecondSplash() {
@@ -290,20 +304,24 @@ class SplashScreenController extends GetxController {
 
   Future<void> requestAllPermissions() async {
     final permissions = [
-      Permission.storage,
       Permission.location,
-      Permission.nearbyWifiDevices,
       Permission.microphone,
-      Permission.phone,
+      if (Platform.isAndroid) Permission.storage,
+      if (Platform.isAndroid) Permission.nearbyWifiDevices,
+      if (Platform.isAndroid) Permission.phone,
     ];
 
     for (final permission in permissions) {
-      final status = await permission.status;
-      if (!status.isGranted) {
-        final result = await permission.request();
-        print("${permission.toString()} => $result");
-      } else {
-        print("${permission.toString()} already granted");
+      try {
+        final status = await permission.status;
+        if (!status.isGranted) {
+          final result = await permission.request();
+          print("${permission.toString()} => $result");
+        } else {
+          print("${permission.toString()} already granted");
+        }
+      } catch (e) {
+        print("${permission.toString()} error: $e");
       }
     }
   }

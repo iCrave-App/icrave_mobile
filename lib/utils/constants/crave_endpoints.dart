@@ -7,6 +7,7 @@ class CraveEndpoints {
   static String phoneLogin = "$baseUrl/auth/phone/login";
   static String verifyPhone = "$baseUrl/auth/phone/verify";
   static String googleAuth = "$baseUrl/auth/google";
+  static String appleAuth = "$baseUrl/auth/apple";
   static String verifyEmail = "$baseUrl/auth/verify-email";
   static String resendEmailVerification =
       "$baseUrl/auth/resend-verification-email";
@@ -16,6 +17,7 @@ class CraveEndpoints {
   //Profile
 
   static String user = "$baseUrl/users";
+  static String singleUser(String id) => "$user/single/$id";
   static String onboardingInterests = "$baseUrl/users/profile/interests";
   static String onboardingQuestions =
       "$baseUrl/users/profile/onboarding-questions?category=lifestyle";
@@ -43,6 +45,8 @@ class CraveEndpoints {
   static String getMatchPotentials = "$baseUrl/match/potentials";
   static String getForYouMatchPotentials = "$baseUrl/match/potentials?matchType=for-you";
   static String blockUser = "$baseUrl/match/block";
+  static String reportUser = "$baseUrl/match/report";
+  static String unmatchUser = "$baseUrl/match/unmatch";
 
   static String interactWithMatch = "$baseUrl/match/interact";
 
@@ -65,14 +69,58 @@ class CraveEndpoints {
   static String markAllasRead = "/all";
 
   //rooms
-  static String getRooms = "$baseUrl/chat-rooms?page=1&limit=10";
+  static String getRooms({int page = 1, int limit = 20, String? categoryId, String? searchTerm}) {
+    String url = "$baseUrl/chat-rooms?page=$page&limit=$limit";
+    if (categoryId != null && categoryId.isNotEmpty) {
+      url += "&categoryId=$categoryId";
+    }
+    if (searchTerm != null && searchTerm.isNotEmpty) {
+      url += "&searchTerm=${Uri.encodeComponent(searchTerm)}";
+    }
+    return url;
+  }
+  static String getRoomCategories = "$baseUrl/chat-rooms/category";
   static String createRoom = "$baseUrl/chat-rooms";
   static String joinRoom(String roomId){
     return '$baseUrl/chat-rooms/$roomId/join';
   }
-    static String getRoomMembers(String roomId){
+  static String getRoomMembers(String roomId){
     return "$baseUrl/chat-rooms/$roomId/members?page=1&limit=16";
   }
+
+  // Live Stage Endpoints
+  static String activeLiveStages = "$baseUrl/chat-rooms/active-stages";
+  static String startLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/start";
+  static String endLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/end";
+  static String joinLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/join";
+  static String leaveLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/leave";
+  static String raiseHandLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/raise-hand";
+  static String handleHandActionLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/hand-action";
+  static String toggleStageMute(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/mute";
+  static String getLiveStageInfo(String roomId) => "$baseUrl/chat-rooms/$roomId/stage";
+
+  // Flash Cravings Endpoints
+  static String flashCravings = "$baseUrl/flash-cravings";
+  static String myFlashCravings = "$baseUrl/flash-cravings/my";
+  static String respondFlashCraving(String id) => "$baseUrl/flash-cravings/$id/respond";
+  static String deleteFlashCraving(String id) => "$baseUrl/flash-cravings/$id";
+  static String getFlashCravingsFeed({int page = 1, int limit = 30, String? category, double? latitude, double? longitude}) {
+    String url = "$baseUrl/flash-cravings?page=$page&limit=$limit";
+    if (category != null && category.isNotEmpty && category != 'all') {
+      url += "&category=${Uri.encodeComponent(category)}";
+    }
+    if (latitude != null && longitude != null) {
+      url += "&latitude=$latitude&longitude=$longitude";
+    }
+    return url;
+  }
+
+  // 3-Minute Blind Date Audio Roulette Endpoints
+  static String speedDateQueue = "$baseUrl/blind-date/speed/queue";
+  static String speedDateLeave = "$baseUrl/blind-date/speed/leave";
+  static String speedDateIcebreakers = "$baseUrl/blind-date/speed/icebreakers";
+  static String speedDateReveal = "$baseUrl/blind-date/speed/reveal";
+  static String speedDateSession(String channelId) => "$baseUrl/blind-date/speed/session/$channelId";
 
   //payment
  static String getSubsriptionPlans = "$baseUrl/subscription/plans";

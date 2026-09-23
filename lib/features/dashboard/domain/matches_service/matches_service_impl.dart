@@ -56,13 +56,9 @@ class MatchesServiceImpl implements MatchesService {
 
   @override
   blockUser(Map<String, dynamic> payload) async {
-
     Response response = await matchesRepo.blockUser(payload);
-
     int statusCode = response.statusCode ?? 000;
-
     Map<String, dynamic> responseBody = response.data;
-
     return ApiResponse(
         statusCode: statusCode,
         error: response.data["error"],
@@ -70,7 +66,39 @@ class MatchesServiceImpl implements MatchesService {
         data: responseBody["data"]);
   }
 
+  @override
+  reportUser(Map<String, dynamic> payload) async {
+    Response response = await matchesRepo.reportUser(payload);
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 
+  @override
+  unmatchUser(Map<String, dynamic> payload) async {
+    Response response = await matchesRepo.unmatchUser(payload);
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: response.data["error"],
+        message: response.data["message"],
+        data: responseBody["data"]);
+  }
 
-
+  @override
+  getUserProfile(String idOrUsername) async {
+    Response response = await matchesRepo.getUserProfile(idOrUsername);
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+    return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"],
+        data: responseBody["data"]);
+  }
 }

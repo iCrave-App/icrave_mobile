@@ -1,17 +1,21 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/video_ongoing_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/voice_ongoing_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
-import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -25,136 +29,241 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(70.h);
+  Size get preferredSize => Size.fromHeight(84.h);
 
   @override
   Widget build(BuildContext context) {
+    final photoCount = userData.profile.pictures.isNotEmpty
+        ? userData.profile.pictures.length
+        : 1;
+    final address = userData.profile.address.isNotEmpty
+        ? userData.profile.address
+        : 'Somolu';
+    final distanceText = userData.distance > 0
+        ? '${userData.distance} km away'
+        : 'nearby';
+
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      flexibleSpace: ClipRRect(
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(20.r),
-          bottomRight: Radius.circular(20.r),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Background Image
-            Image.asset(
-              "${CraveConstants.baseImg}/rounded_app_bar_bg.jpeg",
-              fit: BoxFit.cover,
-              width: double.infinity,
-            ),
-            // Red Overlay
-            Container(
-              decoration: BoxDecoration(
-                color: CraveColors.dark_red.withOpacity(0.9),
+      backgroundColor: Colors.white,
+      elevation: 0.5,
+      surfaceTintColor: Colors.transparent,
+      flexibleSpace: SafeArea(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              bottom: BorderSide(
+                color: Colors.grey.shade200,
+                width: 1.0,
               ),
             ),
-            // AppBar Content
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => NavigationService().pop(),
-                      child: Container(
-                        padding: EdgeInsets.all(8.w),
-                        child: SvgPicture.asset(
-                          "${CraveConstants.baseSvg}/ArrowLeft.svg",
-                          width: 24.w,
-                          height: 24.h,
-                          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
-                      ),
-                      child: CircleAvatar(
-                        radius: 20.r,
-                        backgroundColor: Colors.transparent,
-                        child: ClipOval(
-                          child: _buildAvatar(userData),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            userData.profile.firstName,
-                            style: CraveTextStyles.body1(context).copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
-                              color: Colors.white,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 2.h),
-                          _buildOnlineStatus(context),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildActionButton(
-                          onTap: () => NavigationService().push(
-                            page: VideoOngoingScreen.path,
-                            arguments: {'userData': userData, 'isInitiator': true},
-                          ),
-                          icon: PhosphorIcons.videoCamera,
-                        ),
-                        SizedBox(width: 4.w),
-                        _buildActionButton(
-                          onTap: () => NavigationService().push(
-                            page: VoiceOngoingScreen.path,
-                            arguments: {'userData': userData, 'isInitiator': true},
-                          ),
-                          icon: PhosphorIcons.phoneCall,
-                        ),
-                        SizedBox(width: 4.w),
-                        _buildActionButton(
-                          onTap: () => _showMoreOptions(context),
-                          icon: PhosphorIcons.dotsThreeVertical,
-                        ),
-                      ],
-                    ),
-                  ],
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          child: Row(
+            children: [
+              // Back Button
+              GestureDetector(
+                onTap: () => NavigationService().pop(),
+                child: Container(
+                  padding: EdgeInsets.all(6.w),
+                  child: PhosphorIcon(
+                    PhosphorIcons.arrowLeft(PhosphorIconsStyle.regular),
+                    size: 22.sp,
+                    color: Colors.black87,
+                  ),
                 ),
               ),
-            ),
-          ],
+              SizedBox(width: 4.w),
+
+              // Rounded thumbnail photo
+              GestureDetector(
+                onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Container(
+                    width: 46.w,
+                    height: 46.h,
+                    color: CraveColors.dark_red.withOpacity(0.08),
+                    child: _buildAvatar(userData),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10.w),
+
+              // Match Profile Info
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData)),
+                  behavior: HitTestBehavior.opaque,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Name + Age + Verified badge + Online Dot
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              "${userData.profile.firstName}${userData.profile.age > 0 ? ', ${userData.profile.age}' : ''}",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15.sp,
+                                color: Colors.black87,
+                                height: 1.2,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (userData.profile.isVerified) ...[
+                            SizedBox(width: 4.w),
+                            Icon(
+                              Icons.verified,
+                              size: 15.sp,
+                              color: const Color(0xFF007AFF),
+                            ),
+                          ],
+                          SizedBox(width: 6.w),
+                          _buildOnlineStatusDot(),
+                        ],
+                      ),
+                      SizedBox(height: 2.h),
+
+                      // Location & Distance
+                      Text(
+                        "$address ($distanceText)",
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Colors.grey[600],
+                          height: 1.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 2.h),
+
+                      // Current Location & Photos count
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PhosphorIcon(
+                            PhosphorIcons.mapPin(PhosphorIconsStyle.fill),
+                            size: 11.sp,
+                            color: CraveColors.dark_red,
+                          ),
+                          SizedBox(width: 3.w),
+                          Flexible(
+                            child: Text(
+                              "$address • $photoCount photos",
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.grey[700],
+                                fontWeight: FontWeight.w500,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 13.sp,
+                            color: Colors.grey[500],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Actions (Video Call, Voice Call, Options)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildActionButton(
+                    onTap: () => NavigationService().push(
+                      page: VideoOngoingScreen.path,
+                      arguments: {'userData': userData, 'isInitiator': true},
+                    ),
+                    icon: PhosphorIcons.videoCamera,
+                    color: CraveColors.dark_red,
+                  ),
+                  _buildActionButton(
+                    onTap: () => NavigationService().push(
+                      page: VoiceOngoingScreen.path,
+                      arguments: {'userData': userData, 'isInitiator': true},
+                    ),
+                    icon: PhosphorIcons.phoneCall,
+                    color: CraveColors.dark_red,
+                  ),
+                  _buildActionButton(
+                    onTap: () => _showMoreOptions(context),
+                    icon: PhosphorIcons.dotsThreeVertical,
+                    color: Colors.black87,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-
     );
   }
 
-  Widget _buildOnlineStatus(BuildContext context) {
+  Widget _buildOnlineStatusDot() {
     if (Get.isRegistered<ConversationController>()) {
       final controller = Get.find<ConversationController>();
       return Obx(() {
-        if (controller.isUserOnline.value) {
-          return online(context);
-        } else if (controller.lastSeenTime.value.isNotEmpty) {
-          return lastSeen(context, controller.lastSeenTime.value);
-        } else {
-          return lastSeen(context, 'last seen recently');
-        }
+        final online = controller.isUserOnline.value;
+        return Container(
+          width: 8.w,
+          height: 8.h,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: online ? const Color(0xFF34C759) : Colors.grey[400],
+            boxShadow: online
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF34C759).withOpacity(0.4),
+                      blurRadius: 3,
+                      spreadRadius: 1,
+                    )
+                  ]
+                : null,
+          ),
+        );
       });
     }
-    return lastSeen(context, 'last seen recently');
+    return Container(
+      width: 8.w,
+      height: 8.h,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0xFF34C759),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required VoidCallback onTap,
+    required PhosphorIconData Function(PhosphorIconsStyle) icon,
+    required Color color,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(7.w),
+        margin: EdgeInsets.symmetric(horizontal: 2.w),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.grey.shade100,
+        ),
+        child: PhosphorIcon(
+          icon(PhosphorIconsStyle.regular),
+          color: color,
+          size: 19.sp,
+        ),
+      ),
+    );
   }
 
   Widget online(BuildContext context) {
@@ -174,9 +283,10 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         Text(
           "Online",
           style: CraveTextStyles.caption1(context).copyWith(
-            fontSize: 12.sp,
+            fontSize: math.min(12.sp, 12),
             fontWeight: FontWeight.w500,
             color: Colors.white.withOpacity(0.9),
+            height: 1.2,
           ),
         ),
       ],
@@ -191,29 +301,12 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Text(
           text,
           style: CraveTextStyles.caption1(context).copyWith(
-            fontSize: 12.sp,
+            fontSize: math.min(12.sp, 12),
             fontWeight: FontWeight.w400,
             color: Colors.white.withOpacity(0.8),
+            height: 1.2,
           ),
           maxLines: 1,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton({required VoidCallback onTap, required PhosphorIconData Function(PhosphorIconsStyle) icon}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(8.w),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withOpacity(0.1),
-        ),
-        child: PhosphorIcon(
-          icon(PhosphorIconsStyle.light),
-          color: Colors.white,
-          size: 20.sp,
         ),
       ),
     );
@@ -261,6 +354,9 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _showMoreOptions(BuildContext context) {
+    final ctrl = Get.isRegistered<ConversationController>()
+        ? Get.find<ConversationController>()
+        : null;
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
@@ -287,14 +383,28 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 _handleBlock(context);
               },
             ),
-            _buildOptionTile(
-              icon: PhosphorIcons.flag,
-              title: 'Report User',
-              onTap: () {
-                Navigator.pop(context);
-                _handleReport(context);
-              },
-            ),
+            ctrl != null
+                ? Obx(() => _buildOptionTile(
+                      icon: PhosphorIcons.flag,
+                      title: ctrl.isReportedByMe.value
+                          ? 'Already Reported'
+                          : 'Report User',
+                      disabled: ctrl.isReportedByMe.value,
+                      onTap: ctrl.isReportedByMe.value
+                          ? () => Navigator.pop(context)
+                          : () {
+                              Navigator.pop(context);
+                              _handleReport(context);
+                            },
+                    ))
+                : _buildOptionTile(
+                    icon: PhosphorIcons.flag,
+                    title: 'Report User',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _handleReport(context);
+                    },
+                  ),
           ],
         ),
       ),
@@ -305,11 +415,13 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     required PhosphorIconData Function(PhosphorIconsStyle) icon,
     required String title,
     required VoidCallback onTap,
+    bool disabled = false,
   }) {
+    final color = disabled ? Colors.grey : CraveColors.dark_red;
     return ListTile(
       leading: PhosphorIcon(
         icon(PhosphorIconsStyle.light),
-        color: CraveColors.dark_red,
+        color: color,
         size: 24.sp,
       ),
       title: Text(
@@ -317,6 +429,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.w500,
+          color: disabled ? Colors.grey : null,
         ),
       ),
       onTap: onTap,
@@ -412,18 +525,40 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Block User'),
-        content: Text('Are you sure you want to block ${userData.profile.firstName}?'),
+        content: Text('Are you sure you want to block ${userData.profile.firstName}? They will no longer be able to contact you.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              NavigationService().pop();
+              showLoading();
+              try {
+                final service = Get.find<MatchesService>();
+                await service.blockUser({
+                  'targetUserId': userData.matchUserId,
+                  'reason': 'Blocked from chat',
+                });
+                await ConversationController.persistBlock(
+                    userData.profile.agoraUsername);
+                if (Get.isRegistered<ConversationController>()) {
+                  Get.find<ConversationController>().isBlockedByMe.value = true;
+                }
+                if (Get.isRegistered<ChatController>()) {
+                  final chatCtrl = Get.find<ChatController>();
+                  unawaited(chatCtrl.fetchNewMatches());
+                  unawaited(chatCtrl.fetchChats());
+                }
+                NavigationService().pop();
+              } catch (_) {
+                showError("Failed to block user. Please try again.");
+              } finally {
+                hideLoading();
+              }
             },
-            child: const Text('Block'),
+            child: const Text('Block', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -431,24 +566,70 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _handleReport(BuildContext context) {
+    // (label shown to user, enum value sent to API)
+    const reasons = [
+      ('Harassment or Bullying', 'harassment_or_bullying'),
+      ('Inappropriate Content', 'inappropriate_content'),
+      ('Spam or Scam', 'spam_or_scam'),
+      ('Fake Profile', 'fake_profile'),
+      ('Underage User', 'underage_user'),
+      ('Other', 'other'),
+    ];
+    String? selectedValue;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Report User'),
-        content: Text('Report ${userData.profile.firstName} for inappropriate behavior?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Report ${userData.profile.firstName}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: reasons.map((r) => RadioListTile<String>(
+              title: Text(r.$1, style: const TextStyle(fontSize: 14)),
+              value: r.$2,
+              groupValue: selectedValue,
+              dense: true,
+              onChanged: (v) => setState(() => selectedValue = v),
+            )).toList(),
           ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              NavigationService().pop();
-            },
-            child: const Text('Report'),
-          ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: selectedValue == null ? null : () async {
+                Navigator.pop(context);
+                showLoading();
+                try {
+                  final service = Get.find<MatchesService>();
+                  await service.reportUser({
+                    'targetUserId': userData.matchUserId,
+                    'reason': selectedValue,
+                  });
+                  await ConversationController.persistReport(
+                      userData.profile.agoraUsername);
+                  if (Get.isRegistered<ConversationController>()) {
+                    Get.find<ConversationController>().isReportedByMe.value =
+                        true;
+                  }
+                  if (Get.isRegistered<ChatController>()) {
+                    final chatCtrl = Get.find<ChatController>();
+                    unawaited(chatCtrl.fetchNewMatches());
+                    unawaited(chatCtrl.fetchChats());
+                  }
+                  NavigationService().pop();
+                  showSuccess('Report submitted. We will review it within 24 hours.');
+                } catch (_) {
+                  showError('Failed to submit report. Please try again.');
+                } finally {
+                  hideLoading();
+                }
+              },
+              child: const Text('Submit Report', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        ),
       ),
     );
   }

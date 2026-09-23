@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
-import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/file_preview_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/video_message_widget.dart';
@@ -39,66 +38,139 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget buildMessageBubble(BuildContext context, Message message) {
+    final replyText = message.body['replyText'] as String? ??
+        message.body['quotedText'] as String?;
+    final replySender = message.body['replySender'] as String? ??
+        message.body['quotedSender'] as String?;
+
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-      child: Row(
-        mainAxisAlignment:
-            isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
+      child: Column(
+        crossAxisAlignment:
+            isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          if (!isSent && isGroupChat) ...[
-            Padding(
-              padding: EdgeInsets.only(right: 8.w, bottom: 4.h),
-              child: UserAvatarWithStatus(
-                avatarUrl: senderAvatar,
-                isOnline: _isUserOnline(message.senderId),
-                radius: 16,
-                fallbackText: senderName,
-              ),
-            ),
-          ],
-          IntrinsicWidth(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: 120.w,
-                maxWidth: MediaQuery.of(context).size.width * 0.75,
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isSent ? CraveColors.dark_red : Colors.grey[200],
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(18.r),
-                    topRight: Radius.circular(18.r),
-                    bottomLeft: isSent ? Radius.circular(18.r) : Radius.circular(4.r),
-                    bottomRight: isSent ? Radius.circular(4.r) : Radius.circular(18.r),
+          Row(
+            mainAxisAlignment:
+                isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (!isSent && isGroupChat) ...[
+                Padding(
+                  padding: EdgeInsets.only(right: 8.w, bottom: 4.h),
+                  child: UserAvatarWithStatus(
+                    avatarUrl: senderAvatar,
+                    isOnline: _isUserOnline(message.senderId),
+                    radius: 16,
+                    fallbackText: senderName,
                   ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                margin: EdgeInsets.symmetric(vertical: 1.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (isGroupChat && !isSent)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 4.h),
-                        child: Text(
-                          senderName ?? message.senderId,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.sp,
-                            color: CraveColors.dark_red,
-                          ),
-                        ),
+              ],
+              IntrinsicWidth(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: 100.w,
+                    maxWidth: MediaQuery.of(context).size.width * 0.76,
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isSent
+                          ? CraveColors.dark_red
+                          : const Color(0xFFF2F4F7),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(16.r),
+                        topRight: Radius.circular(16.r),
+                        bottomLeft: isSent ? Radius.circular(16.r) : Radius.circular(4.r),
+                        bottomRight: isSent ? Radius.circular(4.r) : Radius.circular(16.r),
                       ),
-                    _buildMessageContent(context, message),
-                    SizedBox(height: 4.h),
-                    _buildMessageStatus(message),
-                  ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isGroupChat && !isSent)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 4.h),
+                            child: Text(
+                              senderName ?? message.senderId,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.sp,
+                                color: CraveColors.dark_red,
+                              ),
+                            ),
+                          ),
+                        // Quoted/Replied message block if available
+                        if (replyText != null && replyText.isNotEmpty)
+                          Container(
+                            margin: EdgeInsets.only(bottom: 6.h),
+                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: isSent
+                                  ? Colors.black.withOpacity(0.15)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(6.r),
+                              border: Border(
+                                left: BorderSide(
+                                  color: isSent ? Colors.white70 : CraveColors.dark_red,
+                                  width: 3.w,
+                                ),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (replySender != null && replySender.isNotEmpty)
+                                  Text(
+                                    replySender,
+                                    style: TextStyle(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSent ? Colors.white : CraveColors.dark_red,
+                                    ),
+                                  ),
+                                Text(
+                                  replyText,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    color: isSent ? Colors.white70 : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        _buildMessageContent(context, message),
+                        SizedBox(height: 4.h),
+                        _buildMessageStatus(message),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          // "Seen" indicator below sent bubble matching reference screenshot
+          if (isSent && message.hasRead)
+            Padding(
+              padding: EdgeInsets.only(top: 2.h, right: 6.w),
+              child: Text(
+                'Seen',
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: Colors.grey[500],
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

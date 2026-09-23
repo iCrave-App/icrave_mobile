@@ -21,14 +21,14 @@ class Preferences {
 
   factory Preferences.fromJson(Map<String, dynamic> json) {
     return Preferences(
-      agePreferenceType: json['agePreferenceType'],
-      maxDistance: json['maxDistance'],
-      interests: List<String>.from(json['interests']),
-      personalityTraits: List<String>.from(json['personalityTraits']),
-      physicalAppearances: List<String>.from(json['physicalAppearances']),
-      dateType: json['dateType'],
-      venueType: List<String>.from(json['venueType']),
-      proposedDates: List<String>.from(json['proposedDates']),
+      agePreferenceType: json['agePreferenceType'] ?? '',
+      maxDistance: (json['maxDistance'] as num?)?.toInt() ?? 0,
+      interests: (json['interests'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      personalityTraits: (json['personalityTraits'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      physicalAppearances: (json['physicalAppearances'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      dateType: json['dateType'] ?? '',
+      venueType: (json['venueType'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      proposedDates: (json['proposedDates'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
     );
   }
 
@@ -98,15 +98,15 @@ class BlindDateRes {
 
   factory BlindDateRes.fromJson(Map<String, dynamic> json) {
     return BlindDateRes(
-      id: json['_id'],
-      requesterId: json['requesterId'],
-      preferences: Preferences.fromJson(json['preferences']),
-      status: json['status'],
-      rejectedMatches: List<String>.from(json['rejectedMatches']),
-      processingStarted: json['processingStarted'],
-      suggestedMatches: List<String>.from(json['suggestedMatches']),
-      createdAt: json['createdAt'],
-      updatedAt: json['updatedAt'],
+      id: json['_id'] ?? json['id'] ?? '',
+      requesterId: json['requesterId'] is Map ? (json['requesterId']['_id'] ?? json['requesterId']['id'] ?? '') : (json['requesterId'] ?? ''),
+      preferences: json['preferences'] != null ? Preferences.fromJson(json['preferences']) : Preferences(agePreferenceType: '', maxDistance: 0, interests: [], personalityTraits: [], physicalAppearances: [], dateType: '', venueType: [], proposedDates: []),
+      status: json['status'] ?? 'PENDING',
+      rejectedMatches: (json['rejectedMatches'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      processingStarted: json['processingStarted'] ?? false,
+      suggestedMatches: (json['suggestedMatches'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      createdAt: json['createdAt'] ?? '',
+      updatedAt: json['updatedAt'] ?? '',
     );
   }
 

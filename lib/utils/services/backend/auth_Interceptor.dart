@@ -8,7 +8,6 @@ import 'package:icrave_mobile/features/auth/presentation/screens/main_login.dart
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
-import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/utilities/string_utils.dart';
 
@@ -197,17 +196,20 @@ class AuthInterceptor extends Interceptor {
         _isRefreshing = false;
       }
     } else if (authExpired && refreshExpired && isLoggedIn) {
-      print("Both tokens expired, redirecting to login...");
+      print("Both tokens expired, clearing session and proceeding unauthenticated...");
+
+      // Clear tokens immediately so subsequent requests don't re-enter this branch
+      clearAccessTokenPreferences(_prefs);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        clearAccessTokenPreferences(_prefs);
         GETT.Get.offAll(() => MainLogin());
       });
 
-      return handler.reject(DioException(
-        requestOptions: options,
-        error: 'Both tokens expired',
-      ));
+      // Proceed without auth instead of rejecting.
+      // Public endpoints (phone login, OTP, subscription plans) work fine unauthenticated.
+      // Protected endpoints will receive a 401 from the server, handled in onError.
+      options.headers.remove('Authorization');
+      return handler.next(options);
     }
 
     print("Proceeding with request...");

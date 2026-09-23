@@ -11,9 +11,11 @@ import '../../../../utils/constants/crave_enums.dart';
 import '../../../../utils/services/backend/api_response_model.dart';
 import '../../../../utils/services/local_storage/secure_storage_service.dart';
 import '../../../../utils/services/navigation_service.dart';
+import '../../../../utils/services/subscription_access_service.dart';
 import '../../../../utils/widgets/dialogs.dart';
 import '../../../auth/data/user_data.dart';
 import '../../../dashboard/data/potential_match.dart' as potential_match;
+import '../../../dashboard/domain/matches_service/matches_service.dart';
 import '../../../dashboard/presentation/screens/dashboard.dart';
 import '../../../onboarding/data/interest.dart';
 import '../../../onboarding/data/interest_list.dart';
@@ -84,6 +86,13 @@ class BlindDateController extends GetxController {
   }
 
   blindDateNav() {
+    final hasPaidAccess = Get.isRegistered<SubscriptionAccessService>()
+        ? Get.find<SubscriptionAccessService>().canUseBlindDate
+        : false;
+    if (!hasPaidAccess) {
+      showError("Blind Date is available on Gold only.");
+      return;
+    }
     if (hasCompletedBlindDatesetup == true) {
       NavigationService().push(page: MatchesScreen.path);
     } else {
@@ -285,9 +294,27 @@ class BlindDateController extends GetxController {
     }
   }
 
-  goToSendMessageScreen(Matche match) {
+  goToSendMessageScreen(Matche match) async {
     final profile = match.profile;
-    if (profile.agoraUsername.isEmpty) {
+    String targetAgoraUsername = profile.agoraUsername;
+    if (targetAgoraUsername.isEmpty) {
+      showLoading();
+      try {
+        if (Get.isRegistered<MatchesService>()) {
+          final matchesService = Get.find<MatchesService>();
+          final profileRes = await matchesService.getUserProfile(profile.id);
+          if (profileRes.isSuccess && profileRes.data != null) {
+            targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+          }
+        }
+      } catch (e) {
+        log('Error fetching blind date match profile: $e', name: 'BlindDateController');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    if (targetAgoraUsername.isEmpty) {
       showError('Chat unavailable. Match does not have a chat username yet.');
       return;
     }
@@ -312,7 +339,7 @@ class BlindDateController extends GetxController {
         firstName: profile.firstName,
         address: '',
         pictures: matchPictures,
-        agoraUsername: profile.agoraUsername,
+        agoraUsername: targetAgoraUsername,
         age: profile.age,
       ),
     );

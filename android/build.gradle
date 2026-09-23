@@ -20,8 +20,8 @@ if (!rootProject.ext.has('flutter')) {
 
 def flutterConfig = rootProject.ext.flutter
 
-def compileSdk = parseIntProperty('flutter.compileSdkVersion', '35')
-def targetSdk = parseIntProperty('flutter.targetSdkVersion', '35')
+def compileSdk = parseIntProperty('flutter.compileSdkVersion', '36')
+def targetSdk = parseIntProperty('flutter.targetSdkVersion', '36')
 def minSdk = parseIntProperty('flutter.minSdkVersion', '21')
 def ndkVersion = localProperties.getProperty('flutter.ndkVersion')
 

@@ -24,16 +24,16 @@ def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '
 android {
   
   namespace "com.Icrave.icraveMobile"
-  compileSdk 35
+  compileSdk 36
   // Use a modern NDK revision recommended for 16 KB page-size compatibility.
   ndkVersion "28.2.13676358"
 
   defaultConfig {
         applicationId "com.Icrave.icraveMobile"
     minSdk 24
-    targetSdk 35
-    versionCode 10
-    versionName "1.0.2"
+    targetSdk 36
+    versionCode flutterVersionCode.toInteger()
+    versionName flutterVersionName
     multiDexEnabled true
   }
   
@@ -46,25 +46,27 @@ android {
   kotlinOptions { jvmTarget = '17' }
 
 
- signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile file(keystoreProperties['storeFile'])
-            storePassword keystoreProperties['storePassword']
-        }
+  signingConfigs {
+    release {
+      if (keystorePropertiesFile.exists() && keystoreProperties['storeFile'] != null) {
+        keyAlias keystoreProperties['keyAlias']
+        keyPassword keystoreProperties['keyPassword']
+        storeFile file(keystoreProperties['storeFile'])
+        storePassword keystoreProperties['storePassword']
+      }
     }
+  }
     
   buildTypes {
     release {
-      minifyEnabled true
-      shrinkResources true
-      // Use a proper release keystore when ready
-      // signingConfig signingConfigs.debug
-      signingConfig signingConfigs.release
-
+      minifyEnabled false
+      shrinkResources false
+      if (keystorePropertiesFile.exists() && keystoreProperties['storeFile'] != null) {
+        signingConfig signingConfigs.release
+      } else {
+        signingConfig signingConfigs.debug
+      }
       proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-
     }
   }
   

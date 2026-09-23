@@ -78,10 +78,12 @@ class PotentialMatch {
 class Profile {
   final String id;
   final String firstName;
- final String agoraUsername;
+  final String agoraUsername;
   final String address;
   final List<Picture> pictures;
   final int age;
+  final String? bio;
+  final bool isVerified;
 
   Profile({
     required this.id,
@@ -90,6 +92,8 @@ class Profile {
     required this.pictures,
     required this.agoraUsername,
     required this.age,
+    this.bio,
+    this.isVerified = false,
   });
 
   // From JSON
@@ -103,6 +107,8 @@ class Profile {
           .map((item) => Picture.fromJson(item))
           .toList(),
       age: json["age"],
+      bio: json["bio"],
+      isVerified: json["isVerified"] ?? false,
     );
   }
 
@@ -114,7 +120,9 @@ class Profile {
       "address": address,
       "pictures": pictures.map((item) => item.toJson()).toList(),
       "age": age,
-      "agoraUsername": agoraUsername
+      "agoraUsername": agoraUsername,
+      "bio": bio,
+      "isVerified": isVerified,
     };
   }
 
@@ -126,6 +134,8 @@ class Profile {
     String? agoraUsername,
     List<Picture>? pictures,
     int? age,
+    String? bio,
+    bool? isVerified,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -134,6 +144,8 @@ class Profile {
       address: address ?? this.address,
       pictures: pictures ?? this.pictures,
       age: age ?? this.age,
+      bio: bio ?? this.bio,
+      isVerified: isVerified ?? this.isVerified,
     );
   }
 

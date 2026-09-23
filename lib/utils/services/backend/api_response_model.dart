@@ -6,9 +6,11 @@ class ApiResponse<T> {
   late T? data;
 
   ApiResponse({ message, statusCode, this.data, error}) {
-    this.isSuccess= statusCode >= 200 && statusCode <= 300 && !error ;
+    final code = statusCode ?? 0;
+    final hasError = error == true;
+    this.isSuccess = code >= 200 && code <= 300 && !hasError;
     this.message = message ?? '';
-    this.statusCode = statusCode ?? 000;
+    this.statusCode = code;
   }
 }
 

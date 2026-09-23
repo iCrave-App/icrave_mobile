@@ -426,7 +426,7 @@ class _BlindDateFormState extends State<BlindDateForm> {
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(10))),
                 child: Text(
-                  type.label,
+                  type.displayLabel,
                   softWrap: true,
                   style: CraveTextStyles.caption1(context).copyWith(
                       fontWeight: FontWeight.w400,

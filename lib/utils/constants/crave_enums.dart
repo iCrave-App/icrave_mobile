@@ -101,7 +101,26 @@ extension DateTypeExtension on DateType {
   String get label {
     switch (this) {
       case DateType.casualCoffee:
-        return "Causal Coffee";
+        return "causal-coffee";
+      case DateType.fancyDinner:
+        return "fancy-dinner";
+      case DateType.outdoorActivity:
+        return "outdoor-activity";
+      case DateType.virtualDate:
+        return "virtual-date";
+      case DateType.inPerson:
+        return "in-person";
+      case DateType.weekend:
+        return "weekend";
+      case DateType.weekday:
+        return "weekday";
+    }
+  }
+
+  String get displayLabel {
+    switch (this) {
+      case DateType.casualCoffee:
+        return "Casual Coffee";
       case DateType.fancyDinner:
         return "Fancy Dinner";
       case DateType.outdoorActivity:
@@ -118,14 +137,15 @@ extension DateTypeExtension on DateType {
   }
 
   static DateType? fromString(String value) {
-    switch (value.toLowerCase()) {
-      case "causal coffee":
+    switch (value.toLowerCase().replaceAll(' ', '-')) {
+      case "causal-coffee":
+      case "casual-coffee":
         return DateType.casualCoffee;
-      case "fancy dinner":
+      case "fancy-dinner":
         return DateType.fancyDinner;
-      case "outdoor activity":
+      case "outdoor-activity":
         return DateType.outdoorActivity;
-      case "virtual date":
+      case "virtual-date":
         return DateType.virtualDate;
       case "in-person":
         return DateType.inPerson;

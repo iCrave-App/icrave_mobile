@@ -9,6 +9,7 @@ class UserData {
   final DateTime? dob;
   final bool isEmailVerified;
   final bool isPhoneVerified;
+  final bool isVerified;
   final String accountType;
   final String accountStatus;
   final String? country;
@@ -47,6 +48,7 @@ class UserData {
     required this.dob,
     required this.isEmailVerified,
     required this.isPhoneVerified,
+    required this.isVerified,
     required this.accountType,
     required this.accountStatus,
     this.country,
@@ -82,6 +84,7 @@ class UserData {
       dob: json['dob'] != null ? DateTime.tryParse(json['dob']) : null,
       isEmailVerified: json['isEmailVerified'] ?? false,
       isPhoneVerified: json['isPhoneVerified'] ?? false,
+      isVerified: json['isVerified'] ?? false,
       accountType: json['accountType'] ?? 'user',
       accountStatus: json['accountStatus'] ?? 'active',
       country: json['country'],
@@ -126,6 +129,7 @@ class UserData {
         'dob': dob?.toIso8601String(),
         'isEmailVerified': isEmailVerified,
         'isPhoneVerified': isPhoneVerified,
+        'isVerified': isVerified,
         'accountType': accountType,
         'accountStatus': accountStatus,
         'country': country,
@@ -164,6 +168,7 @@ class UserData {
         dob: null,
         isEmailVerified: false,
         isPhoneVerified: false,
+        isVerified: false,
         accountType: '',
         accountStatus: '',
         country: null,
@@ -200,6 +205,7 @@ class UserData {
     DateTime? dob,
     bool? isEmailVerified,
     bool? isPhoneVerified,
+    bool? isVerified,
     String? accountType,
     String? accountStatus,
     String? country,
@@ -235,6 +241,7 @@ class UserData {
       dob: dob ?? this.dob,
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
       isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
+      isVerified: isVerified ?? this.isVerified,
       accountType: accountType ?? this.accountType,
       accountStatus: accountStatus ?? this.accountStatus,
       country: country ?? this.country,

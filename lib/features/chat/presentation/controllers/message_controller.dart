@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
@@ -47,6 +48,7 @@ class ConversationController extends GetxController {
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
   final RxBool isEmojiVisible = false.obs;
+  final RxBool isBlockedByMe = false.obs;
   final RxInt recordingDuration = 0.obs;
   String? _audioPath;
   Timer? _recordingTimer;
@@ -188,15 +190,57 @@ class ConversationController extends GetxController {
     return result;
   }
 
+  static const _blockedUsersKey = 'blocked_users';
+  static const _reportedUsersKey = 'reported_users';
+
+  final RxBool isReportedByMe = false.obs;
+
+  static Future<void> persistBlock(String agoraUsername) async {
+    final prefs = await SharedPreferences.getInstance();
+    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
+    if (!blocked.contains(agoraUsername)) {
+      blocked.add(agoraUsername);
+      await prefs.setStringList(_blockedUsersKey, blocked);
+    }
+  }
+
+  static Future<void> persistReport(String agoraUsername) async {
+    final prefs = await SharedPreferences.getInstance();
+    final reported = prefs.getStringList(_reportedUsersKey) ?? [];
+    if (!reported.contains(agoraUsername)) {
+      reported.add(agoraUsername);
+      await prefs.setStringList(_reportedUsersKey, reported);
+    }
+  }
+
+  Future<void> _loadBlockState() async {
+    final prefs = await SharedPreferences.getInstance();
+    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
+    if (blocked.contains(channelId)) {
+      isBlockedByMe.value = true;
+    }
+    final reported = prefs.getStringList(_reportedUsersKey) ?? [];
+    if (reported.contains(channelId)) {
+      isReportedByMe.value = true;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _loadBlockState();
     _initConversation();
     _setupHandlers();
     _startPresenceTracking();
   }
 
   Future<void> _initConversation() async {
+    if (channelId.trim().isEmpty) {
+      isLoading.value = false;
+      print('🚫 Cannot init conversation with empty channelId.');
+      return;
+    }
+
     try {
       isLoading.value = true;
       _conversation = await agoraChatService.initConversation(channelId);
@@ -209,6 +253,13 @@ class ConversationController extends GetxController {
       errorMessage.value = 'Failed to initialize chat: ${e.message}';
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void updateChannelId(String newChannelId) {
+    if (newChannelId.trim().isNotEmpty && channelId != newChannelId) {
+      channelId = newChannelId;
+      _initConversation();
     }
   }
 
@@ -225,7 +276,22 @@ class ConversationController extends GetxController {
       if (cached != null && cached.isNotEmpty) {
         messages.assignAll(_dedupeMessages(cached));
       } else {
-        messages.clear();
+        // If local SQLite cache is empty (e.g. after reinstalling), fetch cloud history from Agora Chat Server
+        try {
+          final serverResult = await AgoraChatService.client.chatManager.fetchHistoryMessagesByOption(
+            channelId,
+            _conversation!.type,
+            pageSize: 50,
+          );
+          if (serverResult.data.isNotEmpty) {
+            final converted = serverResult.data.map(convertMessage).toList();
+            messages.assignAll(_dedupeMessages(converted));
+          } else {
+            messages.clear();
+          }
+        } catch (_) {
+          messages.clear();
+        }
       }
     } catch (e, stacktrace) {
       print('⚠️ Error loading messages: $e');
@@ -510,6 +576,11 @@ class ConversationController extends GetxController {
     Map<String, dynamic>? ext,
   }) async {
     final sanitizedContent = _sanitizeInput(content);
+
+    if (channelId.trim().isEmpty) {
+      showError('Unable to send message: recipient chat ID is not available.');
+      return;
+    }
 
     if (_conversation == null) {
       try {

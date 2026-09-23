@@ -1,13 +1,9 @@
-import 'dart:io';
+import 'dart:developer';
 
-import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
-import 'package:icrave_mobile/features/auth/data/user_data.dart';
-import 'package:icrave_mobile/features/chat/data/message.dart';
-import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
-//import 'package:flutter_sound/flutter_sound.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/crave_chat_app_bar.dart';
@@ -15,9 +11,8 @@ import 'package:icrave_mobile/features/chat/presentation/widgets/message_bubble.
 import 'package:icrave_mobile/features/chat/presentation/widgets/message_input_bar.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
-import 'package:icrave_mobile/utils/constants/crave_constants.dart';
-import 'package:icrave_mobile/utils/utilities/string_utils.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 
 class ConversationScreen extends StatefulWidget {
   static const String path = "/conversationscreen";
@@ -31,25 +26,82 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen>
     with WidgetsBindingObserver {
-  late final PotentialMatch userData = Get.arguments["userData"];
-  late ConversationController ctrl;
+  late PotentialMatch userData;
+  ConversationController? _ctrl;
+  bool isResolving = false;
   bool get _isKeyboardVisible => MediaQuery.of(context).viewInsets.bottom > 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    userData = Get.arguments["userData"];
+
+    if (userData.profile.agoraUsername.trim().isEmpty) {
+      isResolving = true;
+      _resolveAgoraUsername();
+    } else {
+      _initConversation(userData.profile.agoraUsername);
+    }
+  }
+
+  void _initConversation(String channelId) {
     if (Get.isRegistered<ConversationController>()) {
       Get.delete<ConversationController>();
     }
+    _ctrl = Get.put(ConversationController(channelId: channelId));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<ChatController>()) {
         final chatCtrl = Get.find<ChatController>();
         chatCtrl.registerMatchProfile(userData);
       }
+      final initialText = Get.arguments != null ? Get.arguments['initialText'] as String? : null;
+      final autoSend = Get.arguments != null ? (Get.arguments['autoSend'] as bool? ?? false) : false;
+      if (initialText != null && initialText.isNotEmpty) {
+        if (autoSend) {
+          _ctrl?.sendMessage(content: initialText);
+        } else {
+          _ctrl?.chatController.text = initialText;
+        }
+      }
     });
-    ctrl = Get.put(
-        ConversationController(channelId: userData.profile.agoraUsername));
+  }
+
+  Future<void> _resolveAgoraUsername() async {
+    final userId = userData.profile.id.isNotEmpty
+        ? userData.profile.id
+        : userData.matchUserId;
+
+    if (userId.isNotEmpty && Get.isRegistered<MatchesService>()) {
+      try {
+        final matchesService = Get.find<MatchesService>();
+        final res = await matchesService.getUserProfile(userId);
+        if (res.isSuccess && res.data != null) {
+          final resolvedAgoraUsername = res.data['agoraUsername']?.toString() ?? '';
+          if (resolvedAgoraUsername.isNotEmpty) {
+            userData = userData.copyWith(
+              profile: userData.profile.copyWith(agoraUsername: resolvedAgoraUsername),
+            );
+            if (mounted) {
+              setState(() {
+                isResolving = false;
+              });
+              _initConversation(resolvedAgoraUsername);
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        log('Error resolving agoraUsername in ConversationScreen: $e', name: 'ConversationScreen');
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        isResolving = false;
+      });
+      _initConversation(userData.profile.agoraUsername);
+    }
   }
 
   @override
@@ -64,14 +116,26 @@ class _ConversationScreenState extends State<ConversationScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (MediaQuery.of(context).viewInsets.bottom > 0) {
-        ctrl.hideEmojiPicker();
+        _ctrl?.hideEmojiPicker();
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final ConversationController ctrl = Get.find<ConversationController>();
+    if (isResolving || _ctrl == null) {
+      return Scaffold(
+        appBar: CraveChatAppBar(
+          isOnline: true,
+          userData: userData,
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    final ConversationController ctrl = _ctrl!;
 
     return Scaffold(
       appBar: CraveChatAppBar(
@@ -98,12 +162,18 @@ class _ConversationScreenState extends State<ConversationScreen>
                 ctrl.hideEmojiPicker();
               },
               child: Obx(() {
+                final typingCount = ctrl.isOtherUserTyping.value ? 1 : 0;
+                final totalItems = ctrl.messages.length + typingCount + 1; // +1 for top celebration chip
                 return ListView.builder(
                   reverse: true,
-                  itemCount: ctrl.messages.length + (ctrl.isOtherUserTyping.value ? 1 : 0),
+                  itemCount: totalItems,
+                  padding: EdgeInsets.symmetric(vertical: 8.h),
                   itemBuilder: (context, index) {
                     if (index == 0 && ctrl.isOtherUserTyping.value) {
                       return TypingIndicator(userName: userData.profile.firstName);
+                    }
+                    if (index == totalItems - 1) {
+                      return _buildCelebrationHeader();
                     }
                     final messageIndex = ctrl.isOtherUserTyping.value ? index - 1 : index;
                     return MessageBubble(message: ctrl.messages[messageIndex]);
@@ -113,6 +183,28 @@ class _ConversationScreenState extends State<ConversationScreen>
             ),
           ),
           Obx(() {
+            if (ctrl.isBlockedByMe.value) {
+              return SafeArea(
+                top: false,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  color: Colors.red.shade50,
+                  child: Row(
+                    children: [
+                      Icon(Icons.block, color: Colors.red.shade700, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'You have blocked ${userData.profile.firstName}. They can no longer message you.',
+                          style: TextStyle(color: Colors.red.shade700, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final shouldShowEmojiPicker =
                 ctrl.isEmojiVisible.value && !_isKeyboardVisible;
             return SafeArea(
@@ -150,6 +242,59 @@ class _ConversationScreenState extends State<ConversationScreen>
               ),
             );
           }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCelebrationHeader() {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 16.h),
+      alignment: Alignment.center,
+      child: Column(
+        children: [
+          // Celebratory "You matched! ❤️" pill
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF0F0),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: CraveColors.dark_red.withOpacity(0.2),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "You matched! ❤️",
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                    color: CraveColors.dark_red,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 12.h),
+          // Clean date separator
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F6),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Text(
+              "Today",
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey[600],
+              ),
+            ),
+          ),
         ],
       ),
     );

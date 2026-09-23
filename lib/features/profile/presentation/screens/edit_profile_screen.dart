@@ -162,12 +162,40 @@ class EditProfileScreen extends StatelessWidget {
                   }),
                 ),
                 EditProfileToggleField(fieldTitle: "Show my Age"),
-          
                 SizedBox(
                   height: 16.h,
                 ),
-                 EditProfileToggleField(fieldTitle: "Show my Distance"),
-             
+                EditProfileToggleField(fieldTitle: "Show my Distance"),
+                SizedBox(
+                  height: 30.h,
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    Get.back();
+                    Get.snackbar(
+                      "Profile Updated",
+                      "Your profile changes have been saved successfully.",
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: Colors.red,
+                      colorText: Colors.white,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    minimumSize: Size(double.infinity, 48.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                  child: Text(
+                    "Save Changes",
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
                 SizedBox(
                   height: 50.h,
                 )
@@ -177,7 +205,6 @@ class EditProfileScreen extends StatelessWidget {
         ),
       );
     });
-    /////
   }
 }
 
@@ -190,43 +217,42 @@ Widget editPictureGrid() {
       children: [
         SizedBox(
           height: 345.h,
-          child:Obx(() {
-  return GridView.builder(
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 3,
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
-    ),
-    itemCount: editProfileCtrl.images.length,
-    itemBuilder: (context, index) {
-      final image = editProfileCtrl.images[index]; // NO `.value` here
-      return GestureDetector(
-        onTap: image == null
-            ? () => editProfileCtrl.selectImage(index)
-            : () => editProfileCtrl.removeImage(index),
-        child: imageContainer(image, index),
-      );
-    },
-  );
-})
-,
+          child: Obx(() {
+            return GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemCount: editProfileCtrl.images.length,
+              itemBuilder: (context, index) {
+                final image = editProfileCtrl.images[index];
+                return GestureDetector(
+                  onTap: image == null
+                      ? () => editProfileCtrl.selectImage(index)
+                      : () => editProfileCtrl.removeImage(index),
+                  child: imageContainer(image, index),
+                );
+              },
+            );
+          }),
         ),
-        // Uncomment when needed:
-        // Align(
-        //   alignment: Alignment.bottomCenter,
-        //   child: CraveButton(
-        //     onPressed: () {
-        //       onboardingCtrl.completeUserProfile();
-        //     },
-        //     text: "Done",
-        //   ),
-        // ),
       ],
     ),
   );
 }
 
-Widget imageContainer(XFile? image, index) {
+Widget imageContainer(XFile? image, int index) {
+  final editProfileCtrl = Get.find<EditProfileController>();
+  ImageProvider? provider;
+  if (image != null) {
+    if (image.path.startsWith('http://') || image.path.startsWith('https://')) {
+      provider = NetworkImage(image.path);
+    } else {
+      provider = FileImage(File(image.path));
+    }
+  }
+
   return Stack(
     fit: StackFit.expand,
     children: [
@@ -234,20 +260,10 @@ Widget imageContainer(XFile? image, index) {
       Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
-          /*
-            border: Border.all(
-              color: image == null ? Colors.grey : Colors.transparent,
-              style: image == null
-                  ? BorderStyle.solid
-                  : BorderStyle.none,
-              width: 2,
-            ),
-
-             */
           color: Colors.grey[200],
-          image: image != null
+          image: provider != null
               ? DecorationImage(
-                  image: FileImage(File(image.path)),
+                  image: provider,
                   fit: BoxFit.cover,
                 )
               : null,
@@ -279,16 +295,16 @@ Widget imageContainer(XFile? image, index) {
               color: Colors.black.withOpacity(0.5),
             ),
             child: IconButton(
-                padding: EdgeInsets.only(right: 1.0),
-                icon: const Icon(
-                  Icons.close,
-                  color: Colors.white,
-                  size: 14,
-                ),
-                onPressed: () {
-                  
-                } // onboardingCtrl.removeImage(index),
-                ),
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                Icons.close,
+                color: Colors.white,
+                size: 14,
+              ),
+              onPressed: () {
+                editProfileCtrl.removeImage(index);
+              },
+            ),
           ),
         ),
     ],

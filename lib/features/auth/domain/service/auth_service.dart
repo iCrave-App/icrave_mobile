@@ -11,6 +11,8 @@ abstract class AuthService {
 
   googleAuth(Map<String, dynamic> payload);
 
+  appleAuth(Map<String, dynamic> payload);
+
   refreshToken(Map<String, dynamic> payload);
 
   resendEmailVerification(Map<String, dynamic> payload);

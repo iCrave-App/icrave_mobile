@@ -33,6 +33,7 @@ import 'package:icrave_mobile/utils/controllers/crave_theme_controller.dart';
 import 'package:icrave_mobile/utils/routes/crave_pages.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/services/revenue_cat_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/theme/themes.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -41,18 +42,19 @@ import 'features/blind_date/presentation/controllers/blind_date_controller.dart'
 import 'features/notifications/presentation/controller/notifications_controller.dart';
 import 'features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'features/splashscreen/presentation/screens/splash_screen.dart';
+import 'utils/services/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  //revenue cat init
-  await Purchases.configure(
-    PurchasesConfiguration(
-      Platform.isAndroid
-          ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
-          : 'test_dRGMBNcsPzMoThFHeihPdceoqwF',
-    ),
-  );
+  // RevenueCat init
+  final rcKey = Platform.isAndroid
+      ? 'goog_GihCLCLtbWwXpVfbxZtBURXHeal'
+      : 'appl_LgnrblaKVOVrMPJDwSkGqBKwZBC';
+  debugPrint('[RC] ▶ Configuring RevenueCat — platform: ${Platform.isIOS ? "iOS" : "Android"}, key: $rcKey');
+  await Purchases.setLogLevel(LogLevel.debug);
+  await Purchases.configure(PurchasesConfiguration(rcKey));
+  debugPrint('[RC] ✅ RevenueCat configured');
 
   // OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   // // Platform.isIOS
@@ -77,12 +79,12 @@ Future<void> main() async {
   //   if (current == null) {
   //     print("No offerings found");
   //     print("No offerings found");
-     
+
   //     return;
   //   }
   // } catch (e) {
   //   debugPrint("RevenueCat error: $e");
-  //   // error  
+  //   // error
   // }
 
   FlutterNativeSplash.remove();
@@ -98,6 +100,8 @@ class App extends StatelessWidget {
   final splashCtrl = Get.put(SplashScreenController(), permanent: true);
   final onboardingCtrl = Get.put(OnboardingController(), permanent: true);
   final blindDateCtril = Get.put(BlindDateController(), permanent: true);
+  final subscriptionAccessCtrl =
+      Get.put(SubscriptionAccessService(), permanent: true);
   final tabBarCtrl = Get.put(SubscriptionController(), permanent: true);
   final settingCtrl = Get.put(SettingsController(), permanent: true);
   final editProfileCtrl = Get.put(EditProfileController(), permanent: true);
@@ -121,6 +125,7 @@ class App extends StatelessWidget {
             child: child!,
           );
         },
+        scaffoldMessengerKey: rootScaffoldMessengerKey,
         debugShowCheckedModeBanner: false,
         title: 'ICRAVE',
         themeMode: controller.themeMode.value,

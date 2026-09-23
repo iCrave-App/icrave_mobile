@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -30,8 +32,8 @@ class ProfileItem extends StatelessWidget {
               children: [
                 isSearch
                     ? Container(
-                  width: 58.w,
-                  height: 58.h,
+                  width: math.min(58.w, 58),
+                  height: math.min(58.h, 58),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: CraveColors.dark_red.withOpacity(0.1),
@@ -39,8 +41,8 @@ class ProfileItem extends StatelessWidget {
                   child: Center(
                     child: SvgPicture.asset(
                       "${CraveConstants.baseSvg}/MagnifyingGlass.svg",
-                      width: 17.w,
-                      height: 17.h,
+                      width: math.min(17.w, 17),
+                      height: math.min(17.h, 17),
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -52,7 +54,7 @@ class ProfileItem extends StatelessWidget {
                           width: isSelected ? 3 : 0,
                           color: CraveColors.dark_red)),
                   child: CircleAvatar(
-                    radius: 32.r,
+                    radius: math.min(32.r, 32),
                     backgroundColor: CraveColors.dark_red.withOpacity(0.1),
                     backgroundImage:
                         hasImage ? CachedNetworkImageProvider(imagePath) : null,
@@ -64,10 +66,10 @@ class ProfileItem extends StatelessWidget {
                           ),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: math.min(8.h, 8)),
                 Text(name,
                     style: CraveTextStyles.body2(context).copyWith(
-                        fontSize: 12.sp, color: CraveColors.dark_red)),
+                        fontSize: math.min(12.sp, 12), color: CraveColors.dark_red)),
               ],
             ),
     );

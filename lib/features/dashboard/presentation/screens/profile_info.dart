@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/profile_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
@@ -14,6 +15,7 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/utils/widgets/text_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -114,6 +116,58 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     child: Column(
                   children: [
                     CraveButton.withIcon(
+                      onPressed: () async {
+                        String targetAgoraUsername = widget.potentialMatch.profile.agoraUsername;
+                        final targetUserId = widget.potentialMatch.profile.id.isNotEmpty
+                            ? widget.potentialMatch.profile.id
+                            : widget.potentialMatch.matchUserId;
+
+                        if (targetAgoraUsername.isEmpty && targetUserId.isNotEmpty) {
+                          showLoading();
+                          try {
+                            if (Get.isRegistered<MatchesService>()) {
+                              final matchesService = Get.find<MatchesService>();
+                              final profileRes = await matchesService.getUserProfile(targetUserId);
+                              if (profileRes.isSuccess && profileRes.data != null) {
+                                targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+                              }
+                            }
+                          } catch (e) {
+                            // ignore
+                          } finally {
+                            hideLoading();
+                          }
+                        }
+
+                        final updatedMatch = PotentialMatch(
+                          id: widget.potentialMatch.id,
+                          matchUserId: targetUserId,
+                          interestOverlap: widget.potentialMatch.interestOverlap,
+                          matchScore: widget.potentialMatch.matchScore,
+                          questionCompatibility: widget.potentialMatch.questionCompatibility,
+                          distance: widget.potentialMatch.distance,
+                          profile: Profile(
+                            id: targetUserId,
+                            firstName: widget.potentialMatch.profile.firstName,
+                            bio: widget.potentialMatch.profile.bio,
+                            age: widget.potentialMatch.profile.age,
+                            address: widget.potentialMatch.profile.address,
+                            pictures: widget.potentialMatch.profile.pictures,
+                            agoraUsername: targetAgoraUsername,
+                            isVerified: widget.potentialMatch.profile.isVerified,
+                          ),
+                        );
+
+                        NavigationService().push(
+                          page: ConversationScreen.path,
+                          arguments: {'userData': updatedMatch},
+                        );
+                      },
+                      text: "Message ${name}",
+                      asset: "${CraveConstants.baseSvg}/chat.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveButton.withIcon(
                       onPressed: () {
 
                       },
@@ -130,12 +184,58 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                       asset: "${CraveConstants.baseSvg}/prohibiticon.svg",
                     ),
                     SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {
+                        _showReportDialog(context);
+                      },
+                      text: "Report ${name}",
+                      asset: "${CraveConstants.baseSvg}/flag.svg",
+                    ),
+                    SizedBox(height: 12.h),
+                    CraveTextButton.withIcon(
+                      onPressed: () {
+                        profileCtrl.unmatchUser(widget.potentialMatch);
+                      },
+                      text: "Unmatch ${name}",
+                      asset: "${CraveConstants.baseSvg}/x.svg",
+                    ),
+                    SizedBox(height: 12.h),
                   ],
                 )),
               ],
             ),
           ]),
         ),
+      ),
+    );
+  }
+
+  void _showReportDialog(BuildContext context) {
+    final reasonCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Report ${widget.potentialMatch.profile.firstName}"),
+        content: TextField(
+          controller: reasonCtrl,
+          decoration: const InputDecoration(
+            hintText: "Enter reason for reporting...",
+          ),
+          maxLines: 3,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              profileCtrl.reportUser(widget.potentialMatch, reasonCtrl.text);
+            },
+            child: const Text("Report", style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

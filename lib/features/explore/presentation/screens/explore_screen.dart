@@ -1,19 +1,20 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/blind_date/presentation/screens/blind_date_screen.dart';
+import 'package:icrave_mobile/features/blind_date/presentation/screens/speed_date_roulette_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/explore_card.dart';
 import 'package:icrave_mobile/features/explore/data/explore.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/explore_matches_screen.dart';
+import 'package:icrave_mobile/features/explore/presentation/screens/flash_cravings_feed_screen.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 
@@ -28,6 +29,8 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final BlindDateController blindDateCtrl = Get.find<BlindDateController>();
+  final SubscriptionAccessService subscriptionAccessCtrl =
+      Get.find<SubscriptionAccessService>();
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +44,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              blindDateOptions(20),
-              SizedBox(
-                height: 25.h,
-              ),
-              roomWidget(),
-              SizedBox(
-                height: 20.h,
+              flashCravingsCard(),
+              SizedBox(height: 16.h),
+              speedDateRouletteCard(),
+              SizedBox(height: 20.h),
+              Obx(
+                () => subscriptionAccessCtrl.hasPaidAccess.value
+                    ? Column(
+                        children: [
+                          blindDateOptions(20),
+                          SizedBox(height: 25.h),
+                          roomWidget(),
+                          SizedBox(height: 20.h),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
               ),
               Text(
                 "Goal-Driven Dating",
@@ -275,6 +286,188 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ),
             ]),
+      ),
+    );
+  }
+
+  Widget flashCravingsCard() {
+    return GestureDetector(
+      onTap: () => NavigationService().push(page: FlashCravingsFeedScreen.path),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+          ),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: CraveColors.primaryColor.withOpacity(0.5),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: CraveColors.primaryColor.withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52.w,
+              height: 52.h,
+              decoration: BoxDecoration(
+                color: CraveColors.primaryColor.withOpacity(0.2),
+                shape: BoxShape.circle,
+                border: Border.all(color: CraveColors.primaryColor, width: 1.5),
+              ),
+              child: const Center(
+                child: Text("🔥", style: TextStyle(fontSize: 26)),
+              ),
+            ),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        "Flash Cravings",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF2A54),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Text(
+                          "24H",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    "Spontaneous real-world meetups happening now. Post what you crave or join!",
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.sp,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16.sp),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget speedDateRouletteCard() {
+    return GestureDetector(
+      onTap: () => NavigationService().push(page: SpeedDateRouletteScreen.path),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1E0E2B), Color(0xFF12081B)],
+          ),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: const Color(0xFF9D4EDD).withOpacity(0.6),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF9D4EDD).withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52.w,
+              height: 52.h,
+              decoration: BoxDecoration(
+                color: const Color(0xFF9D4EDD).withOpacity(0.2),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF9D4EDD), width: 1.5),
+              ),
+              child: const Center(
+                child: Text("⚡", style: TextStyle(fontSize: 26)),
+              ),
+            ),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        "Speed Date Roulette",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF9D4EDD),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Text(
+                          "VOICE",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    "3-Min Anonymous Voice Match. Synced icebreakers & mutual reveal!",
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.sp,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16.sp),
+          ],
+        ),
       ),
     );
   }
