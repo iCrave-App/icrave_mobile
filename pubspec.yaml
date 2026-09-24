@@ -87,7 +87,7 @@ dependencies:
   purchases_flutter: ^9.0.0
   purchases_ui_flutter: ^9.0.0
   package_info_plus: ^9.0.1
-  record: ^7.1.1
+  record: ^6.2.1
 
 
 
