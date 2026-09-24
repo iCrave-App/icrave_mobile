@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/crave_chat_app_bar.dart';

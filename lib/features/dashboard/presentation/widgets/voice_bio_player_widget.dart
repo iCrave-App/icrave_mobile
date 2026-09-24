@@ -66,8 +66,8 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
   Future<void> _configureAudioPlayer() async {
     try {
       await _audioPlayer.setAudioContext(
-        const AudioContext(
-          android: AudioContextAndroid(
+        AudioContext(
+          android: const AudioContextAndroid(
             isSpeakerphoneOn: true,
             stayAwake: true,
             contentType: AndroidContentType.music,
