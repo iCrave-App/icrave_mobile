@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_members_screen.dart';
-import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
+// import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/widgets/live_stage_bottom_sheet.dart';
@@ -140,8 +140,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     const Spacer(),
                     _buildLiveStageButton(context),
-                    SizedBox(width: 8.w),
-                    _buildGiftButton(context),
+                    // SizedBox(width: 8.w),
+                    // _buildGiftButton(context),
                     SizedBox(width: 8.w),
                     _buildActionButton(
                       onTap: () => _showGroupOptions(context),
@@ -240,6 +240,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 _showRoomInfo(context);
               },
             ),
+            /*
             _buildOptionTile(
               icon: PhosphorIcons.gift,
               title: 'Send Virtual Gift',
@@ -259,6 +260,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 );
               },
             ),
+            */
             if (isAdmin) ...[
               _buildOptionTile(
                 icon: PhosphorIcons.userMinus,
@@ -543,6 +545,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     });
   }
 
+  /*
   Widget _buildGiftButton(BuildContext context) {
     return GestureDetector(
       onTap: () {
@@ -588,6 +591,7 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+  */
 
   void _handleLiveStageTap(BuildContext context) {
     if (!Get.isRegistered<LiveAudioController>()) {

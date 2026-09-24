@@ -3,8 +3,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:icrave_mobile/features/gift/presentation/widgets/floating_gift_celebration.dart';
-import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
+// import 'package:icrave_mobile/features/gift/presentation/widgets/floating_gift_celebration.dart';
+// import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -179,7 +179,7 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
                               SizedBox(width: 12.w),
                               Expanded(
                                 child: Text(
-                                  "${liveCtrl.listenersCount.value} cravers are tuned in. Tap any speaker to send a gift, or tap emojis to react live!",
+                                  "${liveCtrl.listenersCount.value} cravers are tuned in. Tap emojis below to react live!",
                                   style: CraveTextStyles.caption2(context).copyWith(
                                     color: Colors.white70,
                                     height: 1.3,
@@ -208,8 +208,8 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
           // Floating Reaction Emojis
           _buildFloatingReactionsLayer(),
 
-          // Floating Virtual Gift Celebration Overlay
-          const FloatingGiftCelebrationOverlay(),
+          // Floating Virtual Gift Celebration Overlay (commented out)
+          // const FloatingGiftCelebrationOverlay(),
         ],
       ),
     );
@@ -340,7 +340,7 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
         final isSpeakerHost = speaker.role == 'host';
 
         return GestureDetector(
-          onTap: () => _openGiftSheet(context, liveCtrl, targetUserId: speaker.userId),
+          onTap: null,
           child: Column(
             children: [
               Stack(
@@ -424,31 +424,6 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
                       fontSize: 8.sp,
                       fontWeight: FontWeight.bold,
                     ),
-                  ),
-                )
-              else
-                Container(
-                  margin: EdgeInsets.only(top: 2.h),
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(color: Colors.amber.withOpacity(0.3), width: 0.5),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text("🎁", style: TextStyle(fontSize: 8)),
-                      SizedBox(width: 2.w),
-                      Text(
-                        "Gift",
-                        style: TextStyle(
-                          color: Colors.amber,
-                          fontSize: 8.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
             ],
@@ -599,7 +574,8 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
               tooltip: "Speaker",
             ),
 
-            // Virtual Gift Button
+            // Virtual Gift Button (commented out)
+            /*
             GestureDetector(
               onTap: () => _openGiftSheet(context, liveCtrl),
               child: Container(
@@ -634,6 +610,7 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
                 ),
               ),
             ),
+            */
 
             // Mic Toggle (if on stage) OR Raise Hand (if listener)
             if (liveCtrl.isBroadcaster.value)
@@ -749,6 +726,7 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
     );
   }
 
+  /*
   void _openGiftSheet(BuildContext context, LiveAudioController liveCtrl, {String? targetUserId}) {
     List<GiftRecipient> recipients = [];
     for (final speaker in liveCtrl.speakersList) {
@@ -775,6 +753,7 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
       roomId: liveCtrl.activeRoomId.value,
     );
   }
+  */
 }
 
 class _FloatingReactionBubble extends StatefulWidget {

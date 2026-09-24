@@ -17,7 +17,7 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
-import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
+// import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
 import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -397,6 +397,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 );
               },
             ),
+            /*
             _buildOptionTile(
               icon: PhosphorIcons.gift,
               title: 'Send Virtual Gift 🎁',
@@ -417,6 +418,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 );
               },
             ),
+            */
             _buildOptionTile(
               icon: PhosphorIcons.userMinus,
               title: 'Unmatch',
