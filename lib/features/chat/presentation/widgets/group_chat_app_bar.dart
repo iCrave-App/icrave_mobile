@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_conversation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/group_members_screen.dart';
+import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/live_audio_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/widgets/live_stage_bottom_sheet.dart';
@@ -140,6 +141,8 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     const Spacer(),
                     _buildLiveStageButton(context),
                     SizedBox(width: 8.w),
+                    _buildGiftButton(context),
+                    SizedBox(width: 8.w),
                     _buildActionButton(
                       onTap: () => _showGroupOptions(context),
                       icon: PhosphorIcons.dotsThreeVertical,
@@ -235,6 +238,25 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               onTap: () {
                 Navigator.pop(context);
                 _showRoomInfo(context);
+              },
+            ),
+            _buildOptionTile(
+              icon: PhosphorIcons.gift,
+              title: 'Send Virtual Gift',
+              onTap: () {
+                Navigator.pop(context);
+                VirtualGiftBottomSheet.show(
+                  context,
+                  recipients: [
+                    GiftRecipient(
+                      id: roomId,
+                      name: roomName,
+                      avatar: roomAvatar,
+                      role: 'Room Host',
+                    ),
+                  ],
+                  roomId: roomId,
+                );
               },
             ),
             if (isAdmin) ...[
@@ -519,6 +541,52 @@ class GroupChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       );
     });
+  }
+
+  Widget _buildGiftButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        VirtualGiftBottomSheet.show(
+          context,
+          recipients: [
+            GiftRecipient(
+              id: roomId,
+              name: roomName,
+              avatar: roomAvatar,
+              role: 'Room Host',
+            ),
+          ],
+          roomId: roomId,
+        );
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.2),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("🎁", style: TextStyle(fontSize: 14)),
+            SizedBox(width: 4.w),
+            Text(
+              "GIFT",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _handleLiveStageTap(BuildContext context) {
