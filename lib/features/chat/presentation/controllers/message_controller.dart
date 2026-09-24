@@ -61,8 +61,9 @@ class ConversationController extends GetxController {
   var cursor = ''.obs;
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
+  String? recipientUserId;
 
-  ConversationController({required this.channelId}) {
+  ConversationController({required this.channelId, this.recipientUserId}) {
     agoraChatService = Get.find<AgoraChatService>();
   }
 
@@ -767,20 +768,24 @@ class ConversationController extends GetxController {
 
   void _triggerPushNotification(String content) {
     try {
-      if (Get.isRegistered<ChatController>()) {
+      String? targetRecipientId = (recipientUserId != null && recipientUserId!.isNotEmpty)
+          ? recipientUserId
+          : null;
+
+      if (targetRecipientId == null && Get.isRegistered<ChatController>()) {
         final chatCtrl = Get.find<ChatController>();
         final match = chatCtrl.findMatchByAgoraUsername(channelId);
-        final recipientId = match?.profile.id.isNotEmpty == true
+        targetRecipientId = match?.profile.id.isNotEmpty == true
             ? match!.profile.id
             : (match?.matchUserId.isNotEmpty == true ? match!.matchUserId : match?.id);
+      }
 
-        if (recipientId != null && recipientId.isNotEmpty && Get.isRegistered<ChatService>()) {
-          final chatService = Get.find<ChatService>();
-          unawaited(chatService.notifyDirectMessage(
-            recipientId,
-            content.isNotEmpty ? content : 'Sent you a message',
-          ));
-        }
+      if (targetRecipientId != null && targetRecipientId.isNotEmpty && Get.isRegistered<ChatService>()) {
+        final chatService = Get.find<ChatService>();
+        unawaited(chatService.notifyDirectMessage(
+          targetRecipientId,
+          content.isNotEmpty ? content : 'Sent you a message',
+        ));
       }
     } catch (e) {
       log('Failed to trigger push notification: $e');

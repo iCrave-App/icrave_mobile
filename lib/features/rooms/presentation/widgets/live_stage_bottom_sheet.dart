@@ -38,6 +38,27 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
   final RxList<_ReactionItem> _reactions = <_ReactionItem>[].obs;
 
   @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<LiveAudioController>()) {
+      final liveCtrl = Get.find<LiveAudioController>();
+      liveCtrl.onReactionReceived = (emoji) {
+        if (mounted) {
+          _addReaction(emoji, fromRemote: true);
+        }
+      };
+    }
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<LiveAudioController>()) {
+      Get.find<LiveAudioController>().onReactionReceived = null;
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<LiveAudioController>()) {
       return const SizedBox.shrink();
@@ -526,11 +547,16 @@ class _LiveStageBottomSheetState extends State<LiveStageBottomSheet> {
     );
   }
 
-  void _addReaction(String emoji) {
+  void _addReaction(String emoji, {bool fromRemote = false}) {
+    if (!mounted) return;
     final screenW = MediaQuery.of(context).size.width;
     final randomX = (screenW * 0.2) + math.Random().nextDouble() * (screenW * 0.6);
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     _reactions.add(_ReactionItem(id: id, emoji: emoji, startX: randomX));
+
+    if (!fromRemote && Get.isRegistered<LiveAudioController>()) {
+      Get.find<LiveAudioController>().sendLiveReaction(emoji);
+    }
   }
 
   Widget _buildFloatingReactionsLayer() {

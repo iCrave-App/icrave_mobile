@@ -514,6 +514,62 @@ class _ChatScreenState extends State<ChatScreen> {
             return _buildFeaturedMatchCard(featured);
           }),
 
+          // Message Requests notice banner if any
+          Obx(() {
+            final requestsCount = ctrl.chatThreads.where((t) {
+              final conv = t['conversation'] as ChatConversation?;
+              final pm = t['pm'] as PotentialMatch?;
+              return ctrl.isChatRequest(conv?.id, pm);
+            }).length;
+
+            if (requestsCount == 0 || ctrl.selectedSortFilter.value == ChatSortFilter.chatRequests) {
+              return const SizedBox.shrink();
+            }
+
+            return Container(
+              margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+              child: InkWell(
+                onTap: () {
+                  ctrl.setSortFilter(ChatSortFilter.chatRequests);
+                },
+                borderRadius: BorderRadius.circular(12.r),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF0F3),
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: const Color(0xFFFFB3C1)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(PhosphorIcons.chatTeardropDots(PhosphorIconsStyle.fill), color: CraveColors.dark_red, size: 18.sp),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          "$requestsCount new message ${requestsCount == 1 ? 'request' : 'requests'}",
+                          style: TextStyle(
+                            color: CraveColors.dark_red,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5.sp,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        "Review",
+                        style: TextStyle(
+                          color: CraveColors.dark_red,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: CraveColors.dark_red, size: 16.sp),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+
           // Messages List
           Obx(() {
             final threads = ctrl.filteredChatThreads;
@@ -806,6 +862,25 @@ class _ChatScreenState extends State<ChatScreen> {
                           Icons.verified,
                           size: 15.sp,
                           color: const Color(0xFF007AFF),
+                        ),
+                      ],
+                      if (ctrl.isChatRequest(conv.id, pm)) ...[
+                        SizedBox(width: 6.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.5.h),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF3CD),
+                            borderRadius: BorderRadius.circular(6.r),
+                            border: Border.all(color: const Color(0xFFFFEEBA), width: 0.8),
+                          ),
+                          child: Text(
+                            "Request",
+                            style: TextStyle(
+                              fontSize: 9.5.sp,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF856404),
+                            ),
+                          ),
                         ),
                       ],
                       const Spacer(),

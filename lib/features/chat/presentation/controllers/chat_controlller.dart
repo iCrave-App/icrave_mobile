@@ -1,16 +1,22 @@
 import 'dart:async';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum ChatSortFilter {
   recent,
@@ -48,6 +54,7 @@ class ChatController extends GetxController {
   final RxString searchQuery = ''.obs;
   final Rx<ChatSortFilter> selectedSortFilter = ChatSortFilter.recent.obs;
   final RxSet<String> starredThreadIds = <String>{}.obs;
+  final RxSet<String> acceptedRequestIds = <String>{}.obs;
 
   RxBool loadingData = false.obs;
   late AgoraChatService agoraChatService;
@@ -88,10 +95,10 @@ class ChatController extends GetxController {
         });
         break;
       case ChatSortFilter.chatRequests:
-        // Matches or threads with no replies or only 1 message
         list = list.where((t) {
-          final unread = t['unreadCount'] as int? ?? 0;
-          return unread > 0 || t['latestMessage'] == null;
+          final conv = t['conversation'] as ChatConversation?;
+          final pm = t['pm'] as PotentialMatch?;
+          return isChatRequest(conv?.id, pm);
         }).toList();
         break;
       case ChatSortFilter.recent:
@@ -139,9 +146,130 @@ class ChatController extends GetxController {
     searchQuery.value = '';
   }
 
+  Future<void> _loadAcceptedRequests() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList('accepted_chat_requests') ?? [];
+      acceptedRequestIds.addAll(list);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  bool isChatRequest(String? conversationId, PotentialMatch? pm) {
+    if (conversationId == null && pm == null) return false;
+    final convId = conversationId ?? '';
+    final pmId = pm?.profile.id ?? '';
+    final agoraU = pm?.profile.agoraUsername ?? '';
+
+    // If accepted previously
+    if (acceptedRequestIds.contains(convId) ||
+        (pmId.isNotEmpty && acceptedRequestIds.contains(pmId)) ||
+        (agoraU.isNotEmpty && acceptedRequestIds.contains(agoraU))) {
+      return false;
+    }
+
+    // If part of potential matches from dashboard, it's a mutual match
+    final isMutualMatch = potentialMatches.any((p) =>
+        (pmId.isNotEmpty && p.profile.id == pmId) ||
+        (agoraU.isNotEmpty && p.profile.agoraUsername == agoraU));
+    if (isMutualMatch) return false;
+
+    return true;
+  }
+
+  Future<void> acceptChatRequest(String conversationId, String? userId) async {
+    acceptedRequestIds.add(conversationId);
+    if (userId != null && userId.isNotEmpty) acceptedRequestIds.add(userId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('accepted_chat_requests', acceptedRequestIds.toList());
+    } catch (_) {}
+    chatThreads.refresh();
+  }
+
+  Future<void> declineChatRequest(String conversationId) async {
+    try {
+      await AgoraChatService.client.chatManager.deleteConversation(conversationId);
+      chatThreads.removeWhere((t) => (t['conversation'] as ChatConversation?)?.id == conversationId);
+      convThreads.removeWhere((t) => (t['conversation'] as ChatConversation?)?.id == conversationId);
+      chatThreads.refresh();
+    } catch (e) {
+      print('Error declining chat request: $e');
+    }
+  }
+
+  void cacheProfile(PotentialMatch pm) {
+    final agoraU = pm.profile.agoraUsername;
+    if (agoraU.isNotEmpty) {
+      _profilesCache[agoraU] = pm;
+    }
+    final uid = pm.profile.id;
+    if (uid.isNotEmpty) {
+      _profilesCache[uid] = pm;
+    }
+    if (pm.matchUserId.isNotEmpty) {
+      _profilesCache[pm.matchUserId] = pm;
+    }
+  }
+
+  void _showInAppMessageBanner(String senderUsername, ChatMessage msg) {
+    try {
+      final currentRoute = Get.currentRoute;
+      if (currentRoute == ConversationScreen.path) {
+        return;
+      }
+
+      final pm = _profilesCache[senderUsername];
+      final senderName = pm?.profile.firstName ?? 'Someone';
+      String bodyText = 'Sent you a message';
+      if (msg.body is ChatTextMessageBody) {
+        bodyText = (msg.body as ChatTextMessageBody).content;
+      }
+
+      Get.snackbar(
+        senderName,
+        bodyText,
+        snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 4),
+        backgroundColor: Colors.white,
+        colorText: Colors.black87,
+        margin: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+        borderRadius: 14.r,
+        borderColor: CraveColors.dark_red.withOpacity(0.3),
+        borderWidth: 1,
+        boxShadows: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+        icon: Padding(
+          padding: EdgeInsets.only(left: 8.w),
+          child: CircleAvatar(
+            backgroundColor: CraveColors.dark_red,
+            child: Icon(Icons.chat_bubble_outline, color: Colors.white, size: 16.sp),
+          ),
+        ),
+        onTap: (_) {
+          if (pm != null) {
+            NavigationService().push(
+              page: ConversationScreen.path,
+              arguments: {'userData': pm},
+            );
+          }
+        },
+      );
+    } catch (e) {
+      print('Error showing in-app banner: $e');
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _loadAcceptedRequests();
     agoraChatService = Get.find<AgoraChatService>();
     _registerChatEventHandler();
     loadInitialData();
@@ -158,6 +286,25 @@ class ChatController extends GetxController {
 
   void _registerChatEventHandler() {
     _chatEventHandler = ChatEventHandler(
+      onMessagesReceived: (List<ChatMessage> messages) async {
+        print('🎯 [ChatController] onMessagesReceived: ${messages.length} messages');
+        if (_conversationRefreshCompleter != null &&
+            !_conversationRefreshCompleter!.isCompleted) {
+          _conversationRefreshCompleter!.complete();
+        }
+
+        if (!_isFetchingConversations) {
+          await fetchChats();
+          mergePotentialMatchesAndChatThreads();
+        }
+
+        for (final m in messages) {
+          final sender = m.from;
+          if (sender != null && sender.isNotEmpty) {
+            _showInAppMessageBanner(sender, m);
+          }
+        }
+      },
       onConversationsUpdate: () async {
         print('🔁 [ChatController] onConversationsUpdate received.');
         if (_conversationRefreshCompleter != null &&
@@ -324,12 +471,28 @@ try {
 
     for (final item in convThreads) {
       final conv = item['conversation'] as ChatConversation;
-      final pm = _profilesCache[conv.id];
+      PotentialMatch? pm = _profilesCache[conv.id];
       if (pm == null) {
-        if (conv.id != null && conv.id.isNotEmpty && !_fetchingOrFailedIds.contains(conv.id)) {
+        if (conv.id.isNotEmpty && !_fetchingOrFailedIds.contains(conv.id)) {
           missingIds.add(conv.id);
         }
-        continue;
+        pm = PotentialMatch(
+          id: conv.id,
+          matchUserId: conv.id,
+          interestOverlap: 0,
+          matchScore: 0,
+          questionCompatibility: 0,
+          distance: 0,
+          profile: Profile(
+            id: conv.id,
+            firstName: "Craver",
+            address: "",
+            pictures: [],
+            agoraUsername: conv.id,
+            age: 25,
+            bio: "",
+          ),
+        );
       }
 
       final latest = item['latestMessage'] as app_msg.Message?;
@@ -359,8 +522,8 @@ try {
         if (response.isSuccess && response.data != null) {
           final userJson = response.data;
           final Map<String, dynamic> matchJson = {
-            "id": "",
-            "matchUserId": userJson["_id"] ?? "",
+            "id": userJson["_id"] ?? id,
+            "matchUserId": userJson["_id"] ?? id,
             "interestOverlap": 0,
             "matchScore": 0,
             "questionCompatibility": 0,
@@ -369,6 +532,12 @@ try {
           };
           final pm = PotentialMatch.fromJson(matchJson);
           _profilesCache[id] = pm;
+          if (pm.profile.agoraUsername.isNotEmpty) {
+            _profilesCache[pm.profile.agoraUsername] = pm;
+          }
+          if (pm.profile.id.isNotEmpty) {
+            _profilesCache[pm.profile.id] = pm;
+          }
           print("✅ [ChatController] Cached profile for $id: ${pm.profile.firstName}");
         }
       } catch (e) {

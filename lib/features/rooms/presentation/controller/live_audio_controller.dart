@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:typed_data';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/rooms/domain/service/rooms_service.dart';
@@ -171,6 +172,9 @@ class LiveAudioController extends GetxController {
     }
   }
 
+  int? _dataStreamId;
+  void Function(String emoji)? onReactionReceived;
+
   Future<void> _ensureRtcEngine() async {
     if (_rtcEngine != null && _isRtcInitialized) return;
     try {
@@ -185,16 +189,48 @@ class LiveAudioController extends GetxController {
       await _rtcEngine!.enableAudio();
       await _rtcEngine!.setAudioProfile(
         profile: AudioProfileType.audioProfileDefault,
-        scenario: AudioScenarioType.audioScenarioMeeting,
+        scenario: AudioScenarioType.audioScenarioGameStreaming,
       );
+
+      await _rtcEngine!.setDefaultAudioRouteToSpeakerphone(true);
+      await _rtcEngine!.setEnableSpeakerphone(isSpeakerphoneOn.value);
+      await _rtcEngine!.adjustPlaybackSignalVolume(100);
 
       _rtcEngine!.registerEventHandler(
         RtcEngineEventHandler(
-          onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
+          onJoinChannelSuccess: (RtcConnection connection, int elapsed) async {
             log('Agora Live Stage Joined channel: ${connection.channelId}', name: 'LiveAudioController');
+            try {
+              _dataStreamId = await _rtcEngine!.createDataStream(
+                const DataStreamConfig(syncWithAudio: false, ordered: false),
+              );
+              log('Agora Live Stage data stream created: $_dataStreamId', name: 'LiveAudioController');
+            } catch (e) {
+              log('Error creating data stream: $e', name: 'LiveAudioController');
+            }
           },
-          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) async {
             log('Remote user joined stage audio: $remoteUid', name: 'LiveAudioController');
+            try {
+              await _rtcEngine?.muteRemoteAudioStream(uid: remoteUid, mute: false);
+              await _rtcEngine?.adjustUserPlaybackSignalVolume(uid: remoteUid, volume: 100);
+            } catch (e) {
+              // ignore
+            }
+          },
+          onStreamMessage: (RtcConnection connection, int remoteUid, int streamId, Uint8List data, int length, int sentTs) {
+            try {
+              final str = utf8.decode(data);
+              final map = jsonDecode(str) as Map<String, dynamic>;
+              if (map['type'] == 'reaction') {
+                final emoji = map['emoji']?.toString();
+                if (emoji != null && emoji.isNotEmpty) {
+                  onReactionReceived?.call(emoji);
+                }
+              }
+            } catch (e) {
+              log('Error decoding stream message: $e', name: 'LiveAudioController');
+            }
           },
           onUserOffline: (RtcConnection connection, int remoteUid, UserOfflineReasonType reason) {
             log('Remote user left stage audio: $remoteUid', name: 'LiveAudioController');
@@ -211,8 +247,31 @@ class LiveAudioController extends GetxController {
     }
   }
 
+  Future<void> sendLiveReaction(String emoji) async {
+    if (_rtcEngine == null) return;
+    try {
+      if (_dataStreamId == null) {
+        _dataStreamId = await _rtcEngine!.createDataStream(
+          const DataStreamConfig(syncWithAudio: false, ordered: false),
+        );
+      }
+      if (_dataStreamId != null) {
+        final payload = jsonEncode({'type': 'reaction', 'emoji': emoji});
+        final bytes = Uint8List.fromList(utf8.encode(payload));
+        await _rtcEngine!.sendStreamMessage(
+          streamId: _dataStreamId!,
+          data: bytes,
+          length: bytes.length,
+        );
+      }
+    } catch (e) {
+      log('Error sending stream message reaction: $e', name: 'LiveAudioController');
+    }
+  }
+
   Future<void> _cleanupRtc() async {
     try {
+      _dataStreamId = null;
       if (_rtcEngine != null) {
         await _rtcEngine!.leaveChannel();
         await _rtcEngine!.release();

@@ -44,11 +44,16 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
     0.95, 0.50, 0.75, 0.35, 0.85, 0.60, 0.90, 0.40, 0.65, 0.30
   ];
 
+  String get _safeAudioUrl =>
+      widget.audioUrl.trim().replaceFirst(RegExp(r'^http://', caseSensitive: false), 'https://');
+
   @override
   void initState() {
     super.initState();
-    _duration = Duration(seconds: widget.durationSeconds > 0 ? widget.durationSeconds : 15);
+    final initialSecs = widget.durationSeconds > 0 ? widget.durationSeconds : 15;
+    _duration = Duration(seconds: initialSecs);
     _audioPlayer = AudioPlayer();
+    _configureAudioPlayer();
 
     _waveController = AnimationController(
       vsync: this,
@@ -56,6 +61,30 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
     );
 
     _initAudioListeners();
+  }
+
+  Future<void> _configureAudioPlayer() async {
+    try {
+      await _audioPlayer.setAudioContext(
+        const AudioContext(
+          android: AudioContextAndroid(
+            isSpeakerphoneOn: true,
+            stayAwake: true,
+            contentType: AndroidContentType.music,
+            usageType: AndroidUsageType.media,
+            audioFocus: AndroidAudioFocus.gain,
+          ),
+          iOS: AudioContextIOS(
+            category: AVAudioSessionCategory.playback,
+            options: {
+              AVAudioSessionOptions.defaultToSpeaker,
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error configuring audio player context: $e');
+    }
   }
 
   void _initAudioListeners() {
@@ -98,12 +127,13 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
   @override
   void didUpdateWidget(VoiceBioPlayerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.audioUrl != widget.audioUrl) {
+    if (oldWidget.audioUrl != widget.audioUrl || oldWidget.durationSeconds != widget.durationSeconds) {
       _audioPlayer.stop();
       setState(() {
         _isPlaying = false;
         _position = Duration.zero;
-        _duration = Duration(seconds: widget.durationSeconds > 0 ? widget.durationSeconds : 15);
+        final initialSecs = widget.durationSeconds > 0 ? widget.durationSeconds : 15;
+        _duration = Duration(seconds: initialSecs);
       });
     }
   }
@@ -120,19 +150,28 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
   }
 
   Future<void> _togglePlayPause() async {
-    if (widget.audioUrl.isEmpty) return;
+    final url = _safeAudioUrl;
+    if (url.isEmpty) return;
 
-    if (_isPlaying) {
-      await _audioPlayer.pause();
-    } else {
-      if (_position >= _duration && _duration > Duration.zero) {
-        await _audioPlayer.seek(Duration.zero);
+    try {
+      if (_isPlaying) {
+        await _audioPlayer.pause();
+      } else {
+        if (_position >= _duration && _duration > Duration.zero) {
+          await _audioPlayer.seek(Duration.zero);
+        }
+        await _audioPlayer.play(UrlSource(url));
       }
-      await _audioPlayer.play(UrlSource(widget.audioUrl));
+    } catch (e) {
+      debugPrint('Error playing voice bio audio: $e');
     }
   }
 
-  String _formatDuration(Duration d) {
+  String _formatDisplayDuration(Duration d, {bool isPosition = false}) {
+    if (d == Duration.zero && !isPosition) {
+      final fallbackSecs = widget.durationSeconds > 0 ? widget.durationSeconds : 15;
+      return "0:${fallbackSecs.toString().padLeft(2, '0')}";
+    }
     final mins = d.inMinutes;
     final secs = d.inSeconds % 60;
     return "$mins:${secs.toString().padLeft(2, '0')}";
@@ -230,7 +269,7 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
 
           // Timer display
           Text(
-            _isPlaying ? _formatDuration(_position) : _formatDuration(_duration),
+            _isPlaying ? _formatDisplayDuration(_position, isPosition: true) : _formatDisplayDuration(_duration),
             style: TextStyle(
               color: Colors.white,
               fontSize: 11.sp,
@@ -399,7 +438,7 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
 
               // Time indicator
               Text(
-                "${_formatDuration(_position)} / ${_formatDuration(_duration)}",
+                "${_formatDisplayDuration(_position, isPosition: true)} / ${_formatDisplayDuration(_duration)}",
                 style: TextStyle(
                   color: widget.isLightMode ? Colors.grey.shade700 : Colors.white70,
                   fontSize: 12.sp,

@@ -231,8 +231,14 @@ class SpeedDateRouletteController extends GetxController {
           onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
             log('Agora Speed Date Joined channel: ${connection.channelId}', name: 'SpeedDateRouletteController');
           },
-          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) async {
             log('Partner joined speed date audio: $remoteUid', name: 'SpeedDateRouletteController');
+            try {
+              await _agoraEngine?.muteRemoteAudioStream(uid: remoteUid, mute: false);
+              await _agoraEngine?.adjustUserPlaybackSignalVolume(uid: remoteUid, volume: 100);
+            } catch (e) {
+              log('Error unmuting remote stream: $e', name: 'SpeedDateRouletteController');
+            }
           },
           onUserOffline: (RtcConnection connection, int remoteUid, UserOfflineReasonType reason) {
             log('Partner left speed date audio: $remoteUid', name: 'SpeedDateRouletteController');
@@ -257,7 +263,11 @@ class SpeedDateRouletteController extends GetxController {
               }
             }
             if (!foundLocal) localVolumeLevel.value = 0.0;
-            if (!foundPartner) partnerVolumeLevel.value = 0.0;
+            if (!foundPartner && totalVolume > 0 && localVolumeLevel.value == 0.0) {
+              partnerVolumeLevel.value = (totalVolume.clamp(0, 255) / 255.0);
+            } else if (!foundPartner) {
+              partnerVolumeLevel.value = 0.0;
+            }
           },
         ),
       );
@@ -270,15 +280,18 @@ class SpeedDateRouletteController extends GetxController {
       );
       await _agoraEngine!.setAudioProfile(
         profile: AudioProfileType.audioProfileDefault,
-        scenario: AudioScenarioType.audioScenarioMeeting,
+        scenario: AudioScenarioType.audioScenarioGameStreaming,
       );
+
+      await _agoraEngine!.setDefaultAudioRouteToSpeakerphone(true);
+      await _agoraEngine!.setEnableSpeakerphone(isSpeakerphone.value);
+      await _agoraEngine!.adjustPlaybackSignalVolume(100);
 
       await _agoraEngine!.setClientRole(
         role: ClientRoleType.clientRoleBroadcaster,
       );
 
       await _agoraEngine!.muteLocalAudioStream(false);
-      await _agoraEngine!.setEnableSpeakerphone(isSpeakerphone.value);
 
       await _agoraEngine!.joinChannel(
         token: token.value,

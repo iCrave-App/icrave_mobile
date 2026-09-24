@@ -112,10 +112,17 @@ class _ConversationScreenState extends State<ConversationScreen>
     if (Get.isRegistered<ConversationController>()) {
       Get.delete<ConversationController>();
     }
-    _ctrl = Get.put(ConversationController(channelId: channelId));
+    final recUserId = userData.profile.id.isNotEmpty
+        ? userData.profile.id
+        : userData.matchUserId;
+    _ctrl = Get.put(ConversationController(
+      channelId: channelId,
+      recipientUserId: recUserId,
+    ));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<ChatController>()) {
         final chatCtrl = Get.find<ChatController>();
+        chatCtrl.cacheProfile(userData);
         chatCtrl.registerMatchProfile(userData);
       }
       final initialText = Get.arguments != null ? Get.arguments['initialText'] as String? : null;
@@ -312,6 +319,110 @@ class _ConversationScreenState extends State<ConversationScreen>
                 ),
               );
             }
+
+            final chatCtrl = Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+            final isChatReq = chatCtrl?.isChatRequest(userData.profile.agoraUsername, userData) ?? false;
+            final hasIncoming = ctrl.messages.any((m) => m.direction == app_msg.MessageDirection.RECEIVE);
+
+            if (isChatReq && hasIncoming) {
+              return SafeArea(
+                top: false,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 6,
+                        offset: const Offset(0, -2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "${userData.profile.firstName} sent you a message request.",
+                        style: TextStyle(
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        "Accept to reply. They won't know you've seen it until you accept.",
+                        style: TextStyle(
+                          fontSize: 11.5.sp,
+                          color: Colors.grey.shade600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 12.h),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 38.h,
+                              child: OutlinedButton(
+                                onPressed: () async {
+                                  final agoraU = userData.profile.agoraUsername;
+                                  if (chatCtrl != null) {
+                                    await chatCtrl.declineChatRequest(agoraU);
+                                  }
+                                  Get.back();
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.red.shade600,
+                                  side: BorderSide(color: Colors.red.shade300),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.r),
+                                  ),
+                                ),
+                                child: Text(
+                                  "Decline",
+                                  style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: SizedBox(
+                              height: 38.h,
+                              child: ElevatedButton(
+                                onPressed: () async {
+                                  final agoraU = userData.profile.agoraUsername;
+                                  if (chatCtrl != null) {
+                                    await chatCtrl.acceptChatRequest(agoraU, userData.profile.id);
+                                  }
+                                  setState(() {});
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: CraveColors.dark_red,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.r),
+                                  ),
+                                ),
+                                child: Text(
+                                  "Accept",
+                                  style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
             final shouldShowEmojiPicker =
                 ctrl.isEmojiVisible.value && !_isKeyboardVisible;
             return SafeArea(
@@ -355,12 +466,15 @@ class _ConversationScreenState extends State<ConversationScreen>
   }
 
   Widget _buildCelebrationHeader() {
+    final chatCtrl = Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+    final isChatReq = chatCtrl?.isChatRequest(userData.profile.agoraUsername, userData) ?? false;
+
     return Container(
       padding: EdgeInsets.symmetric(vertical: 16.h),
       alignment: Alignment.center,
       child: Column(
         children: [
-          // Celebratory "You matched! ❤️" pill
+          // Celebratory "You matched! ❤️" or "Message Request 💬" pill
           Container(
             padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
             decoration: BoxDecoration(
@@ -375,7 +489,7 @@ class _ConversationScreenState extends State<ConversationScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "You matched! ❤️",
+                  isChatReq ? "Message Request 💬" : "You matched! ❤️",
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w700,
