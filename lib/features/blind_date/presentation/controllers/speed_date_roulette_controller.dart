@@ -66,6 +66,18 @@ class SpeedDateRouletteController extends GetxController {
   final RxBool bothRevealed = false.obs;
   final RxBool hasSubmittedDecision = false.obs;
 
+  // Craving Hour & Rush Status
+  final RxBool isRushActive = false.obs;
+  final RxString rushHeadline = ''.obs;
+  final RxString rushDescription = ''.obs;
+  final RxInt activeQueueCount = 0.obs;
+  final RxString rushMultiplier = ''.obs;
+  Timer? _rushPollTimer;
+
+  // Real-Time Audio Volume Levels (0.0 to 1.0)
+  final RxDouble localVolumeLevel = 0.0.obs;
+  final RxDouble partnerVolumeLevel = 0.0.obs;
+
   RtcEngine? _agoraEngine;
   Timer? _countdownTimer;
   Timer? _searchCountdownTimer;
@@ -73,8 +85,16 @@ class SpeedDateRouletteController extends GetxController {
   Timer? _sessionPollTimer;
 
   @override
+  void onInit() {
+    super.onInit();
+    fetchRushStatus();
+    _rushPollTimer = Timer.periodic(const Duration(seconds: 30), (_) => fetchRushStatus());
+  }
+
+  @override
   void onClose() {
     _cleanup();
+    _rushPollTimer?.cancel();
     super.onClose();
   }
 
@@ -83,7 +103,26 @@ class SpeedDateRouletteController extends GetxController {
     _searchCountdownTimer?.cancel();
     _queuePollTimer?.cancel();
     _sessionPollTimer?.cancel();
+    localVolumeLevel.value = 0.0;
+    partnerVolumeLevel.value = 0.0;
     _leaveAgora();
+  }
+
+  Future<void> fetchRushStatus() async {
+    try {
+      final response = await _api.dio.get(CraveEndpoints.speedDateRushStatus);
+      final responseData = response.data;
+      if (responseData != null && responseData['data'] != null) {
+        final d = responseData['data'];
+        isRushActive.value = d['isRushActive'] == true;
+        rushHeadline.value = d['headline'] ?? '';
+        rushDescription.value = d['description'] ?? '';
+        activeQueueCount.value = (d['activeQueueCount'] as num?)?.toInt() ?? 0;
+        rushMultiplier.value = d['multiplier'] ?? '';
+      }
+    } catch (e) {
+      log('Error fetching speed rush status: $e', name: 'SpeedDateRouletteController');
+    }
   }
 
   /// Start Speed Dating Queue with 45-second timeout
@@ -204,10 +243,31 @@ class SpeedDateRouletteController extends GetxController {
           onLeaveChannel: (RtcConnection connection, RtcStats stats) {
             log('Left speed date channel', name: 'SpeedDateRouletteController');
           },
+          onAudioVolumeIndication: (RtcConnection connection, List<AudioVolumeInfo> speakers, int totalVolume) {
+            bool foundPartner = false;
+            bool foundLocal = false;
+            for (final speaker in speakers) {
+              final vol = ((speaker.volume ?? 0).clamp(0, 255) / 255.0);
+              if (speaker.uid == 0) {
+                localVolumeLevel.value = vol;
+                foundLocal = true;
+              } else {
+                partnerVolumeLevel.value = vol;
+                foundPartner = true;
+              }
+            }
+            if (!foundLocal) localVolumeLevel.value = 0.0;
+            if (!foundPartner) partnerVolumeLevel.value = 0.0;
+          },
         ),
       );
 
       await _agoraEngine!.enableAudio();
+      await _agoraEngine!.enableAudioVolumeIndication(
+        interval: 200,
+        smooth: 3,
+        reportVad: true,
+      );
       await _agoraEngine!.setAudioProfile(
         profile: AudioProfileType.audioProfileDefault,
         scenario: AudioScenarioType.audioScenarioMeeting,

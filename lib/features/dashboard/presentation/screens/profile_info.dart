@@ -9,6 +9,7 @@ import 'package:icrave_mobile/features/dashboard/presentation/controllers/profil
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/home_options_container.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/non_lib_carousel.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -90,14 +91,27 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
               ),
             ),
 
-            SizedBox(height: 10.h),
-            Text(
-              // "${user.bio}",
-              "",
-              style: CraveTextStyles.caption1(context)
-                  .copyWith(fontWeight: FontWeight.w400),
-            ),
-            SizedBox(height: 20.h),
+            if (widget.potentialMatch.profile.bio != null &&
+                widget.potentialMatch.profile.bio!.isNotEmpty) ...[
+              SizedBox(height: 8.h),
+              Text(
+                widget.potentialMatch.profile.bio!,
+                style: CraveTextStyles.caption1(context)
+                    .copyWith(fontWeight: FontWeight.w400, color: Colors.grey.shade800),
+              ),
+            ],
+
+            if (widget.potentialMatch.profile.voiceBioUrl != null &&
+                widget.potentialMatch.profile.voiceBioUrl!.isNotEmpty) ...[
+              SizedBox(height: 14.h),
+              VoiceBioPlayerWidget(
+                audioUrl: widget.potentialMatch.profile.voiceBioUrl!,
+                durationSeconds: widget.potentialMatch.profile.voiceBioDuration,
+                isLightMode: true,
+              ),
+            ],
+
+            SizedBox(height: 18.h),
             // Chips Row
             Row(
               mainAxisAlignment: MainAxisAlignment.start,

@@ -30,6 +30,7 @@ class CraveEndpoints {
 
   static String updatePushToken = "$baseUrl/users/pushToken";
   static String userProfile = "$baseUrl/users/profile";
+  static String voiceBio = "$baseUrl/users/profile/voice-bio";
   static String userToken = "$baseUrl/users/token";
   static String userRtmToken = "$baseUrl/users/token/rtm";
   static String userRtcToken = "$baseUrl/users/token/rtc";
@@ -118,6 +119,7 @@ class CraveEndpoints {
   }
 
   // 3-Minute Blind Date Audio Roulette Endpoints
+  static String speedDateRushStatus = "$baseUrl/blind-date/speed/rush-status";
   static String speedDateQueue = "$baseUrl/blind-date/speed/queue";
   static String speedDateLeave = "$baseUrl/blind-date/speed/leave";
   static String speedDateIcebreakers = "$baseUrl/blind-date/speed/icebreakers";

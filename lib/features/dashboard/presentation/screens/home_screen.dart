@@ -22,6 +22,7 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/send_crave_note_dialog.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -592,6 +593,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Voice Bio pill player (if available)
+                    if (profile.profile.voiceBioUrl != null &&
+                        profile.profile.voiceBioUrl!.isNotEmpty) ...[
+                      VoiceBioPlayerWidget(
+                        audioUrl: profile.profile.voiceBioUrl!,
+                        durationSeconds: profile.profile.voiceBioDuration,
+                        isCompact: true,
+                      ),
+                      SizedBox(height: 8.h),
+                    ],
+
                     // Badges row: Compatibility + Crave Note
                     Row(
                       children: [

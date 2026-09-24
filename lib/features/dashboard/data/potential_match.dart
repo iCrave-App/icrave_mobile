@@ -84,6 +84,8 @@ class Profile {
   final int age;
   final String? bio;
   final bool isVerified;
+  final String? voiceBioUrl;
+  final int voiceBioDuration;
 
   Profile({
     required this.id,
@@ -94,6 +96,8 @@ class Profile {
     required this.age,
     this.bio,
     this.isVerified = false,
+    this.voiceBioUrl,
+    this.voiceBioDuration = 0,
   });
 
   // From JSON
@@ -109,6 +113,8 @@ class Profile {
       age: json["age"],
       bio: json["bio"],
       isVerified: json["isVerified"] ?? false,
+      voiceBioUrl: json["voiceBioUrl"]?.toString(),
+      voiceBioDuration: (json["voiceBioDuration"] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -123,6 +129,8 @@ class Profile {
       "agoraUsername": agoraUsername,
       "bio": bio,
       "isVerified": isVerified,
+      "voiceBioUrl": voiceBioUrl,
+      "voiceBioDuration": voiceBioDuration,
     };
   }
 
@@ -136,6 +144,8 @@ class Profile {
     int? age,
     String? bio,
     bool? isVerified,
+    String? voiceBioUrl,
+    int? voiceBioDuration,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -146,6 +156,8 @@ class Profile {
       age: age ?? this.age,
       bio: bio ?? this.bio,
       isVerified: isVerified ?? this.isVerified,
+      voiceBioUrl: voiceBioUrl ?? this.voiceBioUrl,
+      voiceBioDuration: voiceBioDuration ?? this.voiceBioDuration,
     );
   }
 

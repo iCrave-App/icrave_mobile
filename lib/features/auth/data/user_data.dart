@@ -34,6 +34,8 @@ class UserData {
   String? rtcToken;
   final String gender;
   final String? bio;
+  final String? voiceBioUrl;
+  final int voiceBioDuration;
 
   final Location? location;
   final String? pushToken;
@@ -71,6 +73,8 @@ class UserData {
     this.agoraUsername,
     required this.gender,
     this.bio,
+    this.voiceBioUrl,
+    this.voiceBioDuration = 0,
     this.location,
     this.pushToken,
   });
@@ -125,6 +129,8 @@ class UserData {
       rtmToken: json['rtmToken'] ?? '',
       rtcToken: json['rtcToken'] ?? '',
       bio: json['bio'],
+      voiceBioUrl: json['voiceBioUrl']?.toString(),
+      voiceBioDuration: (json['voiceBioDuration'] as num?)?.toInt() ?? 0,
       location:
           json['location'] != null ? Location.fromJson(json['location']) : null,
       pushToken: json['pushToken'],
@@ -165,6 +171,8 @@ class UserData {
         'address': address,
         'gender': gender,
         'bio': bio,
+        'voiceBioUrl': voiceBioUrl,
+        'voiceBioDuration': voiceBioDuration,
         'dob': dob?.toIso8601String(),
         'location': location?.toJson(),
         'pushToken': pushToken,
@@ -203,6 +211,8 @@ class UserData {
         rtcToken: null,
         gender: '',
         bio: null,
+        voiceBioUrl: null,
+        voiceBioDuration: 0,
         location: null,
         pushToken: null,
       );
@@ -240,6 +250,8 @@ class UserData {
     String? rtcToken,
     String? gender,
     String? bio,
+    String? voiceBioUrl,
+    int? voiceBioDuration,
     Location? location,
     String? pushToken,
   }) {
@@ -276,6 +288,8 @@ class UserData {
       rtcToken: rtcToken ?? this.rtcToken,
       gender: gender ?? this.gender,
       bio: bio ?? this.bio,
+      voiceBioUrl: voiceBioUrl ?? this.voiceBioUrl,
+      voiceBioDuration: voiceBioDuration ?? this.voiceBioDuration,
       location: location ?? this.location,
       pushToken: pushToken ?? this.pushToken,
     );
