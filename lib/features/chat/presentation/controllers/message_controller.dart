@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
@@ -14,10 +15,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -708,6 +712,54 @@ class ConversationController extends GetxController {
     }
   }
 
+  Future<void> sendDateProposal({
+    required String activity,
+    required String venue,
+    required DateTime dateTime,
+    String? note,
+  }) async {
+    final inviteId = const Uuid().v4();
+    final ext = <String, dynamic>{
+      'actionType': 'date:invite',
+      'inviteId': inviteId,
+      'activity': activity,
+      'venue': venue,
+      'dateTime': dateTime.toIso8601String(),
+      'note': note ?? '',
+      'dateStatus': 'pending',
+    };
+    final content = "📅 Date Invitation: $activity at $venue!";
+    await sendMessage(content: content, ext: ext);
+  }
+
+  Future<void> respondToDateInvite({
+    required app_msg.Message inviteMessage,
+    required bool accepted,
+  }) async {
+    final newStatus = accepted ? 'accepted' : 'declined';
+    final index = messages.indexWhere((m) => m.id == inviteMessage.id);
+    if (index != -1) {
+      final updatedBody = Map<String, dynamic>.from(messages[index].body);
+      updatedBody['dateStatus'] = newStatus;
+      final updated = messages[index].copyWith(attributes: updatedBody);
+      messages[index] = updated;
+      unawaited(messageService.cacheLocalMessage(updated));
+    }
+
+    final ext = <String, dynamic>{
+      'actionType': accepted ? 'date:invite:accepted' : 'date:invite:declined',
+      'inviteId': inviteMessage.body['inviteId'] ?? inviteMessage.id,
+      'activity': inviteMessage.body['activity'] ?? 'Date',
+      'venue': inviteMessage.body['venue'] ?? '',
+      'dateTime': inviteMessage.body['dateTime'] ?? '',
+      'dateStatus': newStatus,
+    };
+    final replyContent = accepted
+        ? "❤️ I've accepted your date invitation! Looking forward to it!"
+        : "Sorry, I won't be able to make it to this date.";
+    await sendMessage(content: replyContent, ext: ext);
+  }
+
   void _triggerPushNotification(String content) {
     try {
       if (Get.isRegistered<ChatController>()) {
@@ -823,6 +875,25 @@ class ConversationController extends GetxController {
               onTap: () {
                 Navigator.pop(context);
                 pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: CraveColors.primaryColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text('📅', style: TextStyle(fontSize: 18)),
+              ),
+              title: const Text('Propose a Date 📅', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: const Text('Invite them out on a real-life date or hangout'),
+              onTap: () {
+                Navigator.pop(context);
+                final chatCtrl = Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+                final match = chatCtrl?.findMatchByAgoraUsername(channelId);
+                final recipientName = match?.profile.firstName ?? 'your match';
+                ProposeDateSheet.show(context, recipientName: recipientName);
               },
             ),
             ListTile(

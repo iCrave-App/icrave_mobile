@@ -16,6 +16,7 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -196,6 +197,14 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     color: CraveColors.dark_red,
                   ),
                   _buildActionButton(
+                    onTap: () => ProposeDateSheet.show(
+                      context,
+                      recipientName: userData.profile.firstName,
+                    ),
+                    icon: PhosphorIcons.calendarHeart,
+                    color: CraveColors.dark_red,
+                  ),
+                  _buildActionButton(
                     onTap: () => _showMoreOptions(context),
                     icon: PhosphorIcons.dotsThreeVertical,
                     color: Colors.black87,
@@ -367,6 +376,17 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _buildOptionTile(
+              icon: PhosphorIcons.calendarHeart,
+              title: 'Propose a Date 📅',
+              onTap: () {
+                Navigator.pop(context);
+                ProposeDateSheet.show(
+                  context,
+                  recipientName: userData.profile.firstName,
+                );
+              },
+            ),
             _buildOptionTile(
               icon: PhosphorIcons.userMinus,
               title: 'Unmatch',

@@ -243,7 +243,7 @@ class SpeedDateRouletteController extends GetxController {
           onLeaveChannel: (RtcConnection connection, RtcStats stats) {
             log('Left speed date channel', name: 'SpeedDateRouletteController');
           },
-          onAudioVolumeIndication: (RtcConnection connection, List<AudioVolumeInfo> speakers, int totalVolume) {
+          onAudioVolumeIndication: (RtcConnection connection, List<AudioVolumeInfo> speakers, int totalVolume, int speakerNumber) {
             bool foundPartner = false;
             bool foundLocal = false;
             for (final speaker in speakers) {

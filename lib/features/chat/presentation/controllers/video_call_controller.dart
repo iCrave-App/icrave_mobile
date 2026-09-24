@@ -12,6 +12,7 @@ import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
@@ -32,7 +33,7 @@ class VideoCallController extends GetxController {
     _token = overrideToken;
   }
 
-  final PotentialMatch? userData;
+  PotentialMatch? userData;
   final bool isInitiator;
 
   final ChatService _chatService = Get.find<ChatService>();

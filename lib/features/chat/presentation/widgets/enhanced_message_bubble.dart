@@ -8,6 +8,7 @@ import 'package:icrave_mobile/features/chat/presentation/widgets/message_status_
 import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/voice_message_widget.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/video_message_widget.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/date_invitation_card.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/file_preview_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -36,6 +37,10 @@ class EnhancedMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDateInvite = message.body['actionType'] == 'date:invite' ||
+        message.body['actionType'] == 'date:invite:accepted' ||
+        message.body['actionType'] == 'date:invite:declined';
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
       child: Row(
@@ -53,11 +58,29 @@ class EnhancedMessageBubble extends StatelessWidget {
               ),
             ),
           ],
-          Flexible(
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.75,
-              ),
+          if (isDateInvite)
+            Column(
+              crossAxisAlignment:
+                  isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                DateInvitationCard(
+                  message: message,
+                  isSent: isSent,
+                ),
+                SizedBox(height: 3.h),
+                MessageStatusWidget(
+                  message: message,
+                  isGroupChat: isGroupChat,
+                  groupStatus: groupStatus,
+                ),
+              ],
+            )
+          else
+            Flexible(
+              child: Container(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.75,
+                ),
               decoration: BoxDecoration(
                 color: isSent ? CraveColors.dark_red : Colors.grey[200],
                 borderRadius: BorderRadius.only(

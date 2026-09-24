@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/date_invitation_card.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/file_preview_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/video_message_widget.dart';
@@ -43,6 +44,10 @@ class MessageBubble extends StatelessWidget {
     final replySender = message.body['replySender'] as String? ??
         message.body['quotedSender'] as String?;
 
+    final isDateInvite = message.body['actionType'] == 'date:invite' ||
+        message.body['actionType'] == 'date:invite:accepted' ||
+        message.body['actionType'] == 'date:invite:declined';
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
       child: Column(
@@ -65,12 +70,26 @@ class MessageBubble extends StatelessWidget {
                   ),
                 ),
               ],
-              IntrinsicWidth(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: 100.w,
-                    maxWidth: MediaQuery.of(context).size.width * 0.76,
-                  ),
+              if (isDateInvite)
+                Column(
+                  crossAxisAlignment:
+                      isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: [
+                    DateInvitationCard(
+                      message: message,
+                      isSent: isSent,
+                    ),
+                    SizedBox(height: 3.h),
+                    _buildMessageStatus(message),
+                  ],
+                )
+              else
+                IntrinsicWidth(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: 100.w,
+                      maxWidth: MediaQuery.of(context).size.width * 0.76,
+                    ),
                   child: Container(
                     decoration: BoxDecoration(
                       color: isSent

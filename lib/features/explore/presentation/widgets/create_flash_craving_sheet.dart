@@ -29,22 +29,27 @@ class _CreateFlashCravingBottomSheetState extends State<CreateFlashCravingBottom
   String _selectedCategory = 'food';
 
   final List<Map<String, String>> _categories = [
+    {'id': 'coffee', 'label': 'Coffee & Chat', 'emoji': '☕'},
+    {'id': 'cocktails', 'label': 'Cocktails & Drinks', 'emoji': '🍸'},
+    {'id': 'dinner', 'label': 'Dinner & Date', 'emoji': '🍣'},
+    {'id': 'cinema', 'label': 'Cinema & Movies', 'emoji': '🎬'},
     {'id': 'food', 'label': 'Food & Dining', 'emoji': '🍕'},
-    {'id': 'nightlife', 'label': 'Nightlife & Drinks', 'emoji': '🍸'},
+    {'id': 'nightlife', 'label': 'Nightlife & Clubs', 'emoji': '🪩'},
     {'id': 'fitness', 'label': 'Workout / Gym', 'emoji': '💪'},
     {'id': 'events', 'label': 'Events & Shows', 'emoji': '🎟️'},
-    {'id': 'coffee', 'label': 'Coffee & Chill', 'emoji': '☕'},
+    {'id': 'spontaneous', 'label': 'Spontaneous', 'emoji': '⚡'},
     {'id': 'travel', 'label': 'Roadtrips / Travel', 'emoji': '✈️'},
-    {'id': 'movies', 'label': 'Cinema / Movies', 'emoji': '🍿'},
   ];
 
   final List<String> _inspirationPrompts = [
+    "Craving a cozy latte & deep conversation this afternoon ☕",
+    "Rooftop cocktails & sunset vibes tonight 🍸",
+    "Looking for a dinner date at that new Italian spot 🍝",
+    "Spontaneous late-night cinema run for the new release 🎬",
+    "Gym workout partner for evening leg day 💪",
     "Craving a late-night sushi run tonight 🍣",
-    "Need a gym workout buddy for 6 PM 💪",
     "Looking for someone to attend the Afrobeats festival with 🎟️",
-    "Craving a rooftop cocktail & good music tonight 🍸",
-    "Spontaneous road trip to the beach this weekend? 🌊",
-    "Need someone to try the new artisan taco place with 🌮",
+    "Spontaneous beach walk and ice cream this weekend 🍦",
   ];
 
   @override

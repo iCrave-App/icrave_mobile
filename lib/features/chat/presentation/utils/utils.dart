@@ -75,6 +75,7 @@ app_msg.Message convertMessage(ChatMessage msg) {
 
   final attributes = msg.attributes;
   if (attributes != null) {
+    bodyJson.addAll(attributes);
     final localId = attributes['localId'];
     if (localId is String && localId.isNotEmpty) {
       bodyJson['localId'] = localId;
