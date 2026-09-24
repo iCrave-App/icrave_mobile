@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
@@ -56,6 +57,7 @@ class ConversationController extends GetxController {
   final RxInt recordingDuration = 0.obs;
   String? _audioPath;
   Timer? _recordingTimer;
+  final AudioRecorder _audioRecorder = AudioRecorder();
   var cursor = ''.obs;
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
@@ -669,6 +671,9 @@ class ConversationController extends GetxController {
     final body = <String, dynamic>{
       'localId': chatMsg.msgId,
     };
+    if (ext != null) {
+      body.addAll(ext);
+    }
     if (file != null) {
       body['localPath'] = file.path;
       body['displayName'] = file.path.split('/').last;
@@ -945,8 +950,7 @@ class ConversationController extends GetxController {
 
   Future<void> _startRecording() async {
     try {
-      final permission = await Permission.microphone.request();
-      if (!permission.isGranted) {
+      if (!await _audioRecorder.hasPermission()) {
         showError('Microphone permission required for voice notes');
         return;
       }
@@ -957,7 +961,13 @@ class ConversationController extends GetxController {
 
       isRecording.value = true;
       recordingDuration.value = 0;
-      
+
+      await _audioRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: _audioPath!,
+      );
+
+      _recordingTimer?.cancel();
       _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         recordingDuration.value++;
         if (recordingDuration.value >= 60) {
@@ -965,11 +975,11 @@ class ConversationController extends GetxController {
         }
       });
 
-      // Start actual recording would go here with a proper audio recorder
-      print('Started recording to: $_audioPath');
+      log('Started recording to: $_audioPath');
     } catch (e) {
       showError('Failed to start recording: $e');
       isRecording.value = false;
+      _recordingTimer?.cancel();
     }
   }
 
@@ -978,19 +988,24 @@ class ConversationController extends GetxController {
       _recordingTimer?.cancel();
       isRecording.value = false;
 
-      if (_audioPath != null && recordingDuration.value > 0) {
-        // Create a dummy audio file for demo purposes
-        final file = File(_audioPath!);
-        await file.writeAsString('dummy_audio_data');
-        
-        await sendMessage(
-          content: '',
-          type: app_msg.MessageType.VOICE,
-          file: file,
-          ext: {'duration': recordingDuration.value},
-        );
+      final recordedPath = await _audioRecorder.stop();
+      final finalPath = recordedPath ?? _audioPath;
+
+      if (finalPath != null && recordingDuration.value > 0) {
+        final file = File(finalPath);
+        if (await file.exists() && await file.length() > 0) {
+          await sendMessage(
+            content: '',
+            type: app_msg.MessageType.VOICE,
+            file: file,
+            ext: {
+              'duration': recordingDuration.value,
+              'localPath': file.path,
+            },
+          );
+        }
       }
-      
+
       recordingDuration.value = 0;
       _audioPath = null;
     } catch (e) {
@@ -1009,6 +1024,7 @@ class ConversationController extends GetxController {
     _typingTimeoutTimer?.cancel();
     _presenceTimer?.cancel();
     _recordingTimer?.cancel();
+    _audioRecorder.dispose();
     AgoraChatService.client.chatManager.removeEventHandler(channelId);
     AgoraChatService.client.chatManager.removeMessageEvent(channelId);
     chatController.dispose();

@@ -6,6 +6,8 @@ import 'package:icrave_mobile/features/chat/data/message.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 
+import 'dart:io';
+
 class VoiceMessageWidget extends StatefulWidget {
   final Message message;
 
@@ -26,6 +28,12 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> with TickerProv
   @override
   void initState() {
     super.initState();
+    final d = widget.message.body['duration'];
+    if (d is int && d > 0) {
+      _duration = Duration(seconds: d);
+    } else if (d is double && d > 0) {
+      _duration = Duration(seconds: d.toInt());
+    }
     _setupAudioPlayer();
     _setupAnimations();
   }
@@ -42,38 +50,85 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> with TickerProv
 
   void _setupAudioPlayer() {
     _audioPlayer.onDurationChanged.listen((duration) {
-      setState(() {
-        _duration = duration;
-      });
+      if (mounted && duration > Duration.zero) {
+        setState(() {
+          _duration = duration;
+        });
+      }
     });
 
     _audioPlayer.onPositionChanged.listen((position) {
-      setState(() {
-        _position = position;
-      });
+      if (mounted) {
+        setState(() {
+          _position = position;
+        });
+      }
     });
 
     _audioPlayer.onPlayerStateChanged.listen((state) {
-      setState(() {
-        _isPlaying = state == PlayerState.playing;
-      });
+      if (mounted) {
+        setState(() {
+          _isPlaying = state == PlayerState.playing;
+        });
+      }
       
-      if (_isPlaying) {
+      if (state == PlayerState.playing) {
         _waveController.repeat(reverse: true);
       } else {
         _waveController.stop();
       }
     });
+
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _isPlaying = false;
+          _position = Duration.zero;
+        });
+      }
+      _waveController.stop();
+    });
   }
 
   void _togglePlayPause() async {
-    if (_isPlaying) {
-      await _audioPlayer.pause();
-    } else {
-      final audioPath = widget.message.audioPath ?? widget.message.body['localPath'];
-      if (audioPath != null) {
-        await _audioPlayer.play(DeviceFileSource(audioPath));
+    try {
+      if (_isPlaying) {
+        await _audioPlayer.pause();
+      } else {
+        String? audioPath = widget.message.audioPath ??
+            widget.message.body['localPath'] ??
+            widget.message.file?.path ??
+            widget.message.body['remoteUrl'] ??
+            widget.message.body['remotePath'] ??
+            widget.message.body['url'];
+
+        if (audioPath == null || audioPath.isEmpty) {
+          debugPrint('No audio path available to play');
+          return;
+        }
+
+        if (audioPath.startsWith('http://') || audioPath.startsWith('https://')) {
+          await _audioPlayer.play(UrlSource(audioPath));
+        } else {
+          final file = File(audioPath);
+          if (await file.exists()) {
+            await _audioPlayer.play(DeviceFileSource(audioPath));
+          } else {
+            final remote = widget.message.body['remoteUrl'] ??
+                widget.message.body['remotePath'] ??
+                widget.message.body['url'];
+            if (remote != null &&
+                (remote.toString().startsWith('http://') ||
+                    remote.toString().startsWith('https://'))) {
+              await _audioPlayer.play(UrlSource(remote.toString()));
+            } else {
+              debugPrint('Audio file does not exist locally: $audioPath');
+            }
+          }
+        }
       }
+    } catch (e) {
+      debugPrint('Error toggling voice note playback: $e');
     }
   }
 

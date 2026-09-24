@@ -71,6 +71,11 @@ app_msg.Message convertMessage(ChatMessage msg) {
         audioPath = localPath;
       }
     }
+    if (body.remotePath != null && body.remotePath!.isNotEmpty) {
+      bodyJson.putIfAbsent('remoteUrl', () => body.remotePath);
+      audioPath ??= body.remotePath;
+    }
+    bodyJson.putIfAbsent('duration', () => body.duration);
   }
 
   final attributes = msg.attributes;
