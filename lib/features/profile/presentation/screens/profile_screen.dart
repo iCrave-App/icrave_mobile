@@ -17,6 +17,7 @@ import 'package:icrave_mobile/features/profile/presentation/controller/edit_prof
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/photo_verification_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/record_voice_bio_sheet.dart';
@@ -474,8 +475,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildVerificationBanner() {
+    final isApproved = userData.isVerified || userData.verificationStatus == 'approved';
+    final isPending = userData.verificationStatus == 'pending';
+    final isRejected = userData.verificationStatus == 'rejected';
+
+    final String title;
+    final String subtitle;
+    final IconData icon;
+    final Color accentColor;
+
+    if (isApproved) {
+      title = "Photo Verified ✅";
+      subtitle = "Your profile is verified with the official blue badge.";
+      icon = Icons.verified;
+      accentColor = const Color(0xFF00B2FF);
+    } else if (isPending) {
+      title = "Verification Under Review ⏳";
+      subtitle = "We're reviewing your selfie. This usually takes under 24 hours.";
+      icon = Icons.hourglass_top_rounded;
+      accentColor = const Color(0xFFFFB800);
+    } else if (isRejected) {
+      title = "Verification Rejected ⚠️";
+      subtitle = "Your selfie could not be verified. Tap to retake a photo.";
+      icon = Icons.error_outline;
+      accentColor = const Color(0xFFFF4D4F);
+    } else {
+      title = "Get Photo Verified 🛡️";
+      subtitle = "Earn your blue badge and get up to 3x more matches!";
+      icon = Icons.verified_user;
+      accentColor = const Color(0xFF00B2FF);
+    }
+
     return GestureDetector(
-      onTap: () => Get.to(() => const SafetyTipsPage(title: "Safety Tips")),
+      onTap: () {
+        if (isApproved) {
+          showSuccess("Your account is already photo verified! 🛡️");
+        } else if (isPending) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF1A1016),
+              title: const Text("Verification in Review ⏳", style: TextStyle(color: Colors.white)),
+              content: const Text(
+                "Your verification selfie has been submitted and is currently being reviewed by our moderation team.",
+                style: TextStyle(color: Colors.white70),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("OK", style: TextStyle(color: Color(0xFF00B2FF))),
+                ),
+              ],
+            ),
+          );
+        } else {
+          Get.to(() => const PhotoVerificationScreen())?.then((_) {
+            _refreshProfile();
+          });
+        }
+      },
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h),
         padding: EdgeInsets.all(14.w),
@@ -485,12 +543,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: const Color(0xFF00B2FF).withOpacity(0.5),
+            color: accentColor.withOpacity(0.5),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00B2FF).withOpacity(0.15),
+              color: accentColor.withOpacity(0.15),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -501,10 +559,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: const Color(0xFF00B2FF).withOpacity(0.15),
+                color: accentColor.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.verified_user, color: const Color(0xFF00B2FF), size: 22.sp),
+              child: Icon(icon, color: accentColor, size: 22.sp),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -512,7 +570,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Get Photo Verified 🛡️",
+                    title,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -521,7 +579,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    "Earn your blue badge and get up to 3x more matches!",
+                    subtitle,
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 11.sp,

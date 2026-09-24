@@ -20,6 +20,18 @@ class ProfileRepoImpl implements ProfileRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  uploadVerificationSelfie(FormData formData) async {
+    try {
+      return await api.dio.post(
+        CraveEndpoints.verifyLiveliness,
+        data: formData,
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
   
   @override
   deleteUserAccount() async{

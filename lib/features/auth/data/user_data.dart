@@ -10,6 +10,8 @@ class UserData {
   final bool isEmailVerified;
   final bool isPhoneVerified;
   final bool isVerified;
+  final String verificationStatus;
+  final String? verificationSelfie;
   final String accountType;
   final String accountStatus;
   final String? country;
@@ -51,6 +53,8 @@ class UserData {
     required this.isEmailVerified,
     required this.isPhoneVerified,
     required this.isVerified,
+    this.verificationStatus = 'none',
+    this.verificationSelfie,
     required this.accountType,
     required this.accountStatus,
     this.country,
@@ -89,6 +93,8 @@ class UserData {
       isEmailVerified: json['isEmailVerified'] ?? false,
       isPhoneVerified: json['isPhoneVerified'] ?? false,
       isVerified: json['isVerified'] ?? false,
+      verificationStatus: json['verificationStatus']?.toString() ?? (json['isVerified'] == true ? 'approved' : 'none'),
+      verificationSelfie: json['verificationSelfie']?.toString(),
       accountType: json['accountType'] ?? 'user',
       accountStatus: json['accountStatus'] ?? 'active',
       country: json['country'],
@@ -146,6 +152,8 @@ class UserData {
         'isEmailVerified': isEmailVerified,
         'isPhoneVerified': isPhoneVerified,
         'isVerified': isVerified,
+        'verificationStatus': verificationStatus,
+        'verificationSelfie': verificationSelfie,
         'accountType': accountType,
         'accountStatus': accountStatus,
         'country': country,
@@ -226,6 +234,8 @@ class UserData {
     bool? isEmailVerified,
     bool? isPhoneVerified,
     bool? isVerified,
+    String? verificationStatus,
+    String? verificationSelfie,
     String? accountType,
     String? accountStatus,
     String? country,
@@ -264,6 +274,8 @@ class UserData {
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
       isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
       isVerified: isVerified ?? this.isVerified,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      verificationSelfie: verificationSelfie ?? this.verificationSelfie,
       accountType: accountType ?? this.accountType,
       accountStatus: accountStatus ?? this.accountStatus,
       country: country ?? this.country,

@@ -31,6 +31,7 @@ class CraveEndpoints {
   static String updatePushToken = "$baseUrl/users/pushToken";
   static String userProfile = "$baseUrl/users/profile";
   static String voiceBio = "$baseUrl/users/profile/voice-bio";
+  static String verifyLiveliness = "$baseUrl/users/profile/verify-liveliness";
   static String userToken = "$baseUrl/users/token";
   static String userRtmToken = "$baseUrl/users/token/rtm";
   static String userRtcToken = "$baseUrl/users/token/rtc";

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:icrave_mobile/features/profile/domain/repository/profile_repo.dart';
 import 'package:icrave_mobile/features/profile/domain/service/profile_service.dart';
@@ -22,6 +23,29 @@ class ProfileServiceImpl implements ProfileService {
         error: response.data["error"],
         message: response.data["message"],
         data: responseBody["data"]);
+  }
+
+  @override
+  uploadVerificationSelfie(File file) async {
+    final fileName = file.path.split(Platform.pathSeparator).last;
+    final formData = FormData.fromMap({
+      'image': await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+      ),
+    });
+
+    Response response = await profileRepo.uploadVerificationSelfie(formData);
+
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data;
+
+    return ApiResponse(
+      statusCode: statusCode,
+      error: response.data["error"],
+      message: response.data["message"],
+      data: responseBody["data"],
+    );
   }
 
   @override
