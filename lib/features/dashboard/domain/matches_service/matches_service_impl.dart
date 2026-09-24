@@ -101,4 +101,16 @@ class MatchesServiceImpl implements MatchesService {
         message: responseBody["message"],
         data: responseBody["data"]);
   }
+
+  @override
+  getInboundLikes({int page = 1, int limit = 20}) async {
+    Response response = await matchesRepo.getInboundLikes(page: page, limit: limit);
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data is Map<String, dynamic> ? response.data : {};
+    return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"],
+        data: responseBody["data"]);
+  }
 }

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -25,7 +24,7 @@ class CraveRoundedAppBar extends StatelessWidget implements PreferredSizeWidget 
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(130.h);
+  Size get preferredSize => Size.fromHeight(136.h);
 
   @override
   Widget build(BuildContext context) {
@@ -71,21 +70,29 @@ class CraveRoundedAppBar extends StatelessWidget implements PreferredSizeWidget 
   }
 
   Widget _buildContent() {
-    return Builder(
-      builder: (context) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Spacer(),
-            _buildHeader(),
-            const Spacer(),
-            _buildTitle(context),
-            if (subText != null) ...[
-              SizedBox(height: math.min(5.h, 5)),
-              _buildSubtitle(context),
+    return SafeArea(
+      bottom: false,
+      child: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 14.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildHeader(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTitle(context),
+                  if (subText != null) ...[
+                    SizedBox(height: math.min(4.h, 4)),
+                    _buildSubtitle(context),
+                  ],
+                ],
+              ),
             ],
-          ],
+          ),
         ),
       ),
     );

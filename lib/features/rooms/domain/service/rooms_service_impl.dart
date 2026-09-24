@@ -145,4 +145,159 @@ class RoomsServiceImpl extends RoomsService {
       );
     }
   }
+
+  // ================= Live Stage Implementations =================
+
+  @override
+  Future<ApiResponse> startLiveStage(String roomId, String title) async {
+    try {
+      var response = await roomsRepo.startLiveStage(roomId, title);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> endLiveStage(String roomId) async {
+    try {
+      var response = await roomsRepo.endLiveStage(roomId);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> joinLiveStage(String roomId) async {
+    try {
+      var response = await roomsRepo.joinLiveStage(roomId);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> leaveLiveStage(String roomId) async {
+    try {
+      var response = await roomsRepo.leaveLiveStage(roomId);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> raiseHandLiveStage(String roomId) async {
+    try {
+      var response = await roomsRepo.raiseHandLiveStage(roomId);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> handleHandActionLiveStage(String roomId, String targetUserId, String action) async {
+    try {
+      var response = await roomsRepo.handleHandActionLiveStage(roomId, targetUserId, action);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> toggleStageMute(String roomId, bool isMuted) async {
+    try {
+      var response = await roomsRepo.toggleStageMute(roomId, isMuted);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> getActiveLiveStages() async {
+    try {
+      var response = await roomsRepo.getActiveLiveStages();
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
+
+  @override
+  Future<ApiResponse> getLiveStageInfo(String roomId) async {
+    try {
+      var response = await roomsRepo.getLiveStageInfo(roomId);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data;
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"] ?? false,
+        message: responseBody["message"] ?? " ",
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(statusCode: 500, error: true, message: "$e", data: null);
+    }
+  }
 }

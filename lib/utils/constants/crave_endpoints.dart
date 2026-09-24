@@ -27,12 +27,16 @@ class CraveEndpoints {
   static String completeProfileSetup = "$baseUrl/users/profile/setup";
 
   static String updateUserProfile = "$baseUrl/users/profile/update";
+  static String updateLocation = "$baseUrl/users/profile/location";
 
   static String updatePushToken = "$baseUrl/users/pushToken";
   static String userProfile = "$baseUrl/users/profile";
+  static String voiceBio = "$baseUrl/users/profile/voice-bio";
+  static String verifyLiveliness = "$baseUrl/users/profile/verify-liveliness";
   static String userToken = "$baseUrl/users/token";
   static String userRtmToken = "$baseUrl/users/token/rtm";
   static String userRtcToken = "$baseUrl/users/token/rtc";
+  static String notifyDirectMessage = "$baseUrl/chat/notify-message";
   
   // Notification Settings
   static String notificationSettings = "$baseUrl/users/notification-settings";
@@ -49,6 +53,7 @@ class CraveEndpoints {
   static String unmatchUser = "$baseUrl/match/unmatch";
 
   static String interactWithMatch = "$baseUrl/match/interact";
+  static String getInboundLikes = "$baseUrl/match/inbound-likes";
 
 //blindDate
   static String blindDate = "$baseUrl/blind-date";
@@ -88,9 +93,49 @@ class CraveEndpoints {
     return "$baseUrl/chat-rooms/$roomId/members?page=1&limit=16";
   }
 
-  //payment
- static String getSubsriptionPlans = "$baseUrl/subscription/plans";
- static String getSubsriptionStatus = "$baseUrl/subscription/status";
+  // Live Stage Endpoints
+  static String activeLiveStages = "$baseUrl/chat-rooms/active-stages";
+  static String startLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/start";
+  static String endLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/end";
+  static String joinLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/join";
+  static String leaveLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/leave";
+  static String raiseHandLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/raise-hand";
+  static String handleHandActionLiveStage(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/hand-action";
+  static String toggleStageMute(String roomId) => "$baseUrl/chat-rooms/$roomId/stage/mute";
+  static String getLiveStageInfo(String roomId) => "$baseUrl/chat-rooms/$roomId/stage";
 
- 
+  // Flash Cravings Endpoints
+  static String flashCravings = "$baseUrl/flash-cravings";
+  static String myFlashCravings = "$baseUrl/flash-cravings/my";
+  static String respondFlashCraving(String id) => "$baseUrl/flash-cravings/$id/respond";
+  static String deleteFlashCraving(String id) => "$baseUrl/flash-cravings/$id";
+  static String getFlashCravingsFeed({int page = 1, int limit = 30, String? category, double? latitude, double? longitude}) {
+    String url = "$baseUrl/flash-cravings?page=$page&limit=$limit";
+    if (category != null && category.isNotEmpty && category != 'all') {
+      url += "&category=${Uri.encodeComponent(category)}";
+    }
+    if (latitude != null && longitude != null) {
+      url += "&latitude=$latitude&longitude=$longitude";
+    }
+    return url;
+  }
+
+  // 3-Minute Blind Date Audio Roulette Endpoints
+  static String speedDateRushStatus = "$baseUrl/blind-date/speed/rush-status";
+  static String speedDateQueue = "$baseUrl/blind-date/speed/queue";
+  static String speedDateLeave = "$baseUrl/blind-date/speed/leave";
+  static String speedDateIcebreakers = "$baseUrl/blind-date/speed/icebreakers";
+  static String speedDateReveal = "$baseUrl/blind-date/speed/reveal";
+  static String speedDateSession(String channelId) => "$baseUrl/blind-date/speed/session/$channelId";
+
+  //payment
+  static String getSubsriptionPlans = "$baseUrl/subscription/plans";
+  static String getSubsriptionStatus = "$baseUrl/subscription/status";
+
+  // Virtual Gifting Endpoints
+  static String giftCatalog = "$baseUrl/gifts/catalog";
+  static String giftWallet = "$baseUrl/gifts/wallet";
+  static String sendGift = "$baseUrl/gifts/send";
+  static String topUpCoins = "$baseUrl/gifts/top-up";
+  static String roomGifts(String roomId) => "$baseUrl/gifts/room/$roomId";
 }

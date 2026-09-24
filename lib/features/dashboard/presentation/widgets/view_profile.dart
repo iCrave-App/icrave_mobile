@@ -6,13 +6,16 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ViewProfile extends StatelessWidget {
-  PotentialMatch potentialMatch;
+  final PotentialMatch potentialMatch;
 
-   ViewProfile(this.potentialMatch, {super.key});
+  const ViewProfile(this.potentialMatch, {super.key});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: () {
+        NavigationService().pushWithAnimUp(page: ProfileInfoScreen(potentialMatch: potentialMatch));
+      },
       onVerticalDragEnd: (details){
         if (details.primaryVelocity! < 0) {
           NavigationService().pushWithAnimUp(page: ProfileInfoScreen(potentialMatch: potentialMatch,) );

@@ -194,28 +194,34 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
   }
 
   Widget _buildAppHeader() {
-    
     return Positioned(
-      top: 0,
-      left: 16,
-      right: 16,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-        InkWell(
-          onTap: (){
-            NavigationService().pop();
-          },
-          child:
-          PhosphorIcon(
-            PhosphorIcons.arrowLeft(PhosphorIconsStyle.light),
-            color: CraveColors.white,
-          )
-        )
-          ],
-        ),
+      top: 18.h,
+      left: 16.w,
+      right: 16.w,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              NavigationService().pop();
+            },
+            child: Container(
+              width: 38.w,
+              height: 38.w,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.4),
+                shape: BoxShape.circle,
+              ),
+              child: PhosphorIcon(
+                PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
+                color: CraveColors.white,
+                size: 20.sp,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -505,13 +511,6 @@ class _ExploreMatchesScreenState extends State<ExploreMatchesScreen>
     );
   }
 
-  _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: icon,
-      splashColor: CraveColors.dark_red,
-    );
-  }
 
   Future<void> _handleManualAction(String action) async {
     try {

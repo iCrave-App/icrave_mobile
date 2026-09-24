@@ -19,6 +19,9 @@ import 'package:icrave_mobile/features/chat/domain/service/message_service.dart'
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
 import 'package:collection/collection.dart';
@@ -50,7 +53,10 @@ class GroupConversationController extends GetxController {
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
+  final RxInt recordingDuration = 0.obs;
   String? _audioPath;
+  Timer? _recordingTimer;
+  final AudioRecorder _audioRecorder = AudioRecorder();
   late String handlerKey;
   var cursor = ''.obs;
   bool _isInitialized = false;
@@ -133,13 +139,32 @@ class GroupConversationController extends GetxController {
       log("📩 Attempting to load cached messages...");
       log("Conversation ID: ${_conversation!.id}");
 
-      final messagesFromServer = await _conversation!.loadMessages(
+      List<ChatMessage> messagesFromServer = await _conversation!.loadMessages(
         startMsgId: messages.isEmpty ? '' : messages.first.id,
         loadCount: 30,
         direction: ChatSearchDirection.Up,
       );
 
-      log("✅ Successfully fetched ${messagesFromServer.length} messages from server.");
+      log("✅ Successfully fetched ${messagesFromServer.length} messages from local cache.");
+
+      // If local cache is empty (e.g. fresh install or reinstall), fetch cloud history from Agora Chat Server
+      if (messagesFromServer.isEmpty) {
+        log("☁️ Local messages empty. Fetching cloud history from Agora Chat Server...");
+        try {
+          final serverResult = await AgoraChatService.client.chatManager.fetchHistoryMessagesByOption(
+            groupId,
+            _conversation!.type,
+            pageSize: 50,
+          );
+          if (serverResult.data.isNotEmpty) {
+            messagesFromServer = serverResult.data;
+            log("☁️ Successfully fetched ${messagesFromServer.length} messages from Agora Cloud Server.");
+          }
+        } catch (serverErr) {
+          log("⚠️ Could not fetch cloud history: $serverErr");
+        }
+      }
+
       for (var msg in messagesFromServer) {
         log("🔹 ChatMessage | From: ${msg.from}, To: ${msg.to}, ID: ${msg.msgId}, Time: ${msg.serverTime}, Body: ${msg.body.toJson()}");
       }
@@ -177,14 +202,66 @@ class GroupConversationController extends GetxController {
       text = body.content;
     }
 
+    File? imageFile;
+    File? attachmentFile;
+    String? audioPath;
+    final bodyJson = <String, dynamic>{};
+    if (msg.body.toJson() != null) {
+      bodyJson.addAll(msg.body.toJson()!);
+    }
+
+    if (body is ChatImageMessageBody) {
+      final localPath = body.localPath;
+      if (localPath != null && localPath.isNotEmpty) {
+        bodyJson.putIfAbsent('localPath', () => localPath);
+        if (File(localPath).existsSync()) {
+          imageFile = File(localPath);
+        }
+      }
+      if (body.remotePath != null && body.remotePath!.isNotEmpty) {
+        bodyJson.putIfAbsent('remoteUrl', () => body.remotePath);
+      }
+    }
+
+    if (body is ChatFileMessageBody) {
+      final localPath = body.localPath;
+      if (localPath != null && localPath.isNotEmpty) {
+        bodyJson.putIfAbsent('localPath', () => localPath);
+        if (File(localPath).existsSync()) {
+          attachmentFile = File(localPath);
+        }
+      }
+      if (body.remotePath != null && body.remotePath!.isNotEmpty) {
+        bodyJson.putIfAbsent('remoteUrl', () => body.remotePath);
+      }
+    }
+
+    if (body is ChatVoiceMessageBody) {
+      final localPath = body.localPath;
+      if (localPath != null && localPath.isNotEmpty) {
+        bodyJson.putIfAbsent('localPath', () => localPath);
+        if (File(localPath).existsSync()) {
+          audioPath = localPath;
+        }
+      }
+      if (body.remotePath != null && body.remotePath!.isNotEmpty) {
+        bodyJson.putIfAbsent('remoteUrl', () => body.remotePath);
+        audioPath ??= body.remotePath;
+      }
+      bodyJson.putIfAbsent('duration', () => body.duration);
+    }
+
+    if (msg.attributes != null) {
+      bodyJson.addAll(msg.attributes!);
+    }
+
     final message = app_msg.Message(
       id: msg.msgId,
       senderId: msg.from ?? '',
       receiverId: msg.to ?? '',
       channelId: msg.conversationId ?? '',
       text: text,
-      type: _mapMessageType(
-          msg.body.type), 
+      type: _mapMessageType(msg.body.type), 
       direction: msg.direction == MessageDirection.SEND
           ? app_msg.MessageDirection.SEND
           : app_msg.MessageDirection.RECEIVE,
@@ -197,7 +274,10 @@ class GroupConversationController extends GetxController {
       onlineState: true,
       deliverOnlineOnly: msg.deliverOnlineOnly ?? false,
       isContentReplaced: msg.isContentReplaced ?? false,
-      body: msg.body.toJson() ?? {},
+      body: bodyJson,
+      image: imageFile,
+      file: attachmentFile,
+      audioPath: audioPath,
       timestamp: DateTime.fromMillisecondsSinceEpoch(
           msg.serverTime ?? DateTime.now().millisecondsSinceEpoch),
     );
@@ -619,6 +699,17 @@ class GroupConversationController extends GetxController {
         chatMsg.attributes = mergedAttributes;
       }
 
+      final body = <String, dynamic>{
+        'localId': chatMsg.msgId,
+      };
+      if (ext != null) {
+        body.addAll(ext);
+      }
+      if (file != null) {
+        body['localPath'] = file.path;
+        body['displayName'] = file.path.split('/').last;
+      }
+
       final appMessage = app_msg.Message(
         id: chatMsg.msgId,
         senderId: AgoraChatService.client.currentUserId ?? "",
@@ -628,7 +719,10 @@ class GroupConversationController extends GetxController {
         type: type,
         status: app_msg.MessageStatus.PROGRESS,
         direction: app_msg.MessageDirection.SEND,
-        file: file,
+        image: type == app_msg.MessageType.IMAGE ? file : null,
+        file: type != app_msg.MessageType.IMAGE && type != app_msg.MessageType.VOICE ? file : null,
+        audioPath: type == app_msg.MessageType.VOICE ? file?.path : null,
+        body: body,
         timestamp: DateTime.now(),
       );
 
@@ -912,11 +1006,73 @@ class GroupConversationController extends GetxController {
 
   Future<void> toggleRecording() async {
     if (isRecording.value) {
-      // Stop recording logic (e.g., using a recorder package)
-      isRecording.value = false;
+      await _stopRecording();
     } else {
-      // Start recording logic
+      await _startRecording();
+    }
+  }
+
+  Future<void> _startRecording() async {
+    try {
+      if (!await _audioRecorder.hasPermission()) {
+        showError('Microphone permission required for voice notes');
+        return;
+      }
+
+      final directory = await getTemporaryDirectory();
+      final fileName = 'room_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      _audioPath = '${directory.path}/$fileName';
+
       isRecording.value = true;
+      recordingDuration.value = 0;
+
+      await _audioRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: _audioPath!,
+      );
+
+      _recordingTimer?.cancel();
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        recordingDuration.value++;
+        if (recordingDuration.value >= 60) {
+          _stopRecording(); // Auto-stop after 60 seconds
+        }
+      });
+      log('Started recording room voice note to: $_audioPath');
+    } catch (e) {
+      showError('Failed to start recording: $e');
+      isRecording.value = false;
+      _recordingTimer?.cancel();
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    try {
+      _recordingTimer?.cancel();
+      isRecording.value = false;
+
+      final recordedPath = await _audioRecorder.stop();
+      final finalPath = recordedPath ?? _audioPath;
+
+      if (finalPath != null && recordingDuration.value > 0) {
+        final file = File(finalPath);
+        if (await file.exists() && await file.length() > 0) {
+          await sendMessage(
+            content: '',
+            type: app_msg.MessageType.VOICE,
+            file: file,
+            ext: {
+              'duration': recordingDuration.value,
+              'localPath': file.path,
+            },
+          );
+        }
+      }
+
+      recordingDuration.value = 0;
+      _audioPath = null;
+    } catch (e) {
+      showError('Failed to stop recording: $e');
     }
   }
 
@@ -936,17 +1092,6 @@ class GroupConversationController extends GetxController {
     }
   }
 
-  // @override
-  // void onClose() {
-  //   final key = 'conv_events_$channelId';
-  //   AgoraChatService.client.chatManager.removeEventHandler(key);
-  //   AgoraChatService.client.chatManager.removeMessageEvent(key);
-  //   AgoraChatService.client.chatRoomManager.removeEventHandler(key);
-  //   _typingDebounceTimer?.cancel();
-  //   chatController.dispose();
-  //   super.onClose();
-  // }
-
   Future<void> leaveRoom() async {
     try {
       showLoading();
@@ -965,12 +1110,9 @@ class GroupConversationController extends GetxController {
     log("🔚 Closing GroupConversationController");
     _removeHandlers();
     _typingDebounceTimer?.cancel();
+    _recordingTimer?.cancel();
+    _audioRecorder.dispose();
     chatController.dispose();
-
-    // Don't leave the chat room automatically - keep messages persistent
-    // agoraChatService.leaveChatRoom(groupId).catchError((e) {
-    //   log("⚠️ Error leaving chat room: $e");
-    // });
 
     super.onClose();
   }

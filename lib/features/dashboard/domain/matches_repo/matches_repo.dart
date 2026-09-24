@@ -14,6 +14,8 @@ abstract class MatchesRepo {
 
   getUserProfile(String idOrUsername);
 
+  getInboundLikes({int page = 1, int limit = 20});
+
   loadNewMatches() {}
 
 

@@ -49,13 +49,8 @@ class NotificationsController extends GetxController {
     log('Initializing push notifications...');
     try {
       await _initializeOneSignal();
-
-      // await _getOneSignalPlayerId();
-      // await _getFCMToken();
-
-      // if (oneSignalPlayerId.value.isNotEmpty || fcmToken.value.isNotEmpty) {
-      //   await _sendTokenToBackend();
-      // }
+      await _getOneSignalPlayerId();
+      await _getFCMToken();
 
       isTokenInitialized.value = true;
     } catch (e) {
@@ -91,12 +86,15 @@ class NotificationsController extends GetxController {
         oneSignalPlayerId.value = playerId;
         log('OneSignal Player ID: $playerId');
         log('OneSignal Token: ${OneSignal.User.pushSubscription.token}');
+        await _sendTokenToBackend();
       } else {
         log('OneSignal Player ID not available yet');
       }
       if (OneSignal.User.pushSubscription.token != null) {
         oneSignalToken.value = OneSignal.User.pushSubscription.token!;
-        _sendTokenToBackend();
+        if (oneSignalPlayerId.value.isEmpty) {
+          await _sendTokenToBackend();
+        }
       } else {
         log('OneSignal Token not available yet');
       }
@@ -125,13 +123,23 @@ class NotificationsController extends GetxController {
     }
   }
 
+  void loginUserToOneSignal(String userId) {
+    if (userId.isNotEmpty) {
+      try {
+        OneSignal.login(userId);
+        log('OneSignal user logged in: $userId');
+      } catch (e) {
+        log('Error logging in to OneSignal: $e');
+      }
+    }
+  }
+
   Future<void> _sendTokenToBackend() async {
     try {
-      // Prefer OneSignal Player ID, fallback to FCM token
-      String tokenToSend = oneSignalToken.value;
-      // oneSignalPlayerId.value.isNotEmpty
-      //     ? oneSignalPlayerId.value
-      //     : fcmToken.value;
+      // Must prioritize OneSignal Player ID UUID format required by backend OneSignal client
+      String tokenToSend = oneSignalPlayerId.value.isNotEmpty
+          ? oneSignalPlayerId.value
+          : (fcmToken.value.isNotEmpty ? fcmToken.value : oneSignalToken.value);
 
       if (tokenToSend.isNotEmpty) {
         await authController.updatePushToken(tokenToSend);

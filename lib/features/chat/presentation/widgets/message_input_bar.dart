@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -12,6 +13,7 @@ class MessageInputBar extends StatelessWidget {
   final Function(String) onTextChanged;
   final bool isRecording;
   final int recordingDuration;
+  final VoidCallback? onCancelRecording;
 
   const MessageInputBar({
       required this.textController,
@@ -22,13 +24,22 @@ class MessageInputBar extends StatelessWidget {
       required this.onTextChanged,
       this.isRecording = false,
       this.recordingDuration = 0,
+      this.onCancelRecording,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-      color: const Color(0xFFF9E8E8),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: Colors.grey.shade200,
+            width: 1.0,
+          ),
+        ),
+      ),
       child: isRecording ? _buildRecordingUI(context) : _buildNormalUI(context),
     );
   }
@@ -36,42 +47,44 @@ class MessageInputBar extends StatelessWidget {
   Widget _buildRecordingUI(BuildContext context) {
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.red[50],
-            borderRadius: BorderRadius.circular(25),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(22.r),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 10.w,
+                  height: 10.h,
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Recording ${_formatDuration(recordingDuration)}',
-                style: CraveTextStyles.body2(context).copyWith(
-                  color: Colors.red,
-                  fontWeight: FontWeight.w500,
+                SizedBox(width: 10.w),
+                Text(
+                  'Recording ${_formatDuration(recordingDuration)}',
+                  style: CraveTextStyles.body2(context).copyWith(
+                    color: Colors.red.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        const Spacer(),
+        SizedBox(width: 10.w),
         GestureDetector(
           onTap: onMicTap,
           child: Container(
-            width: 48.0,
-            height: 48.0,
+            width: 40.w,
+            height: 40.h,
             decoration: const BoxDecoration(
               color: Colors.red,
-              borderRadius: BorderRadius.all(Radius.circular(4.0)),
+              shape: BoxShape.circle,
             ),
             child: const Icon(Icons.stop, color: Colors.white),
           ),
@@ -86,96 +99,137 @@ class MessageInputBar extends StatelessWidget {
       builder: (context, value, _) {
         final hasText = value.text.trim().isNotEmpty;
         return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Circular Plus Attachment Button
+            GestureDetector(
+              onTap: onAttach,
+              child: Container(
+                width: 38.w,
+                height: 38.h,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFF3F4F6),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Center(
+                  child: PhosphorIcon(
+                    PhosphorIcons.plus(PhosphorIconsStyle.bold),
+                    size: 18.sp,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 8.w),
+
+            // Pill Input Field
             Expanded(
               child: Container(
-                margin: const EdgeInsets.only(right: 8.0),
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(4.0),
+                  color: const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(24.r),
+                  border: Border.all(color: Colors.grey.shade200),
                 ),
+                padding: EdgeInsets.symmetric(horizontal: 14.w),
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: PhosphorIcon(
-                          PhosphorIcons.smiley(PhosphorIconsStyle.light),
-                          color: CraveColors.dark_red),
-                      onPressed: onEmojiTap,
-                    ),
                     Expanded(
                       child: TextField(
                         controller: textController,
-                        maxLines: 5,
+                        maxLines: 4,
                         minLines: 1,
-                        onSubmitted: (value) {
-                          if (value.trim().isNotEmpty) {
-                            onSend(value);
+                        onSubmitted: (val) {
+                          if (val.trim().isNotEmpty) {
+                            onSend(val);
                             textController.clear();
                             onTextChanged('');
                           }
                         },
                         onChanged: onTextChanged,
                         decoration: InputDecoration(
-                            hintText: "Type Message",
-                            border: InputBorder.none,
-                            hintStyle: CraveTextStyles.body2(context)
-                                .copyWith(color: Colors.grey[500])),
+                          hintText: "Type a message...",
+                          hintStyle: TextStyle(
+                            fontSize: 14.sp,
+                            color: Colors.grey[500],
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(vertical: 10.h),
+                        ),
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: Colors.black87,
+                        ),
                       ),
                     ),
-                    if (!hasText) ...[
-                      IconButton(
-                        icon: PhosphorIcon(
-                            PhosphorIcons.paperclip(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red),
-                        onPressed: onAttach,
+                    // Emoji Smiley Button
+                    GestureDetector(
+                      onTap: onEmojiTap,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 6.w),
+                        child: PhosphorIcon(
+                          PhosphorIcons.smiley(PhosphorIconsStyle.regular),
+                          color: CraveColors.dark_red,
+                          size: 22.sp,
+                        ),
                       ),
-                      IconButton(
-                        icon: PhosphorIcon(
-                            PhosphorIcons.camera(PhosphorIconsStyle.light),
-                            color: CraveColors.dark_red),
-                        onPressed: onAttach,
-                      ),
-                    ],
+                    ),
                   ],
                 ),
               ),
             ),
+            SizedBox(width: 8.w),
+
+            // Send or Mic Button
             hasText
-                ? Container(
-                    width: 48.0,
-                    height: 48.0,
-                    decoration: const BoxDecoration(
-                      color: CraveColors.dark_red,
-                      borderRadius: BorderRadius.all(Radius.circular(4.0)),
-                    ),
-                    child: IconButton(
-                      icon: PhosphorIcon(
-                          PhosphorIcons.paperPlaneRight(
-                              PhosphorIconsStyle.fill),
-                          color: CraveColors.white),
-                      onPressed: () {
-                        if (textController.text.trim().isNotEmpty) {
-                          onSend(textController.text);
-                          textController.clear();
-                          onTextChanged('');
-                        }
-                      },
+                ? GestureDetector(
+                    onTap: () {
+                      if (textController.text.trim().isNotEmpty) {
+                        onSend(textController.text);
+                        textController.clear();
+                        onTextChanged('');
+                      }
+                    },
+                    child: Container(
+                      width: 38.w,
+                      height: 38.h,
+                      decoration: BoxDecoration(
+                        color: CraveColors.dark_red,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: CraveColors.dark_red.withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: PhosphorIcon(
+                          PhosphorIcons.paperPlaneRight(PhosphorIconsStyle.fill),
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                      ),
                     ),
                   )
                 : GestureDetector(
                     onTap: onMicTap,
                     child: Container(
-                      width: 48.0,
-                      height: 48.0,
-                      decoration: const BoxDecoration(
-                        color: CraveColors.dark_red,
-                        borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                      width: 38.w,
+                      height: 38.h,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.grey.shade200),
                       ),
-                      child: PhosphorIcon(
-                        PhosphorIcons.microphone(PhosphorIconsStyle.fill),
-                        color: Colors.white,
+                      child: Center(
+                        child: PhosphorIcon(
+                          PhosphorIcons.microphone(PhosphorIconsStyle.fill),
+                          color: CraveColors.dark_red,
+                          size: 20.sp,
+                        ),
                       ),
                     ),
                   ),

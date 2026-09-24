@@ -10,6 +10,8 @@ class UserData {
   final bool isEmailVerified;
   final bool isPhoneVerified;
   final bool isVerified;
+  final String verificationStatus;
+  final String? verificationSelfie;
   final String accountType;
   final String accountStatus;
   final String? country;
@@ -34,6 +36,8 @@ class UserData {
   String? rtcToken;
   final String gender;
   final String? bio;
+  final String? voiceBioUrl;
+  final int voiceBioDuration;
 
   final Location? location;
   final String? pushToken;
@@ -49,6 +53,8 @@ class UserData {
     required this.isEmailVerified,
     required this.isPhoneVerified,
     required this.isVerified,
+    this.verificationStatus = 'none',
+    this.verificationSelfie,
     required this.accountType,
     required this.accountStatus,
     this.country,
@@ -71,6 +77,8 @@ class UserData {
     this.agoraUsername,
     required this.gender,
     this.bio,
+    this.voiceBioUrl,
+    this.voiceBioDuration = 0,
     this.location,
     this.pushToken,
   });
@@ -85,6 +93,8 @@ class UserData {
       isEmailVerified: json['isEmailVerified'] ?? false,
       isPhoneVerified: json['isPhoneVerified'] ?? false,
       isVerified: json['isVerified'] ?? false,
+      verificationStatus: json['verificationStatus']?.toString() ?? (json['isVerified'] == true ? 'approved' : 'none'),
+      verificationSelfie: json['verificationSelfie']?.toString(),
       accountType: json['accountType'] ?? 'user',
       accountStatus: json['accountStatus'] ?? 'active',
       country: json['country'],
@@ -97,10 +107,20 @@ class UserData {
       countryCode: json['countryCode'] ?? '',
       partPhoneNumber: json['partPhoneNumber'] ?? '',
       deleted: json['deleted'] ?? false,
-      interests:
-          List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
-      physicalAppearance: List<String>.from(
-          json['physicalAppearance']?.map((x) => x.toString()) ?? []),
+      interests: List<String>.from(json['interests']?.map((x) {
+            if (x is Map) {
+              return x['name'] ?? x['title'] ?? x['_id']?.toString() ?? '';
+            }
+            return x.toString();
+          }) ??
+          []),
+      physicalAppearance: List<String>.from(json['physicalAppearance']?.map((x) {
+            if (x is Map) {
+              return x['name'] ?? x['title'] ?? x['_id']?.toString() ?? '';
+            }
+            return x.toString();
+          }) ??
+          []),
       objective: json['objective'] ?? '',
       preferredDistance: (json['preferredDistance'] as num?)?.toDouble() ?? 0.0,
       pictures: List<Picture>.from(
@@ -115,6 +135,8 @@ class UserData {
       rtmToken: json['rtmToken'] ?? '',
       rtcToken: json['rtcToken'] ?? '',
       bio: json['bio'],
+      voiceBioUrl: json['voiceBioUrl']?.toString(),
+      voiceBioDuration: (json['voiceBioDuration'] as num?)?.toInt() ?? 0,
       location:
           json['location'] != null ? Location.fromJson(json['location']) : null,
       pushToken: json['pushToken'],
@@ -130,6 +152,8 @@ class UserData {
         'isEmailVerified': isEmailVerified,
         'isPhoneVerified': isPhoneVerified,
         'isVerified': isVerified,
+        'verificationStatus': verificationStatus,
+        'verificationSelfie': verificationSelfie,
         'accountType': accountType,
         'accountStatus': accountStatus,
         'country': country,
@@ -155,6 +179,8 @@ class UserData {
         'address': address,
         'gender': gender,
         'bio': bio,
+        'voiceBioUrl': voiceBioUrl,
+        'voiceBioDuration': voiceBioDuration,
         'dob': dob?.toIso8601String(),
         'location': location?.toJson(),
         'pushToken': pushToken,
@@ -193,6 +219,8 @@ class UserData {
         rtcToken: null,
         gender: '',
         bio: null,
+        voiceBioUrl: null,
+        voiceBioDuration: 0,
         location: null,
         pushToken: null,
       );
@@ -206,6 +234,8 @@ class UserData {
     bool? isEmailVerified,
     bool? isPhoneVerified,
     bool? isVerified,
+    String? verificationStatus,
+    String? verificationSelfie,
     String? accountType,
     String? accountStatus,
     String? country,
@@ -230,6 +260,8 @@ class UserData {
     String? rtcToken,
     String? gender,
     String? bio,
+    String? voiceBioUrl,
+    int? voiceBioDuration,
     Location? location,
     String? pushToken,
   }) {
@@ -242,6 +274,8 @@ class UserData {
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
       isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
       isVerified: isVerified ?? this.isVerified,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      verificationSelfie: verificationSelfie ?? this.verificationSelfie,
       accountType: accountType ?? this.accountType,
       accountStatus: accountStatus ?? this.accountStatus,
       country: country ?? this.country,
@@ -266,6 +300,8 @@ class UserData {
       rtcToken: rtcToken ?? this.rtcToken,
       gender: gender ?? this.gender,
       bio: bio ?? this.bio,
+      voiceBioUrl: voiceBioUrl ?? this.voiceBioUrl,
+      voiceBioDuration: voiceBioDuration ?? this.voiceBioDuration,
       location: location ?? this.location,
       pushToken: pushToken ?? this.pushToken,
     );

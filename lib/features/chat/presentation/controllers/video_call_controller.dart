@@ -12,6 +12,7 @@ import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
@@ -32,7 +33,7 @@ class VideoCallController extends GetxController {
     _token = overrideToken;
   }
 
-  final PotentialMatch? userData;
+  PotentialMatch? userData;
   final bool isInitiator;
 
   final ChatService _chatService = Get.find<ChatService>();
@@ -85,8 +86,34 @@ class VideoCallController extends GetxController {
   Future<void> _initAgora() async {
     try {
       await _requestPermissions();
+
+      final targetUserId = userData?.profile.id.isNotEmpty == true
+          ? userData!.profile.id
+          : (userData?.matchUserId.isNotEmpty == true
+              ? userData!.matchUserId
+              : (userData?.id ?? ''));
+
+      if (userData != null && userData!.profile.agoraUsername.isEmpty && targetUserId.isNotEmpty) {
+        try {
+          if (Get.isRegistered<MatchesService>()) {
+            final matchesService = Get.find<MatchesService>();
+            final profileRes = await matchesService.getUserProfile(targetUserId);
+            if (profileRes.isSuccess && profileRes.data != null) {
+              final resolvedAgora = profileRes.data['agoraUsername']?.toString() ?? '';
+              if (resolvedAgora.isNotEmpty) {
+                userData = userData!.copyWith(
+                  profile: userData!.profile.copyWith(agoraUsername: resolvedAgora),
+                );
+              }
+            }
+          }
+        } catch (e) {
+          log('Error resolving agoraUsername in VideoCallController: $e');
+        }
+      }
+
       if (_token == null || _channelName == null) {
-        await _fetchRtcToken(userData?.id);
+        await _fetchRtcToken(targetUserId);
       }
       if (_token == null || _channelName == null) {
         throw Exception('Missing Agora credentials');

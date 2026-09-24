@@ -10,6 +10,7 @@ import 'package:icrave_mobile/features/dashboard/presentation/widgets/bottom_tab
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/profile_screen.dart';
 
+import 'package:icrave_mobile/features/rooms/presentation/widgets/live_pulse_floating_player.dart';
 import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';
 import '../../../../utils/constants/crave_text_styles.dart';
@@ -54,6 +55,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
+        ),
+        Positioned(
+          left: 16.w,
+          right: 16.w,
+          bottom: 95.h,
+          child: const LivePulseFloatingPlayer(),
         ),
         if (dashboardCtrl.isBlindMatched.value) showBlindMatched()
       ],

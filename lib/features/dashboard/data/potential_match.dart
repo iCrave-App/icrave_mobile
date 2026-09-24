@@ -84,6 +84,13 @@ class Profile {
   final int age;
   final String? bio;
   final bool isVerified;
+  final String? voiceBioUrl;
+  final int voiceBioDuration;
+  final String? gender;
+  final String? objective;
+  final List<dynamic> interests;
+  final List<dynamic> physicalAppearance;
+  final List<dynamic> onboardingResponses;
 
   Profile({
     required this.id,
@@ -94,21 +101,41 @@ class Profile {
     required this.age,
     this.bio,
     this.isVerified = false,
+    this.voiceBioUrl,
+    this.voiceBioDuration = 0,
+    this.gender,
+    this.objective,
+    this.interests = const [],
+    this.physicalAppearance = const [],
+    this.onboardingResponses = const [],
   });
 
   // From JSON
   factory Profile.fromJson(Map<String, dynamic> json) {
     return Profile(
-      id: json["_id"],
-      firstName: json["firstName"],
-      address: json["address"],
-      agoraUsername: json["agoraUsername"],
-      pictures: (json["pictures"] as List)
-          .map((item) => Picture.fromJson(item))
-          .toList(),
-      age: json["age"],
-      bio: json["bio"],
+      id: json["_id"]?.toString() ?? '',
+      firstName: json["firstName"]?.toString() ?? '',
+      address: json["address"]?.toString() ?? '',
+      agoraUsername: json["agoraUsername"]?.toString() ?? '',
+      pictures: json["pictures"] is List
+          ? (json["pictures"] as List)
+              .map((item) => Picture.fromJson(item))
+              .toList()
+          : [],
+      age: (json["age"] as num?)?.toInt() ?? 0,
+      bio: json["bio"]?.toString(),
       isVerified: json["isVerified"] ?? false,
+      voiceBioUrl: json["voiceBioUrl"]?.toString(),
+      voiceBioDuration: (json["voiceBioDuration"] as num?)?.toInt() ?? 0,
+      gender: json["gender"]?.toString(),
+      objective: json["objective"]?.toString(),
+      interests: json["interests"] is List ? (json["interests"] as List) : const [],
+      physicalAppearance: json["physicalAppearance"] is List
+          ? (json["physicalAppearance"] as List)
+          : const [],
+      onboardingResponses: json["onboardingResponses"] is List
+          ? (json["onboardingResponses"] as List)
+          : const [],
     );
   }
 
@@ -123,6 +150,13 @@ class Profile {
       "agoraUsername": agoraUsername,
       "bio": bio,
       "isVerified": isVerified,
+      "voiceBioUrl": voiceBioUrl,
+      "voiceBioDuration": voiceBioDuration,
+      "gender": gender,
+      "objective": objective,
+      "interests": interests,
+      "physicalAppearance": physicalAppearance,
+      "onboardingResponses": onboardingResponses,
     };
   }
 
@@ -136,6 +170,13 @@ class Profile {
     int? age,
     String? bio,
     bool? isVerified,
+    String? voiceBioUrl,
+    int? voiceBioDuration,
+    String? gender,
+    String? objective,
+    List<dynamic>? interests,
+    List<dynamic>? physicalAppearance,
+    List<dynamic>? onboardingResponses,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -146,6 +187,13 @@ class Profile {
       age: age ?? this.age,
       bio: bio ?? this.bio,
       isVerified: isVerified ?? this.isVerified,
+      voiceBioUrl: voiceBioUrl ?? this.voiceBioUrl,
+      voiceBioDuration: voiceBioDuration ?? this.voiceBioDuration,
+      gender: gender ?? this.gender,
+      objective: objective ?? this.objective,
+      interests: interests ?? this.interests,
+      physicalAppearance: physicalAppearance ?? this.physicalAppearance,
+      onboardingResponses: onboardingResponses ?? this.onboardingResponses,
     );
   }
 

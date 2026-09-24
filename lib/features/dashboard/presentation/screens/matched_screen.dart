@@ -4,11 +4,13 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_chat_field.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/matched_user_icon.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 class MatchedScreen extends StatefulWidget {
   static String path = "/matchedscreen";
@@ -26,15 +28,19 @@ class _MatchedScreenState extends State<MatchedScreen>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
-  late ConversationController ctrl;
+  ConversationController? ctrl;
+  late PotentialMatch? currentProfile = widget.profile;
   final TextEditingController _chatFieldController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    if (widget.profile?.profile.agoraUsername != null) {
+    if (widget.profile?.profile.agoraUsername != null &&
+        widget.profile!.profile.agoraUsername.trim().isNotEmpty) {
       ctrl = Get.put(
-        ConversationController(channelId: widget.profile!.profile.agoraUsername));
+          ConversationController(channelId: widget.profile!.profile.agoraUsername));
+    } else {
+      _resolveAgoraUsernameAndInitCtrl();
     }
     // Initialize the animation controller
     _controller = AnimationController(
@@ -67,6 +73,34 @@ class _MatchedScreenState extends State<MatchedScreen>
     _controller.dispose();
     _chatFieldController.dispose();
     super.dispose();
+  }
+
+  Future<void> _resolveAgoraUsernameAndInitCtrl() async {
+    final userId = currentProfile?.profile.id.isNotEmpty == true
+        ? currentProfile!.profile.id
+        : (currentProfile?.matchUserId ?? '');
+    if (userId.isEmpty) return;
+
+    try {
+      if (Get.isRegistered<MatchesService>()) {
+        final matchesService = Get.find<MatchesService>();
+        final res = await matchesService.getUserProfile(userId);
+        if (res.isSuccess && res.data != null) {
+          final agoraUsername = res.data['agoraUsername']?.toString() ?? '';
+          if (agoraUsername.isNotEmpty) {
+            currentProfile = currentProfile?.copyWith(
+              profile: currentProfile?.profile.copyWith(agoraUsername: agoraUsername),
+            );
+            if (Get.isRegistered<ConversationController>()) {
+              Get.delete<ConversationController>();
+            }
+            ctrl = Get.put(ConversationController(channelId: agoraUsername));
+          }
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
   }
 
   @override
@@ -135,8 +169,15 @@ class _MatchedScreenState extends State<MatchedScreen>
       child: MatchedChatField(
         userName: widget.profile?.profile.firstName ?? 'User',
         chatController: _chatFieldController,
-        chat: (message) {
-          ctrl.sendMessage(content: message);
+        chat: (message) async {
+          if (ctrl == null) {
+            await _resolveAgoraUsernameAndInitCtrl();
+          }
+          if (ctrl != null) {
+            ctrl!.sendMessage(content: message);
+          } else {
+            showError('Unable to start conversation: chat ID is still resolving.');
+          }
         },
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
@@ -10,14 +11,18 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/repository/message_repository.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
+import 'package:icrave_mobile/features/chat/domain/service/chat_service.dart';
 import 'package:icrave_mobile/features/chat/domain/service/message_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
+import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -52,12 +57,18 @@ class ConversationController extends GetxController {
   final RxInt recordingDuration = 0.obs;
   String? _audioPath;
   Timer? _recordingTimer;
+  final AudioRecorder _audioRecorder = AudioRecorder();
   var cursor = ''.obs;
 
   // THE CHANNEL ID IS THE SAME AS THE AGORA USERNAME FROM THE POTENTIAL MATCH PROFILE
+  String? recipientUserId;
 
-  ConversationController({required this.channelId}) {
-    agoraChatService = Get.find<AgoraChatService>();
+  ConversationController({required this.channelId, this.recipientUserId}) {
+    if (Get.isRegistered<AgoraChatService>()) {
+      agoraChatService = Get.find<AgoraChatService>();
+    } else {
+      agoraChatService = Get.put(AgoraChatService(), permanent: true);
+    }
   }
 
   String _dedupeKey(app_msg.Message message) {
@@ -235,6 +246,12 @@ class ConversationController extends GetxController {
   }
 
   Future<void> _initConversation() async {
+    if (channelId.trim().isEmpty) {
+      isLoading.value = false;
+      print('🚫 Cannot init conversation with empty channelId.');
+      return;
+    }
+
     try {
       isLoading.value = true;
       _conversation = await agoraChatService.initConversation(channelId);
@@ -247,6 +264,13 @@ class ConversationController extends GetxController {
       errorMessage.value = 'Failed to initialize chat: ${e.message}';
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void updateChannelId(String newChannelId) {
+    if (newChannelId.trim().isNotEmpty && channelId != newChannelId) {
+      channelId = newChannelId;
+      _initConversation();
     }
   }
 
@@ -263,7 +287,22 @@ class ConversationController extends GetxController {
       if (cached != null && cached.isNotEmpty) {
         messages.assignAll(_dedupeMessages(cached));
       } else {
-        messages.clear();
+        // If local SQLite cache is empty (e.g. after reinstalling), fetch cloud history from Agora Chat Server
+        try {
+          final serverResult = await AgoraChatService.client.chatManager.fetchHistoryMessagesByOption(
+            channelId,
+            _conversation!.type,
+            pageSize: 50,
+          );
+          if (serverResult.data.isNotEmpty) {
+            final converted = serverResult.data.map(convertMessage).toList();
+            messages.assignAll(_dedupeMessages(converted));
+          } else {
+            messages.clear();
+          }
+        } catch (_) {
+          messages.clear();
+        }
       }
     } catch (e, stacktrace) {
       print('⚠️ Error loading messages: $e');
@@ -549,6 +588,11 @@ class ConversationController extends GetxController {
   }) async {
     final sanitizedContent = _sanitizeInput(content);
 
+    if (channelId.trim().isEmpty) {
+      showError('Unable to send message: recipient chat ID is not available.');
+      return;
+    }
+
     if (_conversation == null) {
       try {
         _conversation = await agoraChatService.initConversation(channelId);
@@ -632,6 +676,9 @@ class ConversationController extends GetxController {
     final body = <String, dynamic>{
       'localId': chatMsg.msgId,
     };
+    if (ext != null) {
+      body.addAll(ext);
+    }
     if (file != null) {
       body['localPath'] = file.path;
       body['displayName'] = file.path.split('/').last;
@@ -664,13 +711,95 @@ class ConversationController extends GetxController {
     }
 
     try {
-      await messageService.sendMessage(_conversation!, chatMsg);
+      if (_conversation == null && channelId.trim().isNotEmpty) {
+        _conversation = await agoraChatService.initConversation(channelId);
+      }
+      if (_conversation != null) {
+        await messageService.sendMessage(_conversation!, chatMsg);
+      } else {
+        throw Exception('Chat session could not be established');
+      }
+      _triggerPushNotification(content);
     } on ChatError catch (e) {
       showError('Failed to send message: ${e.description}');
       _updateMessageStatus(appMessage.id, false);
     } catch (e) {
       showError('Unexpected error while sending message: $e');
       _updateMessageStatus(appMessage.id, false);
+    }
+  }
+
+  Future<void> sendDateProposal({
+    required String activity,
+    required String venue,
+    required DateTime dateTime,
+    String? note,
+  }) async {
+    final inviteId = const Uuid().v4();
+    final ext = <String, dynamic>{
+      'actionType': 'date:invite',
+      'inviteId': inviteId,
+      'activity': activity,
+      'venue': venue,
+      'dateTime': dateTime.toIso8601String(),
+      'note': note ?? '',
+      'dateStatus': 'pending',
+    };
+    final content = "📅 Date Invitation: $activity at $venue!";
+    await sendMessage(content: content, ext: ext);
+  }
+
+  Future<void> respondToDateInvite({
+    required app_msg.Message inviteMessage,
+    required bool accepted,
+  }) async {
+    final newStatus = accepted ? 'accepted' : 'declined';
+    final index = messages.indexWhere((m) => m.id == inviteMessage.id);
+    if (index != -1) {
+      final updatedBody = Map<String, dynamic>.from(messages[index].body);
+      updatedBody['dateStatus'] = newStatus;
+      final updated = messages[index].copyWith(attributes: updatedBody);
+      messages[index] = updated;
+      unawaited(messageService.cacheLocalMessage(updated));
+    }
+
+    final ext = <String, dynamic>{
+      'actionType': accepted ? 'date:invite:accepted' : 'date:invite:declined',
+      'inviteId': inviteMessage.body['inviteId'] ?? inviteMessage.id,
+      'activity': inviteMessage.body['activity'] ?? 'Date',
+      'venue': inviteMessage.body['venue'] ?? '',
+      'dateTime': inviteMessage.body['dateTime'] ?? '',
+      'dateStatus': newStatus,
+    };
+    final replyContent = accepted
+        ? "❤️ I've accepted your date invitation! Looking forward to it!"
+        : "Sorry, I won't be able to make it to this date.";
+    await sendMessage(content: replyContent, ext: ext);
+  }
+
+  void _triggerPushNotification(String content) {
+    try {
+      String? targetRecipientId = (recipientUserId != null && recipientUserId!.isNotEmpty)
+          ? recipientUserId
+          : null;
+
+      if (targetRecipientId == null && Get.isRegistered<ChatController>()) {
+        final chatCtrl = Get.find<ChatController>();
+        final match = chatCtrl.findMatchByAgoraUsername(channelId);
+        targetRecipientId = match?.profile.id.isNotEmpty == true
+            ? match!.profile.id
+            : (match?.matchUserId.isNotEmpty == true ? match!.matchUserId : match?.id);
+      }
+
+      if (targetRecipientId != null && targetRecipientId.isNotEmpty && Get.isRegistered<ChatService>()) {
+        final chatService = Get.find<ChatService>();
+        unawaited(chatService.notifyDirectMessage(
+          targetRecipientId,
+          content.isNotEmpty ? content : 'Sent you a message',
+        ));
+      }
+    } catch (e) {
+      log('Failed to trigger push notification: $e');
     }
   }
 
@@ -770,6 +899,32 @@ class ConversationController extends GetxController {
               },
             ),
             ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: CraveColors.primaryColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text('📅', style: TextStyle(fontSize: 18)),
+              ),
+              title: const Text('Propose a Date 📅', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: const Text('Invite them out on a real-life date or hangout'),
+              onTap: () {
+                Navigator.pop(context);
+                final chatCtrl = Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
+                final match = chatCtrl?.findMatchByAgoraUsername(channelId);
+                final recipientName = match?.profile.firstName ?? 'your match';
+                ProposeDateSheet.show(
+                  context,
+                  recipientName: recipientName,
+                  controller: this,
+                  recipientUserData: match,
+                  channelId: channelId,
+                  recipientUserId: recipientUserId,
+                );
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.attach_file),
               title: const Text('File'),
               onTap: () async {
@@ -818,8 +973,7 @@ class ConversationController extends GetxController {
 
   Future<void> _startRecording() async {
     try {
-      final permission = await Permission.microphone.request();
-      if (!permission.isGranted) {
+      if (!await _audioRecorder.hasPermission()) {
         showError('Microphone permission required for voice notes');
         return;
       }
@@ -830,7 +984,13 @@ class ConversationController extends GetxController {
 
       isRecording.value = true;
       recordingDuration.value = 0;
-      
+
+      await _audioRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: _audioPath!,
+      );
+
+      _recordingTimer?.cancel();
       _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         recordingDuration.value++;
         if (recordingDuration.value >= 60) {
@@ -838,11 +998,11 @@ class ConversationController extends GetxController {
         }
       });
 
-      // Start actual recording would go here with a proper audio recorder
-      print('Started recording to: $_audioPath');
+      log('Started recording to: $_audioPath');
     } catch (e) {
       showError('Failed to start recording: $e');
       isRecording.value = false;
+      _recordingTimer?.cancel();
     }
   }
 
@@ -851,19 +1011,24 @@ class ConversationController extends GetxController {
       _recordingTimer?.cancel();
       isRecording.value = false;
 
-      if (_audioPath != null && recordingDuration.value > 0) {
-        // Create a dummy audio file for demo purposes
-        final file = File(_audioPath!);
-        await file.writeAsString('dummy_audio_data');
-        
-        await sendMessage(
-          content: '',
-          type: app_msg.MessageType.VOICE,
-          file: file,
-          ext: {'duration': recordingDuration.value},
-        );
+      final recordedPath = await _audioRecorder.stop();
+      final finalPath = recordedPath ?? _audioPath;
+
+      if (finalPath != null && recordingDuration.value > 0) {
+        final file = File(finalPath);
+        if (await file.exists() && await file.length() > 0) {
+          await sendMessage(
+            content: '',
+            type: app_msg.MessageType.VOICE,
+            file: file,
+            ext: {
+              'duration': recordingDuration.value,
+              'localPath': file.path,
+            },
+          );
+        }
       }
-      
+
       recordingDuration.value = 0;
       _audioPath = null;
     } catch (e) {
@@ -882,6 +1047,7 @@ class ConversationController extends GetxController {
     _typingTimeoutTimer?.cancel();
     _presenceTimer?.cancel();
     _recordingTimer?.cancel();
+    _audioRecorder.dispose();
     AgoraChatService.client.chatManager.removeEventHandler(channelId);
     AgoraChatService.client.chatManager.removeMessageEvent(channelId);
     chatController.dispose();

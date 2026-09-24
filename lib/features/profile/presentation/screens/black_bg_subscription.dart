@@ -38,7 +38,7 @@ class _BlackBgSubscriptionState extends State<BlackBgSubscription> {
         fit: StackFit.expand,
         children: [
           Image.asset(widget.bgImage, fit: BoxFit.cover),
-          Container(color: Colors.black.withValues(alpha: 0.8)),
+          Container(color: Colors.black.withOpacity(0.8)),
           SingleChildScrollView(
             padding: EdgeInsets.only(left: 24.w, right: 24.w),
             child: Column(

@@ -177,19 +177,24 @@ class GroupConversationScreen extends StatelessWidget {
                   ),
                 );
               }),
-              MessageInputBar(
-                textController: ctrl.chatController,
-                onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
-                onSend: (text) {
-                  ctrl.sendMessage(content: text);
-                  ctrl.updateMentionSuggestions('');
-                },
-                onAttach: ctrl.pickFile,
-                onMicTap: ctrl.toggleRecording,
-                onTextChanged: (text) {
-                  ctrl.onTextInputChanged(text);
-                  ctrl.updateMentionSuggestions(text);
-                },
+              Obx(
+                () => MessageInputBar(
+                  textController: ctrl.chatController,
+                  isRecording: ctrl.isRecording.value,
+                  recordingDuration: ctrl.recordingDuration.value,
+                  onEmojiTap: () => ctrl.showEmojiPicker(ctrl.chatController),
+                  onSend: (text) {
+                    ctrl.sendMessage(content: text);
+                    ctrl.updateMentionSuggestions('');
+                  },
+                  onAttach: ctrl.pickFile,
+                  onMicTap: ctrl.toggleRecording,
+                  onCancelRecording: ctrl.toggleRecording,
+                  onTextChanged: (text) {
+                    ctrl.onTextInputChanged(text);
+                    ctrl.updateMentionSuggestions(text);
+                  },
+                ),
               ),
             ],
           ),

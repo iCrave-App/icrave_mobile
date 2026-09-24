@@ -2,14 +2,19 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/group_members_controller.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/online_status_indicator.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
 import 'package:icrave_mobile/features/rooms/domain/service/room_management_service.dart';
 import 'package:icrave_mobile/features/rooms/presentation/controller/rooms_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
+import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart' as dm;
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
@@ -155,10 +160,73 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _startDirectChat(ChatRoomMember member) async {
+    showLoading();
+    String targetAgoraUsername = member.agoraUsername;
+    if (targetAgoraUsername.isEmpty) {
+      try {
+        if (Get.isRegistered<MatchesService>()) {
+          final matchesService = Get.find<MatchesService>();
+          final profileRes = await matchesService.getUserProfile(member.id);
+          if (profileRes.isSuccess && profileRes.data != null) {
+            targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+    hideLoading();
+
+    final matchPictures = member.pictures.map((p) => dm.Picture(
+      url: p.url,
+      current: p.current,
+      order: p.order,
+    )).toList();
+
+    final potentialMatch = dm.PotentialMatch(
+      id: member.id,
+      matchUserId: member.id,
+      interestOverlap: 0,
+      matchScore: 0,
+      questionCompatibility: 0,
+      distance: 0,
+      profile: dm.Profile(
+        id: member.id,
+        firstName: member.firstName,
+        address: "",
+        pictures: matchPictures,
+        agoraUsername: targetAgoraUsername,
+        age: 25,
+        bio: member.bio,
+      ),
+    );
+
+    NavigationService().push(
+      page: ConversationScreen.path,
+      arguments: {'userData': potentialMatch},
+    );
+  }
+
   Widget _buildMemberTile(
       BuildContext context, ChatRoomMember member, RoomsController controller) {
     return ListTile(
-      onTap: () {
+      onTap: () async {
+        String targetAgoraUsername = member.agoraUsername;
+        if (targetAgoraUsername.isEmpty) {
+          try {
+            if (Get.isRegistered<MatchesService>()) {
+              final matchesService = Get.find<MatchesService>();
+              final profileRes = await matchesService.getUserProfile(member.id);
+              if (profileRes.isSuccess && profileRes.data != null) {
+                targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+              }
+            }
+          } catch (e) {
+            // ignore
+          }
+        }
+
         final matchPictures = member.pictures.map((p) => dm.Picture(
           url: p.url,
           current: p.current,
@@ -166,7 +234,7 @@ class GroupMembersScreen extends StatelessWidget {
         )).toList();
 
         final potentialMatch = dm.PotentialMatch(
-          id: "",
+          id: member.id,
           matchUserId: member.id,
           interestOverlap: 0,
           matchScore: 0,
@@ -177,13 +245,13 @@ class GroupMembersScreen extends StatelessWidget {
             firstName: member.firstName,
             address: "",
             pictures: matchPictures,
-            agoraUsername: member.agoraUsername,
+            agoraUsername: targetAgoraUsername,
             age: 25,
             bio: member.bio,
           ),
         );
 
-        Get.to(() => ProfileInfoScreen(potentialMatch: potentialMatch));
+        Get.to(() => ProfileInfoScreen(potentialMatch: potentialMatch, showActionDock: false));
       },
       leading: UserAvatarWithStatus(
         avatarUrl: member.pictures.isNotEmpty ? member.pictures[0].url : null,
@@ -219,35 +287,6 @@ class GroupMembersScreen extends StatelessWidget {
             ),
         ],
       ),
-      //uncommented as no online status info available from backend for now
-      // subtitle: member.isOnline
-      //     ? Row(
-      //         children: [
-      //           Container(
-      //             width: 8.w,
-      //             height: 8.h,
-      //             decoration: const BoxDecoration(
-      //               color: Colors.green,
-      //               shape: BoxShape.circle,
-      //             ),
-      //           ),
-      //           SizedBox(width: 6.w),
-      //           Text(
-      //             'Online',
-      //             style: TextStyle(
-      //               fontSize: 12.sp,
-      //               color: Colors.green,
-      //             ),
-      //           ),
-      //         ],
-      //       )
-      //     : Text(
-      //         'Last seen ${member.lastSeen}',
-      //         style: TextStyle(
-      //           fontSize: 12.sp,
-      //           color: Colors.grey[600],
-      //         ),
-      //       ),
       subtitle: Row(
         children: [
           Container(
@@ -268,42 +307,77 @@ class GroupMembersScreen extends StatelessWidget {
           ),
         ],
       ),
-      trailing: (isAdmin && member.role != "admin" && showRemoveOptions)
-          ? PopupMenuButton<String>(
-              onSelected: (value) =>
-                  _handleMemberAction(context, value, member, controller),
-              itemBuilder: (context) => [
+      trailing: () {
+        final currentUserId = Get.isRegistered<UserData>() ? Get.find<UserData>().id : '';
+        final isSelf = member.id == currentUserId;
+
+        if (isAdmin && member.role != "admin" && showRemoveOptions) {
+          return PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'message') {
+                _startDirectChat(member);
+              } else {
+                _handleMemberAction(context, value, member, controller);
+              }
+            },
+            itemBuilder: (context) => [
+              if (!isSelf)
                 PopupMenuItem(
-                  value: 'remove',
+                  value: 'message',
                   child: Row(
                     children: [
                       PhosphorIcon(
-                        PhosphorIcons.userMinus(PhosphorIconsStyle.light),
+                        PhosphorIcons.chatCircleDots(PhosphorIconsStyle.light),
                         color: CraveColors.dark_red,
                         size: 16.sp,
                       ),
                       SizedBox(width: 8.w),
-                      const Text('Remove'),
+                      const Text('Message'),
                     ],
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'makeAdmin',
-                  child: Row(
-                    children: [
-                      PhosphorIcon(
-                        PhosphorIcons.crown(PhosphorIconsStyle.light),
-                        color: Colors.amber,
-                        size: 16.sp,
-                      ),
-                      SizedBox(width: 8.w),
-                      const Text('Make Admin'),
-                    ],
-                  ),
+              PopupMenuItem(
+                value: 'remove',
+                child: Row(
+                  children: [
+                    PhosphorIcon(
+                      PhosphorIcons.userMinus(PhosphorIconsStyle.light),
+                      color: CraveColors.dark_red,
+                      size: 16.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    const Text('Remove'),
+                  ],
                 ),
-              ],
-            )
-          : null,
+              ),
+              PopupMenuItem(
+                value: 'makeAdmin',
+                child: Row(
+                  children: [
+                    PhosphorIcon(
+                      PhosphorIcons.crown(PhosphorIconsStyle.light),
+                      color: Colors.amber,
+                      size: 16.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    const Text('Make Admin'),
+                  ],
+                ),
+              ),
+            ],
+          );
+        } else if (!isSelf) {
+          return IconButton(
+            icon: PhosphorIcon(
+              PhosphorIcons.chatCircleDots(PhosphorIconsStyle.regular),
+              color: CraveColors.dark_red,
+              size: 22.sp,
+            ),
+            onPressed: () => _startDirectChat(member),
+          );
+        }
+        return null;
+      }(),
     );
   }
 
