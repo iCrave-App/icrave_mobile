@@ -403,8 +403,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               onTap: () {
                 Navigator.pop(context);
                 final pictures = userData.profile.pictures;
-                final firstPic = (pictures.isNotEmpty) ? pictures[0].url : '';
-                final avatar = firstPic.isNotEmpty ? firstPic : (userData.profile.verificationSelfie ?? '');
+                final avatar = (pictures.isNotEmpty) ? pictures[0].url : '';
                 VirtualGiftBottomSheet.show(
                   context,
                   recipients: [
