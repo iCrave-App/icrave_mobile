@@ -13,7 +13,6 @@ import 'package:icrave_mobile/features/chat/presentation/widgets/typing_indicato
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
-import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ConversationScreen extends StatefulWidget {
@@ -44,6 +43,68 @@ class _ConversationScreenState extends State<ConversationScreen>
       _resolveAgoraUsername();
     } else {
       _initConversation(userData.profile.agoraUsername);
+      _fetchFreshProfile();
+    }
+  }
+
+  void _applyProfileData(dynamic data) {
+    if (data == null || data is! Map<String, dynamic>) return;
+    final p = userData.profile;
+    userData = userData.copyWith(
+      distance: (data['distance'] is num)
+          ? (data['distance'] as num).toInt()
+          : userData.distance,
+      profile: p.copyWith(
+        address: (data['address']?.toString().isNotEmpty == true)
+            ? data['address'].toString()
+            : p.address,
+        agoraUsername: (data['agoraUsername']?.toString().isNotEmpty == true)
+            ? data['agoraUsername'].toString()
+            : p.agoraUsername,
+        bio: (data['bio']?.toString().isNotEmpty == true)
+            ? data['bio'].toString()
+            : p.bio,
+        voiceBioUrl: (data['voiceBioUrl']?.toString().isNotEmpty == true)
+            ? data['voiceBioUrl'].toString()
+            : p.voiceBioUrl,
+        voiceBioDuration: (data['voiceBioDuration'] as num?)?.toInt() ?? p.voiceBioDuration,
+        isVerified: (data['isVerified'] as bool?) ?? p.isVerified,
+        gender: data['gender']?.toString() ?? p.gender,
+        objective: data['objective']?.toString() ?? p.objective,
+        interests: data['interests'] is List ? (data['interests'] as List) : p.interests,
+        physicalAppearance: data['physicalAppearance'] is List
+            ? (data['physicalAppearance'] as List)
+            : p.physicalAppearance,
+        onboardingResponses: data['onboardingResponses'] is List
+            ? (data['onboardingResponses'] as List)
+            : p.onboardingResponses,
+        pictures: (data['pictures'] is List && (data['pictures'] as List).isNotEmpty)
+            ? (data['pictures'] as List).map((item) => Picture.fromJson(item)).toList()
+            : p.pictures,
+      ),
+    );
+  }
+
+  Future<void> _fetchFreshProfile() async {
+    final userId = userData.profile.id.isNotEmpty
+        ? userData.profile.id
+        : userData.matchUserId;
+
+    if (userId.isEmpty || !Get.isRegistered<MatchesService>()) return;
+
+    try {
+      final matchesService = Get.find<MatchesService>();
+      final res = await matchesService.getUserProfile(userId);
+      if (res.isSuccess && res.data != null && mounted) {
+        setState(() {
+          _applyProfileData(res.data);
+        });
+        if (Get.isRegistered<ChatController>()) {
+          Get.find<ChatController>().registerMatchProfile(userData);
+        }
+      }
+    } catch (e) {
+      log('Could not refresh match profile in ConversationScreen: $e', name: 'ConversationScreen');
     }
   }
 
@@ -79,11 +140,9 @@ class _ConversationScreenState extends State<ConversationScreen>
         final matchesService = Get.find<MatchesService>();
         final res = await matchesService.getUserProfile(userId);
         if (res.isSuccess && res.data != null) {
-          final resolvedAgoraUsername = res.data['agoraUsername']?.toString() ?? '';
+          _applyProfileData(res.data);
+          final resolvedAgoraUsername = userData.profile.agoraUsername;
           if (resolvedAgoraUsername.isNotEmpty) {
-            userData = userData.copyWith(
-              profile: userData.profile.copyWith(agoraUsername: resolvedAgoraUsername),
-            );
             if (mounted) {
               setState(() {
                 isResolving = false;

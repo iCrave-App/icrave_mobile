@@ -30,19 +30,14 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(84.h);
+  Size get preferredSize => Size.fromHeight(72.h);
 
   @override
   Widget build(BuildContext context) {
     final photoCount = userData.profile.pictures.isNotEmpty
         ? userData.profile.pictures.length
         : 1;
-    final address = userData.profile.address.isNotEmpty
-        ? userData.profile.address
-        : 'Somolu';
-    final distanceText = userData.distance > 0
-        ? '${userData.distance} km away'
-        : 'nearby';
+    final locationLabel = _buildLocationLabel();
 
     return AppBar(
       automaticallyImplyLeading: false,
@@ -128,22 +123,9 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           _buildOnlineStatusDot(),
                         ],
                       ),
-                      SizedBox(height: 2.h),
+                      SizedBox(height: 3.h),
 
-                      // Location & Distance
-                      Text(
-                        "$address ($distanceText)",
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: Colors.grey[600],
-                          height: 1.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: 2.h),
-
-                      // Current Location & Photos count
+                      // Location & Photo Count / Profile Preview Hint
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -155,19 +137,20 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           SizedBox(width: 3.w),
                           Flexible(
                             child: Text(
-                              "$address • $photoCount photos",
+                              "$locationLabel • $photoCount photo${photoCount == 1 ? '' : 's'}",
                               style: TextStyle(
-                                fontSize: 11.sp,
-                                color: Colors.grey[700],
+                                fontSize: 11.5.sp,
+                                color: Colors.grey[600],
                                 fontWeight: FontWeight.w500,
                               ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Icon(
                             Icons.chevron_right,
                             size: 13.sp,
-                            color: Colors.grey[500],
+                            color: Colors.grey[400],
                           ),
                         ],
                       ),
@@ -222,6 +205,21 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
     );
+  }
+
+  String _buildLocationLabel() {
+    final rawAddress = userData.profile.address.trim();
+    final hasValidAddress = rawAddress.isNotEmpty && rawAddress.toLowerCase() != 'somolu';
+
+    if (hasValidAddress && userData.distance > 0) {
+      return '$rawAddress • ${userData.distance} km away';
+    } else if (hasValidAddress) {
+      return rawAddress;
+    } else if (userData.distance > 0) {
+      return '${userData.distance} km away';
+    } else {
+      return 'Nearby';
+    }
   }
 
   Widget _buildOnlineStatusDot() {
