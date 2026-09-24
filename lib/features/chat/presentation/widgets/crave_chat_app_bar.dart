@@ -32,7 +32,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(72.h);
+  Size get preferredSize => Size.fromHeight(76.h);
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +57,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 8.h),
           child: Row(
             children: [
               // Back Button

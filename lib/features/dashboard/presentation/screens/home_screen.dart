@@ -275,9 +275,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildAppHeader() {
     return Positioned(
-      top: 10.h,
-      left: 16.w,
-      right: 16.w,
+      top: 18.h,
+      left: 14.w,
+      right: 14.w,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -286,8 +286,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             children: [
               Image.asset(
                 "${CraveConstants.baseImg}/app_logo_red.png",
-                width: 66.w,
-                height: 34.h,
+                width: 60.w,
+                height: 30.h,
                 semanticLabel: 'App Logo',
               ),
               SizedBox(width: 5.w),
@@ -298,9 +298,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   if (mounted) setState(() {});
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.5.h),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withOpacity(0.92),
                     borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(color: Colors.grey.shade300, width: 0.8),
                     boxShadow: [
@@ -321,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       SizedBox(width: 3.w),
                       ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: 65.w),
+                        constraints: BoxConstraints(maxWidth: 68.w),
                         child: Text(
                           _getUserGenericAddress(),
                           style: TextStyle(
@@ -335,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        size: 13.sp,
+                        size: 12.sp,
                         color: Colors.grey.shade600,
                       ),
                     ],
@@ -345,6 +345,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ],
           ),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -352,17 +353,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Get.to(() => const FlashCravingsFeedScreen());
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  height: 34.h,
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFF2A101C), Color(0xFF190B14)],
                     ),
-                    borderRadius: BorderRadius.circular(20.r),
+                    borderRadius: BorderRadius.circular(18.r),
                     border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF2A54).withOpacity(0.3),
-                        blurRadius: 8,
+                        color: const Color(0xFFFF2A54).withOpacity(0.25),
+                        blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
                     ],
@@ -370,29 +372,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text("🔥", style: TextStyle(fontSize: 13.sp)),
-                      SizedBox(width: 4.w),
+                      Text("🔥", style: TextStyle(fontSize: 12.sp)),
+                      SizedBox(width: 3.w),
                       Text(
-                        "Flash Cravings",
+                        "Flash",
                         style: TextStyle(
                           color: const Color(0xFFFF2A54),
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 6.w),
               _buildIconButton(
                 PhosphorIcon(
                   PhosphorIcons.sliders(
                     PhosphorIconsStyle.light,
                   ),
                   color: CraveColors.dark_red,
-                  size: 20.sp,
+                  size: 18.sp,
                 ),
                 () {
                   Get.to(() => const AdjustPreferenceScreen());
@@ -408,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       PhosphorIcon(
                         PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
                         color: CraveColors.dark_red,
-                        size: 20.sp,
+                        size: 18.sp,
                       ),
                       () {
                         notificationsController.fetchNotifications();
@@ -584,7 +586,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             // Top story progress indicators for multi-photo profiles
             if (hasPictures && pictures.length > 1)
               Positioned(
-                top: 56.h,
+                top: 66.h,
                 left: 14.w,
                 right: 14.w,
                 child: Row(
@@ -1072,17 +1074,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Container(
-        width: 38.w,
-        height: 38.w,
+        width: 36.w,
+        height: 36.w,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.92),
+          color: Colors.white.withOpacity(0.94),
           shape: BoxShape.circle,
+          border: Border.all(color: Colors.grey.shade200, width: 0.8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
             ),
           ],
         ),
