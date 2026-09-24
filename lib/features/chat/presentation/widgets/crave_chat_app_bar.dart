@@ -197,10 +197,16 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     color: CraveColors.dark_red,
                   ),
                   _buildActionButton(
-                    onTap: () => ProposeDateSheet.show(
-                      context,
-                      recipientName: userData.profile.firstName,
-                    ),
+                    onTap: () {
+                      final ctrl = Get.isRegistered<ConversationController>()
+                          ? Get.find<ConversationController>()
+                          : null;
+                      ProposeDateSheet.show(
+                        context,
+                        recipientName: userData.profile.firstName,
+                        controller: ctrl,
+                      );
+                    },
                     icon: PhosphorIcons.calendarHeart,
                     color: CraveColors.dark_red,
                   ),
@@ -380,10 +386,14 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: PhosphorIcons.calendarHeart,
               title: 'Propose a Date 📅',
               onTap: () {
+                final ctrl = Get.isRegistered<ConversationController>()
+                    ? Get.find<ConversationController>()
+                    : null;
                 Navigator.pop(context);
                 ProposeDateSheet.show(
                   context,
                   recipientName: userData.profile.firstName,
+                  controller: ctrl,
                 );
               },
             ),

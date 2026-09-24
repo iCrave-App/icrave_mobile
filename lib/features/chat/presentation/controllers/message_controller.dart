@@ -898,7 +898,11 @@ class ConversationController extends GetxController {
                 final chatCtrl = Get.isRegistered<ChatController>() ? Get.find<ChatController>() : null;
                 final match = chatCtrl?.findMatchByAgoraUsername(channelId);
                 final recipientName = match?.profile.firstName ?? 'your match';
-                ProposeDateSheet.show(context, recipientName: recipientName);
+                ProposeDateSheet.show(
+                  context,
+                  recipientName: recipientName,
+                  controller: this,
+                );
               },
             ),
             ListTile(

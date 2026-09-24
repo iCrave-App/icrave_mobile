@@ -10,18 +10,27 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProposeDateSheet extends StatefulWidget {
   final String recipientName;
+  final ConversationController? controller;
 
   const ProposeDateSheet({
     super.key,
     required this.recipientName,
+    this.controller,
   });
 
-  static void show(BuildContext context, {required String recipientName}) {
+  static void show(
+    BuildContext context, {
+    required String recipientName,
+    ConversationController? controller,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => ProposeDateSheet(recipientName: recipientName),
+      builder: (context) => ProposeDateSheet(
+        recipientName: recipientName,
+        controller: controller,
+      ),
     );
   }
 
@@ -117,10 +126,9 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
   }
 
   Future<void> _sendProposal() async {
-    final venue = _venueController.text.trim();
+    String venue = _venueController.text.trim();
     if (venue.isEmpty) {
-      showError('Please suggest a venue or location');
-      return;
+      venue = "A cozy spot nearby (TBD)";
     }
 
     final combinedDateTime = DateTime(
@@ -135,20 +143,36 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
       _isSending = true;
     });
 
+    final ctrl = widget.controller ??
+        (Get.isRegistered<ConversationController>()
+            ? Get.find<ConversationController>()
+            : null);
+
+    if (ctrl == null) {
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+        });
+      }
+      showError('Chat session not found. Please re-open the conversation.');
+      return;
+    }
+
     try {
-      if (Get.isRegistered<ConversationController>()) {
-        final ctrl = Get.find<ConversationController>();
-        await ctrl.sendDateProposal(
-          activity: _selectedActivity,
-          venue: venue,
-          dateTime: combinedDateTime,
-          note: _noteController.text.trim().isNotEmpty ? _noteController.text.trim() : null,
-        );
+      await ctrl.sendDateProposal(
+        activity: _selectedActivity,
+        venue: venue,
+        dateTime: combinedDateTime,
+        note: _noteController.text.trim().isNotEmpty ? _noteController.text.trim() : null,
+      );
+      if (mounted) {
         Navigator.of(context).pop();
         showSuccess('Date proposal sent to ${widget.recipientName}! 🤞');
       }
     } catch (e) {
-      showError('Failed to send date proposal: $e');
+      if (mounted) {
+        showError('Failed to send date proposal: $e');
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -281,20 +305,32 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
               SizedBox(height: 18.h),
 
               // Venue
-              Text(
-                "Venue or Spot",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.sp,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Venue or Spot",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.sp,
+                    ),
+                  ),
+                  Text(
+                    "Optional (Defaults to nearby)",
+                    style: TextStyle(
+                      color: Colors.white38,
+                      fontSize: 11.sp,
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 6.h),
               TextField(
                 controller: _venueController,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: "e.g., The Met Lounge, Starbucks VI, or Central Park",
+                  hintText: "e.g., The Met Lounge, or leave empty for nearby",
                   hintStyle: TextStyle(color: Colors.white38, fontSize: 13.sp),
                   prefixIcon: Icon(
                     PhosphorIconsFill.mapPin,
