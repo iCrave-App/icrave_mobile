@@ -18,7 +18,6 @@ import 'package:icrave_mobile/features/profile/presentation/controller/subscript
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/photo_verification_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/record_voice_bio_sheet.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
@@ -153,6 +152,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         age: _calculateAge(userData),
         bio: userData.bio ?? 'No bio written yet.',
         isVerified: userData.isVerified,
+        voiceBioUrl: userData.voiceBioUrl,
+        voiceBioDuration: userData.voiceBioDuration,
+        gender: userData.gender,
+        objective: userData.objective,
+        interests: userData.interests,
+        physicalAppearance: userData.physicalAppearance,
+        onboardingResponses: userData.onboardingResponses.map((e) => e.toJson()).toList(),
       ),
     );
     NavigationService().pushWithAnimUp(

@@ -27,6 +27,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
+import '../../notifications/presentation/screens/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -259,81 +260,108 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildAppHeader() {
     return Positioned(
-      top: 0,
-      left: 16,
-      right: 16,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Image.asset(
-              "${CraveConstants.baseImg}/app_logo_red.png",
-              width: 72.w,
-              height: 38.h,
-              semanticLabel: 'App Logo',
-            ),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => const FlashCravingsFeedScreen());
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+      top: 10.h,
+      left: 16.w,
+      right: 16.w,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Image.asset(
+            "${CraveConstants.baseImg}/app_logo_red.png",
+            width: 72.w,
+            height: 38.h,
+            semanticLabel: 'App Logo',
+          ),
+          Row(
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  Get.to(() => const FlashCravingsFeedScreen());
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+                    ),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFF2A54).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFF2A54).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text("🔥", style: TextStyle(fontSize: 13.sp)),
+                      SizedBox(width: 4.w),
+                      Text(
+                        "Flash Cravings",
+                        style: TextStyle(
+                          color: const Color(0xFFFF2A54),
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.3,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text("🔥", style: TextStyle(fontSize: 13.sp)),
-                        SizedBox(width: 4.w),
-                        Text(
-                          "Flash Cravings",
-                          style: TextStyle(
-                            color: const Color(0xFFFF2A54),
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(width: 8.w),
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.sliders(
-                        PhosphorIconsStyle.light,
+              ),
+              SizedBox(width: 8.w),
+              _buildIconButton(
+                PhosphorIcon(
+                  PhosphorIcons.sliders(
+                    PhosphorIconsStyle.light,
+                  ),
+                  color: CraveColors.dark_red,
+                  size: 20.sp,
+                ),
+                () {
+                  Get.to(() => const AdjustPreferenceScreen());
+                },
+              ),
+              SizedBox(width: 6.w),
+              Obx(() {
+                final count = notificationsController.notificationCount.value;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _buildIconButton(
+                      PhosphorIcon(
+                        PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
+                        color: CraveColors.dark_red,
+                        size: 20.sp,
                       ),
-                      color: CraveColors.dark_red,
+                      () {
+                        notificationsController.fetchNotifications();
+                        Get.to(() => const NotificationsScreen());
+                      },
                     ),
-                    () { Get.to(const AppSettingScreen()); }),
-                const SizedBox(width: 4),
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
-                      color: CraveColors.dark_red,
-                    ), () {
-                  notificationsController.fetchNotifications();
-                }),
-              ],
-            ),
-          ],
-        ),
+                    if (count > 0)
+                      Positioned(
+                        top: 2.h,
+                        right: 2.w,
+                        child: Container(
+                          width: 8.w,
+                          height: 8.w,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFF2A54),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -967,11 +995,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: icon,
-      splashColor: CraveColors.dark_red,
+  Widget _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Container(
+        width: 38.w,
+        height: 38.w,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.92),
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: icon,
+      ),
     );
   }
 
