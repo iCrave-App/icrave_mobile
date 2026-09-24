@@ -9,7 +9,6 @@ import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/for_you/presentation/screens/adjust_preference_screen.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/flash_cravings_feed_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
@@ -22,10 +21,16 @@ import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/send_crave_note_dialog.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/change_location_sheet.dart';
+import 'package:icrave_mobile/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:icrave_mobile/utils/services/user_location_service.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -68,6 +73,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // Start animation when widget is built
     _animationController.forward();
     dashCtrl.loadMatches();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UserLocationService().autoCheckAndUpdateLocation();
+    });
+  }
+
+  String _getUserGenericAddress() {
+    if (Get.isRegistered<UserData>()) {
+      final user = Get.find<UserData>();
+      final generic = LocationUtils.toGenericAddress(user.address);
+      if (generic.isNotEmpty) return generic;
+    }
+    return 'Nearby';
   }
 
   @override
@@ -258,81 +275,165 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildAppHeader() {
     return Positioned(
-      top: 0,
-      left: 16,
-      right: 16,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Image.asset(
-              "${CraveConstants.baseImg}/app_logo_red.png",
-              width: 72.w,
-              height: 38.h,
-              semanticLabel: 'App Logo',
-            ),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => const FlashCravingsFeedScreen());
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+      top: 10.h,
+      left: 16.w,
+      right: 16.w,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "${CraveConstants.baseImg}/app_logo_red.png",
+                width: 66.w,
+                height: 34.h,
+                semanticLabel: 'App Logo',
+              ),
+              SizedBox(width: 5.w),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  ChangeLocationSheet.show(context);
+                  if (mounted) setState(() {});
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(color: Colors.grey.shade300, width: 0.8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
                       ),
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFF2A54).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text("🔥", style: TextStyle(fontSize: 13.sp)),
-                        SizedBox(width: 4.w),
-                        Text(
-                          "Flash Cravings",
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        PhosphorIcons.mapPin(PhosphorIconsStyle.fill),
+                        size: 11.sp,
+                        color: CraveColors.dark_red,
+                      ),
+                      SizedBox(width: 3.w),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: 65.w),
+                        child: Text(
+                          _getUserGenericAddress(),
                           style: TextStyle(
-                            color: const Color(0xFFFF2A54),
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.3,
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
                           ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                         ),
-                      ],
-                    ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 13.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(width: 8.w),
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.sliders(
-                        PhosphorIconsStyle.light,
-                      ),
-                      color: CraveColors.dark_red,
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  Get.to(() => const FlashCravingsFeedScreen());
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF2A101C), Color(0xFF190B14)],
                     ),
-                    () { Get.to(const AppSettingScreen()); }),
-                const SizedBox(width: 4),
-                _buildIconButton(
-                    PhosphorIcon(
-                      PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
-                      color: CraveColors.dark_red,
-                    ), () {
-                  notificationsController.fetchNotifications();
-                }),
-              ],
-            ),
-          ],
-        ),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFF2A54).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text("🔥", style: TextStyle(fontSize: 13.sp)),
+                      SizedBox(width: 4.w),
+                      Text(
+                        "Flash Cravings",
+                        style: TextStyle(
+                          color: const Color(0xFFFF2A54),
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              _buildIconButton(
+                PhosphorIcon(
+                  PhosphorIcons.sliders(
+                    PhosphorIconsStyle.light,
+                  ),
+                  color: CraveColors.dark_red,
+                  size: 20.sp,
+                ),
+                () {
+                  Get.to(() => const AdjustPreferenceScreen());
+                },
+              ),
+              SizedBox(width: 6.w),
+              Obx(() {
+                final count = notificationsController.notificationCount.value;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _buildIconButton(
+                      PhosphorIcon(
+                        PhosphorIcons.bellSimple(PhosphorIconsStyle.light),
+                        color: CraveColors.dark_red,
+                        size: 20.sp,
+                      ),
+                      () {
+                        notificationsController.fetchNotifications();
+                        Get.to(() => const NotificationScreen());
+                      },
+                    ),
+                    if (count > 0)
+                      Positioned(
+                        top: 2.h,
+                        right: 2.w,
+                        child: Container(
+                          width: 8.w,
+                          height: 8.w,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFF2A54),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -592,6 +693,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Voice Bio pill player (if available)
+                    if (profile.profile.voiceBioUrl != null &&
+                        profile.profile.voiceBioUrl!.isNotEmpty) ...[
+                      VoiceBioPlayerWidget(
+                        audioUrl: profile.profile.voiceBioUrl!,
+                        durationSeconds: profile.profile.voiceBioDuration,
+                        isCompact: true,
+                      ),
+                      SizedBox(height: 8.h),
+                    ],
+
                     // Badges row: Compatibility + Crave Note
                     Row(
                       children: [
@@ -720,8 +832,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         SizedBox(width: 12.w),
                         Expanded(
                           child: BioContainer(
-                            text: profile.profile.address.isNotEmpty
-                                ? profile.profile.address
+                            text: LocationUtils.toGenericAddress(profile.profile.address).isNotEmpty
+                                ? LocationUtils.toGenericAddress(profile.profile.address)
                                 : "Nearby",
                             asset: "${CraveConstants.baseSvg}/house.svg",
                           ),
@@ -955,11 +1067,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: icon,
-      splashColor: CraveColors.dark_red,
+  Widget _buildIconButton(PhosphorIcon icon, VoidCallback onPressed) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Container(
+        width: 38.w,
+        height: 38.w,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.92),
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: icon,
+      ),
     );
   }
 

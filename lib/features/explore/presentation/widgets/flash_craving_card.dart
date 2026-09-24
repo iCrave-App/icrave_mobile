@@ -53,7 +53,10 @@ class _FlashCravingCardState extends State<FlashCravingCard> {
       case 'food':
         return Colors.amber;
       case 'nightlife':
+      case 'cocktails':
         return Colors.purpleAccent;
+      case 'dinner':
+        return const Color(0xFFFF2A54);
       case 'fitness':
         return Colors.greenAccent;
       case 'events':
@@ -63,9 +66,39 @@ class _FlashCravingCardState extends State<FlashCravingCard> {
       case 'travel':
         return Colors.lightBlueAccent;
       case 'movies':
+      case 'cinema':
         return Colors.indigoAccent;
+      case 'spontaneous':
+        return Colors.tealAccent;
       default:
         return CraveColors.primaryColor;
+    }
+  }
+
+  String _getCategoryEmoji(String cat) {
+    switch (cat.toLowerCase()) {
+      case 'coffee':
+        return '☕';
+      case 'cocktails':
+      case 'nightlife':
+        return '🍸';
+      case 'dinner':
+        return '🍣';
+      case 'food':
+        return '🍕';
+      case 'cinema':
+      case 'movies':
+        return '🎬';
+      case 'fitness':
+        return '💪';
+      case 'events':
+        return '🎟️';
+      case 'spontaneous':
+        return '⚡';
+      case 'travel':
+        return '✈️';
+      default:
+        return '🔥';
     }
   }
 
@@ -230,14 +263,21 @@ class _FlashCravingCardState extends State<FlashCravingCard> {
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border.all(color: catColor.withOpacity(0.3)),
                 ),
-                child: Text(
-                  widget.craving.category.toUpperCase(),
-                  style: TextStyle(
-                    color: catColor,
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_getCategoryEmoji(widget.craving.category), style: TextStyle(fontSize: 10.sp)),
+                    SizedBox(width: 4.w),
+                    Text(
+                      widget.craving.category.toUpperCase(),
+                      style: TextStyle(
+                        color: catColor,
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               SizedBox(width: 8.w),

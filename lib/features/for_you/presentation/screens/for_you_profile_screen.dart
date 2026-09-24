@@ -9,6 +9,7 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 
 class ForYouProfileScreen extends StatelessWidget {
   final ForYouPotentialMatch forYouPotentialMatch;
@@ -81,7 +82,9 @@ class ForYouProfileScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 16.w),
                   BioContainer(
-                    text: matchProfile.address.isNotEmpty ? matchProfile.address : 'Nearby',
+                    text: LocationUtils.toGenericAddress(matchProfile.address).isNotEmpty
+                        ? LocationUtils.toGenericAddress(matchProfile.address)
+                        : 'Nearby',
                     asset: "${CraveConstants.baseSvg}/house.svg",
                     color: const Color.fromRGBO(253, 244, 244, 1),
                     opacity: 1,

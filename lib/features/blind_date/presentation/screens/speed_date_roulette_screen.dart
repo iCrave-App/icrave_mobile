@@ -125,6 +125,110 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // Craving Hour Live / Rush Status Card
+          Obx(() {
+            final isRush = controller.isRushActive.value;
+            final queueCount = controller.activeQueueCount.value;
+
+            return Container(
+              margin: EdgeInsets.only(top: 8.h, bottom: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: isRush
+                      ? [const Color(0xFF3B0B1D), const Color(0xFF1F060F)]
+                      : [const Color(0xFF1E1520), const Color(0xFF120C14)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: isRush
+                      ? const Color(0xFFFF2A54)
+                      : const Color(0xFFFF2A54).withOpacity(0.3),
+                  width: 1.2,
+                ),
+                boxShadow: isRush
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFFFF2A54).withOpacity(0.35),
+                          blurRadius: 14,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: isRush
+                          ? const Color(0xFFFF2A54).withOpacity(0.2)
+                          : Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      isRush ? PhosphorIconsFill.fire : PhosphorIconsFill.clockCountdown,
+                      color: isRush ? const Color(0xFFFF2A54) : Colors.amberAccent,
+                      size: 20.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              isRush ? "🔥 CRAVING HOUR IS LIVE" : "⚡ CRAVING HOUR",
+                              style: TextStyle(
+                                color: isRush ? const Color(0xFFFF2A54) : Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.sp,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const Spacer(),
+                            if (isRush)
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFF2A54),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Text(
+                                  "2X SPEED",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        SizedBox(height: 3.h),
+                        Text(
+                          isRush
+                              ? "$queueCount cravers online • Instant audio pairing active"
+                              : (controller.rushDescription.value.isNotEmpty
+                                  ? controller.rushDescription.value
+                                  : "Peak queue hours with 2x match speed"),
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11.5.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
           const Spacer(),
           // Radar Pulse Animation
           AnimatedBuilder(
@@ -378,66 +482,163 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedBuilder(
-                  animation: _soundWaveController,
-                  builder: (context, child) {
-                    return Container(
-                      padding: EdgeInsets.all(8.w * _soundWaveController.value + 4.w),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: CraveColors.primaryColor.withOpacity(0.4 * _soundWaveController.value + 0.2),
-                          width: 3,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(80.r),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Partner Avatar or Placeholder
+                // Dynamic Live Audio Volume Visualizer (Concentric Rings & Glow)
+                Obx(() {
+                  final partnerVol = controller.partnerVolumeLevel.value;
+                  final isPartnerSpeaking = partnerVol > 0.05;
+
+                  return AnimatedBuilder(
+                    animation: _soundWaveController,
+                    builder: (context, child) {
+                      final idlePulse = _soundWaveController.value;
+
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Outer glow ripple when partner speaks
+                          if (isPartnerSpeaking)
                             Container(
-                              width: 140.w,
-                              height: 140.w,
-                              color: const Color(0xFF26121E),
-                              child: (partner?.avatar.isNotEmpty == true)
-                                  ? CachedNetworkImage(
-                                      imageUrl: partner!.avatar,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : Icon(PhosphorIconsFill.user, color: Colors.white30, size: 64.sp),
-                            ),
-                            // Frosted Glass Blur Mask
-                            BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                              child: Container(
-                                width: 140.w,
-                                height: 140.w,
-                                color: Colors.black.withOpacity(0.35),
+                              width: (180.w * (1.0 + partnerVol * 0.35)).clamp(150.0, 240.0),
+                              height: (180.w * (1.0 + partnerVol * 0.35)).clamp(150.0, 240.0),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: CraveColors.primaryColor.withOpacity((partnerVol * 0.65).clamp(0.1, 0.85)),
+                                  width: 2.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: CraveColors.primaryColor.withOpacity((partnerVol * 0.5).clamp(0.15, 0.7)),
+                                    blurRadius: 32,
+                                    spreadRadius: partnerVol * 8,
+                                  ),
+                                ],
                               ),
                             ),
-                            // Mystery Sparkle Icon
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(PhosphorIconsFill.sparkle, color: CraveColors.primaryColor, size: 36.sp),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  "Secret Craver",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+
+                          // Inner reactive ring
+                          Container(
+                            padding: EdgeInsets.all(isPartnerSpeaking ? (12.w * partnerVol + 5.w) : (6.w * idlePulse + 4.w)),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isPartnerSpeaking
+                                    ? CraveColors.primaryColor.withOpacity(0.95)
+                                    : CraveColors.primaryColor.withOpacity(0.35 * idlePulse + 0.2),
+                                width: isPartnerSpeaking ? 3.5 : 2.5,
+                              ),
                             ),
-                          ],
-                        ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(80.r),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Partner Avatar or Placeholder
+                                  Container(
+                                    width: 140.w,
+                                    height: 140.w,
+                                    color: const Color(0xFF26121E),
+                                    child: (partner?.avatar.isNotEmpty == true)
+                                        ? CachedNetworkImage(
+                                            imageUrl: partner!.avatar,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Icon(PhosphorIconsFill.user, color: Colors.white30, size: 64.sp),
+                                  ),
+                                  // Frosted Glass Blur Mask
+                                  BackdropFilter(
+                                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                                    child: Container(
+                                      width: 140.w,
+                                      height: 140.w,
+                                      color: Colors.black.withOpacity(0.35),
+                                    ),
+                                  ),
+                                  // Mystery Sparkle Icon
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(PhosphorIconsFill.sparkle, color: CraveColors.primaryColor, size: 36.sp),
+                                      SizedBox(height: 4.h),
+                                      Text(
+                                        "Secret Craver",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }),
+
+                // Live Audio Equalizer Indicator
+                SizedBox(height: 10.h),
+                Obx(() {
+                  final partnerVol = controller.partnerVolumeLevel.value;
+                  final isPartnerSpeaking = partnerVol > 0.05;
+
+                  return Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: isPartnerSpeaking
+                          ? CraveColors.primaryColor.withOpacity(0.18)
+                          : Colors.white.withOpacity(0.06),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: isPartnerSpeaking
+                            ? CraveColors.primaryColor.withOpacity(0.55)
+                            : Colors.white12,
+                        width: 1.0,
                       ),
-                    );
-                  },
-                ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          PhosphorIconsFill.waveform,
+                          color: isPartnerSpeaking ? CraveColors.primaryColor : Colors.white38,
+                          size: 14.sp,
+                        ),
+                        SizedBox(width: 6.w),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(7, (i) {
+                            final barHeight = isPartnerSpeaking
+                                ? (6.0 + (i % 3 + 1) * (partnerVol * 14.0)).clamp(4.0, 20.0)
+                                : 4.0;
+                            return Container(
+                              margin: EdgeInsets.symmetric(horizontal: 1.5.w),
+                              width: 3.w,
+                              height: barHeight,
+                              decoration: BoxDecoration(
+                                color: isPartnerSpeaking ? CraveColors.primaryColor : Colors.white30,
+                                borderRadius: BorderRadius.circular(2.r),
+                              ),
+                            );
+                          }),
+                        ),
+                        SizedBox(width: 6.w),
+                        Text(
+                          isPartnerSpeaking ? "Speaking..." : "Listening",
+                          style: TextStyle(
+                            color: isPartnerSpeaking ? Colors.white : Colors.white54,
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
                 SizedBox(height: 14.h),
                 Text(
                   partner?.firstName ?? "Anonymous Craver",
@@ -617,22 +818,40 @@ class _SpeedDateRouletteScreenState extends State<SpeedDateRouletteScreen>
                     onPressed: () => controller.toggleSpeaker(),
                   ),
 
-                  // Mic Mute
-                  GestureDetector(
-                    onTap: () => controller.toggleMute(),
-                    child: Container(
-                      padding: EdgeInsets.all(14.w),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: controller.isMuted.value ? Colors.white12 : CraveColors.primaryColor,
+                  // Mic Mute with Live Decibel Indicator
+                  Obx(() {
+                    final localVol = controller.localVolumeLevel.value;
+                    final isSpeaking = localVol > 0.05 && !controller.isMuted.value;
+
+                    return GestureDetector(
+                      onTap: () => controller.toggleMute(),
+                      child: Container(
+                        padding: EdgeInsets.all(14.w),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: controller.isMuted.value
+                              ? Colors.white12
+                              : CraveColors.primaryColor,
+                          boxShadow: isSpeaking
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.greenAccent.withOpacity((localVol * 0.85).clamp(0.3, 0.9)),
+                                    blurRadius: 20,
+                                    spreadRadius: (localVol * 6).clamp(2.0, 8.0),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Icon(
+                          controller.isMuted.value
+                              ? PhosphorIconsRegular.microphoneSlash
+                              : PhosphorIconsFill.microphone,
+                          color: Colors.white,
+                          size: 26.sp,
+                        ),
                       ),
-                      child: Icon(
-                        controller.isMuted.value ? PhosphorIconsRegular.microphoneSlash : PhosphorIconsFill.microphone,
-                        color: Colors.white,
-                        size: 26.sp,
-                      ),
-                    ),
-                  ),
+                    );
+                  }),
 
                   // End Call
                   IconButton(

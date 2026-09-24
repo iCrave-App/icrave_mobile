@@ -97,7 +97,21 @@ class EditProfileController extends GetxController {
       userQuestionResponse = user.onboardingResponses;
 
       // Initialize bio controller
+      if (user.bio != null && user.bio!.isNotEmpty) {
+        bioController.text = user.bio!;
+      }
       bioCharCount.value = bioController.text.length;
+
+      // Populate pictures from user profile
+      if (user.pictures.isNotEmpty) {
+        for (int i = 0; i < user.pictures.length && i < images.length; i++) {
+          final pic = user.pictures[i];
+          if (pic.url.isNotEmpty) {
+            images[i] = XFile(pic.url);
+          }
+        }
+        images.refresh();
+      }
 
       // Convert to labelNames
       selectedInterestLabels.value = getSelectedInterestNames(
@@ -418,15 +432,19 @@ class EditProfileController extends GetxController {
   }
 
   Future<List<DIO.MultipartFile>> convertImagesToMultipart() async {
-    final List<DIO.MultipartFile> imageFiles = await Future.wait(
-      images.nonNulls.map((f) async {
-        return DIO.MultipartFile.fromFile(
-          f!.path,
-          filename: f!.name,
-        );
-      }),
-    );
-
+    final List<DIO.MultipartFile> imageFiles = [];
+    for (final f in images.nonNulls) {
+      if (f.path.startsWith('http://') || f.path.startsWith('https://')) {
+        continue; // Existing remote photo
+      }
+      final file = File(f.path);
+      if (await file.exists()) {
+        imageFiles.add(await DIO.MultipartFile.fromFile(
+          f.path,
+          filename: f.name,
+        ));
+      }
+    }
     return imageFiles;
   }
 
@@ -447,8 +465,28 @@ class EditProfileController extends GetxController {
 
   Future<void> saveBio() async {
     userDataPayload.addAll({'bio': bioController.text.trim()});
-    //final bioPayload = ;
     await updateUserProfile(userDataPayload, true);
+  }
+
+  Future<void> saveCompleteProfile() async {
+    final trimmedBio = bioController.text.trim();
+    userDataPayload['bio'] = trimmedBio;
+
+    if (objective.value.isNotEmpty) {
+      userDataPayload['objective'] = objective.value;
+    }
+
+    // Preserve remote pictures in order
+    final existingUrls = images.nonNulls
+        .where((f) => f.path.startsWith('http://') || f.path.startsWith('https://'))
+        .map((f) => f.path)
+        .toList();
+
+    for (int i = 0; i < existingUrls.length; i++) {
+      userDataPayload['existingPictures[$i]'] = existingUrls[i];
+    }
+
+    await updateUserProfile(userDataPayload, false);
   }
 
   updatePrefUserData(UserData user) async {

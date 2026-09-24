@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/change_location_sheet.dart';
 import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class AdjustPreferenceScreen extends StatefulWidget {
   static const String path = "/adjustPreferenceScreen";
@@ -23,6 +27,15 @@ class _AdjustPreferenceScreenState extends State<AdjustPreferenceScreen> {
   late RangeValues _ageRange;
   late String _selectedGender;
   bool _isSaving = false;
+
+  String _getUserAddress() {
+    if (Get.isRegistered<UserData>()) {
+      final user = Get.find<UserData>();
+      final generic = LocationUtils.toGenericAddress(user.address);
+      if (generic.isNotEmpty) return generic;
+    }
+    return 'Nearby';
+  }
 
   @override
   void initState() {
@@ -94,7 +107,95 @@ class _AdjustPreferenceScreenState extends State<AdjustPreferenceScreen> {
                 color: Colors.grey[600],
               ),
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 20.h),
+
+            // Discovery Location Card
+            Container(
+              padding: EdgeInsets.all(16.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Discovery Location",
+                        style: CraveTextStyles.body2(context).copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () async {
+                          ChangeLocationSheet.show(context);
+                          if (mounted) setState(() {});
+                        },
+                        child: Text(
+                          "Change",
+                          style: TextStyle(
+                            color: CraveColors.red,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13.sp,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10.h),
+                  GestureDetector(
+                    onTap: () async {
+                      ChangeLocationSheet.show(context);
+                      if (mounted) setState(() {});
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            PhosphorIcons.mapPin(PhosphorIconsStyle.fill),
+                            color: CraveColors.dark_red,
+                            size: 16.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Text(
+                              _getUserAddress(),
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: Colors.grey.shade400,
+                            size: 18.sp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
 
             // Distance Preference Card
             Container(

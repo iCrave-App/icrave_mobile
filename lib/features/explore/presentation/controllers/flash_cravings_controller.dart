@@ -24,13 +24,16 @@ class FlashCravingsController extends GetxController {
 
   final List<Map<String, String>> categories = [
     {'id': 'all', 'label': 'All', 'emoji': '✨'},
+    {'id': 'coffee', 'label': 'Coffee & Chat', 'emoji': '☕'},
+    {'id': 'cocktails', 'label': 'Cocktails & Drinks', 'emoji': '🍸'},
+    {'id': 'dinner', 'label': 'Dinner & Date', 'emoji': '🍣'},
+    {'id': 'cinema', 'label': 'Cinema & Movies', 'emoji': '🎬'},
     {'id': 'food', 'label': 'Food & Dining', 'emoji': '🍕'},
-    {'id': 'nightlife', 'label': 'Nightlife & Drinks', 'emoji': '🍸'},
+    {'id': 'nightlife', 'label': 'Nightlife & Clubs', 'emoji': '🪩'},
     {'id': 'fitness', 'label': 'Workout / Gym', 'emoji': '💪'},
     {'id': 'events', 'label': 'Events & Shows', 'emoji': '🎟️'},
-    {'id': 'coffee', 'label': 'Coffee & Chill', 'emoji': '☕'},
-    {'id': 'travel', 'label': 'Roadtrips / Travel', 'emoji': '✈️'},
-    {'id': 'movies', 'label': 'Cinema / Movies', 'emoji': '🍿'},
+    {'id': 'spontaneous', 'label': 'Spontaneous', 'emoji': '⚡'},
+    {'id': 'travel', 'label': 'Roadtrips & Travel', 'emoji': '✈️'},
   ];
 
   @override

@@ -16,6 +16,8 @@ import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -29,19 +31,14 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(84.h);
+  Size get preferredSize => Size.fromHeight(72.h);
 
   @override
   Widget build(BuildContext context) {
     final photoCount = userData.profile.pictures.isNotEmpty
         ? userData.profile.pictures.length
         : 1;
-    final address = userData.profile.address.isNotEmpty
-        ? userData.profile.address
-        : 'Somolu';
-    final distanceText = userData.distance > 0
-        ? '${userData.distance} km away'
-        : 'nearby';
+    final locationLabel = _buildLocationLabel();
 
     return AppBar(
       automaticallyImplyLeading: false,
@@ -127,22 +124,9 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           _buildOnlineStatusDot(),
                         ],
                       ),
-                      SizedBox(height: 2.h),
+                      SizedBox(height: 3.h),
 
-                      // Location & Distance
-                      Text(
-                        "$address ($distanceText)",
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: Colors.grey[600],
-                          height: 1.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: 2.h),
-
-                      // Current Location & Photos count
+                      // Location & Photo Count / Profile Preview Hint
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -154,19 +138,20 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                           SizedBox(width: 3.w),
                           Flexible(
                             child: Text(
-                              "$address • $photoCount photos",
+                              "$locationLabel • $photoCount photo${photoCount == 1 ? '' : 's'}",
                               style: TextStyle(
-                                fontSize: 11.sp,
-                                color: Colors.grey[700],
+                                fontSize: 11.5.sp,
+                                color: Colors.grey[600],
                                 fontWeight: FontWeight.w500,
                               ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Icon(
                             Icons.chevron_right,
                             size: 13.sp,
-                            color: Colors.grey[500],
+                            color: Colors.grey[400],
                           ),
                         ],
                       ),
@@ -196,6 +181,20 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     color: CraveColors.dark_red,
                   ),
                   _buildActionButton(
+                    onTap: () {
+                      final ctrl = Get.isRegistered<ConversationController>()
+                          ? Get.find<ConversationController>()
+                          : null;
+                      ProposeDateSheet.show(
+                        context,
+                        recipientName: userData.profile.firstName,
+                        controller: ctrl,
+                      );
+                    },
+                    icon: PhosphorIcons.calendarHeart,
+                    color: CraveColors.dark_red,
+                  ),
+                  _buildActionButton(
                     onTap: () => _showMoreOptions(context),
                     icon: PhosphorIcons.dotsThreeVertical,
                     color: Colors.black87,
@@ -207,6 +206,21 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
     );
+  }
+
+  String _buildLocationLabel() {
+    final genericAddress = LocationUtils.toGenericAddress(userData.profile.address);
+    final hasValidAddress = genericAddress.isNotEmpty;
+
+    if (hasValidAddress && userData.distance > 0) {
+      return '$genericAddress • ${userData.distance} km away';
+    } else if (hasValidAddress) {
+      return genericAddress;
+    } else if (userData.distance > 0) {
+      return '${userData.distance} km away';
+    } else {
+      return 'Nearby';
+    }
   }
 
   Widget _buildOnlineStatusDot() {
@@ -367,6 +381,21 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _buildOptionTile(
+              icon: PhosphorIcons.calendarHeart,
+              title: 'Propose a Date 📅',
+              onTap: () {
+                final ctrl = Get.isRegistered<ConversationController>()
+                    ? Get.find<ConversationController>()
+                    : null;
+                Navigator.pop(context);
+                ProposeDateSheet.show(
+                  context,
+                  recipientName: userData.profile.firstName,
+                  controller: ctrl,
+                );
+              },
+            ),
             _buildOptionTile(
               icon: PhosphorIcons.userMinus,
               title: 'Unmatch',

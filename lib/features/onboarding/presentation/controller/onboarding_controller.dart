@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart' as DIO;
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:icrave_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/dashboard.dart';
 import 'package:icrave_mobile/features/onboarding/data/interest.dart';
@@ -524,9 +525,10 @@ Future<void> goToOnboardingScreenQuestions() async {
 
       if (placemarks.isEmpty) return null;
       Placemark place = placemarks.first;
-      return '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
+      return LocationUtils.formatPlacemark(place);
     } catch (e) {
       showError("No address available");
+      return null;
     }
   }
 

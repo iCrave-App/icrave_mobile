@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:collection/collection.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +17,9 @@ import 'package:icrave_mobile/features/profile/presentation/controller/edit_prof
 import 'package:icrave_mobile/features/profile/presentation/controller/subscription_controller.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/safety_tips_screen.dart';
+import 'package:icrave_mobile/features/profile/presentation/screens/photo_verification_screen.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/voice_bio_player_widget.dart';
+import 'package:icrave_mobile/features/profile/presentation/widgets/record_voice_bio_sheet.dart';
 import 'package:icrave_mobile/features/profile/presentation/widgets/settings_app_bar.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
@@ -27,6 +28,7 @@ import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
@@ -137,7 +139,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       profile: pm.Profile(
         id: userData.id,
         firstName: userData.firstName,
-        address: userData.address.isNotEmpty ? userData.address : 'Nearby',
+        address: LocationUtils.toGenericAddress(userData.address).isNotEmpty
+            ? LocationUtils.toGenericAddress(userData.address)
+            : 'Nearby',
         pictures: userData.pictures
             .asMap()
             .entries
@@ -151,6 +155,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         age: _calculateAge(userData),
         bio: userData.bio ?? 'No bio written yet.',
         isVerified: userData.isVerified,
+        voiceBioUrl: userData.voiceBioUrl,
+        voiceBioDuration: userData.voiceBioDuration,
+        gender: userData.gender,
+        objective: userData.objective,
+        interests: userData.interests,
+        physicalAppearance: userData.physicalAppearance,
+        onboardingResponses: userData.onboardingResponses.map((e) => e.toJson()).toList(),
       ),
     );
     NavigationService().pushWithAnimUp(
@@ -205,6 +216,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 // 5. Dynamic VIP Membership Card
                 Obx(() => _buildMembershipCard()),
+
+                SizedBox(height: 14.h),
+
+                // Voice Bio
+                _buildVoiceBioSection(),
 
                 SizedBox(height: 14.h),
 
@@ -360,7 +376,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(width: 4.w),
             Text(
-              userData.address.isNotEmpty ? userData.address : "Location set to nearby",
+              LocationUtils.toGenericAddress(userData.address).isNotEmpty
+                  ? LocationUtils.toGenericAddress(userData.address)
+                  : "Location set to nearby",
               style: TextStyle(
                 fontSize: 12.5.sp,
                 color: Colors.grey.shade700,
@@ -468,8 +486,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildVerificationBanner() {
+    final isApproved = userData.isVerified || userData.verificationStatus == 'approved';
+    final isPending = userData.verificationStatus == 'pending';
+    final isRejected = userData.verificationStatus == 'rejected';
+
+    final String title;
+    final String subtitle;
+    final IconData icon;
+    final Color accentColor;
+
+    if (isApproved) {
+      title = "Photo Verified ✅";
+      subtitle = "Your profile is verified with the official blue badge.";
+      icon = Icons.verified;
+      accentColor = const Color(0xFF00B2FF);
+    } else if (isPending) {
+      title = "Verification Under Review ⏳";
+      subtitle = "We're reviewing your selfie. This usually takes under 24 hours.";
+      icon = Icons.hourglass_top_rounded;
+      accentColor = const Color(0xFFFFB800);
+    } else if (isRejected) {
+      title = "Verification Rejected ⚠️";
+      subtitle = "Your selfie could not be verified. Tap to retake a photo.";
+      icon = Icons.error_outline;
+      accentColor = const Color(0xFFFF4D4F);
+    } else {
+      title = "Get Photo Verified 🛡️";
+      subtitle = "Earn your blue badge and get up to 3x more matches!";
+      icon = Icons.verified_user;
+      accentColor = const Color(0xFF00B2FF);
+    }
+
     return GestureDetector(
-      onTap: () => Get.to(() => const SafetyTipsPage(title: "Safety Tips")),
+      onTap: () {
+        if (isApproved) {
+          showSuccess("Your account is already photo verified! 🛡️");
+        } else if (isPending) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF1A1016),
+              title: const Text("Verification in Review ⏳", style: TextStyle(color: Colors.white)),
+              content: const Text(
+                "Your verification selfie has been submitted and is currently being reviewed by our moderation team.",
+                style: TextStyle(color: Colors.white70),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("OK", style: TextStyle(color: Color(0xFF00B2FF))),
+                ),
+              ],
+            ),
+          );
+        } else {
+          Get.to(() => const PhotoVerificationScreen())?.then((_) {
+            _refreshProfile();
+          });
+        }
+      },
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h),
         padding: EdgeInsets.all(14.w),
@@ -479,12 +554,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: const Color(0xFF00B2FF).withOpacity(0.5),
+            color: accentColor.withOpacity(0.5),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00B2FF).withOpacity(0.15),
+              color: accentColor.withOpacity(0.15),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -495,10 +570,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: const Color(0xFF00B2FF).withOpacity(0.15),
+                color: accentColor.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.verified_user, color: const Color(0xFF00B2FF), size: 22.sp),
+              child: Icon(icon, color: accentColor, size: 22.sp),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -506,7 +581,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Get Photo Verified 🛡️",
+                    title,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -515,7 +590,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    "Earn your blue badge and get up to 3x more matches!",
+                    subtitle,
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 11.sp,
@@ -767,8 +842,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   String displayName = interest;
                   if (RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(interest)) {
                     final found = interestList.firstWhereOrNull((e) => e.id == interest);
-                    if (found != null && found.name.isNotEmpty) {
-                      displayName = found.name;
+                    if (found != null && found.name != null && found.name!.isNotEmpty) {
+                      displayName = found.name!;
                     }
                   }
                   return Container(
@@ -917,5 +992,198 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return url.replaceFirst('http://', 'https://');
     }
     return url;
+  }
+
+  Widget _buildVoiceBioSection() {
+    final hasVoiceBio = userData.voiceBioUrl != null && userData.voiceBioUrl!.isNotEmpty;
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      child: hasVoiceBio
+          ? Column(
+              children: [
+                VoiceBioPlayerWidget(
+                  audioUrl: userData.voiceBioUrl!,
+                  durationSeconds: userData.voiceBioDuration,
+                  isLightMode: false,
+                  onDelete: _confirmDeleteVoiceBio,
+                ),
+                SizedBox(height: 6.h),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () {
+                      RecordVoiceBioSheet.show(context, onSaved: (updated) {
+                        setState(() {
+                          userData = updated;
+                        });
+                      });
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(PhosphorIconsFill.microphone, size: 14.sp, color: const Color(0xFFFF2A54)),
+                          SizedBox(width: 4.w),
+                          Text(
+                            "Re-record Voice Bio",
+                            style: TextStyle(
+                              color: const Color(0xFFFF2A54),
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : GestureDetector(
+              onTap: () {
+                RecordVoiceBioSheet.show(context, onSaved: (updated) {
+                  setState(() {
+                    userData = updated;
+                  });
+                });
+              },
+              child: Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF26101D), Color(0xFF160A12)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18.r),
+                  border: Border.all(
+                    color: const Color(0xFFFF2A54).withOpacity(0.4),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFF2A54).withOpacity(0.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44.w,
+                      height: 44.w,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [Color(0xFFFF2A54), Color(0xFFC71585)],
+                        ),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          PhosphorIconsFill.microphone,
+                          color: Colors.white,
+                          size: 22.sp,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 14.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Add Voice Bio",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                              SizedBox(width: 6.w),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFF2A54),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Text(
+                                  "+15% BOOST",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 3.h),
+                          Text(
+                            "Record a 30s voice clip so cravers can hear your vibe!",
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11.5.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 14.sp),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+
+  void _confirmDeleteVoiceBio() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1019),
+        title: const Text("Remove Voice Bio?", style: TextStyle(color: Colors.white)),
+        content: const Text(
+          "Are you sure you want to remove your voice bio? You can always record a new one anytime.",
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text("Keep", style: TextStyle(color: Colors.white60)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                final api = Get.find<Api>();
+                await api.dio.delete(CraveEndpoints.voiceBio);
+
+                final updated = userData.copyWith(voiceBioUrl: null, voiceBioDuration: 0);
+                final storage = SecureStorageService();
+                await storage.setStringValue(CraveConstants.userData, jsonEncode(updated.toJson()));
+
+                if (Get.isRegistered<UserData>()) {
+                  Get.delete<UserData>();
+                }
+                Get.put<UserData>(updated);
+
+                setState(() {
+                  userData = updated;
+                });
+                showSuccess("Voice bio removed.");
+              } catch (e) {
+                showError("Failed to remove voice bio: $e");
+              }
+            },
+            child: const Text("Remove", style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
   }
 }
