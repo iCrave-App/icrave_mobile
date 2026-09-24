@@ -21,6 +21,7 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/send_crave_note_dialog.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -591,48 +592,86 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Compatibility Score Badge
-                    if (profile.matchScore > 0 || profile.interestOverlap > 0) ...[
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2A101C), Color(0xFF190B14)],
-                          ),
-                          borderRadius: BorderRadius.circular(20.r),
-                          border: Border.all(
-                            color: const Color(0xFFFF2A54),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF2A54).withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("⚡", style: TextStyle(fontSize: 11.sp)),
-                            SizedBox(width: 4.w),
-                            Text(
-                              profile.matchScore > 0
-                                  ? "${(profile.matchScore * 100).toInt()}% Match"
-                                  : "${profile.interestOverlap} Shared Interests",
-                              style: TextStyle(
+                    // Badges row: Compatibility + Crave Note
+                    Row(
+                      children: [
+                        if (profile.matchScore > 0 || profile.interestOverlap > 0) ...[
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+                              ),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(
                                 color: const Color(0xFFFF2A54),
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.3,
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFF2A54).withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text("⚡", style: TextStyle(fontSize: 11.sp)),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  profile.matchScore > 0
+                                      ? "${(profile.matchScore * 100).toInt()}% Match"
+                                      : "${profile.interestOverlap} Shared Interests",
+                                  style: TextStyle(
+                                    color: const Color(0xFFFF2A54),
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                        ],
+                        GestureDetector(
+                          onTap: _openCraveNoteDialog,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.55),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 1.0,
                               ),
                             ),
-                          ],
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  PhosphorIcons.chatTeardropText(PhosphorIconsStyle.fill),
+                                  color: const Color(0xFFFF2A54),
+                                  size: 13.sp,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  "Add Note",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 8.h),
-                    ],
+                      ],
+                    ),
+                    SizedBox(height: 8.h),
 
                     // Name, Age, Verified badge & active dot
                     Row(
@@ -852,6 +891,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ],
               onTap: () => _handleManualAction('like'),
+              onLongPress: _openCraveNoteDialog,
             ),
             // 5. Profile Info
             _buildDockButton(
@@ -875,6 +915,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     required double size,
     required Widget icon,
     required VoidCallback onTap,
+    VoidCallback? onLongPress,
     Color? backgroundColor,
     Color? borderColor,
     Gradient? gradient,
@@ -885,6 +926,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         HapticFeedback.lightImpact();
         onTap();
       },
+      onLongPress: onLongPress != null
+          ? () {
+              HapticFeedback.heavyImpact();
+              onLongPress();
+            }
+          : null,
       child: Container(
         width: size,
         height: size,
@@ -914,6 +961,71 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       icon: icon,
       splashColor: CraveColors.dark_red,
     );
+  }
+
+  void _openCraveNoteDialog() {
+    final matches = dashCtrl.potentialMatches;
+    if (matches.isEmpty) return;
+    final index = _currentMatchIndex.clamp(0, matches.length - 1);
+    final profile = matches[index];
+    final primaryPic = profile.profile.pictures.isNotEmpty
+        ? profile.profile.pictures.first.url
+        : null;
+
+    SendCraveNoteDialog.show(
+      context: context,
+      userName: profile.profile.firstName,
+      userPhoto: primaryPic,
+      onSendWithNote: (note) {
+        _handleManualActionWithComment('like', note);
+      },
+      onJustLike: () {
+        _handleManualAction('like');
+      },
+    );
+  }
+
+  Future<void> _handleManualActionWithComment(String action, String comment) async {
+    try {
+      final matches = dashCtrl.potentialMatches;
+      if (matches.isEmpty) {
+        showError('No more matches.');
+        return;
+      }
+
+      final index = _currentMatchIndex.clamp(0, matches.length - 1);
+      final profile = matches[index];
+      final direction = _getDirectionFromAction(action);
+      if (direction == null) {
+        return;
+      }
+
+      _manualSwipeInProgress = true;
+      _manualProfileId = profile.profile.id;
+
+      unawaited(() async {
+        try {
+          final matchResponse = await dashCtrl.interactMatch(
+            profile.profile.id,
+            action,
+            comment: comment,
+          );
+          if (mounted && matchResponse?.isMatch == true) {
+            NavigationService().push(
+              page: MatchedScreen.path,
+              arguments: {"profile": profile},
+            );
+          }
+        } catch (e) {
+          if (mounted) showError('Failed to send note: ${e.toString()}');
+        }
+      }());
+
+      _swiperController.swipe(direction);
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process action: ${e.toString()}');
+    }
   }
 
   Future<void> _handleManualAction(String action) async {

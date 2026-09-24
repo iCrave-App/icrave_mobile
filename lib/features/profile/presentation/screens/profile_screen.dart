@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:collection/collection.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _isRefreshing = true;
 
     try {
+      if (editProfileCtrl.editProfileInterestList.value.interests.isEmpty) {
+        editProfileCtrl.getEditProfileInterests();
+      }
       if (Get.isRegistered<Api>()) {
         final res = await Get.find<Api>().dio.get(CraveEndpoints.userProfile);
         final data = res.data;
@@ -150,7 +154,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     NavigationService().pushWithAnimUp(
-      page: ProfileInfoScreen(potentialMatch: match),
+      page: ProfileInfoScreen(
+        potentialMatch: match,
+        showActionDock: false,
+        isSelf: true,
+      ),
     );
   }
 
@@ -750,27 +758,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           SizedBox(height: 8.h),
           if (userData.interests.isNotEmpty)
-            Wrap(
-              spacing: 8.w,
-              runSpacing: 8.h,
-              children: userData.interests.map((interest) {
-                return Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                  child: Text(
-                    interest,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.black87,
-                      fontWeight: FontWeight.w500,
+            Obx(() {
+              final interestList = editProfileCtrl.editProfileInterestList.value.interests;
+              return Wrap(
+                spacing: 8.w,
+                runSpacing: 8.h,
+                children: userData.interests.map((interest) {
+                  String displayName = interest;
+                  if (RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(interest)) {
+                    final found = interestList.firstWhereOrNull((e) => e.id == interest);
+                    if (found != null && found.name.isNotEmpty) {
+                      displayName = found.name;
+                    }
+                  }
+                  return Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(16.r),
                     ),
-                  ),
-                );
-              }).toList(),
-            )
+                    child: Text(
+                      displayName,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            })
           else
             GestureDetector(
               onTap: () async {

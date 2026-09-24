@@ -33,6 +33,7 @@ class CraveEndpoints {
   static String userToken = "$baseUrl/users/token";
   static String userRtmToken = "$baseUrl/users/token/rtm";
   static String userRtcToken = "$baseUrl/users/token/rtc";
+  static String notifyDirectMessage = "$baseUrl/chat/notify-message";
   
   // Notification Settings
   static String notificationSettings = "$baseUrl/users/notification-settings";
@@ -49,6 +50,7 @@ class CraveEndpoints {
   static String unmatchUser = "$baseUrl/match/unmatch";
 
   static String interactWithMatch = "$baseUrl/match/interact";
+  static String getInboundLikes = "$baseUrl/match/inbound-likes";
 
 //blindDate
   static String blindDate = "$baseUrl/blind-date";

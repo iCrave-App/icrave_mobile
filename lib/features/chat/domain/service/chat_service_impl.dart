@@ -48,5 +48,26 @@ class ChatServiceImpl implements ChatService {
     );
   }
 
+  @override
+  Future<ApiResponse> notifyDirectMessage(String recipientId, String message) async {
+    try {
+      dio.Response response = await chatRepository.notifyDirectMessage(recipientId, message);
+      int statusCode = response.statusCode ?? 0;
+      Map<String, dynamic> responseBody = response.data is Map ? response.data : {};
+      return ApiResponse(
+        statusCode: statusCode,
+        error: responseBody["error"],
+        message: responseBody["message"],
+        data: responseBody["data"],
+      );
+    } catch (e) {
+      return ApiResponse(
+        statusCode: 500,
+        error: e.toString(),
+        message: "Failed to send notification: $e",
+        data: null,
+      );
+    }
+  }
 
 }

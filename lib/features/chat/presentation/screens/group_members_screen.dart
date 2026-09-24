@@ -185,7 +185,7 @@ class GroupMembersScreen extends StatelessWidget {
     )).toList();
 
     final potentialMatch = dm.PotentialMatch(
-      id: "",
+      id: member.id,
       matchUserId: member.id,
       interestOverlap: 0,
       matchScore: 0,
@@ -234,7 +234,7 @@ class GroupMembersScreen extends StatelessWidget {
         )).toList();
 
         final potentialMatch = dm.PotentialMatch(
-          id: "",
+          id: member.id,
           matchUserId: member.id,
           interestOverlap: 0,
           matchScore: 0,
@@ -251,7 +251,7 @@ class GroupMembersScreen extends StatelessWidget {
           ),
         );
 
-        Get.to(() => ProfileInfoScreen(potentialMatch: potentialMatch));
+        Get.to(() => ProfileInfoScreen(potentialMatch: potentialMatch, showActionDock: false));
       },
       leading: UserAvatarWithStatus(
         avatarUrl: member.pictures.isNotEmpty ? member.pictures[0].url : null,

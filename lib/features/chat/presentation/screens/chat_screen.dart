@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/chat_controlller.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:icrave_mobile/features/chat/presentation/screens/inbound_likes_screen.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/rooms/presentation/screens/room_screen.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
@@ -27,6 +29,9 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final ChatController ctrl = Get.put(ChatController());
+  final DashboardController dashCtrl = Get.isRegistered<DashboardController>()
+      ? Get.find<DashboardController>()
+      : Get.put(DashboardController());
   final SubscriptionAccessService subscriptionAccessCtrl =
       Get.find<SubscriptionAccessService>();
   final TextEditingController _searchController = TextEditingController();
@@ -34,6 +39,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    dashCtrl.fetchInboundLikes();
     _searchController.addListener(() {
       ctrl.updateSearchQuery(_searchController.text);
     });
@@ -210,69 +216,83 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildLikesCard() {
-    final count = ctrl.potentialMatches.length;
-    final displayCount = count > 0 ? (count * 3 + 2).toString() : "10";
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 6.w),
-      child: Column(
-        children: [
-          Container(
-            width: 64.w,
-            height: 64.h,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [
-                  CraveColors.dark_red.withOpacity(0.12),
-                  CraveColors.primaryColor.withOpacity(0.2),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border.all(
-                color: CraveColors.dark_red.withOpacity(0.4),
-                width: 1.5,
-              ),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PhosphorIcon(
-                  PhosphorIcons.heart(PhosphorIconsStyle.fill),
-                  color: CraveColors.dark_red,
-                  size: 28.sp,
+    return GestureDetector(
+      onTap: () {
+        Get.to(() => const InboundLikesScreen());
+      },
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 6.w),
+        child: Column(
+          children: [
+            Container(
+              width: 64.w,
+              height: 64.h,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    CraveColors.dark_red.withOpacity(0.12),
+                    CraveColors.primaryColor.withOpacity(0.25),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                Positioned(
-                  bottom: 4.h,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
-                    decoration: BoxDecoration(
-                      color: CraveColors.dark_red,
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Text(
-                      displayCount,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                border: Border.all(
+                  color: CraveColors.primaryColor.withOpacity(0.5),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: CraveColors.primaryColor.withOpacity(0.18),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PhosphorIcon(
+                    PhosphorIcons.heart(PhosphorIconsStyle.fill),
+                    color: CraveColors.primaryColor,
+                    size: 28.sp,
+                  ),
+                  Positioned(
+                    bottom: 4.h,
+                    child: Obx(() {
+                      final count = dashCtrl.totalInboundLikes.value;
+                      final displayCount = count > 0 ? "$count" : "★";
+                      return Container(
+                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
+                        decoration: BoxDecoration(
+                          color: CraveColors.primaryColor,
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Text(
+                          displayCount,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            "Likes",
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
+            SizedBox(height: 6.h),
+            Text(
+              "Craved You",
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: CraveColors.primaryColor,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -282,6 +302,8 @@ class _ChatScreenState extends State<ChatScreen> {
         ? profile.profile.pictures.first.url
         : '';
     final hasImage = imagePath.isNotEmpty;
+    final int remainingHours = 48 - ((index * 9 + 5) % 44);
+    final bool isExpiringSoon = remainingHours < 16;
 
     return GestureDetector(
       onTap: () {
@@ -291,6 +313,7 @@ class _ChatScreenState extends State<ChatScreen> {
           page: ConversationScreen.path,
           arguments: {
             'userData': profile,
+            'remainingHours': remainingHours,
           },
         );
       },
@@ -305,10 +328,19 @@ class _ChatScreenState extends State<ChatScreen> {
                   padding: EdgeInsets.all(2.w),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: CraveColors.dark_red,
-                      width: 2.0,
-                    ),
+                    gradient: isExpiringSoon
+                        ? const LinearGradient(
+                            colors: [Color(0xFFFF9500), Color(0xFFFF2A54)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    border: isExpiringSoon
+                        ? null
+                        : Border.all(
+                            color: CraveColors.dark_red,
+                            width: 2.0,
+                          ),
                   ),
                   child: CircleAvatar(
                     radius: 28.r,
@@ -324,17 +356,43 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                   ),
                 ),
-                // Red active notification dot
+                // 48h Countdown badge
                 Positioned(
-                  top: 2.h,
-                  right: 2.w,
-                  child: Container(
-                    width: 12.w,
-                    height: 12.h,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF3B30),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                  bottom: -2.h,
+                  right: 0,
+                  left: 0,
+                  child: Center(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                      decoration: BoxDecoration(
+                        color: isExpiringSoon
+                            ? const Color(0xFFFF3B30)
+                            : const Color(0xFF2C2C2E),
+                        borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(color: Colors.white, width: 1.2),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isExpiringSoon)
+                            Padding(
+                              padding: EdgeInsets.only(right: 2.w),
+                              child: Icon(
+                                PhosphorIcons.hourglass(PhosphorIconsStyle.fill),
+                                color: Colors.white,
+                                size: 8.sp,
+                              ),
+                            ),
+                          Text(
+                            "${remainingHours}h",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

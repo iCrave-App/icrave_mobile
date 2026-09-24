@@ -22,9 +22,16 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 class ProfileInfoScreen extends StatefulWidget {
   static const String path = "/profileinfoscreen";
 
-  PotentialMatch potentialMatch;
+  final PotentialMatch potentialMatch;
+  final bool showActionDock;
+  final bool isSelf;
 
-  ProfileInfoScreen({super.key, required this.potentialMatch});
+  ProfileInfoScreen({
+    super.key,
+    required this.potentialMatch,
+    this.showActionDock = true,
+    this.isSelf = false,
+  });
 
   @override
   State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
@@ -33,17 +40,22 @@ class ProfileInfoScreen extends StatefulWidget {
 class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   ProfileController profileCtrl = Get.put(ProfileController());
 
-
-
-
-
   @override
   Widget build(BuildContext context) {
-
     String name = widget.potentialMatch.profile.firstName;
 
+    final currentUserId = Get.isRegistered<UserData>() ? Get.find<UserData>().id : '';
+    final isViewingSelf = widget.isSelf ||
+        (currentUserId.isNotEmpty &&
+            (widget.potentialMatch.profile.id == currentUserId ||
+                widget.potentialMatch.matchUserId == currentUserId));
+    final shouldShowDock = widget.showActionDock && !isViewingSelf;
+
     return Scaffold(
-      appBar: CraveAppBar(hasBackButton: true, title: "Meet ${name}"),
+      appBar: CraveAppBar(
+        hasBackButton: true,
+        title: isViewingSelf ? "Profile Preview" : "Meet $name",
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(18.0),
@@ -56,9 +68,11 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
             ),
             SizedBox(height: 6.h),
 
-            options(),
-
-            SizedBox(height: 18.h),
+            if (shouldShowDock) ...[
+              options(),
+              SizedBox(height: 18.h),
+            ] else
+              SizedBox(height: 12.h),
             RichText(
               text: TextSpan(
                 text: "${name}, ",
@@ -110,63 +124,81 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
 
             SizedBox(height: 40.h),
 
-            Row(
-              children: [
-                Expanded(
-                    child: Column(
-                  children: [
-                    CraveButton.withIcon(
-                      onPressed: () async {
-                        String targetAgoraUsername = widget.potentialMatch.profile.agoraUsername;
-                        final targetUserId = widget.potentialMatch.profile.id.isNotEmpty
-                            ? widget.potentialMatch.profile.id
-                            : widget.potentialMatch.matchUserId;
+            if (isViewingSelf)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 30.h),
+                child: Center(
+                  child: Text(
+                    "This is a preview of how your profile appears to others.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: Colors.grey.shade600,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                      child: Column(
+                    children: [
+                      if (widget.showActionDock) ...[
+                        CraveButton.withIcon(
+                          onPressed: () async {
+                            String targetAgoraUsername = widget.potentialMatch.profile.agoraUsername;
+                            final targetUserId = widget.potentialMatch.profile.id.isNotEmpty
+                                ? widget.potentialMatch.profile.id
+                                : widget.potentialMatch.matchUserId;
 
-                        if (targetAgoraUsername.isEmpty && targetUserId.isNotEmpty) {
-                          showLoading();
-                          try {
-                            if (Get.isRegistered<MatchesService>()) {
-                              final matchesService = Get.find<MatchesService>();
-                              final profileRes = await matchesService.getUserProfile(targetUserId);
-                              if (profileRes.isSuccess && profileRes.data != null) {
-                                targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+                            if (targetAgoraUsername.isEmpty && targetUserId.isNotEmpty) {
+                              showLoading();
+                              try {
+                                if (Get.isRegistered<MatchesService>()) {
+                                  final matchesService = Get.find<MatchesService>();
+                                  final profileRes = await matchesService.getUserProfile(targetUserId);
+                                  if (profileRes.isSuccess && profileRes.data != null) {
+                                    targetAgoraUsername = profileRes.data['agoraUsername']?.toString() ?? '';
+                                  }
+                                }
+                              } catch (e) {
+                                // ignore
+                              } finally {
+                                hideLoading();
                               }
                             }
-                          } catch (e) {
-                            // ignore
-                          } finally {
-                            hideLoading();
-                          }
-                        }
 
-                        final updatedMatch = PotentialMatch(
-                          id: widget.potentialMatch.id,
-                          matchUserId: targetUserId,
-                          interestOverlap: widget.potentialMatch.interestOverlap,
-                          matchScore: widget.potentialMatch.matchScore,
-                          questionCompatibility: widget.potentialMatch.questionCompatibility,
-                          distance: widget.potentialMatch.distance,
-                          profile: Profile(
-                            id: targetUserId,
-                            firstName: widget.potentialMatch.profile.firstName,
-                            bio: widget.potentialMatch.profile.bio,
-                            age: widget.potentialMatch.profile.age,
-                            address: widget.potentialMatch.profile.address,
-                            pictures: widget.potentialMatch.profile.pictures,
-                            agoraUsername: targetAgoraUsername,
-                            isVerified: widget.potentialMatch.profile.isVerified,
-                          ),
-                        );
+                            final updatedMatch = PotentialMatch(
+                              id: widget.potentialMatch.id,
+                              matchUserId: targetUserId,
+                              interestOverlap: widget.potentialMatch.interestOverlap,
+                              matchScore: widget.potentialMatch.matchScore,
+                              questionCompatibility: widget.potentialMatch.questionCompatibility,
+                              distance: widget.potentialMatch.distance,
+                              profile: Profile(
+                                id: targetUserId,
+                                firstName: widget.potentialMatch.profile.firstName,
+                                bio: widget.potentialMatch.profile.bio,
+                                age: widget.potentialMatch.profile.age,
+                                address: widget.potentialMatch.profile.address,
+                                pictures: widget.potentialMatch.profile.pictures,
+                                agoraUsername: targetAgoraUsername,
+                                isVerified: widget.potentialMatch.profile.isVerified,
+                              ),
+                            );
 
-                        NavigationService().push(
-                          page: ConversationScreen.path,
-                          arguments: {'userData': updatedMatch},
-                        );
-                      },
-                      text: "Message ${name}",
-                      asset: "${CraveConstants.baseSvg}/chat.svg",
-                    ),
-                    SizedBox(height: 12.h),
+                            NavigationService().push(
+                              page: ConversationScreen.path,
+                              arguments: {'userData': updatedMatch},
+                            );
+                          },
+                          text: "Message ${name}",
+                          asset: "${CraveConstants.baseSvg}/chat.svg",
+                        ),
+                        SizedBox(height: 12.h),
+                      ],
                     CraveButton.withIcon(
                       onPressed: () {
 

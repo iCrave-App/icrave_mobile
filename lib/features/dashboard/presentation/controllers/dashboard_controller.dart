@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/dashboard/data/match_response.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/chat/data/inbound_like_model.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/features/for_you/presentation/controllers/for_you_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
@@ -26,6 +27,12 @@ class DashboardController extends GetxController
   int pageIndex = 1;
 
   RxBool isBlindMatched = false.obs;
+
+  // Inbound Likes (See Who Craved You)
+  RxList<InboundLike> inboundLikes = <InboundLike>[].obs;
+  RxInt totalInboundLikes = 0.obs;
+  RxBool isVipUser = false.obs;
+  RxBool isLoadingInboundLikes = false.obs;
 
   @override
   void onInit() {
@@ -87,10 +94,11 @@ class DashboardController extends GetxController
     loadMatches();
   }
 
-  Future<MatchResponse?> interactMatch(String userId, String choice) async {
+  Future<MatchResponse?> interactMatch(String userId, String choice, {String? comment}) async {
     Map<String, dynamic> matchInfo = {
       "targetUserId": userId,
-      "interactionType": choice // like/dislike/superlike
+      "interactionType": choice, // like/dislike/superlike
+      if (comment != null && comment.trim().isNotEmpty) "comment": comment.trim(),
     };
 
     try {
@@ -105,6 +113,23 @@ class DashboardController extends GetxController
       showError("An error occurred: $e");
     } finally {
       isLoadingMatches.value = false;
+    }
+  }
+
+  Future<void> fetchInboundLikes() async {
+    isLoadingInboundLikes.value = true;
+    try {
+      ApiResponse response = await _apiService.getInboundLikes();
+      if (response.isSuccess && response.data != null) {
+        final parsed = InboundLikesResponse.fromJson(response.data);
+        isVipUser.value = parsed.isVip;
+        totalInboundLikes.value = parsed.totalCount;
+        inboundLikes.assignAll(parsed.likes);
+      }
+    } catch (e) {
+      debugPrint("Error fetching inbound likes: $e");
+    } finally {
+      isLoadingInboundLikes.value = false;
     }
   }
 

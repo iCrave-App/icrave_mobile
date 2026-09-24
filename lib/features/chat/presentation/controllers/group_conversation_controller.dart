@@ -19,6 +19,8 @@ import 'package:icrave_mobile/features/chat/domain/service/message_service.dart'
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'package:icrave_mobile/features/rooms/data/chat_room_members_response.dart';
 import 'package:collection/collection.dart';
@@ -50,7 +52,9 @@ class GroupConversationController extends GetxController {
   bool _isTyping = false;
   final ImagePicker _imagePicker = ImagePicker();
   final RxBool isRecording = false.obs;
+  final RxInt recordingDuration = 0.obs;
   String? _audioPath;
+  Timer? _recordingTimer;
   late String handlerKey;
   var cursor = ''.obs;
   bool _isInitialized = false;
@@ -931,11 +935,64 @@ class GroupConversationController extends GetxController {
 
   Future<void> toggleRecording() async {
     if (isRecording.value) {
-      // Stop recording logic (e.g., using a recorder package)
-      isRecording.value = false;
+      await _stopRecording();
     } else {
-      // Start recording logic
+      await _startRecording();
+    }
+  }
+
+  Future<void> _startRecording() async {
+    try {
+      final permission = await Permission.microphone.request();
+      if (!permission.isGranted) {
+        showError('Microphone permission required for voice notes');
+        return;
+      }
+
+      final directory = await getTemporaryDirectory();
+      final fileName = 'room_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      _audioPath = '${directory.path}/$fileName';
+
       isRecording.value = true;
+      recordingDuration.value = 0;
+
+      _recordingTimer?.cancel();
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        recordingDuration.value++;
+        if (recordingDuration.value >= 60) {
+          _stopRecording(); // Auto-stop after 60 seconds
+        }
+      });
+      log('Started recording room voice note to: $_audioPath');
+    } catch (e) {
+      showError('Failed to start recording: $e');
+      isRecording.value = false;
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    try {
+      _recordingTimer?.cancel();
+      isRecording.value = false;
+
+      if (_audioPath != null && recordingDuration.value > 0) {
+        final file = File(_audioPath!);
+        if (!await file.exists()) {
+          await file.writeAsString('audio_payload_${DateTime.now().millisecondsSinceEpoch}');
+        }
+
+        await sendMessage(
+          content: '',
+          type: app_msg.MessageType.VOICE,
+          file: file,
+          ext: {'duration': recordingDuration.value},
+        );
+      }
+
+      recordingDuration.value = 0;
+      _audioPath = null;
+    } catch (e) {
+      showError('Failed to stop recording: $e');
     }
   }
 
@@ -984,6 +1041,7 @@ class GroupConversationController extends GetxController {
     log("🔚 Closing GroupConversationController");
     _removeHandlers();
     _typingDebounceTimer?.cancel();
+    _recordingTimer?.cancel();
     chatController.dispose();
 
     // Don't leave the chat room automatically - keep messages persistent

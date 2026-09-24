@@ -78,4 +78,16 @@ class MatchesRepoImpl implements MatchesRepo {
       return api.handleError(e);
     }
   }
+
+  @override
+  getInboundLikes({int page = 1, int limit = 20}) async {
+    try {
+      return await api.dio!.get(
+        CraveEndpoints.getInboundLikes,
+        queryParameters: {"page": page, "limit": limit},
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }

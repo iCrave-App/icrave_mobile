@@ -6,6 +6,6 @@ abstract class ChatRepository {
 
   fetchRtcToken(String receiverId);
   fetchRtmToken();
-
+  notifyDirectMessage(String recipientId, String message);
 }
 
