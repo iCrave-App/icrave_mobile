@@ -17,6 +17,7 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -208,13 +209,13 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   String _buildLocationLabel() {
-    final rawAddress = userData.profile.address.trim();
-    final hasValidAddress = rawAddress.isNotEmpty && rawAddress.toLowerCase() != 'somolu';
+    final genericAddress = LocationUtils.toGenericAddress(userData.profile.address);
+    final hasValidAddress = genericAddress.isNotEmpty;
 
     if (hasValidAddress && userData.distance > 0) {
-      return '$rawAddress • ${userData.distance} km away';
+      return '$genericAddress • ${userData.distance} km away';
     } else if (hasValidAddress) {
-      return rawAddress;
+      return genericAddress;
     } else if (userData.distance > 0) {
       return '${userData.distance} km away';
     } else {

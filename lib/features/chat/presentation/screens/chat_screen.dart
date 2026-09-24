@@ -16,6 +16,7 @@ import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/crave_rounded_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/white_button.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -578,8 +579,9 @@ class _ChatScreenState extends State<ChatScreen> {
         : '';
     final name = match.profile.firstName;
     final ageText = match.profile.age > 0 ? "${match.profile.age}" : "";
-    final addressText = match.profile.address.isNotEmpty
-        ? match.profile.address
+    final genericAddr = LocationUtils.toGenericAddress(match.profile.address);
+    final addressText = genericAddr.isNotEmpty
+        ? genericAddr
         : (match.distance > 0 ? "${match.distance} km away" : "Nearby");
 
     return Container(

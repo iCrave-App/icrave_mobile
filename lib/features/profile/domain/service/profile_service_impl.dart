@@ -92,4 +92,23 @@ class ProfileServiceImpl implements ProfileService {
         message: response.data["message"],
         data: responseBody["data"]);
   }
+
+  @override
+  updateLocation({required String address, required double latitude, required double longitude}) async {
+    Response response = await profileRepo.updateLocation(
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+    );
+
+    int statusCode = response.statusCode ?? 000;
+    Map<String, dynamic> responseBody = response.data is Map<String, dynamic> ? response.data : {};
+
+    return ApiResponse(
+      statusCode: statusCode,
+      error: response.data != null && response.data is Map ? response.data["error"] : null,
+      message: response.data != null && response.data is Map ? response.data["message"] : null,
+      data: responseBody["data"],
+    );
+  }
 }

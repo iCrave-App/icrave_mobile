@@ -19,6 +19,7 @@ import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/crave_app_bar.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/utils/widgets/text_button.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
@@ -208,9 +209,9 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                       textColor: CraveColors.dark_red,
                       opacity: 0.05,
                     ),
-                  if (profile.address.trim().isNotEmpty)
+                  if (LocationUtils.toGenericAddress(profile.address).isNotEmpty)
                     BioContainer(
-                      text: profile.address,
+                      text: LocationUtils.toGenericAddress(profile.address),
                       asset: "${CraveConstants.baseSvg}/house.svg",
                       color: CraveColors.dark_red,
                       textColor: CraveColors.dark_red,

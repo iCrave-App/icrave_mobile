@@ -11,4 +11,6 @@ abstract class ProfileService {
   getNotificationSettings();
   
   updateNotificationSettings(Map<String, dynamic> settings);
+
+  updateLocation({required String address, required double latitude, required double longitude});
 }

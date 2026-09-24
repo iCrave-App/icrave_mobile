@@ -28,6 +28,7 @@ import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/local_storage/secure_storage_service.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:icrave_mobile/utils/services/subscription_access_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
@@ -138,7 +139,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       profile: pm.Profile(
         id: userData.id,
         firstName: userData.firstName,
-        address: userData.address.isNotEmpty ? userData.address : 'Nearby',
+        address: LocationUtils.toGenericAddress(userData.address).isNotEmpty
+            ? LocationUtils.toGenericAddress(userData.address)
+            : 'Nearby',
         pictures: userData.pictures
             .asMap()
             .entries
@@ -373,7 +376,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(width: 4.w),
             Text(
-              userData.address.isNotEmpty ? userData.address : "Location set to nearby",
+              LocationUtils.toGenericAddress(userData.address).isNotEmpty
+                  ? LocationUtils.toGenericAddress(userData.address)
+                  : "Location set to nearby",
               style: TextStyle(
                 fontSize: 12.5.sp,
                 color: Colors.grey.shade700,

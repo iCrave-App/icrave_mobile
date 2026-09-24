@@ -9,7 +9,6 @@ import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/matched_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/screens/profile_info.dart';
-import 'package:icrave_mobile/features/profile/presentation/screens/app_setting_screen.dart';
 import 'package:icrave_mobile/features/for_you/presentation/screens/adjust_preference_screen.dart';
 import 'package:icrave_mobile/features/explore/presentation/screens/flash_cravings_feed_screen.dart';
 import 'package:icrave_mobile/features/dashboard/presentation/widgets/bio_container.dart';
@@ -27,7 +26,11 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
-import '../../notifications/presentation/screens/notifications_screen.dart';
+import 'package:icrave_mobile/features/auth/data/user_data.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/change_location_sheet.dart';
+import 'package:icrave_mobile/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:icrave_mobile/utils/services/user_location_service.dart';
+import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -70,6 +73,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // Start animation when widget is built
     _animationController.forward();
     dashCtrl.loadMatches();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UserLocationService().autoCheckAndUpdateLocation();
+    });
+  }
+
+  String _getUserGenericAddress() {
+    if (Get.isRegistered<UserData>()) {
+      final user = Get.find<UserData>();
+      final generic = LocationUtils.toGenericAddress(user.address);
+      if (generic.isNotEmpty) return generic;
+    }
+    return 'Nearby';
   }
 
   @override
@@ -266,11 +281,68 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Image.asset(
-            "${CraveConstants.baseImg}/app_logo_red.png",
-            width: 72.w,
-            height: 38.h,
-            semanticLabel: 'App Logo',
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "${CraveConstants.baseImg}/app_logo_red.png",
+                width: 66.w,
+                height: 34.h,
+                semanticLabel: 'App Logo',
+              ),
+              SizedBox(width: 5.w),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  ChangeLocationSheet.show(context);
+                  if (mounted) setState(() {});
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(color: Colors.grey.shade300, width: 0.8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        PhosphorIcons.mapPin(PhosphorIconsStyle.fill),
+                        size: 11.sp,
+                        color: CraveColors.dark_red,
+                      ),
+                      SizedBox(width: 3.w),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: 65.w),
+                        child: Text(
+                          _getUserGenericAddress(),
+                          style: TextStyle(
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 13.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           Row(
             children: [
@@ -340,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       () {
                         notificationsController.fetchNotifications();
-                        Get.to(() => const NotificationsScreen());
+                        Get.to(() => const NotificationScreen());
                       },
                     ),
                     if (count > 0)
@@ -760,8 +832,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         SizedBox(width: 12.w),
                         Expanded(
                           child: BioContainer(
-                            text: profile.profile.address.isNotEmpty
-                                ? profile.profile.address
+                            text: LocationUtils.toGenericAddress(profile.profile.address).isNotEmpty
+                                ? LocationUtils.toGenericAddress(profile.profile.address)
                                 : "Nearby",
                             asset: "${CraveConstants.baseSvg}/house.svg",
                           ),

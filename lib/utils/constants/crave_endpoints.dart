@@ -27,6 +27,7 @@ class CraveEndpoints {
   static String completeProfileSetup = "$baseUrl/users/profile/setup";
 
   static String updateUserProfile = "$baseUrl/users/profile/update";
+  static String updateLocation = "$baseUrl/users/profile/location";
 
   static String updatePushToken = "$baseUrl/users/pushToken";
   static String userProfile = "$baseUrl/users/profile";

@@ -67,4 +67,20 @@ class ProfileRepoImpl implements ProfileRepo {
     }
   }
 
+  @override
+  updateLocation({required String address, required double latitude, required double longitude}) async {
+    try {
+      return await api.dio.patch(
+        CraveEndpoints.updateLocation,
+        data: {
+          'address': address,
+          'latitude': latitude.toString(),
+          'longitude': longitude.toString(),
+        },
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
+
 }
