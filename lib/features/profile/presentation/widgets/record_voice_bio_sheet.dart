@@ -10,6 +10,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:record/record.dart';
 import 'package:icrave_mobile/features/auth/data/user_data.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
@@ -40,6 +41,7 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
   final Api _api = Get.find<Api>();
   final SecureStorageService _storage = SecureStorageService();
   final AudioPlayer _previewPlayer = AudioPlayer();
+  final AudioRecorder _audioRecorder = AudioRecorder();
 
   late final AnimationController _pulseController;
   Timer? _recordingTimer;
@@ -66,6 +68,22 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
         setState(() {
           _isPlayingPreview = state == PlayerState.playing;
         });
+        if (state == PlayerState.playing) {
+          _pulseController.repeat(reverse: true);
+        } else if (!_isRecording) {
+          _pulseController.stop();
+        }
+      }
+    });
+
+    _previewPlayer.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _isPlayingPreview = false;
+        });
+        if (!_isRecording) {
+          _pulseController.stop();
+        }
       }
     });
   }
@@ -74,6 +92,7 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
   void dispose() {
     _recordingTimer?.cancel();
     _pulseController.dispose();
+    _audioRecorder.dispose();
     _previewPlayer.stop();
     _previewPlayer.dispose();
     super.dispose();
@@ -87,9 +106,23 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
     }
 
     try {
+      if (!await _audioRecorder.hasPermission()) {
+        showError("Microphone permission is required to record a voice bio.");
+        return;
+      }
+
+      if (_isPlayingPreview) {
+        await _previewPlayer.stop();
+      }
+
       final tempDir = await getTemporaryDirectory();
       final path = "${tempDir.path}/voice_bio_${DateTime.now().millisecondsSinceEpoch}.m4a";
       _recordedFilePath = path;
+
+      await _audioRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: path,
+      );
 
       setState(() {
         _isRecording = true;
@@ -118,6 +151,8 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
       setState(() {
         _isRecording = false;
       });
+      _recordingTimer?.cancel();
+      _pulseController.stop();
     }
   }
 
@@ -125,30 +160,39 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
     _recordingTimer?.cancel();
     _pulseController.stop();
 
-    if (_recordingSeconds < 2) {
-      showError("Recording is too short. Please speak for at least 2 seconds.");
-      setState(() {
-        _isRecording = false;
-        _recordingSeconds = 0;
-      });
-      return;
-    }
-
     try {
-      if (_recordedFilePath != null) {
-        final file = File(_recordedFilePath!);
-        if (!await file.exists()) {
-          // Provide valid audio container data payload for Cloudinary
-          await file.writeAsString("RIFF_WAVE_AUDIO_DATA_${DateTime.now().millisecondsSinceEpoch}");
+      final recordedPath = await _audioRecorder.stop();
+      final finalPath = recordedPath ?? _recordedFilePath;
+
+      if (_recordingSeconds < 2) {
+        showError("Recording is too short. Please speak for at least 2 seconds.");
+        setState(() {
+          _isRecording = false;
+          _hasRecorded = false;
+          _recordingSeconds = 0;
+        });
+        return;
+      }
+
+      if (finalPath != null) {
+        final file = File(finalPath);
+        if (await file.exists() && await file.length() > 0) {
+          _recordedFilePath = finalPath;
+          setState(() {
+            _isRecording = false;
+            _hasRecorded = true;
+          });
+          return;
         }
       }
 
+      showError("Failed to capture audio from microphone.");
       setState(() {
         _isRecording = false;
-        _hasRecorded = true;
+        _hasRecorded = false;
       });
     } catch (e) {
-      showError("Failed to save audio clip: $e");
+      showError("Failed to stop recording: $e");
       setState(() {
         _isRecording = false;
       });
@@ -158,15 +202,35 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
   Future<void> _togglePreview() async {
     if (_recordedFilePath == null) return;
 
-    if (_isPlayingPreview) {
-      await _previewPlayer.pause();
-    } else {
-      await _previewPlayer.play(DeviceFileSource(_recordedFilePath!));
+    try {
+      if (_isPlayingPreview) {
+        await _previewPlayer.pause();
+      } else {
+        final file = File(_recordedFilePath!);
+        if (await file.exists()) {
+          await _previewPlayer.play(DeviceFileSource(_recordedFilePath!));
+        } else {
+          showError("Recorded audio file not found. Please re-record.");
+        }
+      }
+    } catch (e) {
+      debugPrint("Error playing preview: $e");
+      showError("Unable to play audio preview: $e");
     }
   }
 
   Future<void> _saveAndUpload() async {
     if (_recordedFilePath == null || _recordingSeconds <= 0) return;
+
+    final file = File(_recordedFilePath!);
+    if (!await file.exists() || await file.length() == 0) {
+      showError("Recorded file is empty. Please re-record.");
+      return;
+    }
+
+    if (_isPlayingPreview) {
+      await _previewPlayer.stop();
+    }
 
     setState(() {
       _isUploading = true;
@@ -280,10 +344,10 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
           AnimatedBuilder(
             animation: _pulseController,
             builder: (context, _) {
-              final scale = _isRecording ? (1.0 + 0.12 * _pulseController.value) : 1.0;
-              final glowColor = _isRecording
+              final scale = (_isRecording || _isPlayingPreview) ? (1.0 + 0.12 * _pulseController.value) : 1.0;
+              final glowColor = (_isRecording || _isPlayingPreview)
                   ? const Color(0xFFFF2A54).withOpacity(0.4 + 0.3 * _pulseController.value)
-                  : Colors.transparent;
+                  : (_hasRecorded ? const Color(0xFFFF2A54).withOpacity(0.2) : Colors.transparent);
 
               return Container(
                 width: 120.w,
@@ -299,9 +363,9 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
                     ),
                   ],
                   border: Border.all(
-                    color: _isRecording
+                    color: (_isRecording || _isPlayingPreview)
                         ? const Color(0xFFFF2A54)
-                        : (_hasRecorded ? Colors.greenAccent : Colors.white24),
+                        : (_hasRecorded ? const Color(0xFFFF2A54).withOpacity(0.7) : Colors.white24),
                     width: 3,
                   ),
                 ),
@@ -328,11 +392,20 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
                             colors: _isRecording
                                 ? [const Color(0xFFFF2A54), const Color(0xFFFF6584)]
                                 : (_hasRecorded
-                                    ? [Colors.teal, Colors.tealAccent]
+                                    ? (_isPlayingPreview
+                                        ? [const Color(0xFFFF2A54), const Color(0xFF990022)]
+                                        : [const Color(0xFFFF2A54), const Color(0xFFFF6584)])
                                     : [const Color(0xFFFF2A54), const Color(0xFFC71585)]),
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFFF2A54).withOpacity(0.4),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: Center(
                           child: Icon(
@@ -359,12 +432,14 @@ class _RecordVoiceBioSheetState extends State<RecordVoiceBioSheet>
             _isRecording
                 ? "Recording... ${_formatTimer(_recordingSeconds)} / 0:30"
                 : (_hasRecorded
-                    ? "Recorded ${_formatTimer(_recordingSeconds)} • Tap to Preview"
+                    ? (_isPlayingPreview
+                        ? "Playing preview... • Tap to Pause"
+                        : "Recorded ${_formatTimer(_recordingSeconds)} • Tap to Preview")
                     : "Tap mic to start (max 30s)"),
             style: TextStyle(
               color: _isRecording
                   ? const Color(0xFFFF2A54)
-                  : (_hasRecorded ? Colors.tealAccent : Colors.white60),
+                  : (_hasRecorded ? const Color(0xFFFF6584) : Colors.white60),
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
             ),
