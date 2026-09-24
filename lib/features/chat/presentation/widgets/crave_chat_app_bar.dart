@@ -78,7 +78,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               // Rounded thumbnail photo
               GestureDetector(
-                onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData)),
+                onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData, showActionDock: false)),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10.r),
                   child: Container(
@@ -94,7 +94,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               // Match Profile Info
               Expanded(
                 child: GestureDetector(
-                  onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData)),
+                  onTap: () => Get.to(() => ProfileInfoScreen(potentialMatch: userData, showActionDock: false)),
                   behavior: HitTestBehavior.opaque,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

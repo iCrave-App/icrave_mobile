@@ -193,6 +193,10 @@ class AuthController extends GetxController {
           await setUpTokens(_secureStorageService);
         }
 
+        if (Get.isRegistered<NotificationsController>()) {
+          Get.find<NotificationsController>().loginUserToOneSignal(userData.id);
+        }
+
         if (userData.hasCompletedProfile) {
           await fetchRTMToken(userData);
         } else {

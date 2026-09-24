@@ -28,4 +28,19 @@ class ChatRepositoryImpl implements ChatRepository {
       return api.handleError(e);
     }
   }
+
+  @override
+  notifyDirectMessage(String recipientId, String message) async {
+    try {
+      return await api.dio!.post(
+        CraveEndpoints.notifyDirectMessage,
+        data: {
+          "recipientId": recipientId,
+          "message": message,
+        },
+      );
+    } on DioError catch (e) {
+      return api.handleError(e);
+    }
+  }
 }

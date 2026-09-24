@@ -194,4 +194,41 @@ class SubscriptionTierDetails extends StatelessWidget {
     ),
   );
 }
+
+  Widget upgradePlan(
+    VoidCallback onTap, {
+    String tierBackgroundImage = 'assets/images/gold_bg.jpg',
+    String tierTitle = 'Gold Tier',
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 70.h,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16.r),
+          image: DecorationImage(
+            image: AssetImage(tierBackgroundImage),
+            fit: BoxFit.cover,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            color: Colors.black.withOpacity(0.35),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            tierTitle,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

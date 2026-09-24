@@ -66,8 +66,31 @@ class VoiceCallController extends GetxController {
 
   Future<void> _initAgora() async {
     try {
+      final targetUserId = userData.profile.id.isNotEmpty
+          ? userData.profile.id
+          : (userData.matchUserId.isNotEmpty ? userData.matchUserId : userData.id);
+
+      if (userData.profile.agoraUsername.isEmpty && targetUserId.isNotEmpty) {
+        try {
+          if (Get.isRegistered<MatchesService>()) {
+            final matchesService = Get.find<MatchesService>();
+            final profileRes = await matchesService.getUserProfile(targetUserId);
+            if (profileRes.isSuccess && profileRes.data != null) {
+              final resolvedAgora = profileRes.data['agoraUsername']?.toString() ?? '';
+              if (resolvedAgora.isNotEmpty) {
+                userData = userData.copyWith(
+                  profile: userData.profile.copyWith(agoraUsername: resolvedAgora),
+                );
+              }
+            }
+          }
+        } catch (e) {
+          log('Error resolving agoraUsername in VoiceCallController: $e');
+        }
+      }
+
       if (_token == null || _channelName == null) {
-        await _fetchRtcToken(userData.id);
+        await _fetchRtcToken(targetUserId);
       }
       if (_token == null || _channelName == null) {
         throw Exception('Missing Agora credentials');

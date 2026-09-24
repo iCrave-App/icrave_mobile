@@ -13,6 +13,8 @@ import 'package:icrave_mobile/features/chat/presentation/widgets/typing_indicato
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ConversationScreen extends StatefulWidget {
   static const String path = "/conversationscreen";
@@ -136,6 +138,9 @@ class _ConversationScreenState extends State<ConversationScreen>
     }
 
     final ConversationController ctrl = _ctrl!;
+    final remainingHours = Get.arguments != null && Get.arguments['remainingHours'] is int
+        ? Get.arguments['remainingHours'] as int
+        : 36;
 
     return Scaffold(
       appBar: CraveChatAppBar(
@@ -144,6 +149,49 @@ class _ConversationScreenState extends State<ConversationScreen>
       ),
       body: Column(
         children: [
+          // 48-Hour Urgency Banner (visible only before first message is sent)
+          Obx(() {
+            if (ctrl.messages.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFF9500).withOpacity(0.12),
+                      CraveColors.primaryColor.withOpacity(0.12),
+                    ],
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: CraveColors.primaryColor.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      PhosphorIcons.hourglass(PhosphorIconsStyle.fill),
+                      color: const Color(0xFFFF3B30),
+                      size: 15.sp,
+                    ),
+                    SizedBox(width: 6.w),
+                    Text(
+                      "Match expires in ${remainingHours}h. Break the ice before it melts!",
+                      style: TextStyle(
+                        color: const Color(0xFF8A1E35),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11.5.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
           NotificationListener<ScrollNotification>(
             onNotification: (scrollNotification) {
               if (scrollNotification is ScrollUpdateNotification &&

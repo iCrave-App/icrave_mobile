@@ -14,5 +14,5 @@ abstract class MatchesService {
 
   getUserProfile(String idOrUsername);
 
-
+  getInboundLikes({int page = 1, int limit = 20});
 }

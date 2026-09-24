@@ -97,10 +97,20 @@ class UserData {
       countryCode: json['countryCode'] ?? '',
       partPhoneNumber: json['partPhoneNumber'] ?? '',
       deleted: json['deleted'] ?? false,
-      interests:
-          List<String>.from(json['interests']?.map((x) => x.toString()) ?? []),
-      physicalAppearance: List<String>.from(
-          json['physicalAppearance']?.map((x) => x.toString()) ?? []),
+      interests: List<String>.from(json['interests']?.map((x) {
+            if (x is Map) {
+              return x['name'] ?? x['title'] ?? x['_id']?.toString() ?? '';
+            }
+            return x.toString();
+          }) ??
+          []),
+      physicalAppearance: List<String>.from(json['physicalAppearance']?.map((x) {
+            if (x is Map) {
+              return x['name'] ?? x['title'] ?? x['_id']?.toString() ?? '';
+            }
+            return x.toString();
+          }) ??
+          []),
       objective: json['objective'] ?? '',
       preferredDistance: (json['preferredDistance'] as num?)?.toDouble() ?? 0.0,
       pictures: List<Picture>.from(

@@ -21,6 +21,7 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/Loader1.dart';
 import 'package:icrave_mobile/utils/widgets/app_button.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/widgets/send_crave_note_dialog.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -287,7 +288,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       border: Border.all(color: const Color(0xFFFF2A54), width: 1.2),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2A54).withValues(alpha: 0.3),
+                          color: const Color(0xFFFF2A54).withOpacity(0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -493,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         height: 3.5.h,
                         margin: EdgeInsets.symmetric(horizontal: 2.w),
                         decoration: BoxDecoration(
-                          color: isCurrent ? Colors.white : Colors.white.withValues(alpha: 0.35),
+                          color: isCurrent ? Colors.white : Colors.white.withOpacity(0.35),
                           borderRadius: BorderRadius.circular(4.r),
                           boxShadow: const [
                             BoxShadow(
@@ -560,10 +561,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.black.withValues(alpha: 0.92),
-                        Colors.black.withValues(alpha: 0.55),
+                        Colors.black.withOpacity(0.92),
+                        Colors.black.withOpacity(0.55),
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.25),
+                        Colors.black.withOpacity(0.25),
                       ],
                       stops: const [0.0, 0.32, 0.62, 1.0],
                       begin: Alignment.bottomCenter,
@@ -591,48 +592,86 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Compatibility Score Badge
-                    if (profile.matchScore > 0 || profile.interestOverlap > 0) ...[
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2A101C), Color(0xFF190B14)],
-                          ),
-                          borderRadius: BorderRadius.circular(20.r),
-                          border: Border.all(
-                            color: const Color(0xFFFF2A54),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF2A54).withValues(alpha: 0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("⚡", style: TextStyle(fontSize: 11.sp)),
-                            SizedBox(width: 4.w),
-                            Text(
-                              profile.matchScore > 0
-                                  ? "${(profile.matchScore * 100).toInt()}% Match"
-                                  : "${profile.interestOverlap} Shared Interests",
-                              style: TextStyle(
+                    // Badges row: Compatibility + Crave Note
+                    Row(
+                      children: [
+                        if (profile.matchScore > 0 || profile.interestOverlap > 0) ...[
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2A101C), Color(0xFF190B14)],
+                              ),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(
                                 color: const Color(0xFFFF2A54),
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.3,
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFF2A54).withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text("⚡", style: TextStyle(fontSize: 11.sp)),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  profile.matchScore > 0
+                                      ? "${(profile.matchScore * 100).toInt()}% Match"
+                                      : "${profile.interestOverlap} Shared Interests",
+                                  style: TextStyle(
+                                    color: const Color(0xFFFF2A54),
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                        ],
+                        GestureDetector(
+                          onTap: _openCraveNoteDialog,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.55),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 1.0,
                               ),
                             ),
-                          ],
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  PhosphorIcons.chatTeardropText(PhosphorIconsStyle.fill),
+                                  color: const Color(0xFFFF2A54),
+                                  size: 13.sp,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  "Add Note",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 8.h),
-                    ],
+                      ],
+                    ),
+                    SizedBox(height: 8.h),
 
                     // Name, Age, Verified badge & active dot
                     Row(
@@ -802,8 +841,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFF59E0B),
                 size: 20.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFF59E0B).withOpacity(0.35),
               onTap: _handleUndo,
             ),
             // 2. Pass (Dislike)
@@ -814,8 +853,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFFF3B30),
                 size: 26.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFFF3B30).withValues(alpha: 0.4),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFFF3B30).withOpacity(0.4),
               onTap: () => _handleManualAction('dislike'),
             ),
             // 3. Super Crave
@@ -826,8 +865,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: const Color(0xFFFF8A00),
                 size: 22.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: const Color(0xFFFF8A00).withValues(alpha: 0.4),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: const Color(0xFFFF8A00).withOpacity(0.4),
               onTap: () => _handleManualAction('superlike'),
             ),
             // 4. Crave (Hero Action)
@@ -845,13 +884,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               boxShadow: [
                 BoxShadow(
-                  color: CraveColors.dark_red.withValues(alpha: 0.55),
+                  color: CraveColors.dark_red.withOpacity(0.55),
                   blurRadius: 16,
                   spreadRadius: 2,
                   offset: const Offset(0, 4),
                 ),
               ],
               onTap: () => _handleManualAction('like'),
+              onLongPress: _openCraveNoteDialog,
             ),
             // 5. Profile Info
             _buildDockButton(
@@ -861,8 +901,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 color: Colors.white,
                 size: 20.sp,
               ),
-              backgroundColor: const Color(0xFF1E1E24).withValues(alpha: 0.92),
-              borderColor: Colors.white.withValues(alpha: 0.25),
+              backgroundColor: const Color(0xFF1E1E24).withOpacity(0.92),
+              borderColor: Colors.white.withOpacity(0.25),
               onTap: _handleProfileInfo,
             ),
           ],
@@ -875,6 +915,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     required double size,
     required Widget icon,
     required VoidCallback onTap,
+    VoidCallback? onLongPress,
     Color? backgroundColor,
     Color? borderColor,
     Gradient? gradient,
@@ -885,6 +926,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         HapticFeedback.lightImpact();
         onTap();
       },
+      onLongPress: onLongPress != null
+          ? () {
+              HapticFeedback.heavyImpact();
+              onLongPress();
+            }
+          : null,
       child: Container(
         width: size,
         height: size,
@@ -897,7 +944,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               : null,
           boxShadow: boxShadow ?? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: Colors.black.withOpacity(0.35),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -914,6 +961,71 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       icon: icon,
       splashColor: CraveColors.dark_red,
     );
+  }
+
+  void _openCraveNoteDialog() {
+    final matches = dashCtrl.potentialMatches;
+    if (matches.isEmpty) return;
+    final index = _currentMatchIndex.clamp(0, matches.length - 1);
+    final profile = matches[index];
+    final primaryPic = profile.profile.pictures.isNotEmpty
+        ? profile.profile.pictures.first.url
+        : null;
+
+    SendCraveNoteDialog.show(
+      context: context,
+      userName: profile.profile.firstName,
+      userPhoto: primaryPic,
+      onSendWithNote: (note) {
+        _handleManualActionWithComment('like', note);
+      },
+      onJustLike: () {
+        _handleManualAction('like');
+      },
+    );
+  }
+
+  Future<void> _handleManualActionWithComment(String action, String comment) async {
+    try {
+      final matches = dashCtrl.potentialMatches;
+      if (matches.isEmpty) {
+        showError('No more matches.');
+        return;
+      }
+
+      final index = _currentMatchIndex.clamp(0, matches.length - 1);
+      final profile = matches[index];
+      final direction = _getDirectionFromAction(action);
+      if (direction == null) {
+        return;
+      }
+
+      _manualSwipeInProgress = true;
+      _manualProfileId = profile.profile.id;
+
+      unawaited(() async {
+        try {
+          final matchResponse = await dashCtrl.interactMatch(
+            profile.profile.id,
+            action,
+            comment: comment,
+          );
+          if (mounted && matchResponse?.isMatch == true) {
+            NavigationService().push(
+              page: MatchedScreen.path,
+              arguments: {"profile": profile},
+            );
+          }
+        } catch (e) {
+          if (mounted) showError('Failed to send note: ${e.toString()}');
+        }
+      }());
+
+      _swiperController.swipe(direction);
+      HapticFeedback.selectionClick();
+    } catch (e) {
+      showError('Failed to process action: ${e.toString()}');
+    }
   }
 
   Future<void> _handleManualAction(String action) async {

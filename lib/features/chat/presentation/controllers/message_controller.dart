@@ -698,12 +698,35 @@ class ConversationController extends GetxController {
 
     try {
       await messageService.sendMessage(_conversation!, chatMsg);
+      _triggerPushNotification(content);
     } on ChatError catch (e) {
       showError('Failed to send message: ${e.description}');
       _updateMessageStatus(appMessage.id, false);
     } catch (e) {
       showError('Unexpected error while sending message: $e');
       _updateMessageStatus(appMessage.id, false);
+    }
+  }
+
+  void _triggerPushNotification(String content) {
+    try {
+      if (Get.isRegistered<ChatController>()) {
+        final chatCtrl = Get.find<ChatController>();
+        final match = chatCtrl.findMatchByAgoraUsername(channelId);
+        final recipientId = match?.profile.id.isNotEmpty == true
+            ? match!.profile.id
+            : (match?.matchUserId.isNotEmpty == true ? match!.matchUserId : match?.id);
+
+        if (recipientId != null && recipientId.isNotEmpty && Get.isRegistered<ChatService>()) {
+          final chatService = Get.find<ChatService>();
+          unawaited(chatService.notifyDirectMessage(
+            recipientId,
+            content.isNotEmpty ? content : 'Sent you a message',
+          ));
+        }
+      }
+    } catch (e) {
+      log('Failed to trigger push notification: $e');
     }
   }
 

@@ -201,6 +201,9 @@ class SplashScreenController extends GetxController {
         Get.delete<UserData>();
       }
       Get.put<UserData>(user);
+      if (Get.isRegistered<NotificationsController>()) {
+        Get.find<NotificationsController>().loginUserToOneSignal(user.id);
+      }
     } catch (e) {
       // If parsing fails, clear tokens and navigate to login.
       print("Error parsing user data: $e");
