@@ -24,11 +24,13 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final PotentialMatch userData;
   final bool isOnline;
+  final ConversationController? controller;
 
   CraveChatAppBar({
     Key? key,
     required this.userData,
     required this.isOnline,
+    this.controller,
   }) : super(key: key);
 
   @override
@@ -183,13 +185,15 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                   _buildActionButton(
                     onTap: () {
-                      final ctrl = Get.isRegistered<ConversationController>()
-                          ? Get.find<ConversationController>()
-                          : null;
+                      final ctrl = controller ??
+                          (Get.isRegistered<ConversationController>()
+                              ? Get.find<ConversationController>()
+                              : null);
                       ProposeDateSheet.show(
                         context,
                         recipientName: userData.profile.firstName,
                         controller: ctrl,
+                        recipientUserData: userData,
                       );
                     },
                     icon: PhosphorIcons.calendarHeart,
@@ -386,14 +390,16 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: PhosphorIcons.calendarHeart,
               title: 'Propose a Date 📅',
               onTap: () {
-                final ctrl = Get.isRegistered<ConversationController>()
-                    ? Get.find<ConversationController>()
-                    : null;
+                final ctrl = controller ??
+                    (Get.isRegistered<ConversationController>()
+                        ? Get.find<ConversationController>()
+                        : null);
                 Navigator.pop(context);
                 ProposeDateSheet.show(
                   context,
                   recipientName: userData.profile.firstName,
                   controller: ctrl,
+                  recipientUserData: userData,
                 );
               },
             ),

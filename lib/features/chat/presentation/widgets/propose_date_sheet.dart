@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/message_controller.dart';
+import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
+import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
@@ -11,17 +13,26 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 class ProposeDateSheet extends StatefulWidget {
   final String recipientName;
   final ConversationController? controller;
+  final PotentialMatch? recipientUserData;
+  final String? channelId;
+  final String? recipientUserId;
 
   const ProposeDateSheet({
     super.key,
     required this.recipientName,
     this.controller,
+    this.recipientUserData,
+    this.channelId,
+    this.recipientUserId,
   });
 
   static void show(
     BuildContext context, {
     required String recipientName,
     ConversationController? controller,
+    PotentialMatch? recipientUserData,
+    String? channelId,
+    String? recipientUserId,
   }) {
     showModalBottomSheet(
       context: context,
@@ -30,6 +41,9 @@ class ProposeDateSheet extends StatefulWidget {
       builder: (context) => ProposeDateSheet(
         recipientName: recipientName,
         controller: controller,
+        recipientUserData: recipientUserData,
+        channelId: channelId,
+        recipientUserId: recipientUserId,
       ),
     );
   }
@@ -143,16 +157,47 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
       _isSending = true;
     });
 
-    final ctrl = widget.controller ??
-        (Get.isRegistered<ConversationController>()
-            ? Get.find<ConversationController>()
-            : null);
+    ConversationController? ctrl = widget.controller;
+    if (ctrl == null && Get.isRegistered<ConversationController>()) {
+      ctrl = Get.find<ConversationController>();
+    }
+
+    if (ctrl == null && widget.recipientUserData != null) {
+      final user = widget.recipientUserData!;
+      String chId = widget.channelId ?? user.profile.agoraUsername;
+      final recId = widget.recipientUserId ??
+          (user.profile.id.isNotEmpty ? user.profile.id : user.matchUserId);
+
+      if (chId.trim().isEmpty && recId.isNotEmpty && Get.isRegistered<MatchesService>()) {
+        try {
+          final res = await Get.find<MatchesService>().getUserProfile(recId);
+          if (res.isSuccess && res.data != null) {
+            final data = res.data;
+            chId = data['agoraUsername']?.toString() ??
+                data['profile']?['agoraUsername']?.toString() ??
+                '';
+          }
+        } catch (_) {}
+      }
+
+      if (chId.trim().isEmpty) {
+        chId = recId;
+      }
+
+      if (chId.isNotEmpty) {
+        ctrl = Get.put(ConversationController(
+          channelId: chId,
+          recipientUserId: recId,
+        ));
+      }
+    }
 
     if (ctrl == null) {
       if (mounted) {
         setState(() {
           _isSending = false;
         });
+        Navigator.of(context).pop();
       }
       showError('Chat session not found. Please re-open the conversation.');
       return;
@@ -171,6 +216,7 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
       }
     } catch (e) {
       if (mounted) {
+        Navigator.of(context).pop();
         showError('Failed to send date proposal: $e');
       }
     } finally {
@@ -243,6 +289,12 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
                 ],
               ),

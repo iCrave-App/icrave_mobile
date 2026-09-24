@@ -112,13 +112,24 @@ class _ConversationScreenState extends State<ConversationScreen>
     if (Get.isRegistered<ConversationController>()) {
       Get.delete<ConversationController>();
     }
+    String finalChannelId = channelId.trim();
+    if (finalChannelId.isEmpty) {
+      finalChannelId = userData.profile.agoraUsername.trim();
+    }
     final recUserId = userData.profile.id.isNotEmpty
         ? userData.profile.id
         : userData.matchUserId;
+    if (finalChannelId.isEmpty) {
+      finalChannelId = recUserId;
+    }
+
     _ctrl = Get.put(ConversationController(
-      channelId: channelId,
+      channelId: finalChannelId,
       recipientUserId: recUserId,
     ));
+    if (mounted) {
+      setState(() {});
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<ChatController>()) {
         final chatCtrl = Get.find<ChatController>();
@@ -148,15 +159,15 @@ class _ConversationScreenState extends State<ConversationScreen>
         final res = await matchesService.getUserProfile(userId);
         if (res.isSuccess && res.data != null) {
           _applyProfileData(res.data);
-          final resolvedAgoraUsername = userData.profile.agoraUsername;
+          final resolvedAgoraUsername = userData.profile.agoraUsername.trim();
           if (resolvedAgoraUsername.isNotEmpty) {
+            _initConversation(resolvedAgoraUsername);
             if (mounted) {
               setState(() {
                 isResolving = false;
               });
-              _initConversation(resolvedAgoraUsername);
-              return;
             }
+            return;
           }
         }
       } catch (e) {
@@ -164,11 +175,11 @@ class _ConversationScreenState extends State<ConversationScreen>
       }
     }
 
+    _initConversation(userData.profile.agoraUsername);
     if (mounted) {
       setState(() {
         isResolving = false;
       });
-      _initConversation(userData.profile.agoraUsername);
     }
   }
 
@@ -196,6 +207,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         appBar: CraveChatAppBar(
           isOnline: true,
           userData: userData,
+          controller: _ctrl,
         ),
         body: const Center(
           child: CircularProgressIndicator(),
@@ -212,6 +224,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       appBar: CraveChatAppBar(
         isOnline: true,
         userData: userData,
+        controller: ctrl,
       ),
       body: Column(
         children: [

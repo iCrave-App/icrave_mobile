@@ -64,7 +64,11 @@ class ConversationController extends GetxController {
   String? recipientUserId;
 
   ConversationController({required this.channelId, this.recipientUserId}) {
-    agoraChatService = Get.find<AgoraChatService>();
+    if (Get.isRegistered<AgoraChatService>()) {
+      agoraChatService = Get.find<AgoraChatService>();
+    } else {
+      agoraChatService = Get.put(AgoraChatService(), permanent: true);
+    }
   }
 
   String _dedupeKey(app_msg.Message message) {
@@ -707,7 +711,14 @@ class ConversationController extends GetxController {
     }
 
     try {
-      await messageService.sendMessage(_conversation!, chatMsg);
+      if (_conversation == null && channelId.trim().isNotEmpty) {
+        _conversation = await agoraChatService.initConversation(channelId);
+      }
+      if (_conversation != null) {
+        await messageService.sendMessage(_conversation!, chatMsg);
+      } else {
+        throw Exception('Chat session could not be established');
+      }
       _triggerPushNotification(content);
     } on ChatError catch (e) {
       showError('Failed to send message: ${e.description}');
@@ -907,6 +918,9 @@ class ConversationController extends GetxController {
                   context,
                   recipientName: recipientName,
                   controller: this,
+                  recipientUserData: match,
+                  channelId: channelId,
+                  recipientUserId: recipientUserId,
                 );
               },
             ),
