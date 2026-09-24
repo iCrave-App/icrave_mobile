@@ -17,6 +17,7 @@ import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
+import 'package:icrave_mobile/features/gift/presentation/widgets/virtual_gift_bottom_sheet.dart';
 import 'package:icrave_mobile/utils/utilities/location_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -31,7 +32,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(72.h);
+  Size get preferredSize => Size.fromHeight(76.h);
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +57,7 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 8.h),
           child: Row(
             children: [
               // Back Button
@@ -393,6 +394,26 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   context,
                   recipientName: userData.profile.firstName,
                   controller: ctrl,
+                );
+              },
+            ),
+            _buildOptionTile(
+              icon: PhosphorIcons.gift,
+              title: 'Send Virtual Gift 🎁',
+              onTap: () {
+                Navigator.pop(context);
+                final pictures = userData.profile.pictures;
+                final avatar = (pictures.isNotEmpty) ? pictures[0].url : '';
+                VirtualGiftBottomSheet.show(
+                  context,
+                  recipients: [
+                    GiftRecipient(
+                      id: userData.id,
+                      name: userData.profile.firstName,
+                      avatar: avatar,
+                      role: 'Your Match',
+                    ),
+                  ],
                 );
               },
             ),

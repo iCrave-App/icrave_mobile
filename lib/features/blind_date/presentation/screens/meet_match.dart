@@ -51,7 +51,7 @@ class _MeetMatchState extends State<MeetMatch> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(

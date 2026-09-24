@@ -129,8 +129,13 @@ class CraveEndpoints {
   static String speedDateSession(String channelId) => "$baseUrl/blind-date/speed/session/$channelId";
 
   //payment
- static String getSubsriptionPlans = "$baseUrl/subscription/plans";
- static String getSubsriptionStatus = "$baseUrl/subscription/status";
+  static String getSubsriptionPlans = "$baseUrl/subscription/plans";
+  static String getSubsriptionStatus = "$baseUrl/subscription/status";
 
- 
+  // Virtual Gifting Endpoints
+  static String giftCatalog = "$baseUrl/gifts/catalog";
+  static String giftWallet = "$baseUrl/gifts/wallet";
+  static String sendGift = "$baseUrl/gifts/send";
+  static String topUpCoins = "$baseUrl/gifts/top-up";
+  static String roomGifts(String roomId) => "$baseUrl/gifts/room/$roomId";
 }
