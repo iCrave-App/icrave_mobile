@@ -264,6 +264,8 @@ PODS:
   - PurchasesHybridCommonUI (17.55.1):
     - PurchasesHybridCommon (= 17.55.1)
     - RevenueCatUI (= 5.67.1)
+  - record_ios (1.2.1):
+    - Flutter
   - RevenueCat (5.67.1)
   - RevenueCatUI (5.67.1):
     - RevenueCat (= 5.67.1)
@@ -310,6 +312,7 @@ DEPENDENCIES:
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
   - purchases_flutter (from `.symlinks/plugins/purchases_flutter/ios`)
   - purchases_ui_flutter (from `.symlinks/plugins/purchases_ui_flutter/ios`)
+  - record_ios (from `.symlinks/plugins/record_ios/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - sqflite (from `.symlinks/plugins/sqflite/darwin`)
@@ -394,6 +397,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/purchases_flutter/ios"
   purchases_ui_flutter:
     :path: ".symlinks/plugins/purchases_ui_flutter/ios"
+  record_ios:
+    :path: ".symlinks/plugins/record_ios/ios"
   share_plus:
     :path: ".symlinks/plugins/share_plus/ios"
   shared_preferences_foundation:
@@ -452,6 +457,7 @@ SPEC CHECKSUMS:
   purchases_ui_flutter: 81a84ca9a4c6e49085b3f85410c8ff6d181360d7
   PurchasesHybridCommon: ecd9d7c586287625f1225b8de5e24c1021502270
   PurchasesHybridCommonUI: 3056a3d261529f6adb8f74ecc3ab7f1cc0d3fab4
+  record_ios: 3b171007ae5de51221a3a76d2b379a7105ca98b5
   RevenueCat: 9357239a9f0978285e68983637b8a602e65c94f0
   RevenueCatUI: 6f9291da540f98baf405b5bdfc46b2d5547b704a
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
