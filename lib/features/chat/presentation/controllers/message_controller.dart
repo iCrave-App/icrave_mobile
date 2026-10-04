@@ -24,6 +24,7 @@ import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
 import 'package:icrave_mobile/features/chat/presentation/widgets/propose_date_sheet.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
@@ -399,6 +400,7 @@ class ConversationController extends GetxController {
 
     // Update online status when receiving messages
     if (newlyInserted > 0) {
+      SoundService.instance.playMessageSound();
       isUserOnline.value = true;
       lastSeenTime.value = '';
       // Set offline after 2 minutes of no activity

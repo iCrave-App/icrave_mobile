@@ -5,6 +5,7 @@ import 'package:icrave_mobile/features/rooms/data/rooms_response.dart';
 import 'package:icrave_mobile/features/rooms/domain/service/rooms_service.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 
 class RoomsController extends GetxController {
   final RoomsService _apiService = Get.find<RoomsService>();
@@ -107,6 +108,7 @@ class RoomsController extends GetxController {
       ApiResponse response = await _apiService.createRoom(formData);
       Get.back();
       if (response.isSuccess) {
+        SoundService.instance.playRoomJoinSound();
         showSuccess(response.message?.isNotEmpty == true ? response.message! : "Room created successfully!");
         await getRooms(refresh: true);
         return true;
@@ -127,7 +129,8 @@ class RoomsController extends GetxController {
       ApiResponse response = await _apiService.joinRoom(roomId);
       await getRoomMembers(roomId);
       if (response.isSuccess) {
-      showSuccess(response.message?.isNotEmpty == true ? response.message! : "Joined room successfully");
+        SoundService.instance.playRoomJoinSound();
+        showSuccess(response.message?.isNotEmpty == true ? response.message! : "Joined room successfully");
       } else {
         print("Failed to join room: ${response.message}");
       }

@@ -16,6 +16,7 @@ import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum ChatSortFilter {
@@ -298,6 +299,7 @@ class ChatController extends GetxController {
           mergePotentialMatchesAndChatThreads();
         }
 
+        SoundService.instance.playMessageSound();
         for (final m in messages) {
           final sender = m.from;
           if (sender != null && sender.isNotEmpty) {

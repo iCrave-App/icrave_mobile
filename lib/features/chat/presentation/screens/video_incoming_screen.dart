@@ -6,6 +6,7 @@ import 'package:icrave_mobile/features/chat/domain/models/video_call_invite.dart
 import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/constants/crave_text_styles.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VideoIncomingScreen extends StatefulWidget {
@@ -30,6 +31,7 @@ class _VideoIncomingScreenState extends State<VideoIncomingScreen>
   @override
   void initState() {
     super.initState();
+    SoundService.instance.playCallRingtone();
     _pulseController = AnimationController(
       duration: const Duration(seconds: 2),
       vsync: this,
@@ -51,6 +53,7 @@ class _VideoIncomingScreenState extends State<VideoIncomingScreen>
 
   @override
   void dispose() {
+    SoundService.instance.stopCallRingtone();
     _pulseController.dispose();
     _fadeController.dispose();
     super.dispose();

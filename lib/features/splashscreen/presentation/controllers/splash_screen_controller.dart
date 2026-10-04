@@ -24,6 +24,7 @@ import 'package:icrave_mobile/features/chat/domain/service/message_service.dart'
 import 'package:icrave_mobile/features/chat/domain/service/message_service_impl.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/voice_call_invitation_controller.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_repo.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_repo/matches_repo_impl.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
@@ -112,6 +113,7 @@ class SplashScreenController extends GetxController {
         permanent: true);
     Get.put<VideoCallInvitationController>(VideoCallInvitationController(),
         permanent: true);
+    Get.put<SoundService>(SoundService(), permanent: true);
 
     Get.put<MessageRepository>(MessageRepositoryImpl(Get.find<Api>()));
     Get.put<MessageService>(MessageServiceImpl(Get.find<MessageRepository>()));
