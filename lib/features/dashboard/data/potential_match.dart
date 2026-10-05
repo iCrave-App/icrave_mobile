@@ -23,14 +23,17 @@ class PotentialMatch {
 
   // From JSON
   factory PotentialMatch.fromJson(Map<String, dynamic> json) {
+    final profileData = json["profile"] is Map<String, dynamic>
+        ? json["profile"] as Map<String, dynamic>
+        : json;
     return PotentialMatch(
-      id: json["_id"],
-      matchUserId: json["matchUserId"],
-      interestOverlap: json["interestOverlap"],
-      matchScore: (json["matchScore"] as num).toDouble(),
-      questionCompatibility: json["questionCompatibility"],
-      distance: json["distance"],
-      profile: Profile.fromJson(json["profile"]),
+      id: json["_id"]?.toString() ?? json["id"]?.toString() ?? '',
+      matchUserId: json["matchUserId"]?.toString() ?? json["_id"]?.toString() ?? json["id"]?.toString() ?? '',
+      interestOverlap: (json["interestOverlap"] as num?)?.toInt() ?? 0,
+      matchScore: (json["matchScore"] as num?)?.toDouble() ?? 0.0,
+      questionCompatibility: (json["questionCompatibility"] as num?) ?? 0,
+      distance: (json["distance"] as num?)?.toInt() ?? 0,
+      profile: Profile.fromJson(profileData),
     );
   }
 
@@ -113,7 +116,7 @@ class Profile {
   // From JSON
   factory Profile.fromJson(Map<String, dynamic> json) {
     return Profile(
-      id: json["_id"]?.toString() ?? '',
+      id: json["_id"]?.toString() ?? json["id"]?.toString() ?? '',
       firstName: json["firstName"]?.toString() ?? '',
       address: json["address"]?.toString() ?? '',
       agoraUsername: json["agoraUsername"]?.toString() ?? '',

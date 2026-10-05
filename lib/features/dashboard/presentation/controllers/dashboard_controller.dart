@@ -37,6 +37,11 @@ class DashboardController extends GetxController
   @override
   void onInit() {
     super.onInit();
+    dashBoardTabController.addListener(() {
+      if (!dashBoardTabController.indexIsChanging) {
+        tabIndex.value = dashBoardTabController.index;
+      }
+    });
     initAgora();
     print("loaddinggg matcchhhhedddddd");
     loadMatches();
@@ -163,8 +168,9 @@ class DashboardController extends GetxController
     ];
   }
 
-  late TabController dashBoardTabController = TabController(vsync: this, length: getBottomTabs().length);
-  RxInt tabIndex = 0.obs;
+  late TabController dashBoardTabController =
+      TabController(vsync: this, length: getBottomTabs().length, initialIndex: 1);
+  RxInt tabIndex = 1.obs;
 
 
 
