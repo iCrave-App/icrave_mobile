@@ -10,6 +10,7 @@ import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:icrave_mobile/utils/services/backend/api.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 
 enum SpeedDateState { idle, queueing, matched, callEnded, mutualReveal, timeout }
@@ -189,6 +190,7 @@ class SpeedDateRouletteController extends GetxController {
           }
 
           state.value = SpeedDateState.matched;
+          SoundService.instance.playBroadcastLiveSound();
           await _joinAgoraChannel();
           _startCountdown();
           _startSessionPoll();
@@ -279,13 +281,14 @@ class SpeedDateRouletteController extends GetxController {
         reportVad: true,
       );
       await _agoraEngine!.setAudioProfile(
-        profile: AudioProfileType.audioProfileDefault,
-        scenario: AudioScenarioType.audioScenarioGameStreaming,
+        profile: AudioProfileType.audioProfileSpeechStandard,
+        scenario: AudioScenarioType.audioScenarioDefault,
       );
 
       await _agoraEngine!.setDefaultAudioRouteToSpeakerphone(true);
       await _agoraEngine!.setEnableSpeakerphone(isSpeakerphone.value);
       await _agoraEngine!.adjustPlaybackSignalVolume(100);
+      await _agoraEngine!.adjustRecordingSignalVolume(100);
 
       await _agoraEngine!.setClientRole(
         role: ClientRoleType.clientRoleBroadcaster,

@@ -56,6 +56,11 @@ class _ConversationScreenState extends State<ConversationScreen>
           ? (data['distance'] as num).toInt()
           : userData.distance,
       profile: p.copyWith(
+        firstName: (data['firstName']?.toString().isNotEmpty == true &&
+                data['firstName'].toString().toLowerCase() != 'craver')
+            ? data['firstName'].toString()
+            : p.firstName,
+        age: (data['age'] as num?)?.toInt() ?? p.age,
         address: (data['address']?.toString().isNotEmpty == true)
             ? data['address'].toString()
             : p.address,

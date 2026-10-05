@@ -9,6 +9,7 @@ import 'package:icrave_mobile/features/rooms/domain/service/rooms_service.dart';
 import 'package:icrave_mobile/utils/constants/crave_constants.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 
 class LiveStageSpeaker {
   final String userId;
@@ -250,6 +251,17 @@ class LiveAudioController extends GetxController {
   Future<void> sendLiveReaction(String emoji) async {
     if (_rtcEngine == null) return;
     try {
+      final wasAudience = !isBroadcaster.value && !isHost.value;
+      if (wasAudience) {
+        // Temporarily promote client role so Agora native engine permits sending data stream messages
+        await _rtcEngine!.setClientRole(
+          role: ClientRoleType.clientRoleBroadcaster,
+          options: const ClientRoleOptions(
+            audienceLatencyLevel: AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency,
+          ),
+        );
+      }
+
       if (_dataStreamId == null) {
         _dataStreamId = await _rtcEngine!.createDataStream(
           const DataStreamConfig(syncWithAudio: false, ordered: false),
@@ -263,6 +275,11 @@ class LiveAudioController extends GetxController {
           data: bytes,
           length: bytes.length,
         );
+      }
+
+      if (wasAudience) {
+        // Restore audience role immediately
+        await _rtcEngine!.setClientRole(role: ClientRoleType.clientRoleAudience);
       }
     } catch (e) {
       log('Error sending stream message reaction: $e', name: 'LiveAudioController');
@@ -335,6 +352,7 @@ class LiveAudioController extends GetxController {
       _startStageSync(roomId);
       checkAppWideActiveStages();
 
+      SoundService.instance.playBroadcastSound();
       showSuccess('🔥 You are now LIVE on mic!');
       return true;
     } catch (e, st) {
@@ -409,6 +427,7 @@ class LiveAudioController extends GetxController {
       _startStageSync(roomId);
       checkAppWideActiveStages();
 
+      SoundService.instance.playBroadcastSound();
       return true;
     } catch (e, st) {
       hideLoading();
@@ -463,6 +482,9 @@ class LiveAudioController extends GetxController {
 
           if (data['handRaises'] != null) {
             final list = data['handRaises'] as List;
+            if (isHost.value && list.length > handRaisesList.length) {
+              SoundService.instance.playRaiseHandSound();
+            }
             handRaisesList.assignAll(list.map((h) => LiveStageHandRaise.fromJson(h)).toList());
           }
         }
@@ -509,6 +531,7 @@ class LiveAudioController extends GetxController {
       final ApiResponse res = await _roomsService.raiseHandLiveStage(activeRoomId.value!);
       if (res.isSuccess) {
         isHandRaised.value = true;
+        SoundService.instance.playRaiseHandSound();
         showSuccess('✋ Hand raised! The host will bring you up to speak.');
       }
     } catch (e) {

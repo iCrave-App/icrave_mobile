@@ -19,6 +19,7 @@ import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/controllers/video_call_invitation_controller.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 
 class VideoCallController extends GetxController {
   VideoCallController({
@@ -249,11 +250,15 @@ class VideoCallController extends GetxController {
         onJoinChannelSuccess: (_, __) {
           isLocalJoined.value = true;
           callState.value = 'Waiting for participant…';
+          if (isInitiator && !isRemoteJoined.value) {
+            SoundService.instance.playCallRingtone();
+          }
           if (!isInitiator) {
             _startTimer();
           }
         },
         onUserJoined: (_, uid, __) {
+          SoundService.instance.stopCallRingtone();
           remoteUids.add(uid);
           isRemoteJoined.value = true;
           callState.value = 'Connected';
@@ -420,6 +425,7 @@ class VideoCallController extends GetxController {
   }
 
   void endCall() {
+    SoundService.instance.stopCallRingtone();
     if (_hasEnded) return;
     _hasEnded = true;
 
@@ -506,6 +512,7 @@ class VideoCallController extends GetxController {
 
   @override
   void onClose() {
+    SoundService.instance.stopCallRingtone();
     _stopTimer();
     _reconnectTimer?.cancel();
     if (!_hasEnded) {

@@ -145,9 +145,21 @@ class BlindDateRepoImpl implements BlindDateRepo {
   }
 
   @override
-  getPersonalities() {
-    // TODO: implement getPersonalities
-    throw UnimplementedError();
+  getPersonalities() async {
+    return [
+      'Adventurous',
+      'Introvert',
+      'Extrovert',
+      'Creative',
+      'Ambitious',
+      'Spontaneous',
+      'Thoughtful',
+      'Humorous',
+      'Romantic',
+      'Intellectual',
+      'Empathetic',
+      'Confident',
+    ];
   }
 
   @override

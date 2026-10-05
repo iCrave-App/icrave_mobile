@@ -140,9 +140,13 @@ class BlindDateServiceImpl implements BlindDateService {
   }
 
   @override
-  getPersonalities() {
-    // TODO: implement getPersonalities
-    throw UnimplementedError();
+  getPersonalities() async {
+    final list = await blindDateRepo.getPersonalities();
+    return ApiResponse(
+      statusCode: 200,
+      message: 'Personalities fetched successfully',
+      data: list,
+    );
   }
 
   @override
