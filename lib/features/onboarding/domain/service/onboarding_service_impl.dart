@@ -57,9 +57,25 @@ class OnboardingServiceImpl implements OnboardingService {
   }
 
   @override
-  getPersonalities() {
-    // TODO: implement getPersonalities
-    throw UnimplementedError();
+  getPersonalities() async {
+    return ApiResponse(
+      statusCode: 200,
+      message: 'Personalities fetched successfully',
+      data: [
+        'Adventurous',
+        'Introvert',
+        'Extrovert',
+        'Creative',
+        'Ambitious',
+        'Spontaneous',
+        'Thoughtful',
+        'Humorous',
+        'Romantic',
+        'Intellectual',
+        'Empathetic',
+        'Confident',
+      ],
+    );
   }
 
   @override

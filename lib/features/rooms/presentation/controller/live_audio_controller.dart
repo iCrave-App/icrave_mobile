@@ -251,6 +251,17 @@ class LiveAudioController extends GetxController {
   Future<void> sendLiveReaction(String emoji) async {
     if (_rtcEngine == null) return;
     try {
+      final wasAudience = !isBroadcaster.value && !isHost.value;
+      if (wasAudience) {
+        // Temporarily promote client role so Agora native engine permits sending data stream messages
+        await _rtcEngine!.setClientRole(
+          role: ClientRoleType.clientRoleBroadcaster,
+          options: const ClientRoleOptions(
+            audienceLatencyLevel: AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency,
+          ),
+        );
+      }
+
       if (_dataStreamId == null) {
         _dataStreamId = await _rtcEngine!.createDataStream(
           const DataStreamConfig(syncWithAudio: false, ordered: false),
@@ -264,6 +275,11 @@ class LiveAudioController extends GetxController {
           data: bytes,
           length: bytes.length,
         );
+      }
+
+      if (wasAudience) {
+        // Restore audience role immediately
+        await _rtcEngine!.setClientRole(role: ClientRoleType.clientRoleAudience);
       }
     } catch (e) {
       log('Error sending stream message reaction: $e', name: 'LiveAudioController');
