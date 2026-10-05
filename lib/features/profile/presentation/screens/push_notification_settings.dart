@@ -114,7 +114,7 @@ class _PushNotificationSettingsState extends State<PushNotificationSettings> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CraveAppBar(hasBackButton: true, title: "Push Notification Settings"),
+      appBar: CraveAppBar(hasBackButton: true, title: "Push Notification Settings"),
       body: Container(
         padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 24.w),
         child: ListView.builder(

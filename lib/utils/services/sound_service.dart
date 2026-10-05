@@ -117,6 +117,9 @@ class SoundService extends GetxService {
     }
   }
 
+  /// Alias for playBroadcastSound
+  Future<void> playBroadcastLiveSound() => playBroadcastSound();
+
   /// 3. Raise Hands: Play clear gentle bell alert when someone raises hand in live broadcast
   Future<void> playRaiseHandSound() async {
     try {
