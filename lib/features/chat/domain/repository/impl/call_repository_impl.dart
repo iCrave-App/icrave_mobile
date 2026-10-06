@@ -14,14 +14,14 @@ class CallRepositoryImpl extends CallRepository {
   @override
   Future<void> startCall(CallSession callSession) async {
     _currentSession = callSession;
-    log('Call started with ${callSession.callerName}', name: 'CallRepository');
+    log('Call started with ${callSession.senderId}', name: 'CallRepository');
     SoundService.instance.playCallRingtone(loop: true);
   }
 
   @override
   Future<void> acceptCall(CallSession callSession) async {
     _currentSession = callSession;
-    log('Call accepted: ${callSession.callerName}', name: 'CallRepository');
+    log('Call accepted: ${callSession.senderId}', name: 'CallRepository');
     SoundService.instance.stopCallRingtone();
   }
 
