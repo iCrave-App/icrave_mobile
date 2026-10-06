@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
+import 'package:icrave_mobile/utils/constants/crave_endpoints.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VoiceBioPlayerWidget extends StatefulWidget {
@@ -44,8 +45,19 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
     0.95, 0.50, 0.75, 0.35, 0.85, 0.60, 0.90, 0.40, 0.65, 0.30
   ];
 
-  String get _safeAudioUrl =>
-      widget.audioUrl.trim().replaceFirst(RegExp(r'^http://', caseSensitive: false), 'https://');
+  Source _getAudioSource(String raw) {
+    final clean = raw.trim();
+    if (clean.startsWith('http://') || clean.startsWith('https://')) {
+      return UrlSource(clean.replaceFirst(RegExp(r'^http://', caseSensitive: false), 'https://'));
+    } else if (clean.startsWith('/uploads/') || clean.startsWith('uploads/')) {
+      final base = CraveEndpoints.baseUrl.replaceAll('/api/v1', '').replaceAll(RegExp(r'/+$'), '');
+      final full = clean.startsWith('/') ? '$base$clean' : '$base/$clean';
+      return UrlSource(full);
+    } else {
+      final localPath = clean.replaceFirst(RegExp(r'^file://'), '');
+      return DeviceFileSource(localPath);
+    }
+  }
 
   @override
   void initState() {
@@ -150,8 +162,8 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
   }
 
   Future<void> _togglePlayPause() async {
-    final url = _safeAudioUrl;
-    if (url.isEmpty) return;
+    final raw = widget.audioUrl.trim();
+    if (raw.isEmpty) return;
 
     try {
       if (_isPlaying) {
@@ -160,7 +172,8 @@ class _VoiceBioPlayerWidgetState extends State<VoiceBioPlayerWidget>
         if (_position >= _duration && _duration > Duration.zero) {
           await _audioPlayer.seek(Duration.zero);
         }
-        await _audioPlayer.play(UrlSource(url));
+        final source = _getAudioSource(raw);
+        await _audioPlayer.play(source);
       }
     } catch (e) {
       debugPrint('Error playing voice bio audio: $e');

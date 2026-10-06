@@ -286,8 +286,8 @@ class _BlindDateScreenState extends State<BlindDateScreen>
                     onPressed: () {
                       if (Get.isRegistered<DashboardController>()) {
                         final dashCtrl = Get.find<DashboardController>();
-                        dashCtrl.tabIndex.value = 0;
-                        dashCtrl.dashBoardTabController.animateTo(0);
+                        dashCtrl.tabIndex.value = 1;
+                        dashCtrl.dashBoardTabController.animateTo(1);
                       } else {
                         NavigationService().pop();
                       }

@@ -194,6 +194,8 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         recipientName: userData.profile.firstName,
                         controller: ctrl,
                         recipientUserData: userData,
+                        channelId: userData.profile.agoraUsername,
+                        recipientUserId: userData.id.isNotEmpty ? userData.id : userData.profile.id,
                       );
                     },
                     icon: PhosphorIcons.calendarHeart,
@@ -400,6 +402,8 @@ class CraveChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   recipientName: userData.profile.firstName,
                   controller: ctrl,
                   recipientUserData: userData,
+                  channelId: userData.profile.agoraUsername,
+                  recipientUserId: userData.id.isNotEmpty ? userData.id : userData.profile.id,
                 );
               },
             ),

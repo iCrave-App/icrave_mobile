@@ -162,11 +162,18 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
       ctrl = Get.find<ConversationController>();
     }
 
-    if (ctrl == null && widget.recipientUserData != null) {
-      final user = widget.recipientUserData!;
-      String chId = widget.channelId ?? user.profile.agoraUsername;
-      final recId = widget.recipientUserId ??
-          (user.profile.id.isNotEmpty ? user.profile.id : user.matchUserId);
+    if (ctrl == null) {
+      String chId = widget.channelId ?? '';
+      String recId = widget.recipientUserId ?? '';
+      final user = widget.recipientUserData;
+      if (user != null) {
+        if (chId.isEmpty) chId = user.profile.agoraUsername;
+        if (recId.isEmpty) {
+          recId = user.profile.id.isNotEmpty
+              ? user.profile.id
+              : (user.id.isNotEmpty ? user.id : user.matchUserId);
+        }
+      }
 
       if (chId.trim().isEmpty && recId.isNotEmpty && Get.isRegistered<MatchesService>()) {
         try {
@@ -197,7 +204,7 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
         setState(() {
           _isSending = false;
         });
-        Navigator.of(context).pop();
+        if (Navigator.canPop(context)) Navigator.of(context).pop();
       }
       showError('Chat session not found. Please re-open the conversation.');
       return;
@@ -211,12 +218,12 @@ class _ProposeDateSheetState extends State<ProposeDateSheet> {
         note: _noteController.text.trim().isNotEmpty ? _noteController.text.trim() : null,
       );
       if (mounted) {
-        Navigator.of(context).pop();
+        if (Navigator.canPop(context)) Navigator.of(context).pop();
         showSuccess('Date proposal sent to ${widget.recipientName}! 🤞');
       }
     } catch (e) {
       if (mounted) {
-        Navigator.of(context).pop();
+        if (Navigator.canPop(context)) Navigator.of(context).pop();
         showError('Failed to send date proposal: $e');
       }
     } finally {

@@ -5,17 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:collection/collection.dart';
 import 'package:icrave_mobile/features/chat/data/message.dart' as app_msg;
 import 'package:icrave_mobile/features/chat/domain/service/agora_chat_service.dart';
 import 'package:icrave_mobile/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:icrave_mobile/features/chat/presentation/utils/utils.dart';
 import 'package:icrave_mobile/features/dashboard/data/potential_match.dart';
 import 'package:icrave_mobile/features/dashboard/domain/matches_service/matches_service.dart';
+import 'package:icrave_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:icrave_mobile/utils/constants/crave_colors.dart';
 import 'package:icrave_mobile/utils/services/backend/api_response_model.dart';
 import 'package:icrave_mobile/utils/services/navigation_service.dart';
 import 'package:icrave_mobile/utils/utilities/date_utilities.dart';
 import 'package:icrave_mobile/utils/widgets/dialogs.dart';
+import 'package:icrave_mobile/utils/services/sound_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum ChatSortFilter {
@@ -203,6 +206,7 @@ class ChatController extends GetxController {
     final agoraU = pm.profile.agoraUsername;
     if (agoraU.isNotEmpty) {
       _profilesCache[agoraU] = pm;
+      _profilesCache[agoraU.toLowerCase()] = pm;
     }
     final uid = pm.profile.id;
     if (uid.isNotEmpty) {
@@ -211,6 +215,21 @@ class ChatController extends GetxController {
     if (pm.matchUserId.isNotEmpty) {
       _profilesCache[pm.matchUserId] = pm;
     }
+    if (pm.id.isNotEmpty) {
+      _profilesCache[pm.id] = pm;
+    }
+  }
+
+  PotentialMatch? getCachedProfile(String? idOrUsername) {
+    if (idOrUsername == null || idOrUsername.isEmpty) return null;
+    return _profilesCache[idOrUsername] ??
+        _profilesCache[idOrUsername.toLowerCase()] ??
+        _profilesCache.values.firstWhereOrNull((p) =>
+            (p.profile.agoraUsername.isNotEmpty &&
+                p.profile.agoraUsername.toLowerCase() == idOrUsername.toLowerCase()) ||
+            (p.profile.id.isNotEmpty && p.profile.id == idOrUsername) ||
+            (p.matchUserId.isNotEmpty && p.matchUserId == idOrUsername) ||
+            (p.id.isNotEmpty && p.id == idOrUsername));
   }
 
   void _showInAppMessageBanner(String senderUsername, ChatMessage msg) {
@@ -298,6 +317,7 @@ class ChatController extends GetxController {
           mergePotentialMatchesAndChatThreads();
         }
 
+        SoundService.instance.playMessageSound();
         for (final m in messages) {
           final sender = m.from;
           if (sender != null && sender.isNotEmpty) {
@@ -334,10 +354,7 @@ class ChatController extends GetxController {
           .toList();
       potentialMatches.value = matches;
       for (final match in matches) {
-        final id = match.profile.agoraUsername;
-        if (id != null && id.isNotEmpty) {
-          _profilesCache[id] = match;
-        }
+        cacheProfile(match);
       }
     } else {
       showError(response.message ?? "failed to load matches ");
@@ -471,28 +488,31 @@ try {
 
     for (final item in convThreads) {
       final conv = item['conversation'] as ChatConversation;
-      PotentialMatch? pm = _profilesCache[conv.id];
-      if (pm == null) {
+      PotentialMatch? pm = getCachedProfile(conv.id);
+      final bool needsProfileFetch = pm == null || pm.profile.firstName == "Craver";
+      if (needsProfileFetch) {
         if (conv.id.isNotEmpty && !_fetchingOrFailedIds.contains(conv.id)) {
           missingIds.add(conv.id);
         }
-        pm = PotentialMatch(
-          id: conv.id,
-          matchUserId: conv.id,
-          interestOverlap: 0,
-          matchScore: 0,
-          questionCompatibility: 0,
-          distance: 0,
-          profile: Profile(
+        if (pm == null) {
+          pm = PotentialMatch(
             id: conv.id,
-            firstName: "Craver",
-            address: "",
-            pictures: [],
-            agoraUsername: conv.id,
-            age: 25,
-            bio: "",
-          ),
-        );
+            matchUserId: conv.id,
+            interestOverlap: 0,
+            matchScore: 0,
+            questionCompatibility: 0,
+            distance: 0,
+            profile: Profile(
+              id: conv.id,
+              firstName: "Craver",
+              address: "",
+              pictures: [],
+              agoraUsername: conv.id,
+              age: 25,
+              bio: "",
+            ),
+          );
+        }
       }
 
       final latest = item['latestMessage'] as app_msg.Message?;
@@ -515,37 +535,49 @@ try {
 
   Future<void> _fetchMissingProfilesAndRemerge(List<String> missingIds) async {
     _fetchingOrFailedIds.addAll(missingIds);
+    bool anyCached = false;
     for (final id in missingIds) {
       try {
-        print("🌐 [ChatController] Fetching missing profile for Agora username: $id");
+        print("🌐 [ChatController] Fetching missing profile for: $id");
         ApiResponse response = await _apiService.getUserProfile(id);
         if (response.isSuccess && response.data != null) {
           final userJson = response.data;
+          final profileMap = (userJson is Map<String, dynamic> && userJson['profile'] is Map<String, dynamic>)
+              ? userJson['profile'] as Map<String, dynamic>
+              : (userJson is Map<String, dynamic> ? userJson : <String, dynamic>{});
+
+          final String userId = profileMap['_id']?.toString() ?? profileMap['id']?.toString() ?? id;
+          final String agoraUser = profileMap['agoraUsername']?.toString() ?? id;
+
           final Map<String, dynamic> matchJson = {
-            "id": userJson["_id"] ?? id,
-            "matchUserId": userJson["_id"] ?? id,
+            "_id": userId,
+            "id": userId,
+            "matchUserId": userId,
             "interestOverlap": 0,
             "matchScore": 0,
             "questionCompatibility": 0,
             "distance": 0,
-            "profile": userJson
+            "profile": profileMap
           };
           final pm = PotentialMatch.fromJson(matchJson);
+          cacheProfile(pm);
           _profilesCache[id] = pm;
-          if (pm.profile.agoraUsername.isNotEmpty) {
-            _profilesCache[pm.profile.agoraUsername] = pm;
+          _profilesCache[id.toLowerCase()] = pm;
+          if (agoraUser.isNotEmpty) {
+            _profilesCache[agoraUser] = pm;
+            _profilesCache[agoraUser.toLowerCase()] = pm;
           }
-          if (pm.profile.id.isNotEmpty) {
-            _profilesCache[pm.profile.id] = pm;
-          }
+          anyCached = true;
           print("✅ [ChatController] Cached profile for $id: ${pm.profile.firstName}");
         }
       } catch (e) {
         print("❌ [ChatController] Failed to fetch missing profile for $id: $e");
       }
     }
-    // Re-run the merge with all cached profiles!
-    mergePotentialMatchesAndChatThreads();
+    if (anyCached) {
+      // Re-run the merge with all cached profiles!
+      mergePotentialMatchesAndChatThreads();
+    }
   }
 
   void _filterOutChattedProfiles() {
@@ -575,9 +607,10 @@ try {
       return;
     }
 
-    final pm = _profilesCache[id];
-    if (pm == null) {
-      return;
+    final pm = getCachedProfile(id);
+    if (pm == null || pm.profile.firstName == "Craver") {
+      _fetchMissingProfilesAndRemerge([id]);
+      if (pm == null) return;
     }
 
     final threadData = {
@@ -609,11 +642,15 @@ try {
     loadingData.value = true;
 
     try {
+      if (Get.isRegistered<DashboardController>()) {
+        final dashCtrl = Get.find<DashboardController>();
+        for (final m in dashCtrl.potentialMatches) {
+          cacheProfile(m);
+        }
+      }
       await fetchNewMatches();
       await fetchChats();
       mergePotentialMatchesAndChatThreads();
-
-      //filter list here
     } catch (e) {
       showError("An error occurred: $e");
     } finally {
@@ -628,32 +665,34 @@ try {
   }
 
   void registerMatchProfile(PotentialMatch match) {
+    cacheProfile(match);
+
     final key = match.profile.agoraUsername;
-    if (key.isEmpty) {
-      return;
-    }
-
-    _profilesCache[key] = match;
-
-    final existingIndex =
-        potentialMatches.indexWhere((pm) => pm.profile.agoraUsername == key);
+    final existingIndex = potentialMatches.indexWhere((pm) =>
+        (key.isNotEmpty && pm.profile.agoraUsername.toLowerCase() == key.toLowerCase()) ||
+        (match.profile.id.isNotEmpty && pm.profile.id == match.profile.id));
     if (existingIndex == -1) {
       potentialMatches.add(match);
+    } else {
+      potentialMatches[existingIndex] = match;
     }
 
     mergePotentialMatchesAndChatThreads();
   }
 
   PotentialMatch? findMatchByAgoraUsername(String agoraUsername) {
-    final cached = _profilesCache[agoraUsername];
+    final cached = getCachedProfile(agoraUsername);
     if (cached != null) {
       return cached;
     }
 
-    final match = potentialMatches
-        .firstWhereOrNull((pm) => pm.profile.agoraUsername == agoraUsername);
+    final match = potentialMatches.firstWhereOrNull((pm) =>
+        (pm.profile.agoraUsername.isNotEmpty &&
+            pm.profile.agoraUsername.toLowerCase() == agoraUsername.toLowerCase()) ||
+        pm.profile.id == agoraUsername ||
+        pm.matchUserId == agoraUsername);
     if (match != null) {
-      _profilesCache[agoraUsername] = match;
+      cacheProfile(match);
     }
     return match;
   }
