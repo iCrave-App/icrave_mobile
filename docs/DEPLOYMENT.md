@@ -164,4 +164,6 @@ Open a PR from the release branch into `dev`, so the version bump isn't lost and
 - **Android build fails on the Java version**: make sure Java 17 is active (`java -version`). Don't add `org.gradle.java.home` to `android/gradle.properties`, because it breaks on everyone else's machine.
 - **Xcode "No signing certificate" / "No profiles"**: your Apple ID isn't on team `D55C5XUAAJ` yet, or you haven't added it under Xcode → Settings → Accounts.
 - **"Module not found" in Xcode**: you opened `Runner.xcodeproj` instead of `Runner.xcworkspace`, or you need to run `pod install`.
+- **`java.util.zip.ZipException: zip END header not found`** (fails in under a second): an earlier Gradle download was cut off. Delete it and build again: `rm -rf ~/.gradle/wrapper/dists/gradle-8.8-bin`
+- **Build sits at "Running Gradle task 'bundleRelease'..." for 15+ minutes**: another build (a second terminal, or Android Studio) is probably holding the lock. Stop everything with `cd android && ./gradlew --stop`, close the other build, and run only one. A normal first release build takes about 10 minutes.
 - **Wrong Flutter version errors**: you ran `flutter` instead of `fvm flutter`.
