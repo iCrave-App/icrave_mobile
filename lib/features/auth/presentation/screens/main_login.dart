@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -205,6 +206,46 @@ class _SplashScreen2State extends State<MainLogin> {
                 }
               : null,
         ),
+        SizedBox(height: 12.h),
+        LoginOptionButton(
+          name: "Continue with Google",
+          assetName: "${CraveConstants.baseSvg}/google_ic.svg",
+          action: _agreeToEula
+              ? () {
+                  authCtrl.googleAuth();
+                }
+              : null,
+        ),
+        if (Platform.isIOS) ...[
+          SizedBox(height: 12.h),
+          SizedBox(
+            width: double.infinity,
+            height: 52.h,
+            child: ElevatedButton.icon(
+              onPressed: _agreeToEula
+                  ? () {
+                      authCtrl.appleAuth();
+                    }
+                  : null,
+              icon: const Icon(Icons.apple, color: Colors.black, size: 22),
+              label: Text(
+                "Continue with Apple",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                disabledBackgroundColor: Colors.white.withOpacity(0.45),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

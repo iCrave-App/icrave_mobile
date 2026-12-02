@@ -35,26 +35,31 @@ class CraveConstants {
   static String minAge = "MIN_AGE";
   static String maxAge = "MAX_AGE";
 
-  static const String agoraAppId = "038086825234470891b2eff6849fab28";
-  static const String appKey = "411272100#1466490";
+  // Production-configurable credentials via --dart-define (unified across Mobile, Web & Backend)
+  static const String agoraAppId = String.fromEnvironment(
+    'AGORA_APP_ID',
+    defaultValue: '038086825234470891b2eff6849fab28',
+  );
+  static const String appKey = String.fromEnvironment(
+    'AGORA_APP_KEY',
+    defaultValue: '411272100#1466490',
+  );
 
-  static const String oneSignalId = "bdffcd16-80b2-43cb-ba4a-6483d6b96b63";
+  static const String oneSignalId = String.fromEnvironment(
+    'ONE_SIGNAL_ID',
+    defaultValue: 'bdffcd16-80b2-43cb-ba4a-6483d6b96b63',
+  );
 
-  // Web Client ID from Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration
-  static const String googleServerClientId = "";
+  // Web Client ID from Google Cloud Console / Firebase Console → Authentication → Google → Web SDK config
+  // Pass via --dart-define=GOOGLE_SERVER_CLIENT_ID=<your_web_client_id>.apps.googleusercontent.com
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
+  );
 
-  // Legal URLs — update these with your live website URLs before resubmitting
+  // Legal URLs — live website compliance endpoints
   static const String termsOfServiceUrl = 'https://icraveapp.com/terms';
   static const String privacyPolicyUrl = 'https://icraveapp.com/privacy';
   static const String cookiesPolicyUrl = 'https://icraveapp.com/cookies';
-  
-  /*
-  AGORA_ORG_NAME = "411272100"
-  AGORA_BASE_URL = "https://a41.chat.agora.io"
-  AGORA_APP_NAME = "1466490"
-  AGORA_APP_ID = "038086825234470891b2eff6849fab28"
-  AGORA_APP_KEY = "411272100#1466490"
-  AGORA_APP_CERTIFICATE = "5ad6338f43ac4a3599bd613f009b0cc0"
-
-   */
+  static const String deleteAccountUrl = 'https://icraveapp.com/delete-account';
 }

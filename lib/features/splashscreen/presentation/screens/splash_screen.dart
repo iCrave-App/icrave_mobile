@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../../../utils/constants/crave_colors.dart';
 import '../../../../utils/constants/crave_constants.dart';
+import '../../../../utils/constants/crave_endpoints.dart';
 import '../controllers/splash_screen_controller.dart';
 import '../../../../utils/services/local_storage/secure_storage_service.dart';
 
@@ -43,8 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _warmUpBackend() {
     HttpClient()
-        .getUrl(Uri.parse(
-            'https://icrave-backend.onrender.com/api/v1/subscription/plans'))
+        .getUrl(Uri.parse('${CraveEndpoints.baseUrl}/health'))
         .then((req) => req.close())
         .ignore();
   }

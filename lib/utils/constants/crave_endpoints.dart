@@ -1,6 +1,10 @@
 class CraveEndpoints {
-  static String baseUrl = "https://icrave-backend.onrender.com/api$version";
+  static const String _configuredBase = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://icrave-backend.onrender.com/api/v1',
+  );
   static String version = "/v1";
+  static String baseUrl = _configuredBase;
 
   //auth
   static String register = "$baseUrl/auth/register";
